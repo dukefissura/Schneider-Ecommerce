@@ -204,13 +204,25 @@ const seedAdmin = async () => {
     const oldAdminEmail = 'admin@ferragem.schneider.com';
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
     const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
+    const hash = await bcrypt.hash(adminPassword, 10);
 
-    // Remove o admin legado para evitar conflito de credenciais
-    await User.destroy({ where: { email: oldAdminEmail } });
-
+    const oldAdmin = await User.findOne({ where: { email: oldAdminEmail } });
     const existing = await User.findOne({ where: { email: adminEmail } });
-    if (!existing) {
-      // Passa a senha em texto puro — o hook beforeCreate do model faz o hash
+
+    // Migra o admin antigo para o novo email sem quebrar FKs (mantem o mesmo user id)
+    if (oldAdmin && adminEmail !== oldAdminEmail && (!existing || existing.id === oldAdmin.id)) {
+      await oldAdmin.update({
+        email: adminEmail,
+        password: hash,
+        role: 'admin',
+        emailVerified: true,
+      });
+      console.log(`✅ Admin migrado para: ${adminEmail}`);
+    } else if (existing) {
+      await existing.update({ password: hash, role: 'admin', emailVerified: true });
+      console.log(`✅ Admin atualizado: ${adminEmail}`);
+    } else {
+      // Senha em texto puro para o hook beforeCreate hashear uma unica vez
       await User.create({
         name: 'Admin',
         email: adminEmail,
@@ -219,14 +231,6 @@ const seedAdmin = async () => {
         emailVerified: true,
       });
       console.log(`✅ Admin criado: ${adminEmail}`);
-    } else if (existing.role !== 'admin') {
-      existing.role = 'admin';
-      await existing.save();
-      console.log(`✅ Role do admin corrigida: ${adminEmail}`);
-    } else {
-      const hash = await bcrypt.hash(adminPassword, 10);
-      await existing.update({ password: hash, role: 'admin', emailVerified: true });
-      console.log(`✅ Senha do admin atualizada: ${adminEmail}`);
     }
   } catch (err) {
     console.warn('⚠️  Não foi possível verificar admin:', err.message);
