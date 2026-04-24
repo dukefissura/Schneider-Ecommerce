@@ -153,9 +153,22 @@ app.use(errorHandler);
 
 // Em produção: redireciona rotas não-API para o React app
 if (process.env.NODE_ENV === 'production') {
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
-  });
+  const distPath = path.resolve(__dirname, '../../frontend/dist');
+  if (fs.existsSync(distPath)) {
+    const indexPath = path.join(distPath, 'index.html');
+    app.get('*', (req, res) => {
+      // Não servir index.html para /api/* requests
+      if (req.path.startsWith('/api')) {
+        return res.status(404).json({ message: 'Route not found' });
+      }
+      // Servir index.html para todas as outras rotas (SPA routing)
+      if (fs.existsSync(indexPath)) {
+        res.sendFile(indexPath);
+      } else {
+        res.status(404).json({ message: 'Frontend index not found' });
+      }
+    });
+  }
 } else {
   app.use((req, res) => {
     res.status(404).json({ message: 'Route not found' });
