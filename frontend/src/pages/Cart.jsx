@@ -1,0 +1,202 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { FaTrash, FaMinus, FaPlus, FaShoppingCart, FaLock, FaTag, FaTruck, FaArrowRight } from 'react-icons/fa';
+import { CartErrorBoundary } from './CartErrorBoundary';
+import ImageWithFallback from '../components/ImageWithFallback';
+import api from '../services/api';
+import './Cart.css';
+
+export default function Cart() {
+  const { cartItems, removeFromCart, updateQuantity, getTotal } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const [couponCode, setCouponCode] = useState('');
+  const [couponApplied, setCouponApplied] = useState(null);
+  const [couponError, setCouponError] = useState('');
+  const [couponLoading, setCouponLoading] = useState(false);
+  const [removingId, setRemovingId] = useState(null);
+
+  const formatCurrency = (value) =>
+    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
+
+  const handleCheckout = () => {
+    if (!user) navigate('/login');
+    else navigate('/checkout');
+  };
+
+  const handleRemove = (id) => {
+    setRemovingId(id);
+    setTimeout(() => { removeFromCart(id); setRemovingId(null); }, 300);
+  };
+
+  const handleApplyCoupon = async () => {
+    if (!couponCode.trim()) return;
+    setCouponError('');
+    setCouponLoading(true);
+    try {
+      const response = await api.post('/coupons/validate', { code: couponCode, orderTotal: getTotal() });
+      setCouponApplied(response.data.coupon);
+    } catch (err) {
+      setCouponError(err.response?.data?.message || 'Cupom inválido ou expirado');
+    } finally {
+      setCouponLoading(false);
+    }
+  };
+
+  const discount = couponApplied ? couponApplied.discount : 0;
+  const subtotal = getTotal();
+  const total = subtotal - discount;
+  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+  return (
+    <CartErrorBoundary>
+      <div className="cart-page">
+        <div className="container">
+          <div className="cart-page-header">
+            <h1><FaShoppingCart className="cart-title-icon" />Carrinho de Compras</h1>
+            {cartItems.length > 0 && (
+              <span className="cart-item-count">{itemCount} {itemCount === 1 ? 'item' : 'itens'}</span>
+            )}
+          </div>
+
+          {cartItems && cartItems.length === 0 ? (
+            <div className="empty-cart">
+              <div className="empty-cart-illustration"><FaShoppingCart /></div>
+              <h2>Seu carrinho está vazio</h2>
+              <p>Adicione produtos ao carrinho para continuar comprando.</p>
+              <Link to="/products" className="empty-cart-btn">Explorar Produtos <FaArrowRight /></Link>
+            </div>
+          ) : (
+            <div className="cart-content">
+              <div className="cart-main">
+                <div className="cart-items-card">
+                  <div className="cart-header">
+                    <span className="col-produto">Produto</span>
+                    <span className="col-preco">Preço Unit.</span>
+                    <span className="col-qtd">Quantidade</span>
+                    <span className="col-subtotal">Subtotal</span>
+                    <span className="col-acao"></span>
+                  </div>
+                  <div className="cart-items-list">
+                    {cartItems.map((item, index) => (
+                      <div
+                        key={item.id}
+                        className={`cart-item${removingId === item.id ? ' cart-item--removing' : ''}`}
+                        style={{ animationDelay: `${index * 0.07}s` }}
+                      >
+                        <div className="col-produto">
+                          <Link to={`/products/${item.id}`} className="cart-item-image-link">
+                            <ImageWithFallback src={item.image} alt={item.name} width={80} height={80} className="cart-item-img" />
+                          </Link>
+                          <div className="cart-item-info">
+                            <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
+                            {item.description && <p className="cart-item-desc">{item.description.substring(0, 60)}...</p>}
+                            <button className="cart-item-remove-mobile" onClick={() => handleRemove(item.id)}>
+                              <FaTrash /> Remover
+                            </button>
+                          </div>
+                        </div>
+                        <div className="col-preco" data-label="Preço:">{formatCurrency(item.price)}</div>
+                        <div className="col-qtd" data-label="Quantidade:">
+                          <div className="qty-control">
+                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}><FaMinus /></button>
+                            <input
+                              type="number"
+                              className="qty-input"
+                              value={item.quantity}
+                              min="1"
+                              onChange={e => { const qty = parseInt(e.target.value); if (!isNaN(qty) && qty > 0) updateQuantity(item.id, qty); }}
+                            />
+                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity + 1)}><FaPlus /></button>
+                          </div>
+                        </div>
+                        <div className="col-subtotal" data-label="Subtotal:"><strong>{formatCurrency(item.price * item.quantity)}</strong></div>
+                        <div className="col-acao">
+                          <button className="remove-btn" onClick={() => handleRemove(item.id)}><FaTrash /></button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="cart-coupon-card">
+                  <div className="coupon-header"><FaTag className="coupon-icon" /><span>Cupom de Desconto</span></div>
+                  {couponApplied ? (
+                    <div className="coupon-success">
+                      <div className="coupon-success-info">
+                        <span className="coupon-badge">{couponApplied.code}</span>
+                        <span className="coupon-discount-label">
+                          {couponApplied.discountType === 'percentage'
+                            ? `${couponApplied.discountValue}% de desconto`
+                            : `${formatCurrency(couponApplied.discountValue)} de desconto`}
+                        </span>
+                      </div>
+                      <button className="coupon-remove-btn" onClick={() => { setCouponApplied(null); setCouponCode(''); }}>Remover</button>
+                    </div>
+                  ) : (
+                    <div className="coupon-input-row">
+                      <input
+                        type="text"
+                        className="coupon-input"
+                        placeholder="Digite o código do cupom"
+                        value={couponCode}
+                        onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
+                        onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
+                      />
+                      <button className="coupon-apply-btn" onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()}>
+                        {couponLoading ? 'Aplicando...' : 'Aplicar'}
+                      </button>
+                    </div>
+                  )}
+                  {couponError && <p className="coupon-error">{couponError}</p>}
+                </div>
+
+                <div className="cart-shipping-info">
+                  <FaTruck className="shipping-truck-icon" />
+                  <span>Calcule o frete e prazo de entrega no checkout</span>
+                </div>
+              </div>
+
+              <div className="cart-summary">
+                <div className="summary-card">
+                  <h3 className="summary-title">Resumo da Compra</h3>
+                  <div className="summary-lines">
+                    <div className="summary-line">
+                      <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'itens'})</span>
+                      <span>{formatCurrency(subtotal)}</span>
+                    </div>
+                    {discount > 0 && (
+                      <div className="summary-line summary-line--discount">
+                        <span>Cupom ({couponApplied?.code})</span>
+                        <span>-{formatCurrency(discount)}</span>
+                      </div>
+                    )}
+                    <div className="summary-line">
+                      <span>Frete</span>
+                      <span className="shipping-tbd">A calcular</span>
+                    </div>
+                  </div>
+                  <div className="summary-divider" />
+                  <div className="summary-total">
+                    <span>Total</span>
+                    <span>{formatCurrency(total)}</span>
+                  </div>
+                  {discount > 0 && (
+                    <p className="summary-savings">Você está economizando {formatCurrency(discount)}!</p>
+                  )}
+                  <button className="checkout-btn" onClick={handleCheckout}>
+                    <FaLock />Prosseguir para Checkout
+                  </button>
+                  <Link to="/products" className="continue-btn">Continuar Comprando</Link>
+                  <div className="security-badge"><FaLock />Compra 100% segura e protegida</div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </CartErrorBoundary>
+  );
+}

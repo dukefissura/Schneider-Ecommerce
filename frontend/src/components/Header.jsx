@@ -1,0 +1,377 @@
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useCart } from '../context/CartContext';
+import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight, FaHome, FaBoxOpen, FaInfoCircle } from 'react-icons/fa';
+import api from '../services/api';
+import './Header.css';
+
+const FALLBACK_DEPARTMENTS = [
+  { name: 'Banheiro' },
+  { name: 'Climatização e Ventilação' },
+  { name: 'Cozinha' },
+  { name: 'Organização da Casa' },
+  { name: 'Iluminação' },
+  { name: 'Jardim e Lazer' },
+  { name: 'Segurança e Comunicação' },
+  { name: 'Ferramentas' },
+  { name: 'Tintas e Acessórios' },
+  { name: 'Materiais de Construção' },
+  { name: 'Materiais Elétricos' },
+  { name: 'Materiais Hidráulicos' },
+  { name: 'Ferragens' },
+];
+
+const FALLBACK_QUICK_LINKS = [
+  { label: 'Construção', to: '/products?search=construcao' },
+  { label: 'Hidráulicos', to: '/products?search=hidraulico' },
+  { label: 'Elétricos', to: '/products?search=eletrico' },
+  { label: 'Tintas', to: '/products?search=tinta' },
+  { label: 'Iluminação', to: '/products?search=iluminacao' },
+  { label: 'Ofertas', to: '/products?search=oferta' },
+  { label: 'Dicas', to: '/sobre' },
+];
+
+export default function Header() {
+  const { user, logout, isAdmin } = useAuth();
+  const { getItemCount } = useCart();
+  const navigate = useNavigate();
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
+  const lastScrollY = useRef(0);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
+  const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
+  const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
+  const [mobileDeptSearch, setMobileDeptSearch] = useState('');
+  const [categories, setCategories] = useState([]);
+  const userMenuRef = useRef(null);
+  const deptMenuRef = useRef(null);
+
+  const departmentGroups = categories.length > 0
+    ? categories.map((c) => ({ id: c.id, name: c.name }))
+    : FALLBACK_DEPARTMENTS;
+
+  const quickCategoryLinks = categories.length > 0
+    ? categories.slice(0, 7).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))
+    : FALLBACK_QUICK_LINKS;
+
+  const featuredCategoryLinks = categories.length > 3
+    ? categories.slice(0, 3).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))
+    : [
+      { label: 'Lançamentos', to: '/products?search=lancamento' },
+      { label: 'Promoções', to: '/products?search=promocao' },
+      { label: 'Linha Profissional', to: '/products?search=profissional' },
+    ];
+
+  const filteredMobileDepartments = departmentGroups.filter((item) =>
+    item.name.toLowerCase().includes(mobileDeptSearch.trim().toLowerCase())
+  );
+
+  // Close dropdown when clicking outside
+  useEffect(() => {
+    const handleClickOutside = (event) => {
+      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
+        setIsUserDropdownOpen(false);
+      }
+      if (deptMenuRef.current && !deptMenuRef.current.contains(event.target)) {
+        setIsDeptMenuOpen(false);
+      }
+    };
+
+    if (isUserDropdownOpen) {
+      document.addEventListener('mousedown', handleClickOutside);
+      return () => document.removeEventListener('mousedown', handleClickOutside);
+    }
+  }, [isUserDropdownOpen]);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+
+      if (currentScrollY < 50) {
+        setIsHeaderVisible(true);
+      } else if (currentScrollY > lastScrollY.current) {
+        setIsHeaderVisible(false);
+      } else {
+        setIsHeaderVisible(true);
+      }
+
+      lastScrollY.current = currentScrollY;
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  useEffect(() => {
+    const fetchCategories = async () => {
+      try {
+        const res = await api.get('/categories');
+        const raw = Array.isArray(res.data) ? res.data : (res.data?.data || []);
+        const normalized = raw
+          .filter((c) => c && c.name)
+          .map((c) => ({ id: c.id, name: c.name }));
+
+        if (normalized.length > 0) {
+          setCategories(normalized);
+        }
+      } catch (err) {
+        // Keep fallback categories if API fails.
+      }
+    };
+
+    fetchCategories();
+  }, []);
+
+  const handleLogoFallback = useCallback((event) => {
+    event.currentTarget.onerror = null;
+    event.currentTarget.src = '/logo-ferragem-schneider.svg';
+  }, []);
+
+  const handleLogout = useCallback(() => {
+    logout();
+    setIsMenuOpen(false);
+    navigate('/');
+  }, [logout, navigate]);
+
+  const closeMenu = useCallback(() => {
+    setIsMenuOpen(false);
+    setIsUserDropdownOpen(false);
+    setIsDeptMenuOpen(false);
+    setIsMobileDeptOpen(false);
+    setMobileDeptSearch('');
+  }, []);
+
+  const handleSearch = useCallback((e) => {
+    e.preventDefault();
+    if (searchQuery.trim()) {
+      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
+      setSearchQuery('');
+      closeMenu();
+    }
+  }, [searchQuery, navigate, closeMenu]);
+
+  return (
+    <header className={`header ${!isHeaderVisible ? 'header-hidden' : 'header-visible'}`}>
+      <div className="trust-strip">
+        <div className="container trust-strip-content">
+          <span>Entrega garantida para todo o Brasil</span>
+          <span>Até 10x sem juros no cartão</span>
+          <span>5% OFF no PIX</span>
+          <span>Compra 100% segura</span>
+        </div>
+      </div>
+      <div className="container">
+        <div className="header-content">
+          <div className="header-left">
+            {/* Logo */}
+            <Link to="/" className="logo" onClick={closeMenu}>
+              <img
+                src="/logo-ferragem-schneider.png"
+                alt="Ferragem Schneider"
+                className="logo-image"
+                onError={handleLogoFallback}
+              />
+            </Link>
+
+            {/* Navigation */}
+            <nav className={`nav ${isMenuOpen ? 'open' : ''}`}>
+              <Link to="/" onClick={closeMenu} className="mobile-primary-link">
+                <span className="mobile-primary-icon"><FaHome /></span>
+                <span>Home</span>
+              </Link>
+              <Link to="/products" onClick={closeMenu} className="mobile-primary-link">
+                <span className="mobile-primary-icon"><FaBoxOpen /></span>
+                <span>Produtos</span>
+              </Link>
+              <Link to="/sobre" onClick={closeMenu} className="mobile-primary-link">
+                <span className="mobile-primary-icon"><FaInfoCircle /></span>
+                <span>Sobre Nós</span>
+              </Link>
+
+              <div className={`mobile-departments ${isMobileDeptOpen ? 'open' : ''}`}>
+                <button
+                  type="button"
+                  className="mobile-departments-trigger"
+                  aria-expanded={isMobileDeptOpen}
+                  onClick={() => setIsMobileDeptOpen((open) => !open)}
+                >
+                  <span className="mobile-departments-trigger-text">
+                    <strong>Departamentos</strong>
+                    <small>{departmentGroups.length} categorias</small>
+                  </span>
+                  <FaChevronDown className="mobile-departments-chevron" />
+                </button>
+
+                <div className={`mobile-departments-list ${isMobileDeptOpen ? 'open' : ''}`}>
+                  <div className="mobile-department-search-wrap">
+                    <FaSearch className="mobile-department-search-icon" />
+                    <input
+                      type="text"
+                      className="mobile-department-search-input"
+                      placeholder="Buscar departamento"
+                      value={mobileDeptSearch}
+                      onChange={(e) => setMobileDeptSearch(e.target.value)}
+                    />
+                  </div>
+
+                  <Link
+                    to="/products"
+                    onClick={closeMenu}
+                    className="mobile-department-link mobile-department-link-all"
+                  >
+                    <span>Ver todos os produtos</span>
+                    <FaChevronRight />
+                  </Link>
+
+                  {filteredMobileDepartments.map((item) => (
+                    <Link
+                      key={`m-${item.id || item.name}`}
+                      to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
+                      onClick={closeMenu}
+                      className="mobile-department-link"
+                    >
+                      <span>{item.name}</span>
+                      <FaChevronRight />
+                    </Link>
+                  ))}
+
+                  {filteredMobileDepartments.length === 0 && (
+                    <div className="mobile-department-empty">Nenhum departamento encontrado</div>
+                  )}
+                </div>
+              </div>
+            </nav>
+          </div>
+
+          {/* Menu Toggle (Mobile) */}
+          <button
+            className="menu-toggle"
+            onClick={() => setIsMenuOpen(open => !open)}
+            aria-label="Alternar menu"
+            type="button"
+          >
+            {isMenuOpen ? <FaTimes /> : <FaBars />}
+          </button>
+
+          {/* Search Bar */}
+          <form className="search-bar" onSubmit={handleSearch}>
+            <input
+              type="text"
+              placeholder="O que você procura?"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="search-input"
+              aria-label="Buscar produtos"
+            />
+            <button type="submit" className="search-btn" aria-label="Enviar busca">
+              <FaSearch />
+            </button>
+          </form>
+
+          {/* Contact Section */}
+          <div className="contact-section">
+            <a href="tel:+5599966817​8" className="contact-phone">
+              <FaPhone /> (55) 99966-8178
+            </a>
+          </div>
+
+          {/* Header Actions */}
+          <div className="header-actions">
+            {user && isAdmin() && (
+              <Link to="/admin" className="admin-panel-btn" onClick={closeMenu}>
+                <span className="admin-badge">⚙️</span> Painel Admin
+              </Link>
+            )}
+            <Link to="/cart" className="cart-link" onClick={closeMenu}>
+              <FaShoppingCart />
+              {getItemCount() > 0 && <span className="badge">{getItemCount()}</span>}
+            </Link>
+
+            {user ? (
+              <div 
+                ref={userMenuRef}
+                className={`user-menu ${isUserDropdownOpen ? 'active' : ''}`}
+                onMouseEnter={() => setIsUserDropdownOpen(true)}
+                onMouseLeave={() => setIsUserDropdownOpen(false)}
+              >
+                <span 
+                  className="user-name"
+                  onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                >
+                  <FaUser /> {user.name}
+                </span>
+                <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
+                  <Link to="/profile" onClick={closeMenu}>Perfil</Link>
+                  <Link to="/my-orders" onClick={closeMenu}>Meus Pedidos</Link>
+                  <button onClick={handleLogout} className="logout-btn">
+                    <FaSignOutAlt /> Sair
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <Link to="/login" className="user-link" onClick={closeMenu} aria-label="Entrar">
+                <FaUser />
+              </Link>
+            )}
+          </div>
+        </div>
+
+        <div className="category-strip">
+          <div className="category-strip-inner">
+            <div
+              ref={deptMenuRef}
+              className={`category-item-departments ${isDeptMenuOpen ? 'active' : ''}`}
+              onMouseEnter={() => setIsDeptMenuOpen(true)}
+              onMouseLeave={() => setIsDeptMenuOpen(false)}
+            >
+              <button
+                type="button"
+                className="category-departments-trigger"
+                onClick={() => setIsDeptMenuOpen((open) => !open)}
+              >
+                Departamentos
+                <FaChevronDown className="category-chevron" />
+              </button>
+
+              <div className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
+                <div className="departments-grid">
+                  <div className="departments-list">
+                    {departmentGroups.map((item) => (
+                      <Link
+                        key={item.id || item.name}
+                        to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
+                        className="department-row"
+                        onClick={closeMenu}
+                      >
+                        <span>{item.name}</span>
+                        <FaChevronRight />
+                      </Link>
+                    ))}
+                  </div>
+
+                  <div className="departments-highlight">
+                    <h4>Destaques da Semana</h4>
+                    <p>Seleção especial com os itens mais buscados na loja.</p>
+                    <div className="departments-highlight-links">
+                      {featuredCategoryLinks.map((item) => (
+                        <Link key={item.label} to={item.to} onClick={closeMenu}>{item.label}</Link>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {quickCategoryLinks.map((item) => (
+              <Link key={item.label} to={item.to} className="category-item-link" onClick={closeMenu}>
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,282 @@
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import api from '../services/api';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import ProductCard from '../components/ProductCard';
+import './Home.css';
+
+export default function Home() {
+  const [products, setProducts] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [currentSlide, setCurrentSlide] = useState(0);
+  const [miniSlides, setMiniSlides] = useState([0, 0, 0, 0]);
+  const [dbBanners, setDbBanners] = useState([]);
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
+  const miniCarousels = [
+    {
+      title: 'Torneiras & Duchas',
+      link: '/products',
+      slides: [
+        { image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' },
+      ]
+    },
+    {
+      title: 'Tomadas & Interruptores',
+      link: '/products',
+      slides: [
+        { image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' },
+      ]
+    },
+    {
+      title: 'Ofertas Especiais',
+      link: '/products',
+      slides: [
+        { image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas Especiais' },
+      ]
+    },
+    {
+      title: 'Novidades',
+      link: '/products',
+      slides: [
+        { image: '/banners/banner-novidades.png', alt: 'Novidades' },
+      ]
+    },
+  ];
+
+  const nextMiniSlide = (i) => {
+    setMiniSlides((prev) => {
+      const updated = [...prev];
+      updated[i] = (updated[i] + 1) % miniCarousels[i].slides.length;
+      return updated;
+    });
+  };
+
+  const prevMiniSlide = (i) => {
+    setMiniSlides((prev) => {
+      const updated = [...prev];
+      updated[i] = (updated[i] - 1 + miniCarousels[i].slides.length) % miniCarousels[i].slides.length;
+      return updated;
+    });
+  };
+
+  const staticBanners = [
+    { id: 1, imageUrl: '/banners/prancheta-1.png', title: 'Ferragem Schneider', linkUrl: '/products' },
+    { id: 2, imageUrl: '/banners/banner-tramontina.png', title: 'Tramontina', linkUrl: '/products' },
+    { id: 3, imageUrl: '/banners/prancheta-1.png', title: 'Prancheta 1', linkUrl: '/products' },
+    { id: 4, imageUrl: '/banners/banner-grande-3.png', title: 'Banner Grande 3', linkUrl: '/products' },
+  ];
+
+  const banners = dbBanners.length > 0 ? dbBanners : staticBanners;
+
+  const mediumBanners = [
+    {
+      id: 1,
+      image: '/banners/banner-medio-1.png',
+      alt: 'Banner médio 1',
+      link: '/products'
+    },
+    {
+      id: 2,
+      image: '/banners/banner-medio-2.png',
+      alt: 'Banner médio 2',
+      link: '/products'
+    },
+    {
+      id: 3,
+      image: '/banners/banner-medio-3.png',
+      alt: 'Banner médio 3',
+      link: '/products'
+    },
+    {
+      id: 4,
+      image: '/banners/banner-medio-4.png',
+      alt: 'Banner médio 4',
+      link: '/products'
+    }
+  ];
+
+  useEffect(() => {
+    const fetchInitialData = async () => {
+      try {
+        setLoading(true);
+        
+        // Buscar categorias
+        const categoriesResponse = await api.get('/categories');
+        setCategories(categoriesResponse.data.slice(0, 7));
+        
+        // Buscar produtos para seções
+        const productsResponse = await api.get('/products?limit=24');
+        setProducts(productsResponse.data?.data || []);
+
+        // Buscar banners dinamicos
+        try {
+          const bannersRes = await api.get('/banners');
+          const list = Array.isArray(bannersRes.data) ? bannersRes.data : (bannersRes.data?.banners || []);
+          const active = list.filter(b => b.isActive).sort((a, b) => a.position - b.position);
+          if (active.length > 0) setDbBanners(active);
+        } catch (_) { /* usa banners estaticos */ }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchInitialData();
+
+    // Carousel auto-advance
+    const timer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % banners.length);
+    }, 5000);
+
+    return () => clearInterval(timer);
+  }, []);
+
+  const nextSlide = () => {
+    setCurrentSlide((prev) => (prev + 1) % banners.length);
+  };
+
+  const prevSlide = () => {
+    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
+  };
+
+  const handleAddToCart = (product) => {
+    if (!user) { navigate('/login'); return; }
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: product.price,
+      image: product.ProductImages?.[0]?.image_url || product.image,
+      description: product.description
+    });
+  };
+
+  // Dividir produtos em seções
+  const promoProducts = products.slice(0, 8);
+  const novosProducts = products.slice(8, 16);
+  const eletricoProducts = products.slice(16, 24);
+
+  return (
+    <div className="home-page">
+      {/* Main Carousel */}
+      <section className="carousel-section">
+          <div className="carousel-container">
+            <div className="carousel-wrapper">
+              <button className="carousel-btn prev" onClick={prevSlide}>❮</button>
+              <div 
+                className="carousel-slides"
+                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
+              >
+                {banners.map((banner) => (
+                  <div key={banner.id} className="carousel-slide">
+                    <a href={banner.linkUrl || banner.link || '/products'}>
+                      <img src={banner.imageUrl || banner.image} alt={banner.title || banner.alt} className="carousel-banner-img" />
+                    </a>
+                  </div>
+                ))}
+              </div>
+              <button className="carousel-btn next" onClick={nextSlide}>❯</button>
+            </div>
+          </div>
+
+          <div className="carousel-indicators">
+            {banners.map((_, idx) => (
+              <button
+                key={idx}
+                className={`indicator ${idx === currentSlide ? 'active' : ''}`}
+                onClick={() => setCurrentSlide(idx)}
+              />
+            ))}
+          </div>
+        </section>
+
+      {/* Mini Carrosséis */}
+      <section className="mini-carousels-section">
+        <div className="mini-carousels-track">
+          {[...miniCarousels, ...miniCarousels].map((mc, i) => (
+            <div key={i} className="mini-carousel">
+              <div className="mini-carousel-wrapper">
+                <a href={mc.link} className="mini-carousel-img-wrap">
+                  <img
+                    src={mc.slides[0].image}
+                    alt={mc.slides[0].alt}
+                    className="mini-carousel-img"
+                  />
+                </a>
+              </div>
+              <p className="mini-carousel-title">{mc.title}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Seção de Promoções */}
+      <section className="products-section">
+        <div className="section-header">
+          <h2>PROMOÇÕES</h2>
+        </div>
+
+        {loading ? (
+          <div className="loading">
+            <div className="spinner"></div>
+            <p>Carregando produtos...</p>
+          </div>
+        ) : promoProducts.length === 0 ? (
+          <div className="no-products">
+            <p>Nenhum produto em promoção no momento</p>
+          </div>
+        ) : (
+          <div className="products-grid">
+            {promoProducts.map((product) => (
+              <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
+            ))}
+          </div>
+        )}
+      </section>
+
+      {/* Banners Médios */}
+      <section className="medium-banners-section">
+        <div className="medium-banners-grid">
+          {mediumBanners.map((banner) => (
+            <Link key={banner.id} to={banner.link} className="medium-banner-card">
+              <img src={banner.image} alt={banner.alt} />
+              <div className="medium-banner-overlay" />
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* Categorias */}
+      <section className="categories-section">
+        <div className="categories-header">
+          <h2>DEPARTAMENTOS</h2>
+        </div>
+        <div className="categories-grid">
+          {categories.map((category) => (
+            <Link 
+              key={category.id} 
+              to={`/products?categoryId=${category.id}`}
+              className="category-card"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA Final */}
+      <section className="cta-section">
+        <h2>Procurando algo especial?</h2>
+        <p>Navegue por nossas categorias ou use a busca para encontrar exatamente o que você precisa</p>
+        <Link to="/products" className="btn-primary btn-large">
+          Ver Todos os Produtos
+        </Link>
+      </section>
+    </div>
+  );
+}

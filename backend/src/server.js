@@ -1,0 +1,170 @@
+require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') });
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+const fs = require('fs').promises;
+const { sequelize } = require('./models');
+
+// Set default environment
+process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+
+// Validate required environment variables
+const requiredEnvVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SECRET'];
+const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
+
+if (missingEnvVars.length > 0) {
+  console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
+  process.exit(1);
+}
+
+// Warn if optional variables are missing
+if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
+  console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - Mercado Pago payments will not work');
+}
+
+// Import routes
+const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');
+const productRoutes = require('./routes/productRoutes');
+const productImageRoutes = require('./routes/productImageRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const orderRoutes = require('./routes/orderRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const reportRoutes = require('./routes/reportRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
+const addressRoutes = require('./routes/addressRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const favoriteRoutes = require('./routes/favoriteRoutes');
+const couponRoutes = require('./routes/couponRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const emailRoutes = require('./routes/emailRoutes');
+const whatsappRoutes = require('./routes/whatsappRoutes');
+const shippingRoutes = require('./routes/shippingRoutes');
+const storeSettingRoutes = require('./routes/storeSettingRoutes');
+const bannerRoutes = require('./routes/bannerRoutes');
+const activityLogRoutes = require('./routes/activityLogRoutes');
+const stockRoutes = require('./routes/stockRoutes');
+
+// Middleware imports
+// CSRF protection: Using SameSite cookies + JWT token headers
+// This provides strong protection without requiring token rotation middleware
+// Frontend sends JWT in Authorization header for all state-changing requests
+
+const app = express();
+
+// Middleware
+const allowedOrigins = [
+  process.env.FRONTEND_URL || 'http://localhost:3000',
+  'http://localhost:3000',
+].filter(Boolean);
+
+app.use(cors({
+  origin: function(origin, callback) {
+    // Permite requests sem origin (mobile apps, Postman) ou origins permitidas
+    if (!origin || allowedOrigins.some(o => origin.startsWith(o))) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
+}));
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// Security headers to prevent CSRF and other attacks
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  res.setHeader('Content-Security-Policy', "default-src 'self'");
+  next();
+});
+
+// Serve uploaded product images
+app.use('/images/products', express.static(path.join(__dirname, '../public/products')));
+app.use('/images', express.static(path.join(__dirname, '../public')));
+
+// Em produção: serve o build do frontend (dist/)
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+} else {
+  app.use(express.static(path.join(__dirname, '../frontend/public')));
+}
+
+// Routes
+app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
+app.use('/api/products', productRoutes);
+app.use('/api/products', productImageRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/orders', orderRoutes);
+app.use('/api/payments', paymentRoutes);
+app.use('/api/reports', reportRoutes);
+app.use('/api/upload', uploadRoutes);
+app.use('/api/addresses', addressRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/favorites', favoriteRoutes);
+app.use('/api/coupons', couponRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/emails', emailRoutes);
+app.use('/api/whatsapp', whatsappRoutes);
+app.use('/api/shipping', shippingRoutes);
+app.use('/api/store-settings', storeSettingRoutes);
+app.use('/api/banners', bannerRoutes);
+app.use('/api/activity-logs', activityLogRoutes);
+app.use('/api/stock', stockRoutes);
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ message: 'Server is running' });
+});
+
+// Import and use standardized error handler
+const { errorHandler } = require('./middleware/errorHandler');
+
+// Error handling middleware (must be last)
+app.use(errorHandler);
+
+// Em produção: redireciona rotas não-API para o React app
+if (process.env.NODE_ENV === 'production') {
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(__dirname, '../../frontend/dist/index.html'));
+  });
+} else {
+  app.use((req, res) => {
+    res.status(404).json({ message: 'Route not found' });
+  });
+}
+
+// Start server
+const PORT = process.env.PORT || 5000;
+
+// Create necessary directories
+const createDirectories = async () => {
+  try {
+    const publicDir = path.join(__dirname, '../public');
+    const productsDir = path.join(__dirname, '../public/products');
+    
+    await fs.mkdir(publicDir, { recursive: true });
+    await fs.mkdir(productsDir, { recursive: true });
+    console.log(`📁 Upload directories ready`);
+  } catch (error) {
+    console.warn('⚠️  Could not create upload directories:', error.message);
+  }
+};
+
+sequelize.sync({ alter: false }).then(async () => {
+  await createDirectories();
+  
+  app.listen(PORT, () => {
+    console.log(`✅ Server running on http://localhost:${PORT}`);
+    console.log(`📊 Database: ${process.env.DB_NAME}`);
+    console.log(`📸 Images served at: http://localhost:${PORT}/images/products/`);
+  });
+}).catch(err => {
+  console.error('❌ Database connection failed:', err);
+  process.exit(1);
+});

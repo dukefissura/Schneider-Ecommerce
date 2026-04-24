@@ -1,0 +1,775 @@
+/* ===== SOBRE NÓS PAGE ===== */
+
+.sobre-page {
+  width: 100%;
+  background: #fff;
+}
+
+/* Hero */
+.sobre-hero {
+  background: linear-gradient(135deg, #ff8c00 0%, #e67300 100%);
+  color: #fff;
+  padding: 80px 40px;
+  text-align: center;
+}
+
+.sobre-hero-content {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.sobre-hero h1 {
+  font-size: 36px;
+  font-weight: 900;
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.sobre-hero p {
+  font-size: 16px;
+  line-height: 1.7;
+  margin-bottom: 30px;
+  opacity: 0.95;
+}
+
+.sobre-hero-btn {
+  display: inline-block;
+  background: #fff;
+  color: #e67300;
+  font-weight: 700;
+  padding: 14px 36px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 15px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.sobre-hero-btn:hover {
+  background: #2a2a2a;
+  color: #fff;
+}
+
+/* Diferenciais */
+.sobre-diferenciais {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  max-width: 1200px;
+  margin: 60px auto;
+  padding: 0 40px;
+}
+
+.diferencial-card {
+  text-align: center;
+  padding: 40px 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+}
+
+.diferencial-icon {
+  font-size: 48px;
+  display: block;
+  margin-bottom: 16px;
+}
+
+.diferencial-card h3 {
+  font-size: 16px;
+  font-weight: 800;
+  color: #ff8c00;
+  margin-bottom: 12px;
+}
+
+.diferencial-card p {
+  color: #555;
+  line-height: 1.6;
+  font-size: 14px;
+}
+
+/* Marcas */
+.sobre-marcas {
+  padding: 60px 40px;
+  background: #f5f5f5;
+  text-align: center;
+}
+
+.sobre-marcas h2 {
+  font-size: 26px;
+  font-weight: 900;
+  color: #1a1a1a;
+  margin-bottom: 20px;
+  line-height: 1.3;
+}
+
+.marcas-divider {
+  width: 60px;
+  border: none;
+  border-top: 2px solid #ccc;
+  margin: 0 auto 40px;
+}
+
+.marcas-track-wrap {
+  overflow: hidden;
+  width: 100%;
+}
+
+.marcas-track {
+  display: flex;
+  gap: 60px;
+  align-items: center;
+  width: max-content;
+  animation: marcas-scroll 18s linear infinite;
+}
+
+.marcas-track:hover {
+  animation-play-state: paused;
+}
+
+.marca-item img {
+  height: 80px;
+  width: auto;
+  object-fit: contain;
+  filter: grayscale(40%);
+  transition: filter 0.3s;
+}
+
+.marca-item img:hover {
+  filter: grayscale(0%);
+}
+
+.marca-nome {
+  font-size: 18px;
+  font-weight: 800;
+  color: #333;
+  white-space: nowrap;
+  letter-spacing: 0.5px;
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  border-radius: 6px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.marca-item:hover .marca-nome {
+  border-color: #ff8c00;
+  color: #ff8c00;
+}
+
+@keyframes marcas-scroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* Quem Somos */
+.sobre-quem {
+  background: #fff9f5;
+  padding: 80px 40px;
+  display: flex;
+  gap: 60px;
+  max-width: 1200px;
+  margin: 0 auto 60px;
+  align-items: flex-start;
+}
+
+.sobre-quem-text {
+  flex: 1;
+}
+
+.sobre-quem-text h2 {
+  font-size: 28px;
+  font-weight: 900;
+  color: #2a2a2a;
+  margin-bottom: 20px;
+  line-height: 1.3;
+}
+
+.sobre-quem-text p {
+  color: #555;
+  line-height: 1.8;
+  margin-bottom: 16px;
+  font-size: 15px;
+}
+
+.sobre-stats {
+  margin-top: 30px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stat-label {
+  width: 160px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  flex-shrink: 0;
+}
+
+.stat-bar {
+  flex: 1;
+  background: #eee;
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+
+.stat-fill {
+  height: 100%;
+  background: #ff8c00;
+  border-radius: 4px;
+}
+
+.stat-pct {
+  width: 40px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ff8c00;
+  text-align: right;
+}
+
+.sobre-quem-since {
+  text-align: center;
+  padding: 40px 30px;
+  background: #ff8c00;
+  color: #fff;
+  border-radius: 16px;
+  min-width: 200px;
+  align-self: center;
+}
+
+.sobre-quem-since p {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  margin: 0;
+}
+
+.sobre-quem-since h2 {
+  font-size: 64px;
+  font-weight: 900;
+  margin: 8px 0;
+  color: #fff;
+}
+
+.sobre-quem-images {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  align-items: center;
+  position: relative;
+  padding: 0 20px;
+}
+
+.sobre-imagem-top {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  height: 320px;
+  position: relative;
+  z-index: 1;
+}
+
+.sobre-imagem-top img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.sobre-quem-images .sobre-quem-since {
+  position: absolute;
+  top: -80px;
+  right: -60px;
+  z-index: 10;
+  margin: 0;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  padding: 40px 30px;
+  min-width: 200px;
+}
+
+.sobre-imagem-bottom {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  height: 420px;
+  position: relative;
+  z-index: 2;
+  margin-top: 20px;
+}
+
+.sobre-imagem-bottom img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Avaliações */
+.sobre-avaliacoes {
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  padding: 80px 60px;
+  background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)),
+    url('https://ferragemschneider.com.br/wp-content/uploads/2024/11/fundo-avaliacoes.jpg') center/cover no-repeat;
+  background-color: #1a1a1a;
+  min-height: 420px;
+  position: relative;
+}
+
+.avaliacoes-left {
+  flex-shrink: 0;
+  max-width: 300px;
+  color: #fff;
+}
+
+.avaliacoes-label {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 3px;
+  color: #ff8c00;
+  margin-bottom: 12px;
+  position: relative;
+  padding-top: 20px;
+}
+
+.avaliacoes-label::before {
+  content: '';
+  position: absolute;
+  top: 8px;
+  left: 0;
+  width: 40px;
+  height: 2px;
+  background: #ff8c00;
+}
+
+.avaliacoes-left h2 {
+  font-size: 32px;
+  font-weight: 900;
+  color: #fff;
+  margin-bottom: 28px;
+  line-height: 1.2;
+}
+
+.avaliacoes-cards {
+  flex: 1;
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.avaliacao-card {
+  background: #fff;
+  border-radius: 8px;
+  padding: 24px 20px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  text-align: left;
+  position: relative;
+}
+
+.avaliacao-card-0 { margin-top: 0; }
+.avaliacao-card-1 { margin-top: -30px; }
+.avaliacao-card-2 { margin-top: 20px; }
+.avaliacao-card-3 { margin-top: -10px; }
+
+.avaliacao-quote {
+  display: block;
+  font-size: 48px;
+  color: #ff8c00;
+  font-weight: 900;
+  line-height: 0.8;
+  margin-bottom: 10px;
+  font-family: Georgia, serif;
+}
+
+.avaliacao-card p {
+  color: #444;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 12px;
+  font-style: italic;
+}
+
+.avaliacao-card strong {
+  color: #1a1a1a;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+@media (max-width: 768px) {
+  .sobre-avaliacoes {
+    flex-direction: column;
+    padding: 60px 24px;
+  }
+  .avaliacoes-cards {
+    grid-template-columns: 1fr;
+  }
+  .avaliacao-card-0,
+  .avaliacao-card-1,
+  .avaliacao-card-2,
+  .avaliacao-card-3 {
+    margin-top: 0;
+  }
+  
+  .sobre-quem {
+    flex-direction: column;
+    gap: 40px;
+    padding: 60px 24px;
+  }
+  
+  .sobre-quem-text h2 {
+    font-size: 24px;
+  }
+  
+  .sobre-quem-text p {
+    font-size: 14px;
+  }
+  
+  .sobre-quem-images {
+    align-items: stretch;
+    padding: 0;
+  }
+  
+  .sobre-imagem-top {
+    height: 280px;
+  }
+  
+  .sobre-imagem-bottom {
+    height: 320px;
+    margin-top: 0;
+  }
+  
+  .sobre-quem-images .sobre-quem-since {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    padding: 20px 16px;
+    min-width: 140px;
+  }
+  
+  .sobre-quem-since h2 {
+    font-size: 48px;
+    margin: 4px 0;
+  }
+  
+  .sobre-quem-since p {
+    font-size: 11px;
+    letter-spacing: 1px;
+  }
+}
+
+/* Contato */
+.sobre-contato {
+  padding: 80px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.sobre-contato h2 {
+  font-size: 28px;
+  font-weight: 900;
+  color: #2a2a2a;
+  margin-bottom: 12px;
+}
+
+.sobre-contato > p {
+  color: #666;
+  font-size: 15px;
+  margin-bottom: 40px;
+}
+
+.contato-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-bottom: 40px;
+}
+
+.contato-card {
+  background: #fff9f5;
+  border-radius: 12px;
+  padding: 30px 20px;
+  border: 2px solid #ffe0b2;
+  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
+  text-align: center;
+}
+
+.contato-card:hover {
+  border-color: #ff8c00;
+  box-shadow: 0 8px 24px rgba(255, 140, 0, 0.15);
+  transform: translateY(-4px);
+}
+
+.contato-card span {
+  font-size: 36px;
+  display: block;
+  margin: 0 auto 12px;
+}
+
+.contato-icon {
+  font-size: 42px;
+  color: #ff8c00;
+  display: block;
+  margin: 0 auto 16px;
+  transition: transform 0.3s, color 0.3s;
+}
+
+.contato-card:hover .contato-icon {
+  transform: scale(1.15);
+  color: #e67300;
+}
+
+.contato-card h4 {
+  font-size: 14px;
+  font-weight: 800;
+  color: #ff8c00;
+  margin-bottom: 8px;
+}
+
+.contato-card p {
+  color: #555;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.contato-social {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.contato-social a {
+  background: #ff8c00;
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+  transition: background 0.2s;
+}
+
+.contato-social a:hover {
+  background: #e67300;
+}
+
+@media (max-width: 768px) {
+  .sobre-diferenciais,
+  .contato-cards,
+  .avaliacoes-grid {
+    grid-template-columns: 1fr;
+  }
+  
+  .sobre-quem {
+    flex-direction: column;
+  }
+  
+  .sobre-hero {
+    padding: 60px 24px;
+  }
+  
+  .sobre-hero h1 {
+    font-size: 24px;
+    margin-bottom: 16px;
+  }
+  
+  .sobre-hero p {
+    font-size: 14px;
+    margin-bottom: 24px;
+  }
+  
+  .sobre-contato {
+    padding: 60px 24px;
+  }
+  
+  .sobre-contato h2 {
+    font-size: 22px;
+    margin-bottom: 12px;
+  }
+  
+  .sobre-contato > p {
+    font-size: 14px;
+    margin-bottom: 32px;
+  }
+  
+  .contato-cards {
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  
+  .contato-card {
+    padding: 24px 16px;
+    border-radius: 8px;
+  }
+  
+  .contato-icon {
+    font-size: 36px;
+    margin: 0 auto 12px;
+  }
+  
+  .contato-card h4 {
+    font-size: 13px;
+    margin-bottom: 8px;
+  }
+  
+  .contato-card p {
+    font-size: 13px;
+    line-height: 1.5;
+  }
+  
+  .sobre-marcas {
+    padding: 60px 24px;
+  }
+  
+  .sobre-marcas h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+  }
+  
+  .marca-item img {
+    height: 60px;
+  }
+  
+  .contato-social {
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  
+  .contato-social a {
+    padding: 10px 16px;
+    font-size: 13px;
+  }
+  
+  .sobre-stats {
+    margin-top: 24px;
+  }
+  
+  .stat-label {
+    font-size: 12px;
+    width: 120px;
+  }
+}
+/* Extra small screens */
+@media (max-width: 480px) {
+  .sobre-hero {
+    padding: 40px 16px;
+  }
+  
+  .sobre-hero h1 {
+    font-size: 20px;
+  }
+  
+  .sobre-hero p {
+    font-size: 13px;
+  }
+  
+  .sobre-quem {
+    gap: 24px;
+    padding: 40px 16px;
+  }
+  
+  .sobre-quem-text h2 {
+    font-size: 20px;
+    margin-bottom: 16px;
+    line-height: 1.2;
+  }
+  
+  .sobre-quem-text p {
+    font-size: 13px;
+    margin-bottom: 12px;
+  }
+  
+  .sobre-imagem-top {
+    height: 320px;
+    margin-bottom: 0;
+  }
+  
+  .sobre-imagem-bottom {
+    height: 360px;
+    margin-top: 0;
+  }
+  
+  .sobre-quem-images {
+    position: relative;
+    width: 100%;
+    padding-top: 80px;
+  }
+  
+  .sobre-quem-images .sobre-quem-since {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    margin: 0;
+    padding: 24px 24px;
+    min-width: 160px;
+    text-align: center;
+    z-index: 10;
+  }
+  
+  .sobre-quem-since h2 {
+    font-size: 42px;
+    margin: 6px 0;
+  }
+  
+  .sobre-quem-since p {
+    font-size: 12px;
+    letter-spacing: 1.5px;
+  }
+  
+  .stat-label {
+    font-size: 11px;
+    width: 100px;
+  }
+  
+  .contato-cards {
+    gap: 12px;
+  }
+  
+  .contato-card {
+    padding: 20px 12px;
+  }
+  
+  .contato-icon {
+    font-size: 32px;
+    margin: 0 auto 10px;
+  }
+  
+  .contato-card h4 {
+    font-size: 12px;
+  }
+  
+  .contato-card p {
+    font-size: 12px;
+  }
+  
+  .sobre-contato h2 {
+    font-size: 20px;
+  }
+  
+  .sobre-contato > p {
+    font-size: 13px;
+  }
+  
+  .marca-item img {
+    height: 50px;
+  }
+  
+  .contato-social a {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}

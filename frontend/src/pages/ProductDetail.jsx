@@ -1,0 +1,300 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import api from '../services/api';
+import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { FaShoppingCart, FaArrowLeft } from 'react-icons/fa';
+import ReviewList from '../components/ReviewList';
+import ReviewForm from '../components/ReviewForm';
+import ProductGallery from '../components/ProductGallery';
+import './ProductDetail.css';
+
+export default function ProductDetail() {
+  const { id } = useParams();
+  const [product, setProduct] = useState(null);
+  const [reviews, setReviews] = useState([]);
+  const [reviewStats, setReviewStats] = useState(null);
+  const [productImages, setProductImages] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [reviewsLoading, setReviewsLoading] = useState(true);
+  const [quantity, setQuantity] = useState(1);
+  const [showReviewForm, setShowReviewForm] = useState(false);
+  const [cartFeedback, setCartFeedback] = useState('');
+  const { addToCart } = useCart();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const feedbackTimerRef = useRef(null);
+
+  useEffect(() => {
+    return () => {
+      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    fetchProduct();
+    fetchReviews();
+    fetchProductImages();
+  }, [id]);
+
+  const fetchProduct = async () => {
+    try {
+      const response = await api.get(`/products/${id}`);
+      setProduct(response.data);
+    } catch (error) {
+      console.error('Failed to fetch product:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchProductImages = async () => {
+    try {
+      const response = await api.get(`/products/${id}/images`);
+      setProductImages(response.data || []);
+    } catch (error) {
+      setProductImages([]);
+    }
+  };
+
+  const fetchReviews = async () => {
+    try {
+      setReviewsLoading(true);
+      const [reviewsRes, statsRes] = await Promise.all([
+        api.get(`/reviews/product/${id}`),
+        api.get(`/reviews/product/${id}/stats`)
+      ]);
+      
+      if (reviewsRes.data?.data) {
+        setReviews(reviewsRes.data.data);
+      }
+      if (statsRes.data) {
+        setReviewStats(statsRes.data);
+      }
+    } catch (error) {
+      console.error('Failed to fetch reviews:', error);
+    } finally {
+      setReviewsLoading(false);
+    }
+  };
+
+  const handleAddToCart = () => {
+    if (!user) { navigate('/login'); return; }
+    addToCart({
+      id: product.id,
+      name: product.name,
+      price: parseFloat(product.price) || 0,
+      image: product.image,
+      description: product.description,
+      sku: product.sku,
+      quantity
+    });
+    setCartFeedback(`${quantity}x ${product.name} adicionado ao carrinho!`);
+    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
+    feedbackTimerRef.current = setTimeout(() => setCartFeedback(''), 2200);
+    setQuantity(1);
+  };
+
+  const formatCurrency = (value) => {
+    return new Intl.NumberFormat('pt-BR', {
+      style: 'currency',
+      currency: 'BRL',
+    }).format(Number(value || 0));
+  };
+
+  const renderStars = (rating) => {
+    const stars = [];
+    for (let i = 1; i <= 5; i++) {
+      stars.push(
+        <span key={i} className={`star ${i <= rating ? 'filled' : ''}`}>
+          ★
+        </span>
+      );
+    }
+    return stars;
+  };
+
+  if (loading) return (
+    <div className="loading" style={{ height: '400px' }}>
+      <div className="spinner"></div>
+    </div>
+  );
+
+  if (!product) return (
+    <div className="container" style={{ padding: '40px 0', textAlign: 'center' }}>
+      <h2>Produto não encontrado</h2>
+      <Link to="/products" className="btn-primary">Voltar ao Catálogo</Link>
+    </div>
+  );
+
+  return (
+    <div className="product-detail-page">
+      <div className="container">
+        {/* Breadcrumb */}
+        <Link to="/products" className="breadcrumb-back">
+          <FaArrowLeft /> Voltar ao Catálogo
+        </Link>
+
+        {/* Product Info */}
+        <div className="product-detail-layout">
+          {/* Image Gallery */}
+          <div className="product-image-section">
+            <ProductGallery 
+              productId={id} 
+              images={productImages.length > 0 ? productImages : (product?.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
+            />
+          </div>
+
+          {/* Info */}
+          <div className="product-info-section">
+            <div className="product-header">
+              <h1 className="product-name">{product.name}</h1>
+              <p className="product-category">{product.Category?.name}</p>
+            </div>
+
+            {/* Rating */}
+            {reviewStats && (
+              <div className="rating-section">
+                <div className="rating-stars">
+                  {renderStars(Math.round(reviewStats.averageRating))}
+                </div>
+                <span className="rating-value">
+                  {parseFloat(reviewStats.averageRating).toFixed(1)}
+                </span>
+                <span className="rating-count">
+                  ({reviewStats.totalReviews} avaliações)
+                </span>
+              </div>
+            )}
+
+            {/* Price */}
+            <div className="price-section">
+              <div className="price-original">
+                R$ {(product.price * 1.12).toFixed(2)}
+              </div>
+              <div className="price-current">
+                {formatCurrency(product.price)}
+              </div>
+              <div className="price-installment">
+                em até 6x de {formatCurrency(product.price / 6)}
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="description-section">
+              <h3>Descrição</h3>
+              <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>
+            </div>
+
+            {/* Specs */}
+            <div className="specs-section">
+              <div className="spec">
+                <span className="spec-label">SKU</span>
+                <span className="spec-value">{product.sku}</span>
+              </div>
+              <div className="spec">
+                <span className="spec-label">Stock</span>
+                <span className={`spec-value ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
+                  {product.stock > 0 ? `${product.stock} unidades` : 'Fora de Estoque'}
+                </span>
+              </div>
+            </div>
+
+            {/* Quantity & Add to Cart */}
+            <div className="purchase-section">
+              <div className="quantity-selector">
+                <label htmlFor="quantity">Quantidade:</label>
+                <div className="quantity-input">
+                  <button 
+                    type="button"
+                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
+                    className="qty-btn"
+                  >−</button>
+                  <input 
+                    id="quantity"
+                    type="number" 
+                    min="1" 
+                    max={product.stock || 100}
+                    value={quantity} 
+                    onChange={e => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                  />
+                  <button 
+                    type="button"
+                    onClick={() => setQuantity(Math.min(product.stock || 100, quantity + 1))}
+                    className="qty-btn"
+                  >+</button>
+                </div>
+              </div>
+
+              <button 
+                onClick={handleAddToCart} 
+                disabled={product.stock === 0} 
+                className="btn-add-cart"
+              >
+                <FaShoppingCart /> Adicionar ao Carrinho
+              </button>
+            </div>
+
+            {/* Feedback */}
+            {cartFeedback && (
+              <div className="alert alert-success cart-feedback">
+                {cartFeedback}
+              </div>
+            )}
+
+            {/* Trust Indicators */}
+            <div className="trust-indicators">
+              <div className="trust-item">
+                <span>✓ Frete grátis acima de R$ 100</span>
+              </div>
+              <div className="trust-item">
+                <span>✓ Garantia do fornecedor</span>
+              </div>
+              <div className="trust-item">
+                <span>✓ Compra 100% segura</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Reviews Section */}
+        <div className="reviews-section">
+          <div className="reviews-header-action">
+            {user ? (
+              <button 
+                className="btn-primary"
+                onClick={() => setShowReviewForm(true)}
+              >
+                Deixe uma Avaliação
+              </button>
+            ) : (
+              <p style={{ color: 'var(--text-secondary)' }}>
+                Faça <Link to="/login">login</Link> para deixar uma avaliação
+              </p>
+            )}
+          </div>
+
+          {reviewsLoading ? (
+            <div className="loading">
+              <div className="spinner"></div>
+            </div>
+          ) : (
+            <ReviewList 
+              productId={id}
+              reviews={reviews}
+              onRefresh={fetchReviews}
+            />
+          )}
+        </div>
+
+        {/* Review Form Modal */}
+        <ReviewForm 
+          isOpen={showReviewForm}
+          onClose={() => setShowReviewForm(false)}
+          onSubmitSuccess={fetchReviews}
+        />
+      </div>
+    </div>
+  );
+}
+

@@ -1,0 +1,111 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { FaGoogle, FaFacebookF } from 'react-icons/fa';
+import { useAuth } from '../context/AuthContext';
+import './Auth.css';
+
+export default function Login() {
+  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
+  const { login } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    const token = params.get('token');
+
+    if (token) {
+      localStorage.setItem('token', token);
+      window.history.replaceState({}, document.title, '/login');
+      navigate('/');
+    }
+  }, [location.search, navigate]);
+
+  const handleChange = (e) => {
+    setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setError('');
+    setLoading(true);
+
+    try {
+      await login(formData.email, formData.password);
+      navigate('/');
+    } catch (err) {
+      setError(err.response?.data?.message || 'Erro ao fazer login');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleSocialLogin = (provider) => {
+    window.location.href = `/api/auth/${provider}`;
+  };
+
+  return (
+    <div className="auth-container">
+      <div className="auth-form">
+        <h1>Entrar</h1>
+        {error && <div className="alert alert-danger">{error}</div>}
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <label htmlFor="email">Email</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              value={formData.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <div className="form-group">
+            <label htmlFor="password">Senha</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              value={formData.password}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          <button type="submit" className="btn-primary btn-block" disabled={loading}>
+            {loading ? 'Entrando...' : 'Entrar'}
+          </button>
+        </form>
+
+        <div className="social-login">
+          <p className="social-login-label">Ou entre com</p>
+          <div className="social-buttons">
+            <button
+              type="button"
+              className="social-button google"
+              onClick={() => handleSocialLogin('google')}
+            >
+              <FaGoogle /> Google
+            </button>
+            <button
+              type="button"
+              className="social-button facebook"
+              onClick={() => handleSocialLogin('facebook')}
+            >
+              <FaFacebookF /> Facebook
+            </button>
+          </div>
+        </div>
+
+        <p className="auth-link">
+          <Link to="/forgot-password">Esqueceu a senha?</Link>
+        </p>
+        <p className="auth-link">
+          Não tem conta? <Link to="/register">Cadastre-se</Link>
+        </p>
+      </div>
+    </div>
+  );
+}

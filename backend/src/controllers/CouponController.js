@@ -1,0 +1,224 @@
+const { Coupon } = require('../models');
+const { Op } = require('sequelize');
+const { sequelize } = require('../models');
+
+exports.validateCoupon = async (req, res) => {
+  try {
+    const { code, orderTotal } = req.body;
+
+    if (!code) {
+      return res.status(400).json({ message: 'Código do cupom é obrigatório' });
+    }
+
+    const coupon = await Coupon.findOne({ where: { code: code.toUpperCase() } });
+
+    if (!coupon) {
+      return res.status(404).json({ message: 'Cupom inválido' });
+    }
+
+    if (!coupon.isActive) {
+      return res.status(400).json({ message: 'Cupom inativo' });
+    }
+
+    const now = new Date();
+    if (now < coupon.validFrom || now > coupon.validUntil) {
+      return res.status(400).json({ message: 'Cupom expirado ou não está disponível' });
+    }
+
+    if (coupon.maxUses && coupon.currentUses >= coupon.maxUses) {
+      return res.status(400).json({ message: 'Cupom atingiu o limite de uso' });
+    }
+
+    if (orderTotal < coupon.minOrderValue) {
+      return res.status(400).json({ 
+        message: `Pedido mínimo de R$ ${coupon.minOrderValue.toFixed(2)} necessário` 
+      });
+    }
+
+    let discount = 0;
+    if (coupon.discountType === 'percentage') {
+      discount = (orderTotal * coupon.discountValue) / 100;
+    } else {
+      discount = coupon.discountValue;
+    }
+
+    res.json({
+      valid: true,
+      coupon: {
+        id: coupon.id,
+        code: coupon.code,
+        description: coupon.description,
+        discountType: coupon.discountType,
+        discountValue: coupon.discountValue,
+        discount: Math.min(discount, orderTotal)
+      }
+    });
+  } catch (error) {
+    console.error('Error validating coupon:', error);
+    res.status(500).json({ message: 'Erro ao validar cupom' });
+  }
+};
+
+exports.getCoupons = async (req, res) => {
+  try {
+    const { isActive = true, page = 1, limit = 10 } = req.query;
+    const offset = (page - 1) * limit;
+
+    const where = {};
+    if (isActive) {
+      where.isActive = true;
+      where.validUntil = { [Op.gte]: new Date() };
+    }
+
+    const coupons = await Coupon.findAndCountAll({
+      where,
+      order: [['validUntil', 'ASC']],
+      limit: parseInt(limit),
+      offset
+    });
+
+    res.json({
+      data: coupons.rows,
+      total: coupons.count,
+      page: parseInt(page),
+      pages: Math.ceil(coupons.count / limit)
+    });
+  } catch (error) {
+    console.error('Error fetching coupons:', error);
+    res.status(500).json({ message: 'Erro ao buscar cupons' });
+  }
+};
+
+exports.createCoupon = async (req, res) => {
+  try {
+    const { code, description, discountType, discountValue, maxUses, minOrderValue, validFrom, validUntil } = req.body;
+
+    if (!code || !discountType || !discountValue || !validFrom || !validUntil) {
+      return res.status(400).json({ message: 'Preencha todos os campos obrigatórios' });
+    }
+
+    // Validar que desconto é positivo
+    const parsedDiscount = parseFloat(discountValue);
+    if (isNaN(parsedDiscount) || parsedDiscount <= 0) {
+      return res.status(400).json({ message: 'Desconto deve ser um valor positivo' });
+    }
+
+    // Validar tipo de desconto
+    if (discountType === 'percentage' && parsedDiscount > 100) {
+      return res.status(400).json({ message: 'Desconto percentual não pode ser maior que 100%' });
+    }
+
+    const coupon = await Coupon.create({
+      code: code.toUpperCase(),
+      description,
+      discountType,
+      discountValue: parsedDiscount,
+      maxUses,
+      minOrderValue: minOrderValue || 0,
+      validFrom,
+      validUntil
+    });
+
+    res.status(201).json(coupon);
+  } catch (error) {
+    console.error('Error creating coupon:', error);
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(400).json({ message: 'Este código de cupom já existe' });
+    }
+    res.status(500).json({ message: 'Erro ao criar cupom' });
+  }
+};
+
+exports.updateCoupon = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { code, description, discountType, discountValue, maxUses, minOrderValue, validFrom, validUntil, isActive } = req.body;
+
+    const coupon = await Coupon.findByPk(id);
+    if (!coupon) {
+      return res.status(404).json({ message: 'Cupom não encontrado' });
+    }
+
+    if (discountValue !== undefined) {
+      const parsedDiscount = parseFloat(discountValue);
+      if (isNaN(parsedDiscount) || parsedDiscount <= 0) {
+        return res.status(400).json({ message: 'Desconto deve ser um valor positivo' });
+      }
+      const type = discountType || coupon.discountType;
+      if (type === 'percentage' && parsedDiscount > 100) {
+        return res.status(400).json({ message: 'Desconto percentual não pode ser maior que 100%' });
+      }
+    }
+
+    const updates = {};
+    if (code !== undefined) updates.code = code.toUpperCase();
+    if (description !== undefined) updates.description = description;
+    if (discountType !== undefined) updates.discountType = discountType;
+    if (discountValue !== undefined) updates.discountValue = parseFloat(discountValue);
+    if (maxUses !== undefined) updates.maxUses = maxUses;
+    if (minOrderValue !== undefined) updates.minOrderValue = minOrderValue;
+    if (validFrom !== undefined) updates.validFrom = validFrom;
+    if (validUntil !== undefined) updates.validUntil = validUntil;
+    if (isActive !== undefined) updates.isActive = isActive;
+
+    await coupon.update(updates);
+    res.json(coupon);
+  } catch (error) {
+    console.error('Error updating coupon:', error);
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(400).json({ message: 'Este código de cupom já existe' });
+    }
+    res.status(500).json({ message: 'Erro ao atualizar cupom' });
+  }
+};
+
+exports.deleteCoupon = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const coupon = await Coupon.findByPk(id);
+    if (!coupon) {
+      return res.status(404).json({ message: 'Cupom não encontrado' });
+    }
+
+    await coupon.destroy();
+    res.json({ message: 'Cupom deletado com sucesso' });
+  } catch (error) {
+    console.error('Error deleting coupon:', error);
+    res.status(500).json({ message: 'Erro ao deletar cupom' });
+  }
+};
+
+exports.incrementCouponUse = async (req, res) => {
+  const transaction = await sequelize.transaction();
+  try {
+    const { id } = req.params;
+
+    // ATOMIC: Read and lock the coupon for update
+    const coupon = await Coupon.findByPk(id, {
+      lock: transaction.LOCK.UPDATE,
+      transaction
+    });
+
+    if (!coupon) {
+      await transaction.rollback();
+      return res.status(404).json({ message: 'Cupom não encontrado' });
+    }
+
+    // Check if max uses reached INSIDE transaction
+    if (coupon.maxUses && coupon.currentUses >= coupon.maxUses) {
+      await transaction.rollback();
+      return res.status(400).json({ message: 'Cupom atingiu o limite de uso' });
+    }
+
+    // Increment atomically
+    await coupon.increment('currentUses', { transaction });
+    await transaction.commit();
+
+    res.json(coupon);
+  } catch (error) {
+    await transaction.rollback();
+    console.error('Error incrementing coupon use:', error);
+    res.status(500).json({ message: 'Erro ao incrementar uso do cupom' });
+  }
+};

@@ -1,0 +1,241 @@
+const { Product, Category, Review } = require('../models');
+const { sequelize } = require('../config/database');
+const { Op } = require('sequelize');
+const { getPagination, escapeLikeString } = require('../utils/validators');
+
+exports.getAllProducts = async (req, res) => {
+  try {
+    const {
+      categoryId,
+      search,
+      minPrice,
+      maxPrice,
+      minRating,
+      sortBy = 'newest',
+      page = 1,
+      limit = 20
+    } = req.query;
+
+    // Validar e sanitizar paginação
+    const { offset, limit: safeLimit, page: safePage } = getPagination(page, limit, 100);
+    
+    let where = { active: true };
+
+    // Filtro por categoria
+    if (categoryId) {
+      where.categoryId = categoryId;
+    }
+
+    // Filtro por busca (nome ou descrição)
+    if (search) {
+      const escapedSearch = escapeLikeString(search);
+      where[Op.or] = [
+        { name: { [Op.like]: `%${escapedSearch}%` } },
+        { description: { [Op.like]: `%${escapedSearch}%` } }
+      ];
+    }
+
+    // Filtro por preço com validacao
+    if (minPrice || maxPrice) {
+      where.price = {};
+      if (minPrice) {
+        const min = parseFloat(minPrice);
+        if (isNaN(min) || min < 0) {
+          return res.status(400).json({ message: 'minPrice inválido' });
+        }
+        where.price[Op.gte] = min;
+      }
+      if (maxPrice) {
+        const max = parseFloat(maxPrice);
+        if (isNaN(max) || max < 0) {
+          return res.status(400).json({ message: 'maxPrice inválido' });
+        }
+        where.price[Op.lte] = max;
+      }
+    }
+
+    // Ordenação
+    let order = [['createdAt', 'DESC']];
+    if (sortBy === 'price-asc') {
+      order = [['price', 'ASC']];
+    } else if (sortBy === 'price-desc') {
+      order = [['price', 'DESC']];
+    } else if (sortBy === 'popular') {
+      order = [['stock', 'DESC']];
+    } else if (sortBy === 'rating') {
+      order = [[sequelize.literal('(SELECT AVG(rating) FROM reviews WHERE reviews.productId = Product.id)'), 'DESC']];
+    }
+
+    let findOptions = {
+      where,
+      include: [
+        {
+          model: Category,
+          attributes: ['id', 'name']
+        },
+        {
+          model: Review,
+          attributes: ['id', 'rating', 'comment', 'userId'],
+          required: false,
+          include: [{ association: 'user', attributes: ['name'] }]
+        }
+      ],
+      limit: safeLimit,
+      offset,
+      order,
+      subQuery: false,
+      distinct: true
+    };
+
+    const products = await Product.findAndCountAll(findOptions);
+
+    // Calcular rating médio para cada produto
+    const productsWithRating = products.rows.map(product => {
+      const reviews = product.Reviews || [];
+      const avgRating = reviews.length > 0
+        ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
+        : 0;
+
+      return {
+        ...product.dataValues,
+        averageRating: avgRating,
+        reviewCount: reviews.length,
+        reviews: reviews
+      };
+    });
+
+    // NOTA: minRating filtro é aplicado APÓS paginação para resultados incorretos.
+    // Em produção, usar HAVING clause em Sequelize para filtrar no banco.
+    let filteredProducts = productsWithRating;
+    if (minRating) {
+      const parsedMinRating = parseFloat(minRating);
+      filteredProducts = productsWithRating.filter(p => parseFloat(p.averageRating) >= parsedMinRating);
+    }
+
+    res.json({
+      total: filteredProducts.length, // Valores podem estar incorretos com minRating + paginação
+      pages: Math.ceil(filteredProducts.length / safeLimit),
+      currentPage: safePage,
+      limit: safeLimit,
+      sortBy,
+      data: filteredProducts,
+      _warning: minRating ? 'minRating filter applied post-pagination. Use with caution.' : undefined
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+exports.getProductById = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const product = await Product.findByPk(id, {
+      include: [{ model: Category }],
+    });
+
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    res.json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+exports.createProduct = async (req, res) => {
+  try {
+    const { name, description, price, stock, categoryId, sku, image } = req.body;
+
+    if (!name || !price) {
+      return res.status(400).json({ message: 'Name and price are required' });
+    }
+
+    const parsedPrice = parseFloat(price);
+    if (isNaN(parsedPrice) || parsedPrice < 0 || !isFinite(parsedPrice)) {
+      return res.status(400).json({ message: 'Preço inválido. Deve ser um número positivo.' });
+    }
+
+    const parsedStock = parseInt(stock);
+
+    const product = await Product.create({
+      name: name.trim(),
+      description,
+      price: parsedPrice,
+      stock: isNaN(parsedStock) || parsedStock < 0 ? 0 : parsedStock,
+      categoryId,
+      sku: sku || `SKU-${Date.now()}`,
+      image,
+      active: true,
+    });
+
+    res.status(201).json({
+      message: 'Product created successfully',
+      product,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+exports.updateProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { name, description, price, stock, categoryId, sku, image, active } = req.body;
+
+    const product = await Product.findByPk(id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    if (name) product.name = name.trim();
+    if (description !== undefined) product.description = description;
+    if (price !== undefined && price !== null) {
+      const parsedPrice = parseFloat(price);
+      if (isNaN(parsedPrice) || parsedPrice < 0) {
+        return res.status(400).json({ message: 'Preço inválido' });
+      }
+      product.price = parsedPrice;
+    }
+    if (stock !== undefined) {
+      const parsedStock = parseInt(stock);
+      product.stock = isNaN(parsedStock) || parsedStock < 0 ? 0 : parsedStock;
+    }
+    if (categoryId) product.categoryId = categoryId;
+    if (sku) product.sku = sku;
+    if (image) product.image = image;
+    if (active !== undefined) product.active = active;
+
+    await product.save();
+
+    res.json({
+      message: 'Product updated successfully',
+      product,
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+exports.deleteProduct = async (req, res) => {
+  try {
+    const { id } = req.params;
+
+    const product = await Product.findByPk(id);
+    if (!product) {
+      return res.status(404).json({ message: 'Product not found' });
+    }
+
+    await product.destroy();
+
+    res.json({ message: 'Product deleted successfully' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};

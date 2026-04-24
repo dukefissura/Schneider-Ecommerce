@@ -1,0 +1,58 @@
+﻿{
+  "bcryptjs": {
+    "current": "2.4.3",
+    "wanted": "2.4.3",
+    "latest": "3.0.3",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\bcryptjs"
+  },
+  "dotenv": {
+    "current": "16.6.1",
+    "wanted": "16.6.1",
+    "latest": "17.4.2",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\dotenv"
+  },
+  "express": {
+    "current": "4.22.1",
+    "wanted": "4.22.1",
+    "latest": "5.2.1",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\express"
+  },
+  "express-rate-limit": {
+    "current": "8.3.2",
+    "wanted": "8.4.1",
+    "latest": "8.4.1",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\express-rate-limit"
+  },
+  "jest": {
+    "current": "29.7.0",
+    "wanted": "29.7.0",
+    "latest": "30.3.0",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\jest"
+  },
+  "multer": {
+    "current": "1.4.5-lts.2",
+    "wanted": "1.4.5-lts.2",
+    "latest": "2.1.1",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\multer"
+  },
+  "mysql2": {
+    "current": "3.20.0",
+    "wanted": "3.22.2",
+    "latest": "3.22.2",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\mysql2"
+  },
+  "nodemailer": {
+    "current": "8.0.5",
+    "wanted": "8.0.6",
+    "latest": "8.0.6",
+    "dependent": "backend",
+    "location": "C:\\Users\\luang\\Desktop\\ecommerce-scheneider\\backend\\node_modules\\nodemailer"
+  }
+}

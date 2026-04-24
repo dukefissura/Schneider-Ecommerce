@@ -1,0 +1,85 @@
+import React, { createContext, useState, useEffect } from 'react';
+import api from '../services/api';
+
+export const AuthContext = createContext();
+
+export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [token, setToken] = useState(localStorage.getItem('token') || null);
+
+  useEffect(() => {
+    if (token) {
+      api.defaults.headers.Authorization = `Bearer ${token}`;
+      fetchUser();
+    } else {
+      setLoading(false);
+    }
+  }, [token]);
+
+  const fetchUser = async () => {
+    try {
+      const response = await api.get('/users/profile');
+      if (response.data && response.data.id) {
+        setUser(response.data);
+      } else {
+        throw new Error('Invalid user data');
+      }
+    } catch (error) {
+      localStorage.removeItem('token');
+      setToken(null);
+      setUser(null);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const register = async (data) => {
+    setLoading(true);
+    try {
+      const response = await api.post('/users/register', data);
+      localStorage.setItem('token', response.data.token);
+      setToken(response.data.token);
+      setUser(response.data.user);
+      api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
+      return response.data;
+    } catch (error) {
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const login = async (email, password) => {
+    setLoading(true);
+    try {
+      const response = await api.post('/users/login', { email, password });
+      localStorage.setItem('token', response.data.token);
+      setToken(response.data.token);
+      setUser(response.data.user);
+      api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
+      return response.data;
+    } catch (error) {
+      throw error;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const logout = () => {
+    localStorage.removeItem('token');
+    setToken(null);
+    setUser(null);
+    api.defaults.headers.Authorization = '';
+  };
+
+  const isAdmin = () => user?.role === 'admin';
+
+  return (
+    <AuthContext.Provider value={{ user, loading, token, register, login, logout, isAdmin }}>
+      {children}
+    </AuthContext.Provider>
+  );
+};
+
+export const useAuth = () => React.useContext(AuthContext);
