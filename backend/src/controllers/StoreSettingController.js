@@ -6,7 +6,7 @@ const DEFAULTS = {
   store_email: 'ecommerce@ferragemschneider.com',
   store_phone: '(55) 3412-2982',
   store_address: 'Rua Cabo Luís Quevedo, 4475, Uruguaiana — RS',
-  store_whatsapp: '5555341229820',
+  store_whatsapp: '5599966-8178',
   store_instagram: '',
   store_facebook: '',
   store_description: 'Sua loja de ferragens e materiais de construção em Uruguaiana.',
