@@ -3,10 +3,26 @@ const express = require('express');
 const cors = require('cors');
 const path = require('path');
 const fs = require('fs').promises;
-const { sequelize } = require('./models');
 
 // Set default environment
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
+
+// Railway exposes MySQL vars as MYSQL*; map them to DB_* when DB_* is missing.
+const railwayDbVarMap = {
+  DB_HOST: 'MYSQLHOST',
+  DB_PORT: 'MYSQLPORT',
+  DB_USER: 'MYSQLUSER',
+  DB_PASSWORD: 'MYSQLPASSWORD',
+  DB_NAME: 'MYSQLDATABASE',
+};
+
+Object.entries(railwayDbVarMap).forEach(([dbVar, railwayVar]) => {
+  if (!process.env[dbVar] && process.env[railwayVar]) {
+    process.env[dbVar] = process.env[railwayVar];
+  }
+});
+
+const { sequelize } = require('./models');
 
 // Validate required environment variables
 const requiredEnvVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SECRET'];
