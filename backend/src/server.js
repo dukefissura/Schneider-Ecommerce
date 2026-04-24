@@ -2,7 +2,8 @@ require('dotenv').config({ path: require('path').resolve(__dirname, '../.env') }
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
-const fs = require('fs').promises;
+const fs = require('fs');
+const fsPromises = require('fs').promises;
 
 // Set default environment
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
@@ -105,7 +106,13 @@ app.use('/images', express.static(path.join(__dirname, '../public')));
 
 // Em produção: serve o build do frontend (dist/)
 if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../../frontend/dist')));
+  const distPath = path.resolve(__dirname, '../../frontend/dist');
+  if (require('fs').existsSync(distPath)) {
+    app.use(express.static(distPath));
+    console.log(`📦 Serving frontend from: ${distPath}`);
+  } else {
+    console.warn(`⚠️  Frontend dist not found at: ${distPath}`);
+  }
 } else {
   app.use(express.static(path.join(__dirname, '../frontend/public')));
 }
@@ -164,8 +171,8 @@ const createDirectories = async () => {
     const publicDir = path.join(__dirname, '../public');
     const productsDir = path.join(__dirname, '../public/products');
     
-    await fs.mkdir(publicDir, { recursive: true });
-    await fs.mkdir(productsDir, { recursive: true });
+    await fsPromises.mkdir(publicDir, { recursive: true });
+    await fsPromises.mkdir(productsDir, { recursive: true });
     console.log(`📁 Upload directories ready`);
   } catch (error) {
     console.warn('⚠️  Could not create upload directories:', error.message);
