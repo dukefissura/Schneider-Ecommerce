@@ -197,8 +197,37 @@ const createDirectories = async () => {
   }
 };
 
+const seedAdmin = async () => {
+  try {
+    const bcrypt = require('bcryptjs');
+    const { User } = require('./models');
+    const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.schneider.com';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@2026';
+
+    const existing = await User.findOne({ where: { email: adminEmail } });
+    if (!existing) {
+      const hash = await bcrypt.hash(adminPassword, 12);
+      await User.create({
+        name: 'Admin',
+        email: adminEmail,
+        password: hash,
+        role: 'admin',
+        emailVerified: true,
+      });
+      console.log(`✅ Admin criado: ${adminEmail}`);
+    } else if (existing.role !== 'admin') {
+      existing.role = 'admin';
+      await existing.save();
+      console.log(`✅ Role do admin corrigida: ${adminEmail}`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Não foi possível verificar admin:', err.message);
+  }
+};
+
 sequelize.sync({ alter: false }).then(async () => {
   await createDirectories();
+  await seedAdmin();
   
   app.listen(PORT, () => {
     console.log(`✅ Server running on http://localhost:${PORT}`);
