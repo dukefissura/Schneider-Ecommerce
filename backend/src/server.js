@@ -106,8 +106,8 @@ app.use((req, res, next) => {
 });
 
 // Serve uploaded product images
-app.use('/images/products', express.static(path.join(__dirname, '../public/products')));
-app.use('/images', express.static(path.join(__dirname, '../public')));
+app.use('/images/products', express.static(path.join(__dirname, '../public/products'), { fallthrough: false }));
+app.use('/images', express.static(path.join(__dirname, '../public'), { fallthrough: false }));
 
 // Em produção: serve o build do frontend (dist/)
 if (process.env.NODE_ENV === 'production') {

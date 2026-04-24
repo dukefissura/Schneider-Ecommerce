@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 
-const uploadsDir = path.join(__dirname, '../../frontend/public/images');
+const uploadsDir = path.join(__dirname, '../../public/images');
 
 // Criar diretório se não existir
 if (!fs.existsSync(uploadsDir)) {
