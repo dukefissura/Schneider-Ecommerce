@@ -2,13 +2,19 @@ const bcrypt = require('bcryptjs');
 const { sequelize } = require('./src/models');
 
 (async () => {
-  const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.schneider.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'Admin@2026';
-  // Hash uma unica vez — o UPDATE nao passa pelo beforeCreate hook
+  const oldAdminEmail = 'admin@ferragem.schneider.com';
+  const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
+  // Hash uma unica vez — SQL direto nao passa por hooks
   const hash = await bcrypt.hash(adminPassword, 10);
   const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
 
-  // Upsert: cria o admin se nao existir, atualiza a senha se ja existir
+  // Remove admin legado e garante apenas o novo admin
+  await sequelize.query(`DELETE FROM users WHERE email = :oldEmail`, {
+    replacements: { oldEmail: oldAdminEmail },
+  });
+
+  // Upsert: cria/atualiza o admin novo com senha definida
   await sequelize.query(`
     INSERT INTO users (name, email, password, role, emailVerified, createdAt, updatedAt)
     VALUES ('Admin', :email, :hash, 'admin', 1, :now, :now)
