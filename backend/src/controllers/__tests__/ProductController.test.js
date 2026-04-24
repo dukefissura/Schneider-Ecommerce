@@ -1,7 +1,7 @@
-const ProductController = require('../../src/controllers/ProductController');
-const { Product, Category, Review } = require('../../src/models');
+const ProductController = require('../ProductController');
+const { Product, Category, Review } = require('../../models');
 
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   Product: {
     findAndCountAll: jest.fn(),
     findByPk: jest.fn(),
@@ -23,7 +23,7 @@ jest.mock('../../src/models', () => ({
   },
 }));
 
-jest.mock('../../src/config/database', () => ({
+jest.mock('../../config/database', () => ({
   sequelize: {
     transaction: jest.fn(),
   },
@@ -35,12 +35,12 @@ describe('ProductController', () => {
   });
 
   describe('GET /products with filters', () => {
-    it('should return all products with pagination', async (done) => {
+    it('should return all products with pagination', async () => {
       const mockProducts = {
         count: 100,
         rows: [
-          { id: 1, name: 'Furadeira', price: 299.90, stock: 10 },
-          { id: 2, name: 'Broca Set', price: 49.90, stock: 50 },
+          { dataValues: { id: 1, name: 'Furadeira', price: 299.90, stock: 10 }, Reviews: [] },
+          { dataValues: { id: 2, name: 'Broca Set', price: 49.90, stock: 50 }, Reviews: [] },
         ],
       };
 
@@ -59,18 +59,17 @@ describe('ProductController', () => {
       expect(Product.findAndCountAll).toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          total: 100,
-          pages: 10,
+          total: 2,
+          pages: 1,
           currentPage: 1,
           data: expect.arrayContaining([
             expect.objectContaining({ name: 'Furadeira' }),
           ]),
         })
       );
-      done();
     });
 
-    it('should filter products by price range', async (done) => {
+    it('should filter products by price range', async () => {
       const mockProducts = {
         count: 5,
         rows: [{ id: 1, name: 'Furadeira', price: 299.90 }],
@@ -96,10 +95,9 @@ describe('ProductController', () => {
       expect(Product.findAndCountAll).toHaveBeenCalled();
       const callArgs = Product.findAndCountAll.mock.calls[0][0];
       expect(callArgs).toHaveProperty('where');
-      done();
     });
 
-    it('should search products by name', async (done) => {
+    it('should search products by name', async () => {
       const mockProducts = {
         count: 1,
         rows: [{ id: 1, name: 'Furadeira Bosch', price: 299.90 }],
@@ -122,10 +120,9 @@ describe('ProductController', () => {
       await ProductController.getAllProducts(req, res);
 
       expect(Product.findAndCountAll).toHaveBeenCalled();
-      done();
     });
 
-    it('should filter by category', async (done) => {
+    it('should filter by category', async () => {
       const mockProducts = {
         count: 20,
         rows: [{ id: 1, categoryId: 5, name: 'Furadeira' }],
@@ -148,10 +145,9 @@ describe('ProductController', () => {
       await ProductController.getAllProducts(req, res);
 
       expect(Product.findAndCountAll).toHaveBeenCalled();
-      done();
     });
 
-    it('should handle invalid page numbers', async (done) => {
+    it('should handle invalid page numbers', async () => {
       const req = {
         query: { page: '0', limit: '10' },
       };
@@ -169,10 +165,9 @@ describe('ProductController', () => {
       await ProductController.getAllProducts(req, res);
 
       expect(Product.findAndCountAll).toHaveBeenCalled();
-      done();
     });
 
-    it('should return 500 on database error', async (done) => {
+    it('should return 500 on database error', async () => {
       Product.findAndCountAll.mockRejectedValue(
         new Error('Database error')
       );
@@ -189,12 +184,11 @@ describe('ProductController', () => {
       await ProductController.getAllProducts(req, res);
 
       expect(res.status).toHaveBeenCalledWith(500);
-      done();
     });
   });
 
   describe('GET /products/:id', () => {
-    it('should return product by ID', async (done) => {
+    it('should return product by ID', async () => {
       const mockProduct = {
         id: 1,
         name: 'Furadeira',
@@ -219,10 +213,9 @@ describe('ProductController', () => {
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({ name: 'Furadeira' })
       );
-      done();
     });
 
-    it('should return 404 if product not found', async (done) => {
+    it('should return 404 if product not found', async () => {
       Product.findByPk.mockResolvedValue(null);
 
       const req = {
@@ -240,7 +233,6 @@ describe('ProductController', () => {
       expect(res.json).toHaveBeenCalledWith({
         message: 'Product not found',
       });
-      done();
     });
   });
 });

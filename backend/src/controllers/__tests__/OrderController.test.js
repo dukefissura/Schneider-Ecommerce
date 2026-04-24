@@ -1,7 +1,7 @@
-const OrderController = require('../../src/controllers/OrderController');
-const { Order, OrderItem, Product, User } = require('../../src/models');
+const OrderController = require('../OrderController');
+const { Order, OrderItem, Product, User } = require('../../models');
 
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   Order: {
     create: jest.fn(),
     findByPk: jest.fn(),
@@ -22,11 +22,11 @@ jest.mock('../../src/models', () => ({
   },
 }));
 
-jest.mock('../../src/services/EmailService', () => ({
+jest.mock('../../services/EmailService', () => ({
   sendOrderConfirmation: jest.fn().mockResolvedValue({}),
 }));
 
-jest.mock('../../src/config/database', () => ({
+jest.mock('../../config/database', () => ({
   sequelize: {
     transaction: jest.fn(),
   },
@@ -45,7 +45,7 @@ describe('OrderController', () => {
         LOCK: { UPDATE: 'FOR UPDATE' },
       };
 
-      const sequelize = require('../../src/config/database').sequelize;
+      const sequelize = require('../../config/database').sequelize;
       sequelize.transaction.mockResolvedValue(mockTransaction);
 
       const mockProduct = {
@@ -110,7 +110,7 @@ describe('OrderController', () => {
         rollback: jest.fn(),
       };
 
-      const sequelize = require('../../src/config/database').sequelize;
+      const sequelize = require('../../config/database').sequelize;
       sequelize.transaction.mockResolvedValue(mockTransaction);
 
       const req = {
@@ -139,7 +139,7 @@ describe('OrderController', () => {
         LOCK: { UPDATE: 'FOR UPDATE' },
       };
 
-      const sequelize = require('../../src/config/database').sequelize;
+      const sequelize = require('../../config/database').sequelize;
       sequelize.transaction.mockResolvedValue(mockTransaction);
 
       Product.findByPk.mockResolvedValue(null);
@@ -170,7 +170,7 @@ describe('OrderController', () => {
         LOCK: { UPDATE: 'FOR UPDATE' },
       };
 
-      const sequelize = require('../../src/config/database').sequelize;
+      const sequelize = require('../../config/database').sequelize;
       sequelize.transaction.mockResolvedValue(mockTransaction);
 
       const mockProduct = {

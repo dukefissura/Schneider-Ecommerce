@@ -1,9 +1,10 @@
-const UserController = require('../../src/controllers/UserController');
-const { User } = require('../../src/models');
+const UserController = require('../UserController');
+const { User } = require('../../models');
 const jwt = require('jsonwebtoken');
+const EmailService = require('../../services/EmailService');
 
 // Mock do modelo User
-jest.mock('../../src/models', () => ({
+jest.mock('../../models', () => ({
   User: {
     findOne: jest.fn(),
     create: jest.fn(),
@@ -15,8 +16,8 @@ jest.mock('../../src/models', () => ({
 }));
 
 // Mock do EmailService
-jest.mock('../../src/services/EmailService', () => ({
-  sendWelcomeEmail: jest.fn().mockResolvedValue({ messageId: 'test123' }),
+jest.mock('../../services/EmailService', () => ({
+  sendEmailVerification: jest.fn().mockResolvedValue({ messageId: 'test123' }),
 }));
 
 // Mock do jwt
@@ -26,31 +27,31 @@ describe('UserController', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     process.env.JWT_SECRET = 'test_secret_key';
+    // resetMocks:true zera implementacoes — restaura EmailService aqui
+    EmailService.sendEmailVerification.mockResolvedValue({ messageId: 'test123' });
   });
 
   describe('POST /register', () => {
-    it('should register a new user successfully', async (done) => {
+    it('should register a new user successfully', async () => {
       const mockUser = {
         id: 1,
         name: 'João Silva',
         email: 'joao@test.com',
         password: 'hashedPassword',
         phone: '11999999999',
-        cpf: '123456789',
+        cpf: '12345678901',
         role: 'customer',
       };
 
       User.findOne.mockResolvedValue(null); // Email não existe
       User.create.mockResolvedValue(mockUser);
-      jwt.sign.mockReturnValue('valid_jwt_token');
-
       const req = {
         body: {
           name: 'João Silva',
           email: 'joao@test.com',
-          password: 'senha123',
+          password: 'Senha@12345',
           phone: '11999999999',
-          cpf: '123456789',
+          cpf: '12345678901',
         },
       };
 
@@ -68,25 +69,24 @@ describe('UserController', () => {
       expect(res.status).toHaveBeenCalledWith(201);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: 'User registered successfully',
-          token: 'valid_jwt_token',
+          message: 'Conta criada! Verifique seu e-mail para ativar a conta.',
+          emailSent: true,
           user: expect.objectContaining({
             email: 'joao@test.com',
-            role: 'customer',
+            emailVerified: false,
           }),
         })
       );
-      done();
     });
 
-    it('should return 400 if email already exists', async (done) => {
+    it('should return 400 if email already exists', async () => {
       User.findOne.mockResolvedValue({ id: 1, email: 'joao@test.com' });
 
       const req = {
         body: {
           name: 'João Silva',
           email: 'joao@test.com',
-          password: 'senha123',
+          password: 'Senha@12345',
         },
       };
 
@@ -101,17 +101,16 @@ describe('UserController', () => {
       expect(res.json).toHaveBeenCalledWith({
         message: 'Email already registered',
       });
-      done();
     });
 
-    it('should return 500 on database error', async (done) => {
+    it('should return 500 on database error', async () => {
       User.findOne.mockRejectedValue(new Error('DB Error'));
 
       const req = {
         body: {
           name: 'João Silva',
           email: 'joao@test.com',
-          password: 'senha123',
+          password: 'Senha@12345',
         },
       };
 
@@ -128,12 +127,11 @@ describe('UserController', () => {
           message: 'Server error',
         })
       );
-      done();
     });
   });
 
   describe('POST /login', () => {
-    it('should login user successfully', async (done) => {
+    it('should login user successfully', async () => {
       const mockUser = {
         id: 1,
         email: 'joao@test.com',
@@ -170,10 +168,9 @@ describe('UserController', () => {
           token: 'valid_jwt_token',
         })
       );
-      done();
     });
 
-    it('should return 401 if user not found', async (done) => {
+    it('should return 401 if user not found', async () => {
       User.findOne.mockResolvedValue(null);
 
       const req = {
@@ -194,10 +191,9 @@ describe('UserController', () => {
       expect(res.json).toHaveBeenCalledWith({
         message: 'Invalid credentials',
       });
-      done();
     });
 
-    it('should return 401 if password is wrong', async (done) => {
+    it('should return 401 if password is wrong', async () => {
       const mockUser = {
         id: 1,
         email: 'joao@test.com',
@@ -224,7 +220,6 @@ describe('UserController', () => {
       expect(res.json).toHaveBeenCalledWith({
         message: 'Invalid credentials',
       });
-      done();
     });
   });
 });

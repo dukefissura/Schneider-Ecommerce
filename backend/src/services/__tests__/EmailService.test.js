@@ -1,4 +1,4 @@
-const EmailService = require('../../src/services/EmailService');
+const EmailService = require('../EmailService');
 
 jest.mock('nodemailer', () => ({
   createTransport: jest.fn(() => ({
@@ -21,7 +21,7 @@ describe('EmailService', () => {
       expect(template).toContain('</html>');
       expect(template).toContain('João Silva');
       expect(template).toContain('http://localhost:3000');
-      expect(template).toContain('🎉');
+      expect(template).toContain('Conta criada com sucesso');
     });
 
     it('should generate order confirmation template', () => {
@@ -56,14 +56,13 @@ describe('EmailService', () => {
 
       const template = EmailService.getPasswordResetTemplate(
         'João Silva',
-        'abc123',
         resetUrl
       );
 
       expect(template).toContain('</html>');
       expect(template).toContain('João Silva');
       expect(template).toContain(resetUrl);
-      expect(template).toContain('24 horas');
+      expect(template).toContain('1 hora');
     });
 
     it('should generate shipping notification template', () => {
@@ -133,8 +132,8 @@ describe('EmailService', () => {
       ];
 
       templates.forEach((template) => {
-        expect(template).toContain('email automático');
-        expect(template).toContain('&copy;');
+        expect(template).toContain('e-mail autom');
+        expect(template).toContain('© 2026');
       });
     });
 
@@ -198,8 +197,9 @@ describe('EmailService', () => {
       const maliciousName = '<script>alert("xss")</script>';
       const template = EmailService.getWelcomeTemplate(maliciousName);
 
-      // Template should contain the literal text, not execute
-      expect(template).toContain(maliciousName);
+      // Input deve ser escapado — script nao deve aparecer cru
+      expect(template).not.toContain('<script>alert');
+      expect(template).toContain('&lt;script&gt;');
     });
   });
 });
