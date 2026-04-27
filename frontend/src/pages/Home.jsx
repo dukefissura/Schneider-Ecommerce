@@ -151,7 +151,7 @@ export default function Home() {
       id: product.id,
       name: product.name,
       price: product.price,
-      image: product.ProductImages?.[0]?.image_url || product.image,
+      image: product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image,
       description: product.description
     });
   };

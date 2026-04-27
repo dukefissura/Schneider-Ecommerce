@@ -7,7 +7,7 @@ const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
-  const imageUrl = product.ProductImages?.[0]?.image_url || product.image;
+  const imageUrl = product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image;
   const reviewCount = product.reviews?.length || 0;
   const price = parseFloat(product.price) || 0;
   const installments = Math.ceil(price / 65) || 1;

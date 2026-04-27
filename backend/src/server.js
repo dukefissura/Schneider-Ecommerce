@@ -107,6 +107,8 @@ app.use((req, res, next) => {
 
 // Serve uploaded product images
 app.use('/images/products', express.static(path.join(__dirname, '../public/products'), { fallthrough: false }));
+// Serve images uploaded via UploadController (saved in public/images/)
+app.use('/images', express.static(path.join(__dirname, '../public/images'), { fallthrough: true }));
 app.use('/images', express.static(path.join(__dirname, '../public'), { fallthrough: false }));
 
 // Em produção: serve o build do frontend (dist/)

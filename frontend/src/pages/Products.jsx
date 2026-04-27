@@ -91,7 +91,7 @@ export default function Products() {
 
   const handleAddToCart = useCallback((product) => {
     if (!user) { navigate('/login'); return; }
-    addToCart({ id: product.id, name: product.name, price: parseFloat(product.price) || 0, image: product.ProductImages?.[0]?.image_url || product.image, quantity: 1 });
+    addToCart({ id: product.id, name: product.name, price: parseFloat(product.price) || 0, image: product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image, quantity: 1 });
   }, [addToCart, user, navigate]);
 
   const getBadge = useCallback((product, index) => {
