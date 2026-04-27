@@ -245,7 +245,6 @@ export default function Home() {
           {mediumBanners.map((banner) => (
             <Link key={banner.id} to={banner.link} className="medium-banner-card">
               <img src={banner.image} alt={banner.alt} />
-              <div className="medium-banner-overlay" />
             </Link>
           ))}
         </div>

@@ -410,10 +410,7 @@
 }
 
 .medium-banner-overlay {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0.00) 0%, rgba(0,0,0,0.18) 45%, rgba(0,0,0,0.55) 100%);
-  pointer-events: none;
+  display: none;
 }
 
 /* ===== CATEGORIES SECTION ===== */
