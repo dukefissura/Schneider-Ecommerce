@@ -33,7 +33,7 @@ class EmailService {
 
   /**
    * Enviar email de confirmação de pedido
-   */oq 
+   */
   async sendOrderConfirmation(order, customerEmail, customerName) {
     try {
       const subject = `Pedido #${order.id} Confirmado`;

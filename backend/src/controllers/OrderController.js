@@ -283,40 +283,51 @@ exports.updateOrderStatus = async (req, res) => {
 };
 
 exports.cancelOrder = async (req, res) => {
+  const transaction = await sequelize.transaction();
   try {
     const { id } = req.params;
 
     const order = await Order.findByPk(id, {
       include: [{ model: OrderItem }],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
     });
 
     if (!order) {
+      await transaction.rollback();
       return res.status(404).json({ message: 'Order not found' });
     }
 
     if (order.status !== 'pending') {
+      await transaction.rollback();
       return res.status(400).json({ message: 'Can only cancel pending orders' });
     }
 
-    // Restore stock
+    // Restore stock atomically within the transaction
     for (const item of order.OrderItems) {
-      const product = await Product.findByPk(item.productId);
+      const product = await Product.findByPk(item.productId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
       if (!product) {
         console.warn(`[CANCEL_ORDER] Product ${item.productId} not found, skipping stock restore`);
         continue;
       }
       product.stock += item.quantity;
-      await product.save();
+      await product.save({ transaction });
     }
 
     order.status = 'cancelled';
-    await order.save();
+    await order.save({ transaction });
+
+    await transaction.commit();
 
     res.json({
       message: 'Order cancelled successfully',
       order,
     });
   } catch (error) {
+    await transaction.rollback();
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }

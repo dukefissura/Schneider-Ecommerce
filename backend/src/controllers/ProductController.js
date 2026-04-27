@@ -54,6 +54,20 @@ exports.getAllProducts = async (req, res) => {
       }
     }
 
+    // Filtro por rating médio — aplicado no banco via subquery para paginação correta
+    if (minRating) {
+      const parsedMinRating = parseFloat(minRating);
+      if (!isNaN(parsedMinRating) && parsedMinRating >= 1 && parsedMinRating <= 5) {
+        where[Op.and] = where[Op.and] || [];
+        where[Op.and].push(
+          sequelize.where(
+            sequelize.literal('(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)'),
+            { [Op.gte]: parsedMinRating }
+          )
+        );
+      }
+    }
+
     // Ordenação
     let order = [['createdAt', 'DESC']];
     if (sortBy === 'price-asc') {
@@ -104,22 +118,13 @@ exports.getAllProducts = async (req, res) => {
       };
     });
 
-    // NOTA: minRating filtro é aplicado APÓS paginação para resultados incorretos.
-    // Em produção, usar HAVING clause em Sequelize para filtrar no banco.
-    let filteredProducts = productsWithRating;
-    if (minRating) {
-      const parsedMinRating = parseFloat(minRating);
-      filteredProducts = productsWithRating.filter(p => parseFloat(p.averageRating) >= parsedMinRating);
-    }
-
     res.json({
-      total: filteredProducts.length, // Valores podem estar incorretos com minRating + paginação
-      pages: Math.ceil(filteredProducts.length / safeLimit),
+      total: products.count,
+      pages: Math.ceil(products.count / safeLimit),
       currentPage: safePage,
       limit: safeLimit,
       sortBy,
-      data: filteredProducts,
-      _warning: minRating ? 'minRating filter applied post-pagination. Use with caution.' : undefined
+      data: productsWithRating,
     });
   } catch (error) {
     console.error(error);

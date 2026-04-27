@@ -61,11 +61,14 @@ exports.validateCoupon = async (req, res) => {
 
 exports.getCoupons = async (req, res) => {
   try {
-    const { isActive = true, page = 1, limit = 10 } = req.query;
-    const offset = (page - 1) * limit;
+    const { isActive, page = 1, limit = 10 } = req.query;
+    const safePage = Math.max(1, parseInt(page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
+    const offset = (safePage - 1) * safeLimit;
 
     const where = {};
-    if (isActive) {
+    // isActive from query string is always a string; only filter when explicitly "true"
+    if (isActive !== 'false') {
       where.isActive = true;
       where.validUntil = { [Op.gte]: new Date() };
     }
@@ -73,15 +76,15 @@ exports.getCoupons = async (req, res) => {
     const coupons = await Coupon.findAndCountAll({
       where,
       order: [['validUntil', 'ASC']],
-      limit: parseInt(limit),
+      limit: safeLimit,
       offset
     });
 
     res.json({
       data: coupons.rows,
       total: coupons.count,
-      page: parseInt(page),
-      pages: Math.ceil(coupons.count / limit)
+      page: safePage,
+      pages: Math.ceil(coupons.count / safeLimit)
     });
   } catch (error) {
     console.error('Error fetching coupons:', error);

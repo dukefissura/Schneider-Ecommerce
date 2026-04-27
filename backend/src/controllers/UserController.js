@@ -97,8 +97,10 @@ exports.register = async (req, res) => {
     console.error('Registration error:', error);
     res.status(500).json({
       message: 'Server error',
-      error: error.message,
-      details: process.env.NODE_ENV === 'development' ? error.errors?.[0]?.message : undefined
+      ...(process.env.NODE_ENV === 'development' && {
+        error: error.message,
+        details: error.errors?.[0]?.message
+      })
     });
   }
 };
@@ -168,9 +170,19 @@ exports.updateProfile = async (req, res) => {
       return res.status(404).json({ message: 'User not found' });
     }
 
-    if (name) user.name = name;
+    if (name) user.name = name.trim();
     if (phone) user.phone = phone;
-    if (cpf) user.cpf = cpf;
+    if (cpf) {
+      const cleanCPF = cpf.replace(/\D/g, '');
+      if (cleanCPF.length !== 11) {
+        return res.status(400).json({ message: 'CPF deve conter exatamente 11 dígitos' });
+      }
+      const existingCPF = await User.findOne({ where: { cpf: cleanCPF } });
+      if (existingCPF && existingCPF.id !== req.user.id) {
+        return res.status(400).json({ message: 'CPF already registered' });
+      }
+      user.cpf = cleanCPF;
+    }
 
     await user.save();
 
@@ -200,8 +212,9 @@ exports.changePassword = async (req, res) => {
       return res.status(400).json({ message: 'Current password and new password are required' });
     }
 
-    if (newPassword.length < 6) {
-      return res.status(400).json({ message: 'New password must be at least 6 characters' });
+    const passwordValidation = validatePassword(newPassword);
+    if (!passwordValidation.valid) {
+      return res.status(400).json({ message: passwordValidation.message });
     }
 
     const user = await User.findByPk(req.user.id);

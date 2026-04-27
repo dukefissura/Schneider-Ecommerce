@@ -20,6 +20,43 @@ const generateToken = (user) => {
   );
 };
 
+/**
+ * Generate a HMAC-signed, time-bound OAuth state parameter.
+ * Stateless CSRF protection: verifiable without a session store.
+ */
+const generateOAuthState = () => {
+  const nonce = crypto.randomBytes(16).toString('hex');
+  const timestamp = Date.now().toString();
+  const payload = `${nonce}.${timestamp}`;
+  const signature = crypto
+    .createHmac('sha256', process.env.JWT_SECRET || 'fallback-secret')
+    .update(payload)
+    .digest('hex');
+  return `${payload}.${signature}`;
+};
+
+/**
+ * Verify an OAuth state parameter.
+ * Rejects states older than 10 minutes or with invalid signatures.
+ */
+const verifyOAuthState = (state) => {
+  if (!state || typeof state !== 'string') return false;
+  const parts = state.split('.');
+  if (parts.length !== 3) return false;
+  const [nonce, timestamp, signature] = parts;
+  const payload = `${nonce}.${timestamp}`;
+  const expectedSig = crypto
+    .createHmac('sha256', process.env.JWT_SECRET || 'fallback-secret')
+    .update(payload)
+    .digest('hex');
+  const isValidSig = crypto.timingSafeEqual(
+    Buffer.from(signature, 'hex'),
+    Buffer.from(expectedSig, 'hex')
+  );
+  const isRecent = (Date.now() - parseInt(timestamp, 10)) < 10 * 60 * 1000;
+  return isValidSig && isRecent;
+};
+
 const createOrUpdateSocialUser = async ({ email, name }) => {
   if (!email) {
     throw new Error('E-mail é necessário para login social');
@@ -56,6 +93,7 @@ exports.redirectGoogle = (req, res) => {
     scope: 'openid email profile',
     access_type: 'offline',
     prompt: 'select_account',
+    state: generateOAuthState(),
   });
 
   res.redirect(`https://accounts.google.com/o/oauth2/v2/auth?${params.toString()}`);
@@ -66,7 +104,11 @@ exports.googleCallback = async (req, res) => {
     return res.status(500).json({ message: 'Google OAuth is not configured.' });
   }
 
-  const code = req.query.code;
+  const { code, state } = req.query;
+  if (!verifyOAuthState(state)) {
+    return res.status(400).json({ message: 'Invalid or expired OAuth state. Please try again.' });
+  }
+
   if (!code) {
     return res.status(400).json({ message: 'No code provided by Google.' });
   }
@@ -121,7 +163,7 @@ exports.redirectFacebook = (req, res) => {
   const params = new URLSearchParams({
     client_id: FACEBOOK_CLIENT_ID,
     redirect_uri: FACEBOOK_REDIRECT_URI,
-    state: crypto.randomBytes(8).toString('hex'),
+    state: generateOAuthState(),
     response_type: 'code',
     scope: 'email,public_profile',
   });
@@ -134,7 +176,11 @@ exports.facebookCallback = async (req, res) => {
     return res.status(500).json({ message: 'Facebook OAuth is not configured.' });
   }
 
-  const code = req.query.code;
+  const { code, state } = req.query;
+  if (!verifyOAuthState(state)) {
+    return res.status(400).json({ message: 'Invalid or expired OAuth state. Please try again.' });
+  }
+
   if (!code) {
     return res.status(400).json({ message: 'No code provided by Facebook.' });
   }

@@ -38,10 +38,14 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       const response = await api.post('/users/register', data);
-      localStorage.setItem('token', response.data.token);
-      setToken(response.data.token);
-      setUser(response.data.user);
-      api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
+      // Backend returns no token on registration — email verification is required.
+      // Only set auth state if a token is returned (e.g., social login path).
+      if (response.data.token) {
+        localStorage.setItem('token', response.data.token);
+        setToken(response.data.token);
+        setUser(response.data.user);
+        api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
+      }
       return response.data;
     } catch (error) {
       throw error;
