@@ -726,7 +726,7 @@
 
 /* ===== CTA SECTION ===== */
 .cta-section {
-  background: linear-gradient(135deg, #2a2a2a 0%, #fe8917 100%);
+  background: #fe8917;
   color: white;
   padding: 60px 20px;
   text-align: center;
