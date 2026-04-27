@@ -9,7 +9,7 @@ const sequelize = new Sequelize(
     host: process.env.DB_HOST,
     port: process.env.DB_PORT,
     dialect: 'mysql',
-    logging: false, // Set to console.log to see SQL queries
+    logging: false,
     dialectOptions: {
       charset: 'utf8mb4',
     },
@@ -17,6 +17,13 @@ const sequelize = new Sequelize(
       charset: 'utf8mb4',
       collate: 'utf8mb4_unicode_ci',
     },
+    pool: {
+      afterCreate: (connection, done) => {
+        connection.query("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci", (err) => {
+          done(err, connection);
+        });
+      }
+    }
   }
 );
 
