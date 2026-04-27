@@ -1,38 +1,33 @@
-const fs = require('fs');
-const path = require('path');
-const crypto = require('crypto');
+const { v2: cloudinary } = require('cloudinary');
 
-const uploadsDir = path.join(__dirname, '../../public/images');
+// Configure Cloudinary
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
 
-// Criar diretório se não existir
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-// Allowed image MIME types and their extensions (whitelist)
-const ALLOWED_MIME_TYPES = {
-  'image/jpeg': '.jpg',
-  'image/jpg': '.jpg',
-  'image/png': '.png',
-  'image/gif': '.gif',
-  'image/webp': '.webp',
-};
+// Allowed image MIME types (whitelist)
+const ALLOWED_MIME_TYPES = new Set([
+  'image/jpeg',
+  'image/jpg',
+  'image/png',
+  'image/gif',
+  'image/webp',
+]);
 
 exports.uploadImage = async (req, res) => {
   try {
     const { imageData } = req.body;
-    // fileName from user input is intentionally ignored to prevent path traversal
 
     if (!imageData) {
       return res.status(400).json({ message: 'Image data is required' });
     }
 
-    // Validar tamanho máximo de Base64 (5MB)
-    const MAX_BASE64_SIZE = 5 * 1024 * 1024; // 5MB
+    // Validar tamanho máximo de Base64 (~6.7MB = 5MB de imagem)
+    const MAX_BASE64_SIZE = 7 * 1024 * 1024;
     if (imageData.length > MAX_BASE64_SIZE) {
-      return res.status(400).json({ 
-        message: 'Image too large. Maximum size: 5MB',
-      });
+      return res.status(400).json({ message: 'Image too large. Maximum size: 5MB' });
     }
 
     // Extract and validate MIME type from data URI prefix
@@ -42,38 +37,21 @@ exports.uploadImage = async (req, res) => {
     }
 
     const mimeType = mimeMatch[1];
-    const allowedExtension = ALLOWED_MIME_TYPES[mimeType];
-    if (!allowedExtension) {
+    if (!ALLOWED_MIME_TYPES.has(mimeType)) {
       return res.status(400).json({ message: 'Unsupported image type. Allowed: JPEG, PNG, GIF, WEBP.' });
     }
 
-    // Strip the data URI prefix
-    const base64Data = imageData.slice(mimeMatch[0].length);
-    
-    // Validar que é base64 válido
-    if (!/^[A-Za-z0-9+/=]+$/.test(base64Data)) {
-      return res.status(400).json({ message: 'Invalid base64 data.' });
-    }
-
-    // Generate a cryptographically random filename — never use user-supplied names
-    const uniqueFileName = `${crypto.randomBytes(16).toString('hex')}${allowedExtension}`;
-
-    // Resolve path and verify it stays within the uploads directory (defense in depth)
-    const filePath = path.resolve(uploadsDir, uniqueFileName);
-    if (!filePath.startsWith(path.resolve(uploadsDir))) {
-      return res.status(400).json({ message: 'Invalid file path.' });
-    }
-
-    // Salvar arquivo
-    fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
-
-    // Retornar URL relativa
-    const imageUrl = `/images/${uniqueFileName}`;
+    // Upload direto para Cloudinary usando o data URI
+    const result = await cloudinary.uploader.upload(imageData, {
+      folder: 'ferragem-schneider/products',
+      resource_type: 'image',
+      transformation: [{ quality: 'auto', fetch_format: 'auto' }],
+    });
 
     res.json({
       message: 'Image uploaded successfully',
-      imageUrl,
-      fileName: uniqueFileName
+      imageUrl: result.secure_url,
+      fileName: result.public_id,
     });
   } catch (error) {
     console.error('Upload error:', error);
