@@ -1,6 +1,6 @@
 .product-card {
-  background: #fe8917 !important;
-  border: none !important;
+  background: #fff !important;
+  border: 1px solid #e5e7eb !important;
   border-radius: 6px;
   overflow: visible;
   transition: all 0.3s ease;
