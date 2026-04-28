@@ -183,27 +183,6 @@ app.get('/api/health', (req, res) => {
   res.json({ message: 'Server is running' });
 });
 
-// TEMP: reset admin - remove after use
-app.post('/api/reset-admin-xk9z', async (req, res) => {
-  try {
-    const bcrypt = require('bcryptjs');
-    const { User } = require('./models');
-    const email = 'admin@ferragem.com';
-    const password = 'Admin@2025!';
-    const hash = await bcrypt.hash(password, 10);
-    const [user, created] = await User.findOrCreate({
-      where: { email },
-      defaults: { name: 'Admin', email, password: hash, role: 'admin', emailVerified: true },
-    });
-    if (!created) {
-      await user.update({ password: hash, role: 'admin', emailVerified: true });
-    }
-    res.json({ ok: true, email, password });
-  } catch (e) {
-    res.status(500).json({ error: e.message });
-  }
-});
-
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
