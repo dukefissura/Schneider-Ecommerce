@@ -3,6 +3,7 @@ import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import { FaShoppingCart, FaArrowLeft } from 'react-icons/fa';
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
@@ -22,6 +23,7 @@ export default function ProductDetail() {
   const [cartFeedback, setCartFeedback] = useState('');
   const { addToCart } = useCart();
   const { user } = useAuth();
+  const { settings } = useStoreSettings();
   const navigate = useNavigate();
   const feedbackTimerRef = useRef(null);
 
@@ -170,15 +172,27 @@ export default function ProductDetail() {
 
             {/* Price */}
             <div className="price-section">
-              <div className="price-original">
-                R$ {(product.price * 1.12).toFixed(2)}
-              </div>
-              <div className="price-current">
-                {formatCurrency(product.price)}
-              </div>
-              <div className="price-installment">
-                em até 6x de {formatCurrency(product.price / 6)}
-              </div>
+              {(() => {
+                const price = parseFloat(product.price) || 0;
+                const pixDiscountPercent = settings.pixDiscount || 5;
+                const installments = Math.ceil(price / settings.installmentDivider) || 1;
+                const installmentValue = (price / installments).toFixed(2);
+                const discountedPrice = price * (1 - pixDiscountPercent / 100);
+                
+                return (
+                  <>
+                    <div className="price-original">
+                      R$ {price.toFixed(2)}
+                    </div>
+                    <div className="price-current">
+                      {formatCurrency(discountedPrice)}
+                    </div>
+                    <div className="price-installment">
+                      Em até {installments}x de R$ {installmentValue} sem juros
+                    </div>
+                  </>
+                );
+              })()}
             </div>
 
             {/* Description */}
