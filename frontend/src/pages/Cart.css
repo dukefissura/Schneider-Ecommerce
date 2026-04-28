@@ -227,7 +227,7 @@
   height: 36px;
   border: none;
   background: var(--bg-secondary);
-  color: var(--text-primary);
+  color: #4b5563;
   cursor: pointer;
   display: flex;
   align-items: center;
@@ -237,6 +237,20 @@
 }
 
 .qty-btn:hover { background: var(--primary); color: white; }
+
+.qty-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  background: var(--bg-secondary);
+  color: #9ca3af;
+}
+
+.qty-btn svg {
+  width: 12px;
+  height: 12px;
+  display: block;
+  flex-shrink: 0;
+}
 
 .qty-input {
   width: 44px;
@@ -261,13 +275,20 @@
   border: 1.5px solid var(--border);
   border-radius: 8px;
   background: transparent;
-  color: var(--text-secondary);
+  color: #6b7280;
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   transition: all 0.2s ease;
+}
+
+.remove-btn svg {
+  width: 14px;
+  height: 14px;
+  display: block;
+  flex-shrink: 0;
 }
 
 .remove-btn:hover {

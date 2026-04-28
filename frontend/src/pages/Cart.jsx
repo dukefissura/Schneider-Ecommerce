@@ -80,7 +80,13 @@ export default function Cart() {
                     <span className="col-acao"></span>
                   </div>
                   <div className="cart-items-list">
-                    {cartItems.map((item, index) => (
+                    {cartItems.map((item, index) => {
+                      const stockLimit = Number.isFinite(Number(item.stock)) && Number(item.stock) >= 0
+                        ? Number(item.stock)
+                        : Infinity;
+                      const reachedStockLimit = Number.isFinite(stockLimit) && item.quantity >= stockLimit;
+
+                      return (
                       <div
                         key={item.id}
                         className={`cart-item${removingId === item.id ? ' cart-item--removing' : ''}`}
@@ -107,9 +113,22 @@ export default function Cart() {
                               className="qty-input"
                               value={item.quantity}
                               min="1"
-                              onChange={e => { const qty = parseInt(e.target.value); if (!isNaN(qty) && qty > 0) updateQuantity(item.id, qty); }}
+                              max={Number.isFinite(stockLimit) ? stockLimit : undefined}
+                              onChange={e => {
+                                const qty = parseInt(e.target.value, 10);
+                                if (!isNaN(qty) && qty > 0) {
+                                  updateQuantity(item.id, Number.isFinite(stockLimit) ? Math.min(qty, stockLimit) : qty);
+                                }
+                              }}
                             />
-                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity + 1)}><FaPlus /></button>
+                            <button
+                              className="qty-btn"
+                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
+                              disabled={reachedStockLimit}
+                              title={reachedStockLimit ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
+                            >
+                              <FaPlus />
+                            </button>
                           </div>
                         </div>
                         <div className="col-subtotal" data-label="Subtotal:"><strong>{formatCurrency(item.price * item.quantity)}</strong></div>
@@ -117,7 +136,8 @@ export default function Cart() {
                           <button className="remove-btn" onClick={() => handleRemove(item.id)}><FaTrash /></button>
                         </div>
                       </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
 

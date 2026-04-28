@@ -5,6 +5,14 @@ export const CartContext = createContext();
 export const CartProvider = ({ children }) => {
   const [cartItems, setCartItems] = useState([]);
 
+  const getStockLimit = useCallback((item) => {
+    const stock = Number(item?.stock);
+    if (Number.isFinite(stock) && stock >= 0) {
+      return stock;
+    }
+    return Infinity;
+  }, []);
+
   // Load cart from localStorage on mount
   useEffect(() => {
     try {
@@ -31,45 +39,77 @@ export const CartProvider = ({ children }) => {
       console.error('addToCart: produto inválido ou sem id');
       return;
     }
+
+    const requestedQuantity = Math.max(1, parseInt(product.quantity, 10) || 1);
+    const productStockLimit = getStockLimit(product);
+    if (productStockLimit === 0) {
+      return;
+    }
+
     // Ensure price is a number
     const normalizedProduct = {
       ...product,
       price: parseFloat(product.price) || 0,
-      quantity: 1
+      quantity: requestedQuantity
     };
 
     setCartItems(prevItems => {
       const existingItem = prevItems.find(item => item.id === product.id);
       
       if (existingItem) {
+        const stockLimit = Math.min(productStockLimit, getStockLimit(existingItem));
+        const nextQuantity = Number.isFinite(stockLimit)
+          ? Math.min(existingItem.quantity + requestedQuantity, stockLimit)
+          : existingItem.quantity + requestedQuantity;
+
         return prevItems.map(item =>
           item.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
+            ? { ...item, ...normalizedProduct, quantity: nextQuantity }
             : item
         );
       }
+
+      const initialQuantity = Number.isFinite(productStockLimit)
+        ? Math.min(requestedQuantity, productStockLimit)
+        : requestedQuantity;
+
+      if (initialQuantity <= 0) {
+        return prevItems;
+      }
       
-      return [...prevItems, normalizedProduct];
+      return [...prevItems, { ...normalizedProduct, quantity: initialQuantity }];
     });
-  }, []);
+  }, [getStockLimit]);
 
   const removeFromCart = useCallback((productId) => {
     setCartItems(prevItems => prevItems.filter(item => item.id !== productId));
   }, []);
 
   const updateQuantity = useCallback((productId, quantity) => {
-    if (quantity <= 0) {
+    const requestedQuantity = parseInt(quantity, 10) || 0;
+
+    if (requestedQuantity <= 0) {
       removeFromCart(productId);
     } else {
-      setCartItems(prevItems =>
-        prevItems.map(item =>
+      setCartItems(prevItems => {
+        const targetItem = prevItems.find(item => item.id === productId);
+        if (!targetItem) {
+          return prevItems;
+        }
+
+        const stockLimit = getStockLimit(targetItem);
+        const clampedQuantity = Number.isFinite(stockLimit)
+          ? Math.min(requestedQuantity, stockLimit)
+          : requestedQuantity;
+
+        return prevItems.map(item =>
           item.id === productId
-            ? { ...item, quantity }
+            ? { ...item, quantity: clampedQuantity }
             : item
-        )
-      );
+        );
+      });
     }
-  }, [removeFromCart]);
+  }, [removeFromCart, getStockLimit]);
 
   const clearCart = useCallback(() => {
     setCartItems([]);

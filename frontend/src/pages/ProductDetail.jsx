@@ -84,6 +84,7 @@ export default function ProductDetail() {
       id: product.id,
       name: product.name,
       price: parseFloat(product.price) || 0,
+      stock: product.stock,
       image: product.image,
       description: product.description,
       sku: product.sku,
@@ -216,7 +217,7 @@ export default function ProductDetail() {
                     min="1" 
                     max={product.stock || 100}
                     value={quantity} 
-                    onChange={e => setQuantity(Math.max(1, parseInt(e.target.value) || 1))}
+                    onChange={e => setQuantity(Math.min(product.stock || 100, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                   />
                   <button 
                     type="button"
