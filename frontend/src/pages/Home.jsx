@@ -111,6 +111,28 @@ export default function Home() {
     }
   };
 
+  const safeHref = (value, fallback = '/products') => {
+    if (!value || typeof value !== 'string') return fallback;
+    const trimmed = value.trim();
+    if (trimmed.startsWith('/')) return trimmed;
+
+    try {
+      const url = new URL(trimmed);
+      if (url.protocol === 'http:' || url.protocol === 'https:') {
+        return trimmed;
+      }
+      return fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+
+  const safeInternalRoute = (value, fallback = '/products') => {
+    if (!value || typeof value !== 'string') return fallback;
+    const trimmed = value.trim();
+    return trimmed.startsWith('/') ? trimmed : fallback;
+  };
+
   const settingsMini = parseSettingsArray(siteSettings.home_mini_banners, [])
     .slice(0, 4)
     .map((item) => ({
@@ -216,7 +238,7 @@ export default function Home() {
               >
                 {banners.map((banner) => (
                   <div key={banner.id} className="carousel-slide">
-                    <a href={banner.linkUrl || banner.link || '/products'}>
+                    <a href={safeHref(banner.linkUrl || banner.link, '/products')}>
                       <img src={banner.imageUrl || banner.image} alt={banner.title || banner.alt} className="carousel-banner-img" />
                     </a>
                   </div>
@@ -243,7 +265,7 @@ export default function Home() {
           {[...miniCarousels, ...miniCarousels].map((mc, i) => (
             <div key={i} className="mini-carousel">
               <div className="mini-carousel-wrapper">
-                <a href={mc.link} className="mini-carousel-img-wrap">
+                <a href={safeHref(mc.link, '/products')} className="mini-carousel-img-wrap">
                   <img
                     src={mc.slides[0].image}
                     alt={mc.slides[0].alt}
@@ -285,7 +307,7 @@ export default function Home() {
       <section className="medium-banners-section">
         <div className="medium-banners-grid">
           {mediumBanners.map((banner) => (
-            <Link key={banner.id} to={banner.link} className="medium-banner-card">
+            <Link key={banner.id} to={safeInternalRoute(banner.link, '/products')} className="medium-banner-card">
               <img src={banner.image} alt={banner.alt} />
             </Link>
           ))}

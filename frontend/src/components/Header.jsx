@@ -124,26 +124,33 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    const fetchCategories = async () => {
+    const fetchHeaderData = async () => {
       try {
-        const res = await api.get('/categories');
-        const raw = Array.isArray(res.data) ? res.data : (res.data?.data || []);
-        const normalized = raw
-          .filter((c) => c && c.name)
-          .map((c) => ({ id: c.id, name: c.name }));
+        const [categoriesRes, settingsRes] = await Promise.allSettled([
+          api.get('/categories'),
+          api.get('/store-settings'),
+        ]);
 
-        if (normalized.length > 0) {
-          setCategories(normalized);
+        if (categoriesRes.status === 'fulfilled') {
+          const raw = Array.isArray(categoriesRes.value.data) ? categoriesRes.value.data : (categoriesRes.value.data?.data || []);
+          const normalized = raw
+            .filter((c) => c && c.name)
+            .map((c) => ({ id: c.id, name: c.name }));
+
+          if (normalized.length > 0) {
+            setCategories(normalized);
+          }
         }
 
-        const settingsRes = await api.get('/store-settings');
-        setSettings(settingsRes.data || {});
+        if (settingsRes.status === 'fulfilled') {
+          setSettings(settingsRes.value.data || {});
+        }
       } catch (err) {
         // Keep fallback categories if API fails.
       }
     };
 
-    fetchCategories();
+    fetchHeaderData();
   }, []);
 
   const handleLogoFallback = useCallback((event) => {
