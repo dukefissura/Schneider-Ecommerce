@@ -193,7 +193,7 @@ export default function AdminOrders() {
                   <strong style={{ fontSize: 14, color: '#374151' }}>Rastreamento do Pedido</strong>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginTop: 10 }}>
                     <div>
-                      <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 600 }}>Codigo de rastreio</label>
+                      <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 600 }}>Código de rastreio</label>
                       <input className="admin-input" style={{ width: '100%', marginTop: 4 }} value={trackingEdit.trackingCode} onChange={e => setTrackingEdit(t => ({ ...t, trackingCode: e.target.value }))} placeholder="Ex: BR123456789BR" />
                     </div>
                     <div>
@@ -201,7 +201,7 @@ export default function AdminOrders() {
                       <input className="admin-input" style={{ width: '100%', marginTop: 4 }} value={trackingEdit.trackingUrl} onChange={e => setTrackingEdit(t => ({ ...t, trackingUrl: e.target.value }))} placeholder="https://rastreamento.correios.com.br/..." />
                     </div>
                     <div style={{ gridColumn: '1/-1' }}>
-                      <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 600 }}>Observacoes</label>
+                      <label style={{ fontSize: 12, color: '#6b7280', fontWeight: 600 }}>Observações</label>
                       <textarea className="admin-input" style={{ width: '100%', marginTop: 4, resize: 'vertical', minHeight: 60 }} value={trackingEdit.notes} onChange={e => setTrackingEdit(t => ({ ...t, notes: e.target.value }))} placeholder="Notas internas..." />
                     </div>
                   </div>

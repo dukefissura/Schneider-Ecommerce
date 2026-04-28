@@ -193,7 +193,7 @@ export default function ProductDetail() {
                 <span className="spec-value">{product.sku}</span>
               </div>
               <div className="spec">
-                <span className="spec-label">Stock</span>
+                <span className="spec-label">Estoque</span>
                 <span className={`spec-value ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
                   {product.stock > 0 ? `${product.stock} unidades` : 'Fora de Estoque'}
                 </span>

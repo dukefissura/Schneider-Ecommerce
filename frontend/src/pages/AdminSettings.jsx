@@ -18,7 +18,7 @@ const DEFAULT_MEDIUM_BANNERS = [
 
 const DEFAULT_TRUST_ITEMS = [
   'Entrega garantida para todo o Brasil',
-  'Ate 10x sem juros no cartao',
+  'Até 10x sem juros no cartão',
   '5% OFF no PIX',
   'Compra 100% segura',
 ];
@@ -73,7 +73,7 @@ export default function AdminSettings() {
       setMiniBanners(parsedMini);
       setMediumBanners(parsedMedium);
       setTrustItems(parsedTrust);
-    }).catch(() => setError('Erro ao carregar configuracoes')).finally(() => setLoading(false));
+    }).catch(() => setError('Erro ao carregar configurações')).finally(() => setLoading(false));
   }, []);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
@@ -81,11 +81,11 @@ export default function AdminSettings() {
   const uploadImage = async (file, fieldName) => {
     const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
     if (!allowed.includes(file.type)) {
-      setError('Formato nao suportado. Use JPEG, PNG, GIF ou WEBP.');
+      setError('Formato não suportado. Use JPEG, PNG, GIF ou WEBP.');
       return '';
     }
     if (file.size > 5 * 1024 * 1024) {
-      setError('Imagem muito grande. Maximo: 5MB.');
+      setError('Imagem muito grande. Máximo: 5MB.');
       return '';
     }
 
@@ -165,7 +165,7 @@ export default function AdminSettings() {
       };
 
       await api.put('/store-settings', payload);
-      setSuccess('Configuracoes salvas com sucesso!');
+      setSuccess('Configurações salvas com sucesso!');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao salvar');
@@ -175,7 +175,7 @@ export default function AdminSettings() {
   };
 
   return (
-    <AdminLayout title="Configuracoes da Loja">
+    <AdminLayout title="Configurações da Loja">
       {success && <div className="admin-toast success">{success}</div>}
 
       <form onSubmit={handleSave}>
@@ -203,15 +203,15 @@ export default function AdminSettings() {
               <input className="form-control" value={form.store_phone || ''} onChange={e => set('store_phone', e.target.value)} />
             </div>
             <div className="form-group">
-              <label className="form-label">Telefone (somente digitos para link)</label>
+              <label className="form-label">Telefone (somente dígitos para link)</label>
               <input className="form-control" value={form.store_phone_link || ''} onChange={e => set('store_phone_link', e.target.value)} placeholder="5551999999999" />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Endereco</label>
+              <label className="form-label">Endereço</label>
               <input className="form-control" value={form.store_address || ''} onChange={e => set('store_address', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Descricao da Loja</label>
+              <label className="form-label">Descrição da Loja</label>
               <textarea className="form-control" rows={3} value={form.store_description || ''} onChange={e => set('store_description', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
@@ -239,7 +239,7 @@ export default function AdminSettings() {
           </div>
           <div className="settings-grid">
             <div className="form-group">
-              <label className="form-label">WhatsApp (numero com DDI)</label>
+              <label className="form-label">WhatsApp (número com DDI)</label>
               <input className="form-control" placeholder="5555912345678" value={form.store_whatsapp || ''} onChange={e => set('store_whatsapp', e.target.value)} />
             </div>
             <div className="form-group">
@@ -255,7 +255,7 @@ export default function AdminSettings() {
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
-            <h2 className="admin-section-title">Header - Faixa de confianca</h2>
+            <h2 className="admin-section-title">Header - Faixa de confiança</h2>
           </div>
           <div className="settings-grid">
             {trustItems.map((item, idx) => (
@@ -277,15 +277,15 @@ export default function AdminSettings() {
           </div>
           <div className="settings-grid">
             <div className="form-group">
-              <label className="form-label">Titulo da secao de promocoes</label>
+              <label className="form-label">Título da seção de promoções</label>
               <input className="form-control" value={form.home_promo_title || ''} onChange={e => set('home_promo_title', e.target.value)} />
             </div>
             <div className="form-group">
-              <label className="form-label">Titulo da secao de departamentos</label>
+              <label className="form-label">Título da seção de departamentos</label>
               <input className="form-control" value={form.home_departments_title || ''} onChange={e => set('home_departments_title', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Titulo do CTA final</label>
+              <label className="form-label">Título do CTA final</label>
               <input className="form-control" value={form.home_cta_title || ''} onChange={e => set('home_cta_title', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
@@ -293,7 +293,7 @@ export default function AdminSettings() {
               <textarea className="form-control" rows={2} value={form.home_cta_text || ''} onChange={e => set('home_cta_text', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Texto do botao CTA</label>
+              <label className="form-label">Texto do botão CTA</label>
               <input className="form-control" value={form.home_cta_button_text || ''} onChange={e => set('home_cta_button_text', e.target.value)} />
             </div>
           </div>
@@ -335,7 +335,7 @@ export default function AdminSettings() {
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Banners medios</h2>
+            <h2 className="admin-section-title">Home - Banners médios</h2>
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
             {mediumBanners.map((banner, idx) => (
@@ -365,23 +365,23 @@ export default function AdminSettings() {
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
-            <h2 className="admin-section-title">Modo Manutencao</h2>
+            <h2 className="admin-section-title">Modo Manutenção</h2>
           </div>
           <div className="form-group">
             <label className="form-check-label" style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14 }}>
               <input type="checkbox" checked={form.maintenance_mode === 'true'} onChange={e => set('maintenance_mode', e.target.checked ? 'true' : 'false')} />
-              Ativar modo manutencao (exibe aviso na loja)
+              Ativar modo manutenção (exibe aviso na loja)
             </label>
           </div>
           <div className="form-group">
-            <label className="form-label">Mensagem de Manutencao</label>
+              <label className="form-label">Mensagem de Manutenção</label>
             <textarea className="form-control" rows={2} value={form.maintenance_message || ''} onChange={e => set('maintenance_message', e.target.value)} />
           </div>
         </div>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <button type="submit" className="btn-admin primary" disabled={saving || loading}>
-            {saving ? 'Salvando...' : 'Salvar Configuracoes'}
+            {saving ? 'Salvando...' : 'Salvar Configurações'}
           </button>
         </div>
       </form>
