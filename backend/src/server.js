@@ -70,6 +70,9 @@ const stockRoutes = require('./routes/stockRoutes');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
+const packageJson = require('../package.json');
+const appVersion = packageJson.version || 'unknown';
+const appCommit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_ID || process.env.GITHUB_SHA || 'local';
 
 // Middleware
 const allowedOrigins = [
@@ -104,6 +107,8 @@ app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // Security headers to prevent CSRF and other attacks
 app.use((req, res, next) => {
+  res.setHeader('X-App-Version', appVersion);
+  res.setHeader('X-App-Commit', appCommit);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('X-XSS-Protection', '1; mode=block');
@@ -180,7 +185,12 @@ app.use('/api/stock', stockRoutes);
 
 // Health check
 app.get('/api/health', (req, res) => {
-  res.json({ message: 'Server is running' });
+  res.json({
+    message: 'Server is running',
+    version: appVersion,
+    commit: appCommit,
+    service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
+  });
 });
 
 // Import and use standardized error handler
