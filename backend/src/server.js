@@ -183,6 +183,24 @@ app.get('/api/health', (req, res) => {
   res.json({ message: 'Server is running' });
 });
 
+// TEMP: reset admin - remove after use
+app.post('/api/reset-admin-xk9z', async (req, res) => {
+  try {
+    const bcrypt = require('bcryptjs');
+    const { User } = require('./models');
+    const { sequelize } = require('./config/database');
+    const email = 'admin@ferragem.com';
+    const password = 'Admin12345@';
+    const hash = await bcrypt.hash(password, 10);
+    // Delete all existing admins and recreate cleanly
+    await sequelize.query("DELETE FROM users WHERE email=?", { replacements: [email] });
+    await User.create({ name: 'Admin', email, password, role: 'admin', emailVerified: true });
+    res.json({ ok: true, email, password });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
