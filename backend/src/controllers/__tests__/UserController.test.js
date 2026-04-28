@@ -252,5 +252,35 @@ describe('UserController', () => {
         message: 'Please verify your email before logging in.',
       });
     });
+
+    it('should return 403 if emailVerified is string 0', async () => {
+      const mockUser = {
+        id: 1,
+        email: 'joao@test.com',
+        emailVerified: '0',
+        validPassword: jest.fn().mockResolvedValue(true),
+      };
+
+      User.findOne.mockResolvedValue(mockUser);
+
+      const req = {
+        body: {
+          email: 'joao@test.com',
+          password: 'senha123',
+        },
+      };
+
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn(),
+      };
+
+      await UserController.login(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'Please verify your email before logging in.',
+      });
+    });
   });
 });

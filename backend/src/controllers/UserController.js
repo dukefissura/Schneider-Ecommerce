@@ -119,7 +119,12 @@ exports.login = async (req, res) => {
       return res.status(401).json({ message: 'Invalid credentials' });
     }
 
-    if (!user.emailVerified) {
+    const isEmailVerified =
+      user.emailVerified === true ||
+      user.emailVerified === 1 ||
+      user.emailVerified === '1';
+
+    if (!isEmailVerified) {
       return res.status(403).json({
         message: 'Please verify your email before logging in.',
       });
