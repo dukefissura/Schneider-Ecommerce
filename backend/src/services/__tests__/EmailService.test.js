@@ -1,12 +1,5 @@
 const EmailService = require('../EmailService');
 
-jest.mock('nodemailer', () => ({
-  createTransport: jest.fn(() => ({
-    sendMail: jest.fn().mockResolvedValue({ messageId: 'test123' }),
-    verify: jest.fn().mockResolvedValue(true),
-  })),
-}));
-
 describe('EmailService', () => {
   beforeEach(() => {
     jest.clearAllMocks();

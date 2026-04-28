@@ -6,23 +6,23 @@ const { passwordResetLimiter } = require('../middleware/rateLimiter');
 
 /**
  * POST /api/emails/verify
- * Verificar conexão SMTP
+ * Verificar configuração do serviço de email
  * Admin apenas
  */
 router.post('/verify', authenticateToken, async (req, res) => {
   try {
     // Verificar se é admin (futura implementação)
     const isConnected = await EmailService.verify();
-    
+
     res.status(200).json({
       success: true,
-      message: 'Conexão SMTP verificada com sucesso',
+      message: 'Conexão verificada com sucesso',
       connected: isConnected
     });
   } catch (error) {
     res.status(500).json({
       success: false,
-      message: 'Erro ao verificar conexão SMTP',
+      message: 'Erro ao verificar conexão',
       error: error.message
     });
   }

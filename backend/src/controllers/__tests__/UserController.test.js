@@ -140,7 +140,7 @@ describe('UserController', () => {
 
       User.findOne.mockResolvedValue(null);
       User.create.mockResolvedValue(mockUser);
-      EmailService.sendEmailVerification.mockRejectedValueOnce(new Error('SMTP down'));
+      EmailService.sendEmailVerification.mockRejectedValueOnce(new Error('Email service unavailable'));
 
       const req = {
         body: {
