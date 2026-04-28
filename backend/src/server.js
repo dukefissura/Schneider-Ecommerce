@@ -128,7 +128,19 @@ app.use('/images', express.static(path.join(__dirname, '../public'), { fallthrou
 if (process.env.NODE_ENV === 'production') {
   const distPath = path.resolve(__dirname, '../../frontend/dist');
   if (require('fs').existsSync(distPath)) {
-    app.use(express.static(distPath));
+    // Assets com hash no nome: cache longo (imutáveis)
+    app.use('/assets', express.static(path.join(distPath, 'assets'), {
+      maxAge: '1y',
+      immutable: true,
+    }));
+    // index.html e outros: nunca cachear
+    app.use(express.static(distPath, {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('index.html')) {
+          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+        }
+      },
+    }));
     console.log(`📦 Serving frontend from: ${distPath}`);
   } else {
     console.warn(`⚠️  Frontend dist not found at: ${distPath}`);
