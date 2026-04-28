@@ -1,4 +1,4 @@
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 const path = require('path');
 const fs = require('fs').promises;
 
@@ -15,48 +15,16 @@ const escapeHtml = (unsafe) => {
 
 class EmailService {
   constructor() {
-    this.transporter = null;
-    this.lastTransportKey = null;
-
-    this.fromEmail = process.env.EMAIL_FROM || 'noreply@ecommerce-ferragem.com';
+    this.fromEmail = process.env.EMAIL_FROM || 'noreply@ferragemschneider.com.br';
     this.appName = 'Ferragem Schneider';
   }
 
-  getSmtpConfig() {
-    const host = process.env.SMTP_HOST;
-    const port = parseInt(process.env.SMTP_PORT || '465', 10);
-    const secure = process.env.SMTP_SECURE !== 'false';
-    const user = process.env.SMTP_USER;
-    const pass = process.env.SMTP_PASSWORD;
-    const configured = Boolean(host && user && pass);
-    return { host, port, secure, user, pass, configured };
-  }
-
-  getTransport() {
-    const cfg = this.getSmtpConfig();
-    if (!cfg.configured) {
-      return { transporter: null, configured: false };
+  getResend() {
+    const apiKey = process.env.RESEND_API_KEY;
+    if (!apiKey) {
+      return { client: null, configured: false };
     }
-
-    const transportKey = `${cfg.host}|${cfg.port}|${cfg.secure}|${cfg.user}|${cfg.pass}`;
-    if (!this.transporter || this.lastTransportKey !== transportKey) {
-      this.transporter = nodemailer.createTransport({
-        host: cfg.host,
-        port: cfg.port,
-        secure: cfg.secure,
-        family: 4,
-        auth: {
-          user: cfg.user,
-          pass: cfg.pass,
-        },
-        connectionTimeout: 8000,
-        greetingTimeout: 8000,
-        socketTimeout: 10000,
-      });
-      this.lastTransportKey = transportKey;
-    }
-
-    return { transporter: this.transporter, configured: true };
+    return { client: new Resend(apiKey), configured: true };
   }
 
   /**
@@ -178,46 +146,39 @@ class EmailService {
    * Método privado para enviar email
    */
   async send(to, subject, html) {
-    try {
-      const { transporter, configured } = this.getTransport();
-      if (!configured || !transporter) {
-        throw new Error('SMTP is not configured. Define SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
-      }
-
-      const mailOptions = {
-        from: `"Ferragem Schneider" <${this.fromEmail}>`,
-        to,
-        subject,
-        html,
-        text: this.stripHtml(html) // Fallback para texto puro
-      };
-
-      const result = await transporter.sendMail(mailOptions);
-      console.log(`✓ Email enviado para ${to}: ${subject}`);
-      return result;
-    } catch (error) {
-      console.error(`✗ Erro ao enviar email para ${to}:`, error.message);
-      throw error;
+    const { client, configured } = this.getResend();
+    if (!configured || !client) {
+      throw new Error('Email not configured. Set RESEND_API_KEY.');
     }
+
+    const { data, error } = await client.emails.send({
+      from: `Ferragem Schneider <${this.fromEmail}>`,
+      to,
+      subject,
+      html,
+      text: this.stripHtml(html),
+    });
+
+    if (error) {
+      console.error(`✗ Erro ao enviar email para ${to}:`, error.message);
+      throw new Error(error.message);
+    }
+
+    console.log(`✓ Email enviado para ${to}: ${subject} (id: ${data.id})`);
+    return data;
   }
 
   /**
-   * Verificar conexão com SMTP
+   * Verificar configuração do Resend
    */
   async verify() {
-    try {
-      const { transporter, configured } = this.getTransport();
-      if (!configured || !transporter) {
-        console.warn('⚠️  SMTP not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
-        return false;
-      }
-      await transporter.verify();
-      console.log('✓ Conexão SMTP verificada com sucesso');
-      return true;
-    } catch (error) {
-      console.error('✗ Erro na verificação SMTP:', error.message);
+    const { configured } = this.getResend();
+    if (!configured) {
+      console.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
       return false;
     }
+    console.log('✓ Resend configurado com sucesso');
+    return true;
   }
 
   /**
