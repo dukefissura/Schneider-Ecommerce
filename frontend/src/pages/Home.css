@@ -413,6 +413,43 @@
   display: none;
 }
 
+/* ===== MIDDLE PRODUCTS SECTION ===== */
+.middle-products-section {
+  background: white;
+  padding: 20px 12px 24px;
+  margin: 0 0 16px;
+}
+
+.middle-products-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.middle-products-link {
+  color: #fe8917;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.middle-products-link:hover {
+  color: #ff9a18;
+  text-decoration: underline;
+}
+
+.middle-products-grid {
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .middle-products-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
 /* ===== CATEGORIES SECTION ===== */
 .categories-section {
   background: white;

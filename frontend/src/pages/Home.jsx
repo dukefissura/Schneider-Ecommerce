@@ -12,7 +12,6 @@ export default function Home() {
   const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
-  const [miniSlides, setMiniSlides] = useState([0, 0, 0, 0]);
   const [dbBanners, setDbBanners] = useState([]);
   const { addToCart } = useCart();
   const { user } = useAuth();
@@ -48,22 +47,6 @@ export default function Home() {
       ]
     },
   ];
-
-  const nextMiniSlide = (i) => {
-    setMiniSlides((prev) => {
-      const updated = [...prev];
-      updated[i] = (updated[i] + 1) % miniCarousels[i].slides.length;
-      return updated;
-    });
-  };
-
-  const prevMiniSlide = (i) => {
-    setMiniSlides((prev) => {
-      const updated = [...prev];
-      updated[i] = (updated[i] - 1 + miniCarousels[i].slides.length) % miniCarousels[i].slides.length;
-      return updated;
-    });
-  };
 
   const staticBanners = [
     { id: 1, imageUrl: '/banners/prancheta-1.png', title: 'Ferragem Schneider', linkUrl: '/products' },
@@ -166,7 +149,10 @@ export default function Home() {
         
         // Buscar categorias
         const categoriesResponse = await api.get('/categories');
-        setCategories(categoriesResponse.data.slice(0, 7));
+        const categoriesData = Array.isArray(categoriesResponse.data)
+          ? categoriesResponse.data
+          : (categoriesResponse.data?.data || []);
+        setCategories(categoriesData.slice(0, 7));
         
         // Buscar produtos para seções
         const productsResponse = await api.get('/products?limit=24');
@@ -193,13 +179,20 @@ export default function Home() {
 
     fetchInitialData();
 
-    // Carousel auto-advance
+  }, []);
+
+  useEffect(() => {
+    if (!banners.length) return;
+
+    // Keep current slide index valid when banner list changes.
+    setCurrentSlide((prev) => (prev >= banners.length ? 0 : prev));
+
     const timer = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % banners.length);
     }, 5000);
 
     return () => clearInterval(timer);
-  }, []);
+  }, [banners.length]);
 
   const nextSlide = () => {
     setCurrentSlide((prev) => (prev + 1) % banners.length);
@@ -223,7 +216,7 @@ export default function Home() {
   // Dividir produtos em seções
   const promoProducts = products.slice(0, 8);
   const novosProducts = products.slice(8, 16);
-  const eletricoProducts = products.slice(16, 24);
+  const middleProducts = novosProducts.length > 0 ? novosProducts : promoProducts;
 
   return (
     <div className="home-page">
@@ -312,6 +305,31 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      {/* Seção de Produtos no Meio */}
+      <section className="middle-products-section">
+        <div className="section-header middle-products-header">
+          <h2>{siteSettings.home_middle_products_title || 'PRODUTOS EM DESTAQUE'}</h2>
+          <Link to="/products" className="middle-products-link">Ver mais produtos</Link>
+        </div>
+
+        {loading ? (
+          <div className="loading">
+            <div className="spinner"></div>
+            <p>Carregando produtos...</p>
+          </div>
+        ) : middleProducts.length === 0 ? (
+          <div className="no-products">
+            <p>Nenhum produto disponível no momento</p>
+          </div>
+        ) : (
+          <div className="products-grid middle-products-grid">
+            {middleProducts.map((product) => (
+              <ProductCard key={`middle-${product.id}`} product={product} onAddToCart={handleAddToCart} />
+            ))}
+          </div>
+        )}
       </section>
 
       {/* Categorias */}
