@@ -138,6 +138,7 @@ describe('UserController', () => {
         password: '$2a$10$hashedPassword',
         name: 'João Silva',
         role: 'customer',
+        emailVerified: true,
         validPassword: jest.fn().mockResolvedValue(true),
       };
 
@@ -219,6 +220,36 @@ describe('UserController', () => {
       expect(res.status).toHaveBeenCalledWith(401);
       expect(res.json).toHaveBeenCalledWith({
         message: 'Invalid credentials',
+      });
+    });
+
+    it('should return 403 if email is not verified', async () => {
+      const mockUser = {
+        id: 1,
+        email: 'joao@test.com',
+        emailVerified: false,
+        validPassword: jest.fn().mockResolvedValue(true),
+      };
+
+      User.findOne.mockResolvedValue(mockUser);
+
+      const req = {
+        body: {
+          email: 'joao@test.com',
+          password: 'senha123',
+        },
+      };
+
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn(),
+      };
+
+      await UserController.login(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(403);
+      expect(res.json).toHaveBeenCalledWith({
+        message: 'Please verify your email before logging in.',
       });
     });
   });
