@@ -15,7 +15,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
 
   return (
     <div className="product-card">
-      <div className="product-image-wrapper">
+      <Link to={`/products/${product.id}`} className="product-image-wrapper">
         <ImageWithFallback
           src={imageUrl}
           alt={product.name}
@@ -27,7 +27,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           <span className="discount-badge">-{product.discount}%</span>
         )}
         {badge && <span className={badge.className}>{badge.label}</span>}
-      </div>
+      </Link>
 
       <div className="product-info">
         <Link to={`/products/${product.id}`} className="product-category">
