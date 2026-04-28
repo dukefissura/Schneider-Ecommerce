@@ -128,6 +128,42 @@ describe('UserController', () => {
         })
       );
     });
+
+    it('should return emailSent false when verification email fails', async () => {
+      const mockUser = {
+        id: 2,
+        name: 'Maria Silva',
+        email: 'maria@test.com',
+        password: 'hashedPassword',
+        role: 'customer',
+      };
+
+      User.findOne.mockResolvedValue(null);
+      User.create.mockResolvedValue(mockUser);
+      EmailService.sendEmailVerification.mockRejectedValueOnce(new Error('SMTP down'));
+
+      const req = {
+        body: {
+          name: 'Maria Silva',
+          email: 'maria@test.com',
+          password: 'Senha@12345',
+        },
+      };
+
+      const res = {
+        status: jest.fn().mockReturnThis(),
+        json: jest.fn(),
+      };
+
+      await UserController.register(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(201);
+      expect(res.json).toHaveBeenCalledWith(
+        expect.objectContaining({
+          emailSent: false,
+        })
+      );
+    });
   });
 
   describe('POST /login', () => {

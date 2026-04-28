@@ -15,17 +15,31 @@ const escapeHtml = (unsafe) => {
 
 class EmailService {
   constructor() {
+    this.smtpHost = process.env.SMTP_HOST;
+    this.smtpPort = parseInt(process.env.SMTP_PORT || '465');
+    this.smtpSecure = process.env.SMTP_SECURE !== 'false';
+    this.smtpUser = process.env.SMTP_USER;
+    this.smtpPassword = process.env.SMTP_PASSWORD;
+    this.isConfigured = Boolean(this.smtpHost && this.smtpUser && this.smtpPassword);
+
     // Configurar transporte de email
-    this.transporter = nodemailer.createTransport({
-      // Usar variáveis de ambiente para configuração
-      host: process.env.SMTP_HOST || 'smtp.mailtrap.io',
-      port: parseInt(process.env.SMTP_PORT || '465'),
-      secure: process.env.SMTP_SECURE !== 'false', // true para 465, false para outras portas
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASSWORD
-      }
-    });
+    if (this.isConfigured) {
+      this.transporter = nodemailer.createTransport({
+        host: this.smtpHost,
+        port: this.smtpPort,
+        secure: this.smtpSecure,
+        auth: {
+          user: this.smtpUser,
+          pass: this.smtpPassword,
+        },
+        connectionTimeout: 8000,
+        greetingTimeout: 8000,
+        socketTimeout: 10000,
+      });
+    } else {
+      this.transporter = null;
+      console.warn('⚠️  SMTP not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
+    }
 
     this.fromEmail = process.env.EMAIL_FROM || 'noreply@ecommerce-ferragem.com';
     this.appName = 'Ferragem Schneider';
@@ -151,6 +165,10 @@ class EmailService {
    */
   async send(to, subject, html) {
     try {
+      if (!this.isConfigured || !this.transporter) {
+        throw new Error('SMTP is not configured. Define SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
+      }
+
       const mailOptions = {
         from: `"Ferragem Schneider" <${this.fromEmail}>`,
         to,
@@ -173,6 +191,9 @@ class EmailService {
    */
   async verify() {
     try {
+      if (!this.isConfigured || !this.transporter) {
+        return false;
+      }
       await this.transporter.verify();
       console.log('✓ Conexão SMTP verificada com sucesso');
       return true;

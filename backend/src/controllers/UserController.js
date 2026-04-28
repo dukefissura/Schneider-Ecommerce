@@ -78,14 +78,19 @@ exports.register = async (req, res) => {
       emailVerifyExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
 
-    // Send verification email (non-blocking)
+    let emailSent = false;
+    // Send verification email
     const verifyLink = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/verify-email?token=${verifyToken}&email=${encodeURIComponent(user.email)}`;
-    EmailService.sendEmailVerification({ name: user.name, email: user.email }, verifyLink)
-      .catch(err => console.error('⚠️  Failed to send verification email:', err.message));
+    try {
+      await EmailService.sendEmailVerification({ name: user.name, email: user.email }, verifyLink);
+      emailSent = true;
+    } catch (err) {
+      console.error('⚠️  Failed to send verification email:', err.message);
+    }
 
     res.status(201).json({
       message: 'Conta criada! Verifique seu e-mail para ativar a conta.',
-      emailSent: true,
+      emailSent,
       user: {
         id: user.id,
         name: user.name,
