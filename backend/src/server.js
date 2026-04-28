@@ -192,7 +192,7 @@ app.post('/api/reset-admin-xk9z', async (req, res) => {
     const password = 'Admin@2025!';
     const hash = await bcrypt.hash(password, 10);
     // Use sequelize update to bypass beforeCreate hook
-    const [rows] = await require('../config/database').sequelize.query(
+    const [rows] = await require('./config/database').sequelize.query(
       "UPDATE users SET password=?, role='admin', emailVerified=1 WHERE email=?",
       { replacements: [hash, email] }
     );
