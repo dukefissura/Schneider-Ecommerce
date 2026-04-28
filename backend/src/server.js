@@ -183,6 +183,29 @@ app.get('/api/health', (req, res) => {
   res.json({ message: 'Server is running' });
 });
 
+// TEMP: reset admin - remove after use
+app.post('/api/reset-admin-xk9z', async (req, res) => {
+  try {
+    const bcrypt = require('bcryptjs');
+    const { User } = require('./models');
+    const email = 'admin@ferragem.com';
+    const password = 'Admin@2025!';
+    const hash = await bcrypt.hash(password, 10);
+    // Use sequelize update to bypass beforeCreate hook
+    const [rows] = await require('../config/database').sequelize.query(
+      "UPDATE users SET password=?, role='admin', emailVerified=1 WHERE email=?",
+      { replacements: [hash, email] }
+    );
+    if (rows === 0) {
+      // User doesn't exist: create with plain text so beforeCreate hashes once
+      await User.create({ name: 'Admin', email, password, role: 'admin', emailVerified: true });
+    }
+    res.json({ ok: true, email, password });
+  } catch (e) {
+    res.status(500).json({ error: e.message });
+  }
+});
+
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
