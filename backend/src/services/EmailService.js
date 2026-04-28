@@ -15,34 +15,47 @@ const escapeHtml = (unsafe) => {
 
 class EmailService {
   constructor() {
-    this.smtpHost = process.env.SMTP_HOST;
-    this.smtpPort = parseInt(process.env.SMTP_PORT || '465');
-    this.smtpSecure = process.env.SMTP_SECURE !== 'false';
-    this.smtpUser = process.env.SMTP_USER;
-    this.smtpPassword = process.env.SMTP_PASSWORD;
-    this.isConfigured = Boolean(this.smtpHost && this.smtpUser && this.smtpPassword);
+    this.transporter = null;
+    this.lastTransportKey = null;
 
-    // Configurar transporte de email
-    if (this.isConfigured) {
+    this.fromEmail = process.env.EMAIL_FROM || 'noreply@ecommerce-ferragem.com';
+    this.appName = 'Ferragem Schneider';
+  }
+
+  getSmtpConfig() {
+    const host = process.env.SMTP_HOST;
+    const port = parseInt(process.env.SMTP_PORT || '465', 10);
+    const secure = process.env.SMTP_SECURE !== 'false';
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASSWORD;
+    const configured = Boolean(host && user && pass);
+    return { host, port, secure, user, pass, configured };
+  }
+
+  getTransport() {
+    const cfg = this.getSmtpConfig();
+    if (!cfg.configured) {
+      return { transporter: null, configured: false };
+    }
+
+    const transportKey = `${cfg.host}|${cfg.port}|${cfg.secure}|${cfg.user}|${cfg.pass}`;
+    if (!this.transporter || this.lastTransportKey !== transportKey) {
       this.transporter = nodemailer.createTransport({
-        host: this.smtpHost,
-        port: this.smtpPort,
-        secure: this.smtpSecure,
+        host: cfg.host,
+        port: cfg.port,
+        secure: cfg.secure,
         auth: {
-          user: this.smtpUser,
-          pass: this.smtpPassword,
+          user: cfg.user,
+          pass: cfg.pass,
         },
         connectionTimeout: 8000,
         greetingTimeout: 8000,
         socketTimeout: 10000,
       });
-    } else {
-      this.transporter = null;
-      console.warn('⚠️  SMTP not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
+      this.lastTransportKey = transportKey;
     }
 
-    this.fromEmail = process.env.EMAIL_FROM || 'noreply@ecommerce-ferragem.com';
-    this.appName = 'Ferragem Schneider';
+    return { transporter: this.transporter, configured: true };
   }
 
   /**
@@ -165,7 +178,8 @@ class EmailService {
    */
   async send(to, subject, html) {
     try {
-      if (!this.isConfigured || !this.transporter) {
+      const { transporter, configured } = this.getTransport();
+      if (!configured || !transporter) {
         throw new Error('SMTP is not configured. Define SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
       }
 
@@ -177,7 +191,7 @@ class EmailService {
         text: this.stripHtml(html) // Fallback para texto puro
       };
 
-      const result = await this.transporter.sendMail(mailOptions);
+      const result = await transporter.sendMail(mailOptions);
       console.log(`✓ Email enviado para ${to}: ${subject}`);
       return result;
     } catch (error) {
@@ -191,10 +205,12 @@ class EmailService {
    */
   async verify() {
     try {
-      if (!this.isConfigured || !this.transporter) {
+      const { transporter, configured } = this.getTransport();
+      if (!configured || !transporter) {
+        console.warn('⚠️  SMTP not configured. Set SMTP_HOST, SMTP_PORT, SMTP_USER and SMTP_PASSWORD.');
         return false;
       }
-      await this.transporter.verify();
+      await transporter.verify();
       console.log('✓ Conexão SMTP verificada com sucesso');
       return true;
     } catch (error) {
