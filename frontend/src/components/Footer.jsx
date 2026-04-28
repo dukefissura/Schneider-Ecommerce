@@ -24,7 +24,7 @@ export default function Footer() {
         <div className="footer-content">
           <div className="footer-section about">
             <img
-              src="/logo-ferragem-schneider.png"
+              src={s.footer_logo_url || '/logo-ferragem-schneider.png'}
               alt={s.store_name || 'Ferragem Schneider'}
               className="footer-logo"
               onError={handleLogoFallback}

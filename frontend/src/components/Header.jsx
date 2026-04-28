@@ -45,6 +45,7 @@ export default function Header() {
   const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
   const [mobileDeptSearch, setMobileDeptSearch] = useState('');
   const [categories, setCategories] = useState([]);
+  const [settings, setSettings] = useState({});
   const userMenuRef = useRef(null);
   const deptMenuRef = useRef(null);
 
@@ -67,6 +68,24 @@ export default function Header() {
   const filteredMobileDepartments = departmentGroups.filter((item) =>
     item.name.toLowerCase().includes(mobileDeptSearch.trim().toLowerCase())
   );
+
+  const trustStripItems = (() => {
+    try {
+      const parsed = JSON.parse(settings.trust_strip_items || '[]');
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return parsed.map((item) => String(item));
+      }
+    } catch (_) {
+      // keep fallback when malformed JSON
+    }
+
+    return [
+      'Entrega garantida para todo o Brasil',
+      'Até 10x sem juros no cartão',
+      '5% OFF no PIX',
+      'Compra 100% segura',
+    ];
+  })();
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -116,6 +135,9 @@ export default function Header() {
         if (normalized.length > 0) {
           setCategories(normalized);
         }
+
+        const settingsRes = await api.get('/store-settings');
+        setSettings(settingsRes.data || {});
       } catch (err) {
         // Keep fallback categories if API fails.
       }
@@ -156,10 +178,9 @@ export default function Header() {
     <header className={`header ${!isHeaderVisible ? 'header-hidden' : 'header-visible'}`}>
       <div className="trust-strip">
         <div className="container trust-strip-content">
-          <span>Entrega garantida para todo o Brasil</span>
-          <span>Até 10x sem juros no cartão</span>
-          <span>5% OFF no PIX</span>
-          <span>Compra 100% segura</span>
+          {trustStripItems.slice(0, 4).map((item, idx) => (
+            <span key={`trust-item-${idx}`}>{item}</span>
+          ))}
         </div>
       </div>
       <div className="container">
@@ -168,7 +189,7 @@ export default function Header() {
             {/* Logo */}
             <Link to="/" className="logo" onClick={closeMenu}>
               <img
-                src="/logo-ferragem-schneider.png"
+                src={settings.header_logo_url || '/logo-ferragem-schneider.png'}
                 alt="Ferragem Schneider"
                 className="logo-image"
                 onError={handleLogoFallback}
@@ -272,8 +293,8 @@ export default function Header() {
 
           {/* Contact Section */}
           <div className="contact-section">
-            <a href="tel:+5599966817​8" className="contact-phone">
-              <FaPhone /> (55) 99966-8178
+            <a href={`tel:+${(settings.store_phone_link || settings.store_whatsapp || '55999668178').replace(/\D/g, '')}`} className="contact-phone">
+              <FaPhone /> {settings.store_phone || '(55) 99966-8178'}
             </a>
           </div>
 

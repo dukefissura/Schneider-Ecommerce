@@ -2,27 +2,170 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
+const DEFAULT_MINI_BANNERS = [
+  { title: 'Torneiras & Duchas', link: '/products', image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' },
+  { title: 'Tomadas & Interruptores', link: '/products', image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' },
+  { title: 'Ofertas Especiais', link: '/products', image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas Especiais' },
+  { title: 'Novidades', link: '/products', image: '/banners/banner-novidades.png', alt: 'Novidades' },
+];
+
+const DEFAULT_MEDIUM_BANNERS = [
+  { image: '/banners/banner-medio-1.png', alt: 'Banner medio 1', link: '/products' },
+  { image: '/banners/banner-medio-2.png', alt: 'Banner medio 2', link: '/products' },
+  { image: '/banners/banner-medio-3.png', alt: 'Banner medio 3', link: '/products' },
+  { image: '/banners/banner-medio-4.png', alt: 'Banner medio 4', link: '/products' },
+];
+
+const DEFAULT_TRUST_ITEMS = [
+  'Entrega garantida para todo o Brasil',
+  'Ate 10x sem juros no cartao',
+  '5% OFF no PIX',
+  'Compra 100% segura',
+];
+
+function parseJsonArray(raw, fallback) {
+  if (!raw) return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : fallback;
+  } catch (_) {
+    return fallback;
+  }
+}
+
 export default function AdminSettings() {
-  const [form, setForm]     = useState({});
-  const [loading, setLoading]   = useState(true);
-  const [saving, setSaving]     = useState(false);
-  const [success, setSuccess]   = useState('');
-  const [error, setError]       = useState('');
+  const [form, setForm] = useState({});
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingField, setUploadingField] = useState('');
+  const [success, setSuccess] = useState('');
+  const [error, setError] = useState('');
+  const [miniBanners, setMiniBanners] = useState(DEFAULT_MINI_BANNERS);
+  const [mediumBanners, setMediumBanners] = useState(DEFAULT_MEDIUM_BANNERS);
+  const [trustItems, setTrustItems] = useState(DEFAULT_TRUST_ITEMS);
 
   useEffect(() => {
     api.get('/store-settings').then(r => {
-      setForm(r.data || {});
-    }).catch(() => setError('Erro ao carregar configurações')).finally(() => setLoading(false));
+      const data = r.data || {};
+      setForm(data);
+
+      const parsedMini = parseJsonArray(data.home_mini_banners, DEFAULT_MINI_BANNERS)
+        .slice(0, 4)
+        .map((item, idx) => ({
+          title: item?.title || DEFAULT_MINI_BANNERS[idx].title,
+          link: item?.link || '/products',
+          image: item?.image || item?.slides?.[0]?.image || DEFAULT_MINI_BANNERS[idx].image,
+          alt: item?.alt || item?.slides?.[0]?.alt || DEFAULT_MINI_BANNERS[idx].alt,
+        }));
+
+      const parsedMedium = parseJsonArray(data.home_medium_banners, DEFAULT_MEDIUM_BANNERS)
+        .slice(0, 4)
+        .map((item, idx) => ({
+          image: item?.image || DEFAULT_MEDIUM_BANNERS[idx].image,
+          alt: item?.alt || DEFAULT_MEDIUM_BANNERS[idx].alt,
+          link: item?.link || '/products',
+        }));
+
+      const parsedTrust = parseJsonArray(data.trust_strip_items, DEFAULT_TRUST_ITEMS)
+        .slice(0, 4)
+        .map((item, idx) => String(item || DEFAULT_TRUST_ITEMS[idx]));
+
+      setMiniBanners(parsedMini);
+      setMediumBanners(parsedMedium);
+      setTrustItems(parsedTrust);
+    }).catch(() => setError('Erro ao carregar configuracoes')).finally(() => setLoading(false));
   }, []);
 
   const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
 
+  const uploadImage = async (file, fieldName) => {
+    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (!allowed.includes(file.type)) {
+      setError('Formato nao suportado. Use JPEG, PNG, GIF ou WEBP.');
+      return '';
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setError('Imagem muito grande. Maximo: 5MB.');
+      return '';
+    }
+
+    setError('');
+    setUploadingField(fieldName);
+
+    try {
+      const imageData = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (ev) => resolve(ev.target.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+
+      const response = await api.post('/upload/image', { imageData });
+      return response.data?.imageUrl || '';
+    } catch (err) {
+      setError(err.response?.data?.message || 'Erro ao enviar imagem');
+      return '';
+    } finally {
+      setUploadingField('');
+    }
+  };
+
+  const handleSingleImageUpload = async (event, key) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const imageUrl = await uploadImage(file, key);
+    if (imageUrl) set(key, imageUrl);
+  };
+
+  const handleMiniBannerUpload = async (event, index) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const imageUrl = await uploadImage(file, `mini-${index}`);
+    if (imageUrl) {
+      setMiniBanners(prev => prev.map((item, idx) => idx === index ? { ...item, image: imageUrl } : item));
+    }
+  };
+
+  const handleMediumBannerUpload = async (event, index) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const imageUrl = await uploadImage(file, `medium-${index}`);
+    if (imageUrl) {
+      setMediumBanners(prev => prev.map((item, idx) => idx === index ? { ...item, image: imageUrl } : item));
+    }
+  };
+
   const handleSave = async (e) => {
     e.preventDefault();
-    setSaving(true); setError(''); setSuccess('');
+    setSaving(true);
+    setError('');
+    setSuccess('');
     try {
-      await api.put('/store-settings', form);
-      setSuccess('Configurações salvas com sucesso!');
+      const payload = {
+        ...form,
+        trust_strip_items: JSON.stringify(trustItems),
+        home_mini_banners: JSON.stringify(
+          miniBanners.map((item) => ({
+            title: item.title,
+            link: item.link,
+            slides: [{ image: item.image, alt: item.alt }],
+          }))
+        ),
+        home_medium_banners: JSON.stringify(
+          mediumBanners.map((item, idx) => ({
+            id: idx + 1,
+            image: item.image,
+            alt: item.alt,
+            link: item.link,
+          }))
+        ),
+      };
+
+      await api.put('/store-settings', payload);
+      setSuccess('Configuracoes salvas com sucesso!');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao salvar');
@@ -38,7 +181,6 @@ export default function AdminSettings() {
       <form onSubmit={handleSave}>
         {error && <div className="admin-alert error" style={{ marginBottom: 16 }}>{error}</div>}
 
-        {/* Identidade */}
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
             <h2 className="admin-section-title">Identidade da Loja</h2>
@@ -60,18 +202,37 @@ export default function AdminSettings() {
               <label className="form-label">Telefone</label>
               <input className="form-control" value={form.store_phone || ''} onChange={e => set('store_phone', e.target.value)} />
             </div>
+            <div className="form-group">
+              <label className="form-label">Telefone (somente digitos para link)</label>
+              <input className="form-control" value={form.store_phone_link || ''} onChange={e => set('store_phone_link', e.target.value)} placeholder="5551999999999" />
+            </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Endereço</label>
+              <label className="form-label">Endereco</label>
               <input className="form-control" value={form.store_address || ''} onChange={e => set('store_address', e.target.value)} />
             </div>
             <div className="form-group" style={{ gridColumn: '1 / -1' }}>
               <label className="form-label">Descricao da Loja</label>
               <textarea className="form-control" rows={3} value={form.store_description || ''} onChange={e => set('store_description', e.target.value)} />
             </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Logo do Header (URL)</label>
+              <input className="form-control" value={form.header_logo_url || ''} onChange={e => set('header_logo_url', e.target.value)} placeholder="https://..." />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                <input type="file" accept="image/*" onChange={(e) => handleSingleImageUpload(e, 'header_logo_url')} />
+                {uploadingField === 'header_logo_url' && <small>Enviando...</small>}
+              </div>
+            </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Logo do Footer (URL)</label>
+              <input className="form-control" value={form.footer_logo_url || ''} onChange={e => set('footer_logo_url', e.target.value)} placeholder="https://..." />
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                <input type="file" accept="image/*" onChange={(e) => handleSingleImageUpload(e, 'footer_logo_url')} />
+                {uploadingField === 'footer_logo_url' && <small>Enviando...</small>}
+              </div>
+            </div>
           </div>
         </div>
 
-        {/* Redes sociais */}
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
             <h2 className="admin-section-title">Redes Sociais e Contato</h2>
@@ -92,7 +253,116 @@ export default function AdminSettings() {
           </div>
         </div>
 
-        {/* Manutencao */}
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Header - Faixa de confianca</h2>
+          </div>
+          <div className="settings-grid">
+            {trustItems.map((item, idx) => (
+              <div className="form-group" key={`trust-${idx}`}>
+                <label className="form-label">Texto {idx + 1}</label>
+                <input
+                  className="form-control"
+                  value={item}
+                  onChange={(e) => setTrustItems(prev => prev.map((v, i) => i === idx ? e.target.value : v))}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Home - Textos</h2>
+          </div>
+          <div className="settings-grid">
+            <div className="form-group">
+              <label className="form-label">Titulo da secao de promocoes</label>
+              <input className="form-control" value={form.home_promo_title || ''} onChange={e => set('home_promo_title', e.target.value)} />
+            </div>
+            <div className="form-group">
+              <label className="form-label">Titulo da secao de departamentos</label>
+              <input className="form-control" value={form.home_departments_title || ''} onChange={e => set('home_departments_title', e.target.value)} />
+            </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Titulo do CTA final</label>
+              <input className="form-control" value={form.home_cta_title || ''} onChange={e => set('home_cta_title', e.target.value)} />
+            </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Texto do CTA final</label>
+              <textarea className="form-control" rows={2} value={form.home_cta_text || ''} onChange={e => set('home_cta_text', e.target.value)} />
+            </div>
+            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="form-label">Texto do botao CTA</label>
+              <input className="form-control" value={form.home_cta_button_text || ''} onChange={e => set('home_cta_button_text', e.target.value)} />
+            </div>
+          </div>
+        </div>
+
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Home - Mini banners rolantes</h2>
+          </div>
+          <div style={{ display: 'grid', gap: 14 }}>
+            {miniBanners.map((banner, idx) => (
+              <div key={`mini-${idx}`} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
+                <div className="settings-grid">
+                  <div className="form-group">
+                    <label className="form-label">Titulo</label>
+                    <input className="form-control" value={banner.title} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, title: e.target.value } : v))} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Link</label>
+                    <input className="form-control" value={banner.link} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, link: e.target.value } : v))} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Texto alternativo</label>
+                    <input className="form-control" value={banner.alt} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, alt: e.target.value } : v))} />
+                  </div>
+                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                    <label className="form-label">Imagem (URL)</label>
+                    <input className="form-control" value={banner.image} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, image: e.target.value } : v))} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                      <input type="file" accept="image/*" onChange={(e) => handleMiniBannerUpload(e, idx)} />
+                      {uploadingField === `mini-${idx}` && <small>Enviando...</small>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Home - Banners medios</h2>
+          </div>
+          <div style={{ display: 'grid', gap: 14 }}>
+            {mediumBanners.map((banner, idx) => (
+              <div key={`medium-${idx}`} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
+                <div className="settings-grid">
+                  <div className="form-group">
+                    <label className="form-label">Link</label>
+                    <input className="form-control" value={banner.link} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, link: e.target.value } : v))} />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Texto alternativo</label>
+                    <input className="form-control" value={banner.alt} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, alt: e.target.value } : v))} />
+                  </div>
+                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
+                    <label className="form-label">Imagem (URL)</label>
+                    <input className="form-control" value={banner.image} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, image: e.target.value } : v))} />
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
+                      <input type="file" accept="image/*" onChange={(e) => handleMediumBannerUpload(e, idx)} />
+                      {uploadingField === `medium-${idx}` && <small>Enviando...</small>}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
             <h2 className="admin-section-title">Modo Manutencao</h2>

@@ -9,6 +9,7 @@ import './Home.css';
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
+  const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [miniSlides, setMiniSlides] = useState([0, 0, 0, 0]);
@@ -17,7 +18,7 @@ export default function Home() {
   const { user } = useAuth();
   const navigate = useNavigate();
 
-  const miniCarousels = [
+  const defaultMiniCarousels = [
     {
       title: 'Torneiras & Duchas',
       link: '/products',
@@ -73,7 +74,7 @@ export default function Home() {
 
   const banners = dbBanners.length > 0 ? dbBanners : staticBanners;
 
-  const mediumBanners = [
+  const defaultMediumBanners = [
     {
       id: 1,
       image: '/banners/banner-medio-1.png',
@@ -100,6 +101,42 @@ export default function Home() {
     }
   ];
 
+  const parseSettingsArray = (raw, fallback) => {
+    if (!raw) return fallback;
+    try {
+      const parsed = JSON.parse(raw);
+      return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
+    } catch (_) {
+      return fallback;
+    }
+  };
+
+  const settingsMini = parseSettingsArray(siteSettings.home_mini_banners, [])
+    .slice(0, 4)
+    .map((item) => ({
+      title: item?.title || '',
+      link: item?.link || '/products',
+      slides: [{
+        image: item?.image || item?.slides?.[0]?.image || '',
+        alt: item?.alt || item?.slides?.[0]?.alt || item?.title || 'Banner',
+      }],
+    }))
+    .filter((item) => item.slides[0].image);
+
+  const miniCarousels = settingsMini.length > 0 ? settingsMini : defaultMiniCarousels;
+
+  const settingsMedium = parseSettingsArray(siteSettings.home_medium_banners, [])
+    .slice(0, 4)
+    .map((item, idx) => ({
+      id: item?.id || idx + 1,
+      image: item?.image || '',
+      alt: item?.alt || `Banner medio ${idx + 1}`,
+      link: item?.link || '/products',
+    }))
+    .filter((item) => item.image);
+
+  const mediumBanners = settingsMedium.length > 0 ? settingsMedium : defaultMediumBanners;
+
   useEffect(() => {
     const fetchInitialData = async () => {
       try {
@@ -120,6 +157,11 @@ export default function Home() {
           const active = list.filter(b => b.isActive).sort((a, b) => a.position - b.position);
           if (active.length > 0) setDbBanners(active);
         } catch (_) { /* usa banners estaticos */ }
+
+        try {
+          const settingsRes = await api.get('/store-settings');
+          setSiteSettings(settingsRes.data || {});
+        } catch (_) { /* usa fallback local */ }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
@@ -218,7 +260,7 @@ export default function Home() {
       {/* Seção de Promoções */}
       <section className="products-section">
         <div className="section-header">
-          <h2>PROMOÇÕES</h2>
+          <h2>{siteSettings.home_promo_title || 'PROMOÇÕES'}</h2>
         </div>
 
         {loading ? (
@@ -253,7 +295,7 @@ export default function Home() {
       {/* Categorias */}
       <section className="categories-section">
         <div className="categories-header">
-          <h2>DEPARTAMENTOS</h2>
+          <h2>{siteSettings.home_departments_title || 'DEPARTAMENTOS'}</h2>
         </div>
         <div className="categories-grid">
           {categories.map((category) => (
@@ -270,10 +312,10 @@ export default function Home() {
 
       {/* CTA Final */}
       <section className="cta-section">
-        <h2>Procurando algo especial?</h2>
-        <p>Navegue por nossas categorias ou use a busca para encontrar exatamente o que você precisa</p>
+        <h2>{siteSettings.home_cta_title || 'Procurando algo especial?'}</h2>
+        <p>{siteSettings.home_cta_text || 'Navegue por nossas categorias ou use a busca para encontrar exatamente o que você precisa'}</p>
         <Link to="/products" className="btn-primary btn-large">
-          Ver Todos os Produtos
+          {siteSettings.home_cta_button_text || 'Ver Todos os Produtos'}
         </Link>
       </section>
     </div>

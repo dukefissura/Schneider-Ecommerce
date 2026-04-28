@@ -70,7 +70,7 @@ export default function AdminBanners() {
         reader.onload = async (ev) => {
           try {
             const res = await api.post('/upload/image', { imageData: ev.target.result });
-            setForm(f => ({ ...f, imageUrl: `http://localhost:5000${res.data.imageUrl}` }));
+            setForm(f => ({ ...f, imageUrl: res.data.imageUrl }));
           } catch (err) {
             setError(err.response?.data?.message || 'Erro ao fazer upload da imagem');
           } finally { setUploading(false); }
