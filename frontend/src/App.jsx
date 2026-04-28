@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
+import { StoreSettingsProvider } from './context/StoreSettingsContext';
 import Header from './components/Header';
 import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
@@ -117,7 +118,9 @@ export default function App() {
     <Router>
       <AuthProvider>
         <CartProvider>
-          <AppShell />
+          <StoreSettingsProvider>
+            <AppShell />
+          </StoreSettingsProvider>
         </CartProvider>
       </AuthProvider>
     </Router>

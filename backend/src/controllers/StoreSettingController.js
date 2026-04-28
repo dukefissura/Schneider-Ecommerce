@@ -36,6 +36,8 @@ const DEFAULTS = {
     { id: 3, image: '/banners/banner-medio-3.png', alt: 'Banner médio 3', link: '/products' },
     { id: 4, image: '/banners/banner-medio-4.png', alt: 'Banner médio 4', link: '/products' },
   ]),
+  pixDiscount: '5',
+  installmentDivider: '65',
   maintenance_mode: 'false',
   maintenance_message: 'Estamos em manutenção. Voltamos em breve!',
 };

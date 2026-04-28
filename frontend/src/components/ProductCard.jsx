@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import ImageWithFallback from './ImageWithFallback';
 import './ProductCard.css';
 
@@ -7,11 +8,13 @@ const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
+  const { settings } = useStoreSettings();
   const imageUrl = product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image;
   const reviewCount = product.reviews?.length || 0;
   const price = parseFloat(product.price) || 0;
-  const installments = Math.ceil(price / 65) || 1;
+  const installments = Math.ceil(price / settings.installmentDivider) || 1;
   const installmentValue = (price / installments).toFixed(2);
+  const pixDiscountPercent = settings.pixDiscount || 5;
 
   return (
     <div className="product-card">
@@ -44,8 +47,8 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
         </div>
 
         <div className="product-price">
-          <span className="price-label">No PIX (5%)</span>
-          <span className="price-main">{formatCurrency(price * 0.95)}</span>
+          <span className="price-label">No PIX ({pixDiscountPercent}%)</span>
+          <span className="price-main">{formatCurrency(price * (1 - pixDiscountPercent / 100))}</span>
           <span className="price-original">{formatCurrency(price)}</span>
           <span className="price-installment">
             Em até {installments}x de R${installmentValue} sem juros
