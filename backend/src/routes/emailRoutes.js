@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const EmailService = require('../services/EmailService');
-const { authenticateToken } = require('../middleware/auth');
+const { authenticateToken, adminOnly } = require('../middleware/auth');
 const { passwordResetLimiter } = require('../middleware/rateLimiter');
 
 /**
@@ -9,9 +9,8 @@ const { passwordResetLimiter } = require('../middleware/rateLimiter');
  * Verificar configuração do serviço de email
  * Admin apenas
  */
-router.post('/verify', authenticateToken, async (req, res) => {
+router.post('/verify', authenticateToken, adminOnly, async (req, res) => {
   try {
-    // Verificar se é admin (futura implementação)
     const isConnected = await EmailService.verify();
 
     res.status(200).json({
@@ -32,7 +31,7 @@ router.post('/verify', authenticateToken, async (req, res) => {
  * POST /api/emails/send-welcome
  * Enviar email de boas-vindas (teste)
  */
-router.post('/send-welcome', authenticateToken, async (req, res) => {
+router.post('/send-welcome', authenticateToken, adminOnly, async (req, res) => {
   try {
     const { email, name } = req.body;
 
@@ -82,11 +81,11 @@ router.post('/send-password-reset', authenticateToken, passwordResetLimiter, asy
       });
     }
 
-    const result = await EmailService.sendPasswordResetEmail(
-      { email, name },
-      resetToken,
-      resetUrl
-    );
+    const resetLink = resetToken
+      ? `${resetUrl}${resetUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(resetToken)}&email=${encodeURIComponent(email)}`
+      : resetUrl;
+
+    const result = await EmailService.sendPasswordResetEmail({ email, name, resetLink });
 
     res.status(200).json({
       success: true,

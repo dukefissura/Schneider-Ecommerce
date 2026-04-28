@@ -172,13 +172,24 @@ class EmailService {
    * Verificar configuração do Resend
    */
   async verify() {
-    const { configured } = this.getResend();
+    const { client, configured } = this.getResend();
     if (!configured) {
       console.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
       return false;
     }
-    console.log('✓ Resend configurado com sucesso');
-    return true;
+
+    try {
+      const { error } = await client.domains.list();
+      if (error) {
+        console.error('✗ Erro na verificação Resend:', error.message);
+        return false;
+      }
+      console.log('✓ Resend configurado com sucesso');
+      return true;
+    } catch (error) {
+      console.error('✗ Erro na verificação Resend:', error.message);
+      return false;
+    }
   }
 
   /**
