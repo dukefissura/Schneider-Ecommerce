@@ -59,8 +59,8 @@ describe('ProductController', () => {
       expect(Product.findAndCountAll).toHaveBeenCalled();
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          total: 2,
-          pages: 1,
+          total: 100,
+          pages: 10,
           currentPage: 1,
           data: expect.arrayContaining([
             expect.objectContaining({ name: 'Furadeira' }),
