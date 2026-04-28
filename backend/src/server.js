@@ -232,30 +232,13 @@ const createDirectories = async () => {
 
 const seedAdmin = async () => {
   try {
-    const bcrypt = require('bcryptjs');
     const { User } = require('./models');
-    const oldAdminEmail = 'admin@ferragem.schneider.com';
     const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
-    const hash = await bcrypt.hash(adminPassword, 10);
 
-    const oldAdmin = await User.findOne({ where: { email: oldAdminEmail } });
     const existing = await User.findOne({ where: { email: adminEmail } });
-
-    // Migra o admin antigo para o novo email sem quebrar FKs (mantem o mesmo user id)
-    if (oldAdmin && adminEmail !== oldAdminEmail && (!existing || existing.id === oldAdmin.id)) {
-      await oldAdmin.update({
-        email: adminEmail,
-        password: hash,
-        role: 'admin',
-        emailVerified: true,
-      });
-      console.log(`✅ Admin migrado para: ${adminEmail}`);
-    } else if (existing) {
-      await existing.update({ password: hash, role: 'admin', emailVerified: true });
-      console.log(`✅ Admin atualizado: ${adminEmail}`);
-    } else {
-      // Senha em texto puro para o hook beforeCreate hashear uma unica vez
+    if (!existing) {
+      // Cria admin apenas se não existir — nunca sobrescreve senha de admin existente
+      const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
       await User.create({
         name: 'Admin',
         email: adminEmail,
@@ -264,6 +247,12 @@ const seedAdmin = async () => {
         emailVerified: true,
       });
       console.log(`✅ Admin criado: ${adminEmail}`);
+    } else {
+      // Garante role e emailVerified sem alterar a senha
+      if (existing.role !== 'admin' || !existing.emailVerified) {
+        await existing.update({ role: 'admin', emailVerified: true });
+      }
+      console.log(`✅ Admin já existe: ${adminEmail}`);
     }
   } catch (err) {
     console.warn('⚠️  Não foi possível verificar admin:', err.message);
@@ -273,6 +262,21 @@ const seedAdmin = async () => {
 sequelize.sync({ alter: false }).then(async () => {
   await createDirectories();
   await seedAdmin();
+  // One-time: set admin password from ADMIN_PASSWORD env var if provided
+  if (process.env.ADMIN_PASSWORD) {
+    try {
+      const bcrypt = require('bcryptjs');
+      const { User } = require('./models');
+      const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
+      const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+      await sequelize.query('UPDATE users SET password = ? WHERE email = ?', {
+        replacements: [hash, adminEmail],
+      });
+      console.log(`🔑 Admin password synced from ADMIN_PASSWORD env var`);
+    } catch (e) {
+      console.warn('⚠️  Could not sync admin password:', e.message);
+    }
+  }
   
   app.listen(PORT, () => {
     console.log(`✅ Server running on http://localhost:${PORT}`);
