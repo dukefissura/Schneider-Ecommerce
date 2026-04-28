@@ -1,6 +1,7 @@
 require('dotenv').config();
 const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
-const { Order } = require('../models');
+const { Order, OrderItem, Product, User } = require('../models');
+const EmailService = require('../services/EmailService');
 
 if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
   console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - payments will not work');
@@ -13,6 +14,26 @@ const mpClient = new MercadoPagoConfig({
 
 const mpPayment = new Payment(mpClient);
 const mpPreference = new Preference(mpClient);
+
+async function sendOrderConfirmationEmail(orderId) {
+  try {
+    const orderWithItems = await Order.findByPk(orderId, {
+      include: [{ model: OrderItem, include: [{ model: Product }] }, { model: User }],
+    });
+
+    const user = orderWithItems?.User;
+    if (!orderWithItems || !user || !user.email) {
+      return;
+    }
+
+    await EmailService.sendOrderConfirmation(orderWithItems, user.email, user.name);
+  } catch (error) {
+    console.error('[EMAIL_FAILURE] Order confirmation after payment failed:', {
+      orderId,
+      error: error.message,
+    });
+  }
+}
 
 /**
  * POST /api/payments/create-preference
@@ -148,6 +169,10 @@ exports.getPaymentStatus = async (req, res) => {
         order.mercadoPagoId = String(payment.id);
         order.status = 'processing';
         await order.save();
+
+        setImmediate(() => {
+          sendOrderConfirmationEmail(order.id);
+        });
       }
     }
 
@@ -176,10 +201,16 @@ exports.handleWebhook = async (req, res) => {
       if (!order) { res.sendStatus(200); return; }
 
       if (payment.status === 'approved') {
-        order.paymentStatus = 'completed';
-        order.mercadoPagoId = String(payment.id);
-        order.status = 'processing';
-        await order.save();
+        if (order.paymentStatus !== 'completed') {
+          order.paymentStatus = 'completed';
+          order.mercadoPagoId = String(payment.id);
+          order.status = 'processing';
+          await order.save();
+
+          setImmediate(() => {
+            sendOrderConfirmationEmail(order.id);
+          });
+        }
       } else if (['rejected', 'cancelled'].includes(payment.status)) {
         order.paymentStatus = 'failed';
         await order.save();

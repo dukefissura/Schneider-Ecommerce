@@ -1,33 +1,6 @@
 const { Order, OrderItem, Product, User } = require('../models');
 const { sequelize } = require('../config/database');
-const EmailService = require('../services/EmailService');
 require('dotenv').config();
-
-// Retry logic for email delivery with exponential backoff
-async function sendOrderEmailWithRetry(order, email, name, maxRetries = 3) {
-  const delays = [1000, 5000, 15000]; // 1s, 5s, 15s delays for retries
-  
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      await EmailService.sendOrderConfirmation(order, email, name);
-      return true; // Success
-    } catch (err) {
-      if (attempt < maxRetries) {
-        // Wait before retrying
-        await new Promise(resolve => setTimeout(resolve, delays[attempt - 1]));
-      } else {
-        // All retries exhausted, log for manual follow-up
-        console.error('[EMAIL_FAILURE] Order confirmation failed:', {
-          orderId: order.id,
-          email: email,
-          attempts: attempt,
-          error: err.message
-        });
-        return false;
-      }
-    }
-  }
-}
 
 exports.createOrder = async (req, res) => {
   const transaction = await sequelize.transaction();
@@ -99,15 +72,6 @@ exports.createOrder = async (req, res) => {
     const orderWithItems = await Order.findByPk(order.id, {
       include: [{ model: OrderItem, include: [{ model: Product }] }, { model: User }],
     });
-
-    // Send order confirmation email asynchronously (non-blocking)
-    const user = orderWithItems.User;
-    if (user && user.email) {
-      // Use setImmediate para enviar email após resposta ao cliente
-      setImmediate(() => {
-        sendOrderEmailWithRetry(orderWithItems, user.email, user.name);
-      });
-    }
 
     res.status(201).json({
       message: 'Order created successfully',
