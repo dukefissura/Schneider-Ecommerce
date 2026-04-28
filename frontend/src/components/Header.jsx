@@ -324,12 +324,14 @@ export default function Header() {
                 onMouseEnter={() => setIsUserDropdownOpen(true)}
                 onMouseLeave={() => setIsUserDropdownOpen(false)}
               >
-                <span 
-                  className="user-name"
+                <button
+                  type="button"
+                  className="user-trigger"
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
+                  aria-label="Abrir menu do usuário"
                 >
-                  <FaUser /> {user.name}
-                </span>
+                  <FaUser />
+                </button>
                 <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
                   <Link to="/profile" onClick={closeMenu}>Perfil</Link>
                   <Link to="/my-orders" onClick={closeMenu}>Meus Pedidos</Link>
