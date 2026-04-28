@@ -79,7 +79,7 @@ const allowedOrigins = [
   'https://www.ferragemschneider.com.br',
 ].filter(Boolean);
 
-app.use(cors({
+const corsOptions = {
   origin: function(origin, callback) {
     // Permite requests sem origin (mobile apps, Postman) ou origins permitidas
     if (
@@ -95,7 +95,10 @@ app.use(cors({
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
-}));
+};
+
+// CORS é necessário apenas para a API (assets estáticos não devem passar por CORS).
+app.use('/api', cors(corsOptions));
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
