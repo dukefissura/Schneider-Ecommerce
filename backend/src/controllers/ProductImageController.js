@@ -1,9 +1,21 @@
 const { Product, ProductImage } = require('../models');
-const fs = require('fs').promises;
-const path = require('path');
+const { v2: cloudinary } = require('cloudinary');
 
-// Diretório para uploads
-const UPLOAD_DIR = path.join(__dirname, '../../public/products');
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+});
+
+// Upload buffer to Cloudinary, returns { secure_url, public_id }
+const uploadToCloudinary = (buffer, folder) =>
+  new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      { folder, resource_type: 'image', transformation: [{ quality: 'auto', fetch_format: 'auto' }] },
+      (error, result) => (error ? reject(error) : resolve(result))
+    );
+    stream.end(buffer);
+  });
 
 exports.uploadProductImage = async (req, res) => {
   try {
@@ -46,21 +58,12 @@ exports.uploadProductImage = async (req, res) => {
         continue;
       }
 
-      // Gerar filename único
-      const fileExt = path.extname(file.originalname);
-      const timestamp = Date.now() + Math.random().toString(36).substr(2, 9);
-      const filename = `product-${productId}-${timestamp}${fileExt}`;
-      const filepath = path.join(UPLOAD_DIR, filename);
-
-      // Criar diretório se não existir
-      await fs.mkdir(UPLOAD_DIR, { recursive: true });
-
-      // Salvar arquivo
-      await fs.writeFile(filepath, file.buffer);
-      console.log(`💾 Saved file: ${filename}`);
+      // Upload para Cloudinary
+      const cloudResult = await uploadToCloudinary(file.buffer, `ferragem-schneider/products/${productId}`);
+      console.log(`☁️  Cloudinary upload: ${cloudResult.public_id}`);
 
       // Criar registro no banco
-      const imageUrl = `/images/products/${filename}`;
+      const imageUrl = cloudResult.secure_url;
       const isPrimary = existingCount === 0 && uploadedImages.length === 0; // Primeira imagem da sessão
 
       const productImage = await ProductImage.create({
@@ -208,13 +211,18 @@ exports.deleteProductImage = async (req, res) => {
       return res.status(404).json({ message: 'Image not found' });
     }
 
-    // Deletar arquivo
+    // Deletar do Cloudinary (se URL do Cloudinary)
     try {
-      const filename = productImage.imageUrl.split('/').pop();
-      const filepath = path.join(UPLOAD_DIR, filename);
-      await fs.unlink(filepath);
+      if (productImage.imageUrl && productImage.imageUrl.includes('cloudinary.com')) {
+        // Extrair public_id da URL: .../upload/v123/ferragem-schneider/products/1/abc.jpg → ferragem-schneider/products/1/abc
+        const match = productImage.imageUrl.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
+        if (match) {
+          await cloudinary.uploader.destroy(match[1]);
+          console.log(`🗑️  Cloudinary delete: ${match[1]}`);
+        }
+      }
     } catch (err) {
-      console.warn('Could not delete file:', err);
+      console.warn('Could not delete from Cloudinary:', err);
     }
 
     // Se era a imagem primária, designar outra como primária
