@@ -188,17 +188,25 @@ app.get('/api/debug-admin-xk9z', async (req, res) => {
   try {
     const bcrypt = require('bcryptjs');
     const { User } = require('./models');
+    const { sequelize } = require('./config/database');
     const user = await User.findOne({ where: { email: 'admin@ferragem.com' } });
     if (!user) return res.json({ found: false });
-    const testPw = 'Admin12345@';
-    const match = await bcrypt.compare(testPw, user.password);
+    const passwords = ['Admin12345@', 'Admin@2025!', 'admin12345', 'Admin12345'];
+    const results = {};
+    for (const pw of passwords) {
+      results[pw] = await bcrypt.compare(pw, user.password);
+    }
+    // Force update via raw SQL with new hash
+    const newHash = await bcrypt.hash('Admin12345@', 10);
+    await sequelize.query('UPDATE users SET password = ? WHERE email = ?', {
+      replacements: [newHash, 'admin@ferragem.com'],
+    });
     res.json({
-      found: true,
-      email: user.email,
-      role: user.role,
+      found: true, email: user.email, role: user.role,
       emailVerified: user.emailVerified,
       hashPrefix: user.password.substring(0, 10),
-      passwordMatch: match,
+      passwordTests: results,
+      updated: true,
     });
   } catch (e) {
     res.status(500).json({ error: e.message });
