@@ -70,6 +70,8 @@ const stockRoutes = require('./routes/stockRoutes');
 const { apiLimiter } = require('./middleware/rateLimiter');
 
 const app = express();
+// Corrige erro de X-Forwarded-For/express-rate-limit em ambiente com proxy (Railway, Vercel, etc)
+app.set('trust proxy', 1);
 const packageJson = require('../package.json');
 const appVersion = packageJson.version || 'unknown';
 const appCommit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_ID || process.env.GITHUB_SHA || 'local';
