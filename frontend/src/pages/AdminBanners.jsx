@@ -173,7 +173,7 @@ export default function AdminBanners() {
 
       {modal !== null && (
         <div className="admin-modal-overlay" onClick={closeModal}>
-          <div className="admin-modal" style={{ maxWidth: 580, borderRadius: 16, overflow: 'hidden' }} onClick={e => e.stopPropagation()}>
+          <div className="admin-modal" style={{ maxWidth: 580, borderRadius: 16, overflow: 'hidden', maxHeight: '90vh', display: 'flex', flexDirection: 'column' }} onClick={e => e.stopPropagation()}>
 
             {/* Header */}
             <div className="admin-modal-header" style={{ background: 'linear-gradient(135deg, #f97316 0%, #ea580c 100%)', color: '#fff', padding: '18px 24px' }}>
@@ -192,7 +192,7 @@ export default function AdminBanners() {
             </div>
 
             <form onSubmit={handleSave}>
-              <div className="admin-modal-body" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 0 }}>
+              <div className="admin-modal-body" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: 0, overflowY: 'auto', flex: 1 }}>
                 {error && (
                   <div className="admin-alert error" style={{ marginBottom: 16, borderRadius: 10, display: 'flex', alignItems: 'flex-start', gap: 8 }}>
                     <span>{error}</span>
