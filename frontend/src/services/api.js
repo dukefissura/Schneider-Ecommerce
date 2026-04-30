@@ -51,7 +51,7 @@ api.interceptors.response.use(
       });
     }
     
-    // IMPORTANT: Only redirect to login on 401 for:
+    // IMPORTANT: Only redirect to login on 401/403 for:
     // - GET requests on protected pages (profile, my-orders, admin)
     // - Requests that explicitly fail due to authentication
     // Do NOT logout on POST/PUT/DELETE failures or on public pages
@@ -60,9 +60,10 @@ api.interceptors.response.use(
     const isProtectedPage = protectedPages.some(path => window.location.pathname.includes(path));
     const isGetRequest = method?.toLowerCase() === 'get';
     
-    // Only redirect if: 401 AND on a protected page AND GET request AND not already redirecting
+    // Only redirect if: 401/403 AND on a protected page AND GET request AND not already redirecting
     // This prevents accidentally logging out during POST failures (like checkout)
-    if (status === 401 && isProtectedPage && isGetRequest && !isRedirecting) {
+    const isAuthError = status === 401 || status === 403;
+    if (isAuthError && isProtectedPage && isGetRequest && !isRedirecting) {
       isRedirecting = true;
       localStorage.removeItem('token');
       localStorage.removeItem('user');
@@ -74,7 +75,7 @@ api.interceptors.response.use(
         isRedirecting = false;
       }, 500);
     }
-    // For other 401s, just reject the promise and let the component handle it
+    // For other auth errors, just reject the promise and let the component handle it
     
     return Promise.reject(error);
   }
