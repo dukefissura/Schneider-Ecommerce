@@ -160,7 +160,7 @@
 
 /* Quem Somos */
 .sobre-quem {
-  background: #fff9f5;
+  background: #fff;
   padding: 80px 40px;
   display: flex;
   gap: 60px;
@@ -313,10 +313,7 @@
 
 /* Avaliações */
 .sobre-avaliacoes {
-  display: flex;
-  align-items: center;
-  gap: 60px;
-  padding: 80px 60px;
+  padding: 80px 40px;
   background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)),
     url('https://ferragemschneider.com.br/wp-content/uploads/2024/11/fundo-avaliacoes.jpg') center/cover no-repeat;
   background-color: #1a1a1a;
@@ -324,9 +321,17 @@
   position: relative;
 }
 
+.sobre-avaliacoes-inner {
+  display: flex;
+  align-items: flex-start;
+  gap: 44px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
 .avaliacoes-left {
-  flex-shrink: 0;
-  max-width: 300px;
+  flex: 0 0 320px;
+  max-width: 320px;
   color: #fff;
 }
 
@@ -366,7 +371,6 @@
   grid-template-columns: 1fr 1fr;
   gap: 16px;
   align-items: start;
-  max-width: 820px;
 }
 
 .avaliacao-card {
@@ -411,9 +415,19 @@
 
 @media (max-width: 768px) {
   .sobre-avaliacoes {
-    flex-direction: column;
     padding: 60px 24px;
   }
+
+  .sobre-avaliacoes-inner {
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .avaliacoes-left {
+    max-width: 100%;
+    flex: 1;
+  }
+
   .avaliacoes-cards {
     grid-template-columns: 1fr;
   }

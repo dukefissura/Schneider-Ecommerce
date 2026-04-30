@@ -128,26 +128,28 @@ export default function SobreNos() {
 
       {/* Avaliações */}
       <section className="sobre-avaliacoes">
-        <div className="avaliacoes-left">
-          <span className="avaliacoes-label">AVALIAÇÕES</span>
-          <h2>O QUE NOSSOS<br />CLIENTES DIZEM:</h2>
-          <a
-            href="https://www.google.com/search?q=Ferragem+Schneider+Uruguaiana#lrd=0x945344ccda867199:0xab4d8525fc3664ef,1,,,,"
-            target="_blank"
-            rel="noreferrer"
-            className="sobre-hero-btn"
-          >
-            VER TODAS AVALIAÇÕES
-          </a>
-        </div>
-        <div className="avaliacoes-cards">
-          {avaliacoes.map((av, i) => (
-            <div key={i} className={`avaliacao-card avaliacao-card-${i}`}>
-              <span className="avaliacao-quote">"</span>
-              <p>"{av.texto}"</p>
-              <strong>{av.nome}</strong>
-            </div>
-          ))}
+        <div className="sobre-avaliacoes-inner">
+          <div className="avaliacoes-left">
+            <span className="avaliacoes-label">AVALIAÇÕES</span>
+            <h2>O QUE NOSSOS<br />CLIENTES DIZEM:</h2>
+            <a
+              href="https://www.google.com/search?q=Ferragem+Schneider+Uruguaiana#lrd=0x945344ccda867199:0xab4d8525fc3664ef,1,,,,"
+              target="_blank"
+              rel="noreferrer"
+              className="sobre-hero-btn"
+            >
+              VER TODAS AVALIAÇÕES
+            </a>
+          </div>
+          <div className="avaliacoes-cards">
+            {avaliacoes.map((av, i) => (
+              <div key={i} className={`avaliacao-card avaliacao-card-${i}`}>
+                <span className="avaliacao-quote">"</span>
+                <p>"{av.texto}"</p>
+                <strong>{av.nome}</strong>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
