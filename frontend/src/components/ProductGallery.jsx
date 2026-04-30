@@ -290,23 +290,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
         </div>
       )}
 
-      {/* Upload Section */}
-      {productId && isAdmin && (
-        <div className="gallery-upload">
-          <label className="upload-button">
-            <FaPlus /> Adicionar Imagens
-            <input
-              type="file"
-              multiple
-              accept="image/*"
-              onChange={handleImageUpload}
-              disabled={uploading}
-              style={{ display: 'none' }}
-            />
-          </label>
-          {uploading && <p className="uploading-text">Enviando imagens...</p>}
-        </div>
-      )}
+      {/* Upload Section removido: admin só pode adicionar imagens pelo painel dele */}
     </div>
   );
 }
