@@ -60,26 +60,26 @@ export default function Home() {
   const defaultMediumBanners = [
     {
       id: 1,
-      image: '/banners/banner-medio-1.png',
-      alt: 'Banner médio 1',
+      image: '/banners/prancheta-1.png',
+      alt: 'Compre no site e retire na loja',
       link: '/products'
     },
     {
       id: 2,
-      image: '/banners/banner-medio-2.png',
-      alt: 'Banner médio 2',
+      image: '/banners/prancheta-2.png',
+      alt: 'Parcele suas compras',
       link: '/products'
     },
     {
       id: 3,
-      image: '/banners/banner-medio-3.png',
-      alt: 'Banner médio 3',
+      image: '/banners/prancheta-3.png',
+      alt: 'Entrega rápida e flexível',
       link: '/products'
     },
     {
       id: 4,
-      image: '/banners/banner-medio-4.png',
-      alt: 'Banner médio 4',
+      image: '/banners/prancheta-4.png',
+      alt: 'Atendimento 100% humanizado',
       link: '/products'
     }
   ];
