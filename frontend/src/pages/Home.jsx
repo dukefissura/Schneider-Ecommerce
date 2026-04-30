@@ -53,7 +53,7 @@ export default function Home() {
     { id: 4, imageUrl: '/banners/banner-grande-3.png', title: 'Banner Grande 3', linkUrl: '/products' },
   ];
 
-  const banners = dbBanners.length > 0 ? dbBanners : staticBanners;
+  const banners = dbBanners;
 
   const defaultMediumBanners = [
     {
