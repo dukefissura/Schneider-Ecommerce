@@ -9,7 +9,7 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [imagePreview, setImagePreview] = useState(null);
+  const [imagePreviews, setImagePreviews] = useState([]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -18,7 +18,7 @@ export default function AdminProducts() {
     stock: '',
     categoryId: '',
     sku: '',
-    image: ''
+    images: [] // agora é array
   });
 
   useEffect(() => {
@@ -50,73 +50,90 @@ export default function AdminProducts() {
   };
 
   const handleImageChange = (e) => {
-    const file = e.target.files[0];
-    if (file) {
-      // Validar tamanho máximo (5MB)
-      const maxSizeBytes = 5 * 1024 * 1024; // 5MB
+    const files = Array.from(e.target.files);
+    const maxSizeBytes = 5 * 1024 * 1024; // 5MB
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    let validFiles = [];
+    let previews = [];
+    let errors = [];
+    files.forEach(file => {
       if (file.size > maxSizeBytes) {
-        alert(`Arquivo muito grande. Tamanho máximo: 5MB. Seu arquivo: ${(file.size / 1024 / 1024).toFixed(2)}MB`);
-        e.target.value = ''; // Limpar input
+        errors.push(`Arquivo muito grande: ${file.name}`);
         return;
       }
-
-      // Validar tipo de arquivo
-      const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
       if (!allowedTypes.includes(file.type)) {
-        alert('Tipo de arquivo inválido. Aceitos: JPEG, PNG, WebP, GIF');
-        e.target.value = '';
+        errors.push(`Tipo inválido: ${file.name}`);
         return;
       }
-
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result);
-        setFormData(prev => ({
-          ...prev,
-          image: reader.result
-        }));
-      };
-      reader.onerror = () => {
-        alert('Erro ao ler arquivo. Tente novamente.');
-        e.target.value = '';
-      };
-      reader.readAsDataURL(file);
+      validFiles.push(file);
+    });
+    if (errors.length) {
+      alert(errors.join('\n'));
+      return;
     }
+    // Ler previews
+    Promise.all(validFiles.map(file => {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(reader.result);
+        reader.onerror = () => reject();
+        reader.readAsDataURL(file);
+      });
+    })).then(results => {
+      setImagePreviews(results);
+      setFormData(prev => ({
+        ...prev,
+        images: results
+      }));
+    });
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    
     if (!formData.name || !formData.price || !formData.categoryId) {
       alert('Preencha os campos obrigatórios: Nome, Preço e Categoria');
       return;
     }
-
     try {
-      let imageUrl = formData.image;
-
-      // Se a imagem for base64 (foi feito upload novo), enviar para servidor primeiro
-      if (formData.image && formData.image.startsWith('data:')) {
-        const uploadRes = await api.post('/upload/image', {
-          imageData: formData.image
-        });
-        imageUrl = uploadRes.data.imageUrl;
-      }
-
       const submitData = {
         ...formData,
-        image: imageUrl,
         price: parseFloat(formData.price),
         stock: parseInt(formData.stock) || 0,
-        categoryId: parseInt(formData.categoryId)
+        categoryId: parseInt(formData.categoryId),
       };
+      // Remover campo images do submitData, pois imagens são enviadas separadamente
+      delete submitData.images;
 
+      let productId = editingId;
       if (editingId) {
         await api.put(`/products/${editingId}`, submitData);
+        productId = editingId;
         alert('Produto atualizado com sucesso!');
       } else {
-        await api.post('/products', submitData);
+        const res = await api.post('/products', submitData);
+        productId = res.data.id || res.data.product?.id;
         alert('Produto criado com sucesso!');
+      }
+
+      // Enviar imagens se houver
+      if (formData.images && formData.images.length > 0 && productId) {
+        // Converter base64 para blob e enviar via FormData
+        const form = new FormData();
+        formData.images.forEach((img, idx) => {
+          // Extrair mime e base64
+          const match = img.match(/^data:(image\/[a-zA-Z]+);base64,(.+)$/);
+          if (!match) return;
+          const mime = match[1];
+          const bstr = atob(match[2]);
+          let n = bstr.length;
+          const u8arr = new Uint8Array(n);
+          while (n--) u8arr[n] = bstr.charCodeAt(n);
+          const file = new File([u8arr], `imagem${idx+1}.${mime.split('/')[1]}`, { type: mime });
+          form.append('images', file);
+        });
+        await api.post(`/products/${productId}/images`, form, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
       }
 
       resetForm();
@@ -128,19 +145,23 @@ export default function AdminProducts() {
   };
 
   const handleEdit = (product) => {
-    setFormData({
-      name: product.name,
-      description: product.description || '',
-      price: product.price,
-      stock: product.stock || 0,
-      categoryId: product.categoryId || '',
-      sku: product.sku || '',
-      image: product.image || ''
+    // Buscar imagens do produto
+    api.get(`/products/${product.id}/images`).then(res => {
+      const imgs = res.data || [];
+      setFormData({
+        name: product.name,
+        description: product.description || '',
+        price: product.price,
+        stock: product.stock || 0,
+        categoryId: product.categoryId || '',
+        sku: product.sku || '',
+        images: imgs.map(img => img.url)
+      });
+      setImagePreviews(imgs.map(img => img.url));
+      setEditingId(product.id);
+      setShowForm(true);
+      window.scrollTo(0, 0);
     });
-    setImagePreview(product.image || null);
-    setEditingId(product.id);
-    setShowForm(true);
-    window.scrollTo(0, 0);
   };
 
   const handleDelete = async (id) => {
@@ -164,9 +185,9 @@ export default function AdminProducts() {
       stock: '',
       categoryId: '',
       sku: '',
-      image: ''
+      images: []
     });
-    setImagePreview(null);
+    setImagePreviews([]);
     setEditingId(null);
     setShowForm(false);
   };
@@ -203,28 +224,35 @@ export default function AdminProducts() {
             
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
               <div className="admin-form-group">
-                <label className="admin-label">Nome do Produto *</label>
-                <input className="admin-input"
-                  type="text"
-                  name="name"
-                  value={formData.name}
-                  onChange={handleInputChange}
-                  placeholder="Ex: Ducha Eletrônica 7500W"
-                  required
+                <label className="admin-label">Imagens do Produto</label>
+                <input
+                  type="file"
+                  accept="image/*"
+                  multiple
+                  onChange={handleImageChange}
                 />
+                {imagePreviews.length > 0 && (
+                  <div style={{ marginTop: '15px', display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
+                    {imagePreviews.map((src, idx) => (
+                      <div key={idx} style={{ position: 'relative', display: 'inline-block' }}>
+                        <img src={src} alt={`Preview ${idx+1}`} style={{ maxWidth: '100px', borderRadius: '8px', marginBottom: 4 }} />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setImagePreviews(prev => prev.filter((_, i) => i !== idx));
+                            setFormData(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }));
+                          }}
+                          className="btn-admin secondary sm"
+                          style={{ position: 'absolute', top: 0, right: 0, padding: 2 }}
+                          title="Remover imagem"
+                        >
+                          <FaTimes />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-
-              <div className="admin-form-group">
-                <label className="admin-label">Categoria *</label>
-                <select className="admin-select"
-                  name="categoryId"
-                  value={formData.categoryId}
-                  onChange={handleInputChange}
-                  required
-                >
-                  <option value="">Selecione uma categoria</option>
-                  {categories.map(cat => (
-                    <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
                 </select>
               </div>
