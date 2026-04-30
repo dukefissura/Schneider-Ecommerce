@@ -49,7 +49,6 @@ export default function Home() {
   ];
 
   const staticBanners = [
-    { id: 1, imageUrl: '/banners/prancheta-1.png', title: 'Ferragem Schneider', linkUrl: '/products' },
     { id: 2, imageUrl: '/banners/banner-tramontina.png', title: 'Tramontina', linkUrl: '/products' },
     { id: 3, imageUrl: '/banners/prancheta-4.png', title: 'Prancheta 4', linkUrl: '/products' },
     { id: 4, imageUrl: '/banners/banner-grande-3.png', title: 'Banner Grande 3', linkUrl: '/products' },
