@@ -412,27 +412,52 @@ export default function AdminSettings() {
           <div className="admin-section-header">
             <h2 className="admin-section-title">Barra de Categorias Rápidas</h2>
           </div>
-          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
-            Selecione as categorias que aparecem na barra horizontal do cabeçalho. Se nenhuma for selecionada, as primeiras 7 categorias são exibidas automaticamente.
+          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 16 }}>
+            Selecione as categorias que aparecem na barra horizontal do cabeçalho. Se nenhuma for selecionada, as primeiras 7 são exibidas automaticamente.
           </p>
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
-            {allCategories.map(cat => (
-              <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14, padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: 6, background: quickCategoryIds.includes(cat.id) ? '#fff7ed' : '#fff', borderColor: quickCategoryIds.includes(cat.id) ? '#fe8917' : '#e5e7eb' }}>
-                <input
-                  type="checkbox"
-                  checked={quickCategoryIds.includes(cat.id)}
-                  onChange={e => {
+
+          {quickCategoryIds.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, padding: '8px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fe8917', flexShrink: 0 }} />
+              <span style={{ fontSize: 13, color: '#92400e', fontWeight: 500 }}>
+                {quickCategoryIds.length} categoria{quickCategoryIds.length > 1 ? 's' : ''} selecionada{quickCategoryIds.length > 1 ? 's' : ''}
+              </span>
+              <button type="button" onClick={() => setQuickCategoryIds([])} style={{ marginLeft: 'auto', fontSize: 12, color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>
+                Limpar seleção
+              </button>
+            </div>
+          )}
+
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
+            {allCategories.map(cat => {
+              const selected = quickCategoryIds.includes(cat.id);
+              return (
+                <label key={cat.id} style={{
+                  display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
+                  padding: '10px 14px', borderRadius: 8, transition: 'all 0.15s',
+                  border: `1.5px solid ${selected ? '#fe8917' : '#e5e7eb'}`,
+                  background: selected ? '#fff7ed' : '#fafafa',
+                  fontWeight: selected ? 600 : 400,
+                  fontSize: 13, color: selected ? '#c2610c' : '#374151',
+                  userSelect: 'none',
+                }}>
+                  <span style={{
+                    width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                    border: `2px solid ${selected ? '#fe8917' : '#d1d5db'}`,
+                    background: selected ? '#fe8917' : '#fff',
+                    transition: 'all 0.15s',
+                  }}>
+                    {selected && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                  </span>
+                  <input type="checkbox" checked={selected} onChange={e => {
                     if (e.target.checked) setQuickCategoryIds(prev => [...prev, cat.id]);
                     else setQuickCategoryIds(prev => prev.filter(id => id !== cat.id));
-                  }}
-                />
-                {cat.name}
-              </label>
-            ))}
+                  }} style={{ display: 'none' }} />
+                  {cat.name}
+                </label>
+              );
+            })}
           </div>
-          {quickCategoryIds.length > 0 && (
-            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 8 }}>{quickCategoryIds.length} categoria(s) selecionada(s) · Arraste para reordenar após salvar</p>
-          )}
         </div>
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
