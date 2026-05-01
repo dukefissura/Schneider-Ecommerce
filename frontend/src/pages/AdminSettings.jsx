@@ -43,6 +43,15 @@ export default function AdminSettings() {
   const [miniBanners, setMiniBanners] = useState(DEFAULT_MINI_BANNERS);
   const [mediumBanners, setMediumBanners] = useState(DEFAULT_MEDIUM_BANNERS);
   const [trustItems, setTrustItems] = useState(DEFAULT_TRUST_ITEMS);
+  const [allCategories, setAllCategories] = useState([]);
+  const [quickCategoryIds, setQuickCategoryIds] = useState([]);
+
+  useEffect(() => {
+    api.get('/categories').then(r => {
+      const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
+      setAllCategories(raw.filter(c => c && c.name));
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => {
     api.get('/store-settings').then(r => {
@@ -73,6 +82,8 @@ export default function AdminSettings() {
       setMiniBanners(parsedMini);
       setMediumBanners(parsedMedium);
       setTrustItems(parsedTrust);
+      const parsedQCIds = parseJsonArray(data.quick_category_ids, []).map(Number).filter(Boolean);
+      setQuickCategoryIds(parsedQCIds);
     }).catch(() => setError('Erro ao carregar configurações')).finally(() => setLoading(false));
   }, []);
 
@@ -147,6 +158,7 @@ export default function AdminSettings() {
       const payload = {
         ...form,
         trust_strip_items: JSON.stringify(trustItems),
+        quick_category_ids: JSON.stringify(quickCategoryIds),
         home_mini_banners: JSON.stringify(
           miniBanners.map((item) => ({
             title: item.title,
@@ -394,6 +406,33 @@ export default function AdminSettings() {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Barra de Categorias Rápidas</h2>
+          </div>
+          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
+            Selecione as categorias que aparecem na barra horizontal do cabeçalho. Se nenhuma for selecionada, as primeiras 7 categorias são exibidas automaticamente.
+          </p>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 10 }}>
+            {allCategories.map(cat => (
+              <label key={cat.id} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14, padding: '8px 10px', border: '1px solid #e5e7eb', borderRadius: 6, background: quickCategoryIds.includes(cat.id) ? '#fff7ed' : '#fff', borderColor: quickCategoryIds.includes(cat.id) ? '#fe8917' : '#e5e7eb' }}>
+                <input
+                  type="checkbox"
+                  checked={quickCategoryIds.includes(cat.id)}
+                  onChange={e => {
+                    if (e.target.checked) setQuickCategoryIds(prev => [...prev, cat.id]);
+                    else setQuickCategoryIds(prev => prev.filter(id => id !== cat.id));
+                  }}
+                />
+                {cat.name}
+              </label>
+            ))}
+          </div>
+          {quickCategoryIds.length > 0 && (
+            <p style={{ fontSize: 12, color: '#6b7280', marginTop: 8 }}>{quickCategoryIds.length} categoria(s) selecionada(s) · Arraste para reordenar após salvar</p>
+          )}
         </div>
 
         <div className="admin-section" style={{ marginBottom: 20 }}>

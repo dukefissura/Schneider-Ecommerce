@@ -53,9 +53,21 @@ export default function Header() {
     ? categories.map((c) => ({ id: c.id, name: c.name }))
     : FALLBACK_DEPARTMENTS;
 
-  const quickCategoryLinks = categories.length > 0
-    ? categories.slice(0, 7).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))
-    : FALLBACK_QUICK_LINKS;
+  const quickCategoryLinks = (() => {
+    if (categories.length === 0) return FALLBACK_QUICK_LINKS;
+    try {
+      const pinnedIds = JSON.parse(settings.quick_category_ids || '[]');
+      if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
+        const ordered = pinnedIds
+          .map(id => categories.find(c => c.id === id || c.id === Number(id)))
+          .filter(Boolean);
+        if (ordered.length > 0) {
+          return ordered.map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
+        }
+      }
+    } catch (_) {}
+    return categories.slice(0, 7).map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
+  })();
 
   const featuredCategoryLinks = categories.length > 3
     ? categories.slice(0, 3).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))

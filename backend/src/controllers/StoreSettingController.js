@@ -40,6 +40,7 @@ const DEFAULTS = {
   installmentDivider: '65',
   maintenance_mode: 'false',
   maintenance_message: 'Estamos em manutenção. Voltamos em breve!',
+  quick_category_ids: JSON.stringify([]),
 };
 
 async function ensureDefaults() {
