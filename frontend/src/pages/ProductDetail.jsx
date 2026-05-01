@@ -151,24 +151,32 @@ export default function ProductDetail() {
           {/* Info */}
           <div className="product-info-section">
             <div className="product-header">
+              {product.Category?.name && (
+                <div className="product-category-badge">
+                  {product.Category.name}
+                </div>
+              )}
               <h1 className="product-name">{product.name}</h1>
-              <p className="product-category">{product.Category?.name}</p>
             </div>
 
             {/* Rating */}
-            {reviewStats && (
-              <div className="rating-section">
-                <div className="rating-stars">
-                  {renderStars(Math.round(reviewStats.averageRating))}
-                </div>
-                <span className="rating-value">
-                  {parseFloat(reviewStats.averageRating).toFixed(1)}
-                </span>
-                <span className="rating-count">
-                  ({reviewStats.totalReviews} avaliações)
-                </span>
+            <div className="rating-section">
+              <div className="rating-stars">
+                {renderStars(reviewStats ? Math.round(reviewStats.averageRating) : 0)}
               </div>
-            )}
+              <span className="rating-value">
+                {reviewStats ? parseFloat(reviewStats.averageRating).toFixed(1) : '0.0'}
+              </span>
+              <span className="rating-divider">·</span>
+              <span className="rating-count">
+                {reviewStats ? reviewStats.totalReviews : 0} avaliações
+              </span>
+              {user && (
+                <button className="rating-write-link" onClick={() => setShowReviewForm(true)}>
+                  Avaliar produto
+                </button>
+              )}
+            </div>
 
             {/* Price */}
             <div className="price-section">
@@ -181,14 +189,13 @@ export default function ProductDetail() {
                 
                 return (
                   <>
-                    <div className="price-original">
-                      R$ {price.toFixed(2)}
+                    <div className="price-pix-badge">
+                      ✦ {pixDiscountPercent}% de desconto no PIX
                     </div>
-                    <div className="price-current">
-                      {formatCurrency(discountedPrice)}
-                    </div>
+                    <div className="price-original">R$ {price.toFixed(2)}</div>
+                    <div className="price-current">{formatCurrency(discountedPrice)}</div>
                     <div className="price-installment">
-                      Em até {installments}x de R$ {installmentValue} sem juros
+                      Ou em até <strong>{installments}x de R$ {installmentValue}</strong> sem juros
                     </div>
                   </>
                 );
@@ -217,23 +224,23 @@ export default function ProductDetail() {
 
             {/* Quantity & Add to Cart */}
             <div className="purchase-section">
-              <div className="quantity-selector">
-                <label htmlFor="quantity">Quantidade:</label>
+              <div className="quantity-row">
+                <span className="quantity-label">Quantidade:</span>
                 <div className="quantity-input">
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="qty-btn"
                   >−</button>
-                  <input 
+                  <input
                     id="quantity"
-                    type="number" 
-                    min="1" 
+                    type="number"
+                    min="1"
                     max={product.stock || 100}
-                    value={quantity} 
+                    value={quantity}
                     onChange={e => setQuantity(Math.min(product.stock || 100, Math.max(1, parseInt(e.target.value, 10) || 1)))}
                   />
-                  <button 
+                  <button
                     type="button"
                     onClick={() => setQuantity(Math.min(product.stock || 100, quantity + 1))}
                     className="qty-btn"
@@ -241,32 +248,39 @@ export default function ProductDetail() {
                 </div>
               </div>
 
-              <button 
-                onClick={handleAddToCart} 
-                disabled={product.stock === 0} 
-                className="btn-add-cart"
-              >
-                <FaShoppingCart /> Adicionar ao Carrinho
-              </button>
+              {product.stock === 0 ? (
+                <div className="btn-out-of-stock">⚠ Produto fora de estoque</div>
+              ) : (
+                <button onClick={handleAddToCart} className="btn-add-cart">
+                  <FaShoppingCart /> Adicionar ao Carrinho
+                </button>
+              )}
             </div>
 
             {/* Feedback */}
             {cartFeedback && (
-              <div className="alert alert-success cart-feedback">
-                {cartFeedback}
+              <div className="cart-feedback">
+                ✓ {cartFeedback}
               </div>
             )}
 
             {/* Trust Indicators */}
             <div className="trust-indicators">
               <div className="trust-item">
-                <span>✓ Frete grátis acima de R$ 100</span>
+                <span className="trust-icon">🚚</span>
+                <span>Frete grátis acima de R$ 100</span>
               </div>
               <div className="trust-item">
-                <span>✓ Garantia do fornecedor</span>
+                <span className="trust-icon">🔒</span>
+                <span>Compra 100% segura</span>
               </div>
               <div className="trust-item">
-                <span>✓ Compra 100% segura</span>
+                <span className="trust-icon">✅</span>
+                <span>Garantia do fornecedor</span>
+              </div>
+              <div className="trust-item">
+                <span className="trust-icon">↩️</span>
+                <span>Troca fácil em 7 dias</span>
               </div>
             </div>
           </div>
@@ -275,16 +289,14 @@ export default function ProductDetail() {
         {/* Reviews Section */}
         <div className="reviews-section">
           <div className="reviews-header-action">
+            <h2>Avaliações dos clientes</h2>
             {user ? (
-              <button 
-                className="btn-primary"
-                onClick={() => setShowReviewForm(true)}
-              >
+              <button className="btn-primary" onClick={() => setShowReviewForm(true)}>
                 Deixe uma Avaliação
               </button>
             ) : (
-              <p style={{ color: 'var(--text-secondary)' }}>
-                Faça <Link to="/login">login</Link> para deixar uma avaliação
+              <p style={{ color: '#888', fontSize: 14 }}>
+                <Link to="/login">Faça login</Link> para avaliar
               </p>
             )}
           </div>
