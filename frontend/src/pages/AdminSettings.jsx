@@ -45,11 +45,17 @@ export default function AdminSettings() {
   const [trustItems, setTrustItems] = useState(DEFAULT_TRUST_ITEMS);
   const [allCategories, setAllCategories] = useState([]);
   const [quickCategoryIds, setQuickCategoryIds] = useState([]);
+  const [allProducts, setAllProducts] = useState([]);
+  const [featuredProductIds, setFeaturedProductIds] = useState([]);
+  const [productSearch, setProductSearch] = useState('');
 
   useEffect(() => {
     api.get('/categories').then(r => {
       const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
       setAllCategories(raw.filter(c => c && c.name));
+    }).catch(() => {});
+    api.get('/products?limit=200').then(r => {
+      setAllProducts(r.data?.data || []);
     }).catch(() => {});
   }, []);
 
@@ -84,6 +90,8 @@ export default function AdminSettings() {
       setTrustItems(parsedTrust);
       const parsedQCIds = parseJsonArray(data.quick_category_ids, []).map(Number).filter(Boolean);
       setQuickCategoryIds(parsedQCIds);
+      const parsedFPIds = parseJsonArray(data.home_featured_product_ids, []).map(Number).filter(Boolean);
+      setFeaturedProductIds(parsedFPIds);
     }).catch(() => setError('Erro ao carregar configurações')).finally(() => setLoading(false));
   }, []);
 
@@ -159,6 +167,7 @@ export default function AdminSettings() {
         ...form,
         trust_strip_items: JSON.stringify(trustItems),
         quick_category_ids: JSON.stringify(quickCategoryIds),
+        home_featured_product_ids: JSON.stringify(featuredProductIds),
         home_mini_banners: JSON.stringify(
           miniBanners.map((item) => ({
             title: item.title,
@@ -457,6 +466,91 @@ export default function AdminSettings() {
                 </label>
               );
             })}
+          </div>
+        </div>
+
+        {/* Produtos em Destaque na Home */}
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Produtos em Destaque na Home</h2>
+          </div>
+          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
+            Selecione os produtos que aparecem nas seções "Promoções" e "Produtos em Destaque" da página inicial. Se nenhum for selecionado, os produtos mais recentes são exibidos automaticamente.
+          </p>
+
+          {featuredProductIds.length > 0 && (
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, padding: '8px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8 }}>
+              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fe8917', flexShrink: 0 }} />
+              <span style={{ fontSize: 13, color: '#92400e', fontWeight: 500 }}>
+                {featuredProductIds.length} produto{featuredProductIds.length > 1 ? 's' : ''} selecionado{featuredProductIds.length > 1 ? 's' : ''}
+              </span>
+              <button type="button" onClick={() => setFeaturedProductIds([])} style={{ marginLeft: 'auto', fontSize: 12, color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>
+                Limpar seleção
+              </button>
+            </div>
+          )}
+
+          {/* Produtos selecionados no topo */}
+          {featuredProductIds.length > 0 && (
+            <div style={{ marginBottom: 12 }}>
+              <p style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 8 }}>Ordem de exibição (clique para remover):</p>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+                {featuredProductIds.map(id => {
+                  const p = allProducts.find(x => x.id === id);
+                  if (!p) return null;
+                  return (
+                    <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', background: '#fff7ed', border: '1.5px solid #fe8917', borderRadius: 20, fontSize: 12, color: '#c2610c', fontWeight: 600 }}>
+                      {p.name}
+                      <button type="button" onClick={() => setFeaturedProductIds(prev => prev.filter(x => x !== id))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 14, lineHeight: 1, padding: 0 }}>×</button>
+                    </span>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          <input
+            type="text"
+            placeholder="Buscar produto por nome..."
+            value={productSearch}
+            onChange={e => setProductSearch(e.target.value)}
+            className="form-control"
+            style={{ marginBottom: 12 }}
+          />
+
+          <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
+            {allProducts
+              .filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase()))
+              .map(p => {
+                const selected = featuredProductIds.includes(p.id);
+                const img = p.ProductImages?.[0]?.imageUrl || p.ProductImages?.[0]?.image_url || p.image;
+                return (
+                  <label key={p.id} style={{
+                    display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
+                    cursor: 'pointer', borderBottom: '1px solid #f3f4f6',
+                    background: selected ? '#fff7ed' : '#fff',
+                    transition: 'background 0.15s',
+                  }}>
+                    <span style={{
+                      width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      border: `2px solid ${selected ? '#fe8917' : '#d1d5db'}`,
+                      background: selected ? '#fe8917' : '#fff',
+                      transition: 'all 0.15s',
+                    }}>
+                      {selected && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                    </span>
+                    <input type="checkbox" checked={selected} style={{ display: 'none' }} onChange={e => {
+                      if (e.target.checked) setFeaturedProductIds(prev => [...prev, p.id]);
+                      else setFeaturedProductIds(prev => prev.filter(x => x !== p.id));
+                    }} />
+                    {img && <img src={img} alt={p.name} style={{ width: 36, height: 36, objectFit: 'contain', borderRadius: 4, background: '#f9fafb', border: '1px solid #e5e7eb' }} />}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: selected ? 600 : 400, color: selected ? '#c2610c' : '#111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
+                      <div style={{ fontSize: 11, color: '#6b7280' }}>R$ {parseFloat(p.price).toFixed(2).replace('.', ',')} · {p.Category?.name || ''}</div>
+                    </div>
+                  </label>
+                );
+              })}
           </div>
         </div>
 

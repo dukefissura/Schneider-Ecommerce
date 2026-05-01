@@ -41,6 +41,7 @@ const DEFAULTS = {
   maintenance_mode: 'false',
   maintenance_message: 'Estamos em manutenção. Voltamos em breve!',
   quick_category_ids: JSON.stringify([]),
+  home_featured_product_ids: JSON.stringify([]),
 };
 
 async function ensureDefaults() {

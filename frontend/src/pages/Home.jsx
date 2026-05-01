@@ -153,10 +153,29 @@ export default function Home() {
         setCategories(categoriesData.slice(0, 7));
         
         // Buscar produtos para seções
-        const productsResponse = await api.get('/products?limit=24');
-        setProducts(productsResponse.data?.data || []);
+        let allProducts = [];
+        try {
+          const settingsRes = await api.get('/store-settings');
+          const settingsData = settingsRes.data || {};
+          setSiteSettings(settingsData);
 
-        // Buscar banners dinamicos
+          const pinnedIds = JSON.parse(settingsData.home_featured_product_ids || '[]');
+          if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
+            const pinnedRes = await api.get(`/products?limit=200`);
+            const all = pinnedRes.data?.data || [];
+            const ordered = pinnedIds
+              .map(id => all.find(p => p.id === id || p.id === Number(id)))
+              .filter(Boolean);
+            allProducts = ordered.length > 0 ? ordered : all.slice(0, 24);
+          } else {
+            const productsResponse = await api.get('/products?limit=24');
+            allProducts = productsResponse.data?.data || [];
+          }
+        } catch (_) {
+          const productsResponse = await api.get('/products?limit=24');
+          allProducts = productsResponse.data?.data || [];
+        }
+        setProducts(allProducts);
         try {
           const bannersRes = await api.get('/banners');
           const list = Array.isArray(bannersRes.data) ? bannersRes.data : (bannersRes.data?.banners || []);
@@ -164,10 +183,6 @@ export default function Home() {
           if (active.length > 0) setDbBanners(active);
         } catch (_) { /* usa banners estaticos */ }
 
-        try {
-          const settingsRes = await api.get('/store-settings');
-          setSiteSettings(settingsRes.data || {});
-        } catch (_) { /* usa fallback local */ }
       } catch (error) {
         console.error('Error fetching data:', error);
       } finally {
