@@ -23,13 +23,29 @@ const registerLimiter = rateLimit({
   legacyHeaders: false
 });
 
-// Rate limiter para API geral - máximo 100 requisições por 15 minutos por IP
+// Extrai user ID do JWT sem verificar assinatura (só para usar como chave do rate limit)
+const getUserKey = (req) => {
+  try {
+    const auth = req.headers.authorization;
+    if (auth && auth.startsWith('Bearer ')) {
+      const payload = JSON.parse(Buffer.from(auth.split('.')[1], 'base64').toString());
+      if (payload && payload.id) return `user:${payload.id}`;
+    }
+  } catch (_) { /* ignorar erros de parse */ }
+  return null;
+};
+
+// Rate limiter para API geral - chaveado por usuário (se autenticado) ou IP
+// Limite generoso pois o admin pode disparar muitas requisições simultâneas
 const apiLimiter = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
-  max: 100,
+  max: 500,
   message: 'Muitas requisições. Tente novamente mais tarde.',
   standardHeaders: true,
-  legacyHeaders: false
+  legacyHeaders: false,
+  keyGenerator: (req, res) => {
+    return getUserKey(req) || ipKeyGenerator(req, res);
+  },
 });
 
 // Rate limiter para senha reset - máximo 3 por hora
