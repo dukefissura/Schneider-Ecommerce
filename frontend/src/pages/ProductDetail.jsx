@@ -4,7 +4,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
-import { FaShoppingCart, FaArrowLeft } from 'react-icons/fa';
+import { FaShoppingCart, FaArrowLeft, FaTruck, FaLock, FaCheckCircle, FaExchangeAlt } from 'react-icons/fa';
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
@@ -267,19 +267,19 @@ export default function ProductDetail() {
             {/* Trust Indicators */}
             <div className="trust-indicators">
               <div className="trust-item">
-                <span className="trust-icon">🚚</span>
+                <FaTruck className="trust-icon" />
                 <span>Frete grátis acima de R$ 100</span>
               </div>
               <div className="trust-item">
-                <span className="trust-icon">🔒</span>
+                <FaLock className="trust-icon" />
                 <span>Compra 100% segura</span>
               </div>
               <div className="trust-item">
-                <span className="trust-icon">✅</span>
+                <FaCheckCircle className="trust-icon" />
                 <span>Garantia do fornecedor</span>
               </div>
               <div className="trust-item">
-                <span className="trust-icon">↩️</span>
+                <FaExchangeAlt className="trust-icon" />
                 <span>Troca fácil em 7 dias</span>
               </div>
             </div>
