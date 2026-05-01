@@ -349,12 +349,16 @@
   border: none;
   background: transparent;
   width: 52px;
+  height: 40px;
   text-align: center;
   font-size: 16px;
   font-weight: 700;
   color: #1a1a1a;
   padding: 0;
   -moz-appearance: textfield;
+  appearance: textfield;
+  line-height: 40px;
+  vertical-align: middle;
 }
 
 .quantity-input input::-webkit-inner-spin-button,
