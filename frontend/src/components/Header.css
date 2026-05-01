@@ -143,6 +143,23 @@
 .departments-list {
   padding: 14px 0;
   border-right: none;
+  max-height: 420px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #fe8917 #f5f5f5;
+}
+
+.departments-list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.departments-list::-webkit-scrollbar-track {
+  background: #f5f5f5;
+}
+
+.departments-list::-webkit-scrollbar-thumb {
+  background-color: #fe8917;
+  border-radius: 4px;
 }
 
 .department-row {
