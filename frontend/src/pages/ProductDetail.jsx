@@ -160,23 +160,25 @@ export default function ProductDetail() {
             </div>
 
             {/* Rating */}
-            <div className="rating-section">
-              <div className="rating-stars">
-                {renderStars(reviewStats ? Math.round(reviewStats.averageRating) : 0)}
+            {reviewStats && reviewStats.totalReviews > 0 && (
+              <div className="rating-section">
+                <div className="rating-stars">
+                  {renderStars(Math.round(reviewStats.averageRating))}
+                </div>
+                <span className="rating-value">
+                  {parseFloat(reviewStats.averageRating).toFixed(1)}
+                </span>
+                <span className="rating-divider">·</span>
+                <span className="rating-count">
+                  {reviewStats.totalReviews} avaliações
+                </span>
+                {user && (
+                  <button className="rating-write-link" onClick={() => setShowReviewForm(true)}>
+                    Avaliar produto
+                  </button>
+                )}
               </div>
-              <span className="rating-value">
-                {reviewStats ? parseFloat(reviewStats.averageRating).toFixed(1) : '0.0'}
-              </span>
-              <span className="rating-divider">·</span>
-              <span className="rating-count">
-                {reviewStats ? reviewStats.totalReviews : 0} avaliações
-              </span>
-              {user && (
-                <button className="rating-write-link" onClick={() => setShowReviewForm(true)}>
-                  Avaliar produto
-                </button>
-              )}
-            </div>
+            )}
 
             {/* Price */}
             <div className="price-section">
