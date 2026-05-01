@@ -62,37 +62,11 @@
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: contain;
-  transition: transform 0.4s ease, opacity 0.4s ease;
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  transition: transform 0.35s ease, opacity 0.25s ease;
 }
 
-.product-image-primary {
-  opacity: 1;
-  z-index: 1;
-}
-
-.product-image-primary.hidden {
-  opacity: 0;
-}
-
-.product-image-secondary {
-  opacity: 0;
-  z-index: 2;
-}
-
-.product-image-secondary.visible {
-  opacity: 1;
-}
-
-.product-card:hover .product-image-wrapper .product-image-primary:not(.hidden) {
-  transform: translate(-50%, -50%) scale(1.05);
-}
-
-.product-card:hover .product-image-wrapper .product-image-secondary.visible {
-  transform: translate(-50%, -50%) scale(1.05);
+.product-card:hover .product-image-wrapper img {
+  transform: scale(1.06);
 }
 
 .discount-badge,

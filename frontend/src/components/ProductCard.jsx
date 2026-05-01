@@ -26,22 +26,12 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
-        <ImageWithFallback
-          src={imageUrl}
+        <img
+          src={hovered && secondImageUrl ? secondImageUrl : imageUrl}
           alt={product.name}
-          width={150}
-          height={150}
-          className={`product-image product-image-primary${hovered && secondImageUrl ? ' hidden' : ''}`}
+          className="product-image"
+          onError={e => { e.target.src = '/images/placeholder.png'; }}
         />
-        {secondImageUrl && (
-          <ImageWithFallback
-            src={secondImageUrl}
-            alt={product.name}
-            width={150}
-            height={150}
-            className={`product-image product-image-secondary${hovered ? ' visible' : ''}`}
-          />
-        )}
         {product.discount && (
           <span className="discount-badge">-{product.discount}%</span>
         )}
