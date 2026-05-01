@@ -1,4 +1,4 @@
-import React, { memo } from 'react';
+import React, { memo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import ImageWithFallback from './ImageWithFallback';
@@ -9,7 +9,9 @@ const formatCurrency = (value) =>
 
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const { settings } = useStoreSettings();
+  const [hovered, setHovered] = useState(false);
   const imageUrl = product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image;
+  const secondImageUrl = product.ProductImages?.[1]?.imageUrl || product.ProductImages?.[1]?.image_url || null;
   const reviewCount = product.reviews?.length || 0;
   const price = parseFloat(product.price) || 0;
   const installments = Math.ceil(price / settings.installmentDivider) || 1;
@@ -18,14 +20,28 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
 
   return (
     <div className="product-card">
-      <Link to={`/products/${product.id}`} className="product-image-wrapper">
+      <Link
+        to={`/products/${product.id}`}
+        className="product-image-wrapper"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
         <ImageWithFallback
           src={imageUrl}
           alt={product.name}
           width={150}
           height={150}
-          className="product-image"
+          className={`product-image product-image-primary${hovered && secondImageUrl ? ' hidden' : ''}`}
         />
+        {secondImageUrl && (
+          <ImageWithFallback
+            src={secondImageUrl}
+            alt={product.name}
+            width={150}
+            height={150}
+            className={`product-image product-image-secondary${hovered ? ' visible' : ''}`}
+          />
+        )}
         {product.discount && (
           <span className="discount-badge">-{product.discount}%</span>
         )}
