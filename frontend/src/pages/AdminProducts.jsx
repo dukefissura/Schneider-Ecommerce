@@ -9,7 +9,13 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [imagePreviews, setImagePreviews] = useState([]);
+
+  // Images already saved in the DB (shown when editing)
+  const [existingImages, setExistingImages] = useState([]);
+  // Base64 previews for newly selected files
+  const [newImagePreviews, setNewImagePreviews] = useState([]);
+  // Raw base64 data to upload
+  const [newImageData, setNewImageData] = useState([]);
 
   const [formData, setFormData] = useState({
     name: '',
@@ -18,7 +24,6 @@ export default function AdminProducts() {
     stock: '',
     categoryId: '',
     sku: '',
-    images: [] // agora é array
   });
 
   useEffect(() => {
@@ -30,7 +35,7 @@ export default function AdminProducts() {
       setLoading(true);
       const [productsRes, categoriesRes] = await Promise.all([
         api.get('/products?limit=100'),
-        api.get('/categories')
+        api.get('/categories'),
       ]);
       setProducts(productsRes.data.data || []);
       setCategories(categoriesRes.data || []);
@@ -43,49 +48,50 @@ export default function AdminProducts() {
 
   const handleInputChange = (e) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
-    const maxSizeBytes = 5 * 1024 * 1024; // 5MB
+    const maxSizeBytes = 5 * 1024 * 1024;
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    let validFiles = [];
-    let previews = [];
-    let errors = [];
+    const validFiles = [];
+    const errors = [];
+
     files.forEach(file => {
-      if (file.size > maxSizeBytes) {
-        errors.push(`Arquivo muito grande: ${file.name}`);
-        return;
-      }
-      if (!allowedTypes.includes(file.type)) {
-        errors.push(`Tipo inválido: ${file.name}`);
-        return;
-      }
+      if (file.size > maxSizeBytes) { errors.push(`Arquivo muito grande: ${file.name}`); return; }
+      if (!allowedTypes.includes(file.type)) { errors.push(`Tipo inválido: ${file.name}`); return; }
       validFiles.push(file);
     });
-    if (errors.length) {
-      alert(errors.join('\n'));
-      return;
-    }
-    // Ler previews
-    Promise.all(validFiles.map(file => {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(reader.result);
-        reader.onerror = () => reject();
-        reader.readAsDataURL(file);
-      });
-    })).then(results => {
-      setImagePreviews(results);
-      setFormData(prev => ({
-        ...prev,
-        images: results
-      }));
+
+    if (errors.length) { alert(errors.join('\n')); return; }
+
+    Promise.all(validFiles.map(file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    }))).then(results => {
+      setNewImagePreviews(prev => [...prev, ...results]);
+      setNewImageData(prev => [...prev, ...results]);
     });
+
+    e.target.value = '';
+  };
+
+  const removeNewImage = (idx) => {
+    setNewImagePreviews(prev => prev.filter((_, i) => i !== idx));
+    setNewImageData(prev => prev.filter((_, i) => i !== idx));
+  };
+
+  const removeExistingImage = async (imageId) => {
+    if (!window.confirm('Remover esta imagem?')) return;
+    try {
+      await api.delete(`/products/${editingId}/images/${imageId}`);
+      setExistingImages(prev => prev.filter(img => img.id !== imageId));
+    } catch (error) {
+      alert('Erro ao remover imagem: ' + (error.response?.data?.message || error.message));
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -101,8 +107,6 @@ export default function AdminProducts() {
         stock: parseInt(formData.stock) || 0,
         categoryId: parseInt(formData.categoryId),
       };
-      // Remover campo images do submitData, pois imagens são enviadas separadamente
-      delete submitData.images;
 
       let productId = editingId;
       if (editingId) {
@@ -115,12 +119,10 @@ export default function AdminProducts() {
         alert('Produto criado com sucesso!');
       }
 
-      // Enviar imagens se houver
-      if (formData.images && formData.images.length > 0 && productId) {
-        // Converter base64 para blob e enviar via FormData
+      // Upload new images if any
+      if (newImageData.length > 0 && productId) {
         const form = new FormData();
-        formData.images.forEach((img, idx) => {
-          // Extrair mime e base64
+        newImageData.forEach((img, idx) => {
           const match = img.match(/^data:(image\/[a-zA-Z]+);base64,(.+)$/);
           if (!match) return;
           const mime = match[1];
@@ -128,11 +130,11 @@ export default function AdminProducts() {
           let n = bstr.length;
           const u8arr = new Uint8Array(n);
           while (n--) u8arr[n] = bstr.charCodeAt(n);
-          const file = new File([u8arr], `imagem${idx+1}.${mime.split('/')[1]}`, { type: mime });
+          const file = new File([u8arr], `imagem${idx + 1}.${mime.split('/')[1]}`, { type: mime });
           form.append('images', file);
         });
         await api.post(`/products/${productId}/images`, form, {
-          headers: { 'Content-Type': 'multipart/form-data' }
+          headers: { 'Content-Type': 'multipart/form-data' },
         });
       }
 
@@ -145,9 +147,11 @@ export default function AdminProducts() {
   };
 
   const handleEdit = (product) => {
-    // Buscar imagens do produto
     api.get(`/products/${product.id}/images`).then(res => {
       const imgs = res.data || [];
+      setExistingImages(imgs);
+      setNewImagePreviews([]);
+      setNewImageData([]);
       setFormData({
         name: product.name,
         description: product.description || '',
@@ -155,9 +159,7 @@ export default function AdminProducts() {
         stock: product.stock || 0,
         categoryId: product.categoryId || '',
         sku: product.sku || '',
-        images: imgs.map(img => img.url)
       });
-      setImagePreviews(imgs.map(img => img.url));
       setEditingId(product.id);
       setShowForm(true);
       window.scrollTo(0, 0);
@@ -166,7 +168,6 @@ export default function AdminProducts() {
 
   const handleDelete = async (id) => {
     if (!window.confirm('Tem certeza que deseja deletar este produto?')) return;
-    
     try {
       await api.delete(`/products/${id}`);
       alert('Produto deletado com sucesso!');
@@ -178,16 +179,10 @@ export default function AdminProducts() {
   };
 
   const resetForm = () => {
-    setFormData({
-      name: '',
-      description: '',
-      price: '',
-      stock: '',
-      categoryId: '',
-      sku: '',
-      images: []
-    });
-    setImagePreviews([]);
+    setFormData({ name: '', description: '', price: '', stock: '', categoryId: '', sku: '' });
+    setExistingImages([]);
+    setNewImagePreviews([]);
+    setNewImageData([]);
     setEditingId(null);
     setShowForm(false);
   };
@@ -207,8 +202,8 @@ export default function AdminProducts() {
           <div>
             <h2 className="admin-section-title">Produtos ({products.length})</h2>
           </div>
-          <button 
-            onClick={() => setShowForm(!showForm)} 
+          <button
+            onClick={() => { if (showForm) resetForm(); else setShowForm(true); }}
             className={`btn-admin ${showForm ? 'secondary' : 'primary'}`}
             style={{ gap: '8px' }}
           >
@@ -220,45 +215,33 @@ export default function AdminProducts() {
       {showForm && (
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <form onSubmit={handleSubmit} style={{ padding: 20 }}>
-            <h3 style={{ margin: '0 0 16px', fontSize: 15, fontWeight: 700 }}>{editingId ? 'Editar Produto' : 'Adicionar Novo Produto'}</h3>
-            
+            <h3 style={{ margin: '0 0 20px', fontSize: 15, fontWeight: 700 }}>
+              {editingId ? 'Editar Produto' : 'Adicionar Novo Produto'}
+            </h3>
+
+            {/* Row 1: Name + Category */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
               <div className="admin-form-group">
-                <label className="admin-label">Imagens do Produto</label>
-                <input
-                  type="file"
-                  accept="image/*"
-                  multiple
-                  onChange={handleImageChange}
+                <label className="admin-label">Nome do Produto *</label>
+                <input className="admin-input"
+                  type="text" name="name"
+                  value={formData.name} onChange={handleInputChange}
+                  placeholder="Nome do produto" required
                 />
-                {imagePreviews.length > 0 && (
-                  <div style={{ marginTop: '15px', display: 'flex', gap: '15px', alignItems: 'center', flexWrap: 'wrap' }}>
-                    {imagePreviews.map((src, idx) => (
-                      <div key={idx} style={{ position: 'relative', display: 'inline-block' }}>
-                        <img src={src} alt={`Preview ${idx+1}`} style={{ maxWidth: '100px', borderRadius: '8px', marginBottom: 4 }} />
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setImagePreviews(prev => prev.filter((_, i) => i !== idx));
-                            setFormData(prev => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }));
-                          }}
-                          className="btn-admin secondary sm"
-                          style={{ position: 'absolute', top: 0, right: 0, padding: 2 }}
-                          title="Remover imagem"
-                        >
-                          <FaTimes />
-                        </button>
-                      </div>
-                    ))}
-                  </div>
-                )}
               </div>
+              <div className="admin-form-group">
+                <label className="admin-label">Categoria *</label>
+                <select className="admin-input" name="categoryId" value={formData.categoryId} onChange={handleInputChange} required>
+                  <option value="">Selecione uma categoria</option>
+                  {categories.map(cat => (
+                    <option key={cat.id} value={cat.id}>{cat.name}</option>
                   ))}
                 </select>
               </div>
             </div>
 
-            <div className="admin-form-group" style={{ gridColumn: '1 / -1' }}>
+            {/* Description */}
+            <div className="admin-form-group">
               <label className="admin-label">Descrição</label>
               <textarea className="admin-textarea"
                 name="description"
@@ -269,6 +252,7 @@ export default function AdminProducts() {
               />
             </div>
 
+            {/* Row 2: Price + Stock */}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '20px' }}>
               <div className="admin-form-group">
                 <label className="admin-label">Preço (R$) *</label>
@@ -286,6 +270,7 @@ export default function AdminProducts() {
               </div>
             </div>
 
+            {/* SKU */}
             <div className="admin-form-group">
               <label className="admin-label">SKU</label>
               <input className="admin-input"
@@ -294,32 +279,88 @@ export default function AdminProducts() {
               />
             </div>
 
+            {/* Images section */}
             <div className="admin-form-group">
-              <label className="admin-label">Imagem do Produto</label>
+              <label className="admin-label">
+                Imagens do Produto
+                <span style={{ fontWeight: 400, color: '#6b7280', marginLeft: 8, fontSize: 12 }}>
+                  (múltiplas imagens formam o carrossel na página do produto)
+                </span>
+              </label>
+
+              {/* Existing images (when editing) */}
+              {existingImages.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>Imagens salvas:</p>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    {existingImages.map(img => (
+                      <div key={img.id} style={{ position: 'relative', display: 'inline-block' }}>
+                        <img
+                          src={img.imageUrl}
+                          alt={img.altText || 'Imagem'}
+                          style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 8, border: img.isPrimary ? '2px solid var(--primary)' : '2px solid #e5e7eb' }}
+                        />
+                        {img.isPrimary && (
+                          <span style={{ position: 'absolute', bottom: 0, left: 0, right: 0, background: 'rgba(0,0,0,0.6)', color: '#fff', fontSize: 10, textAlign: 'center', borderRadius: '0 0 6px 6px' }}>
+                            Principal
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeExistingImage(img.id)}
+                          style={{ position: 'absolute', top: 2, right: 2, background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                          title="Remover imagem"
+                        >
+                          <FaTimes size={10} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* New image previews */}
+              {newImagePreviews.length > 0 && (
+                <div style={{ marginBottom: 12 }}>
+                  <p style={{ fontSize: 12, color: '#6b7280', marginBottom: 8 }}>Novas imagens (ainda não salvas):</p>
+                  <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                    {newImagePreviews.map((src, idx) => (
+                      <div key={idx} style={{ position: 'relative', display: 'inline-block' }}>
+                        <img
+                          src={src}
+                          alt={`Nova ${idx + 1}`}
+                          style={{ width: 90, height: 90, objectFit: 'cover', borderRadius: 8, border: '2px dashed #9ca3af' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeNewImage(idx)}
+                          style={{ position: 'absolute', top: 2, right: 2, background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
+                          title="Remover imagem"
+                        >
+                          <FaTimes size={10} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <input
                 type="file"
                 accept="image/*"
+                multiple
                 onChange={handleImageChange}
               />
-              {imagePreview && (
-                <div style={{ marginTop: '15px', display: 'flex', gap: '15px', alignItems: 'center' }}>
-                  <img src={imagePreview} alt="Preview" style={{ maxWidth: '150px', borderRadius: '8px' }} />
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setImagePreview(null);
-                      setFormData(prev => ({ ...prev, image: '' }));
-                    }}
-                    className="btn-admin secondary sm"
-                  >
-                    Remover Imagem
-                  </button>
-                </div>
-              )}
+              <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 6 }}>
+                Selecione uma ou mais imagens (JPEG, PNG, WEBP, GIF — máx. 5MB cada).
+                A primeira imagem será a principal.
+              </p>
             </div>
 
-            <div style={{ display: 'flex', gap: '10px', marginTop: '16px', gridColumn: '1 / -1' }}>
-              <button type="submit" className="btn-admin primary">{editingId ? 'Atualizar Produto' : 'Adicionar Produto'}</button>
+            <div style={{ display: 'flex', gap: '10px', marginTop: '16px' }}>
+              <button type="submit" className="btn-admin primary">
+                {editingId ? 'Atualizar Produto' : 'Adicionar Produto'}
+              </button>
               <button type="button" onClick={resetForm} className="btn-admin secondary">Cancelar</button>
             </div>
           </form>
@@ -327,44 +368,67 @@ export default function AdminProducts() {
       )}
 
       <div className="admin-section">
-        <div className="admin-section-header"><h2 className="admin-section-title">Lista de Produtos ({products.length})</h2></div>
-        
+        <div className="admin-section-header">
+          <h2 className="admin-section-title">Lista de Produtos ({products.length})</h2>
+        </div>
+
         {products.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon">📦</div><p>Nenhum produto cadastrado ainda</p><button onClick={() => setShowForm(true)} className="btn-admin primary" style={{ marginTop: 12 }}>Adicionar primeiro produto</button></div>
+          <div className="admin-empty">
+            <div className="admin-empty-icon">📦</div>
+            <p>Nenhum produto cadastrado ainda</p>
+            <button onClick={() => setShowForm(true)} className="btn-admin primary" style={{ marginTop: 12 }}>
+              Adicionar primeiro produto
+            </button>
+          </div>
         ) : (
-          <div className="admin-table-wrap"><table className="admin-table">
-            <thead>
-              <tr>
-                <th>ID</th>
-                <th>Nome</th>
-                <th>Categoria</th>
-                <th>Preço</th>
-                <th>Estoque</th>
-                <th>SKU</th>
-                <th>Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {products.map(product => (
-                <tr key={product.id}>
-                  <td><strong>#{product.id}</strong></td>
-                  <td><strong>{product.name}</strong></td>
-                  <td>{product.Category?.name || '-'}</td>
-                  <td style={{ color: 'var(--primary)', fontWeight: 'bold' }}>R$ {parseFloat(product.price).toFixed(2)}</td>
-                  <td style={{ color: product.stock < 5 ? '#dc2626' : '#16a34a' }}>
-                    {product.stock > 0 ? product.stock : 'Fora'}
-                  </td>
-                  <td>{product.sku || '-'}</td>
-                  <td>
-                    <div style={{ display: 'flex', gap: '5px' }}>
-                      <button onClick={() => handleEdit(product)} className="btn-admin secondary sm"><FaEdit /> Editar</button>
-                      <button onClick={() => handleDelete(product.id)} className="btn-admin danger sm"><FaTrash /> Deletar</button>
-                    </div>
-                  </td>
+          <div className="admin-table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Imagem</th>
+                  <th>Nome</th>
+                  <th>Categoria</th>
+                  <th>Preço</th>
+                  <th>Estoque</th>
+                  <th>SKU</th>
+                  <th>Ações</th>
                 </tr>
-              ))}
-            </tbody>
-          </table></div>
+              </thead>
+              <tbody>
+                {products.map(product => (
+                  <tr key={product.id}>
+                    <td><strong>#{product.id}</strong></td>
+                    <td>
+                      {product.image
+                        ? <img src={product.image} alt={product.name} style={{ width: 48, height: 48, objectFit: 'cover', borderRadius: 6 }} />
+                        : <span style={{ color: '#9ca3af', fontSize: 12 }}>Sem imagem</span>
+                      }
+                    </td>
+                    <td><strong>{product.name}</strong></td>
+                    <td>{product.Category?.name || '-'}</td>
+                    <td style={{ color: 'var(--primary)', fontWeight: 'bold' }}>
+                      R$ {parseFloat(product.price).toFixed(2)}
+                    </td>
+                    <td style={{ color: product.stock < 5 ? '#dc2626' : '#16a34a' }}>
+                      {product.stock > 0 ? product.stock : 'Fora'}
+                    </td>
+                    <td>{product.sku || '-'}</td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '5px' }}>
+                        <button onClick={() => handleEdit(product)} className="btn-admin secondary sm">
+                          <FaEdit /> Editar
+                        </button>
+                        <button onClick={() => handleDelete(product.id)} className="btn-admin danger sm">
+                          <FaTrash /> Deletar
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </div>
     </AdminLayout>

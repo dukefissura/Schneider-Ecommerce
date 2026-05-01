@@ -1,0 +1,62 @@
+.mobile-bottom-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 100;
+  background: #fff;
+  border-top: 1px solid #f3f4f6;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  height: 62px;
+  box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+}
+
+.mobile-bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #6b7280;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 0 0 0;
+  transition: color 0.15s;
+  position: relative;
+}
+
+.mobile-bottom-nav-cart-badge {
+  position: absolute;
+  top: 2px;
+  right: 22px;
+  background: #fe8917;
+  color: #fff;
+  border-radius: 50%;
+  min-width: 16px;
+  height: 16px;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.mobile-bottom-nav-item.active,
+.mobile-bottom-nav-item:active {
+  color: #fe8917;
+}
+
+.mobile-bottom-nav-label {
+  font-size: 11px;
+  margin-top: 2px;
+  letter-spacing: 0.01em;
+}
+
+@media (min-width: 900px) {
+  .mobile-bottom-nav { display: none; }
+}
