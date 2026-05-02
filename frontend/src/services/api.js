@@ -59,12 +59,12 @@ api.interceptors.response.use(
     
     const protectedPages = ['/profile', '/my-orders', '/admin'];
     const isProtectedPage = protectedPages.some(path => window.location.pathname.includes(path));
-    const isGetRequest = method?.toLowerCase() === 'get';
+    const isGetMethod = method?.toLowerCase() === 'get';
     
     // Only redirect if: 401/403 AND on a protected page AND GET request AND not already redirecting
     // This prevents accidentally logging out during POST failures (like checkout)
     const isAuthError = status === 401 || status === 403;
-    if (isAuthError && isProtectedPage && isGetRequest && !isRedirecting) {
+    if (isAuthError && isProtectedPage && isGetMethod && !isRedirecting) {
       isRedirecting = true;
       localStorage.removeItem('token');
       localStorage.removeItem('user');
