@@ -273,7 +273,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                     width={80}
                     height={80}
                   />
-                  {image.isPrimary && <span className="primary-badge">Principal</span>}
+
                 </button>
                 {productId && isAdmin && (
                   <button
