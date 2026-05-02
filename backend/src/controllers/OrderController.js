@@ -1,5 +1,6 @@
 const { Order, OrderItem, Product, User } = require('../models');
 const { sequelize } = require('../config/database');
+const EmailService = require('../services/EmailService');
 require('dotenv').config();
 
 exports.createOrder = async (req, res) => {

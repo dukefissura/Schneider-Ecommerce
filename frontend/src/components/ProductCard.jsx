@@ -12,7 +12,9 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const [hovered, setHovered] = useState(false);
   const imageUrl = product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image;
   const secondImageUrl = product.ProductImages?.[1]?.imageUrl || product.ProductImages?.[1]?.image_url || null;
-  const reviewCount = product.reviews?.length || 0;
+  const reviewCount = product.reviews?.length || product.reviewCount || 0;
+  const avgRating = parseFloat(product.averageRating) || 0;
+  const filledStars = Math.round(avgRating);
   const price = parseFloat(product.price) || 0;
   const installments = Math.ceil(price / settings.installmentDivider) || 1;
   const installmentValue = (price / installments).toFixed(2);
@@ -47,10 +49,16 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           {product.name}
         </Link>
 
-        <div className="product-rating">
-          <span className="stars">★★★★★</span>
-          <span className="rating-text">{reviewCount} avaliações</span>
-        </div>
+        {reviewCount > 0 && (
+          <div className="product-rating">
+            <span className="stars">
+              {Array.from({ length: 5 }, (_, i) => (
+                <span key={i} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }}>&#9733;</span>
+              ))}
+            </span>
+            <span className="rating-text">{reviewCount} avaliações</span>
+          </div>
+        )}
 
         <div className="product-price">
           <span className="price-label">No PIX ({pixDiscountPercent}%)</span>

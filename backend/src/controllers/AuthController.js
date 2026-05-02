@@ -25,11 +25,12 @@ const generateToken = (user) => {
  * Stateless CSRF protection: verifiable without a session store.
  */
 const generateOAuthState = () => {
+  if (!process.env.JWT_SECRET) throw new Error('JWT_SECRET must be set');
   const nonce = crypto.randomBytes(16).toString('hex');
   const timestamp = Date.now().toString();
   const payload = `${nonce}.${timestamp}`;
   const signature = crypto
-    .createHmac('sha256', process.env.JWT_SECRET || 'fallback-secret')
+    .createHmac('sha256', process.env.JWT_SECRET)
     .update(payload)
     .digest('hex');
   return `${payload}.${signature}`;
@@ -40,19 +41,25 @@ const generateOAuthState = () => {
  * Rejects states older than 10 minutes or with invalid signatures.
  */
 const verifyOAuthState = (state) => {
+  if (!process.env.JWT_SECRET) return false;
   if (!state || typeof state !== 'string') return false;
   const parts = state.split('.');
   if (parts.length !== 3) return false;
   const [nonce, timestamp, signature] = parts;
   const payload = `${nonce}.${timestamp}`;
   const expectedSig = crypto
-    .createHmac('sha256', process.env.JWT_SECRET || 'fallback-secret')
+    .createHmac('sha256', process.env.JWT_SECRET)
     .update(payload)
     .digest('hex');
-  const isValidSig = crypto.timingSafeEqual(
-    Buffer.from(signature, 'hex'),
-    Buffer.from(expectedSig, 'hex')
-  );
+  let isValidSig = false;
+  try {
+    isValidSig = crypto.timingSafeEqual(
+      Buffer.from(signature, 'hex'),
+      Buffer.from(expectedSig, 'hex')
+    );
+  } catch (_) {
+    return false;
+  }
   const isRecent = (Date.now() - parseInt(timestamp, 10)) < 10 * 60 * 1000;
   return isValidSig && isRecent;
 };

@@ -1,5 +1,7 @@
 ﻿const rateLimit = require('express-rate-limit');
 const { ipKeyGenerator } = require('express-rate-limit');
+const jwt = require('jsonwebtoken');
+require('dotenv').config();
 
 // Rate limiter para login - máximo 5 tentativas por 15 minutos por IP
 const loginLimiter = rateLimit({
@@ -23,15 +25,16 @@ const registerLimiter = rateLimit({
   legacyHeaders: false
 });
 
-// Extrai user ID do JWT sem verificar assinatura (só para usar como chave do rate limit)
+// Extrai user ID do JWT verificando a assinatura (seguro contra forjamento)
 const getUserKey = (req) => {
   try {
     const auth = req.headers.authorization;
     if (auth && auth.startsWith('Bearer ')) {
-      const payload = JSON.parse(Buffer.from(auth.split('.')[1], 'base64').toString());
+      const token = auth.slice(7);
+      const payload = jwt.verify(token, process.env.JWT_SECRET);
       if (payload && payload.id) return `user:${payload.id}`;
     }
-  } catch (_) { /* ignorar erros de parse */ }
+  } catch (_) { /* token inválido ou expirado, usar IP */ }
   return null;
 };
 

@@ -87,12 +87,15 @@ const allowedOrigins = [
 const corsOptions = {
   origin: function(origin, callback) {
     // Permite requests sem origin (mobile apps, Postman) ou origins permitidas
-    if (
+    const isAllowed =
       !origin ||
-      allowedOrigins.some(o => origin.startsWith(o)) ||
-      /\.railway\.app$/.test(origin) ||
-      /\.up\.railway\.app$/.test(origin)
-    ) {
+      allowedOrigins.some(o => origin === o || origin.startsWith(o)) ||
+      // Permite *.railway.app apenas em desenvolvimento
+      (process.env.NODE_ENV !== 'production' && (
+        /\.railway\.app$/.test(origin) ||
+        /\.up\.railway\.app$/.test(origin)
+      ));
+    if (isAllowed) {
       callback(null, true);
     } else {
       callback(new Error('Not allowed by CORS'));

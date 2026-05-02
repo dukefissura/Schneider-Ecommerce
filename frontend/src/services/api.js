@@ -40,8 +40,9 @@ api.interceptors.response.use(
     const url = error.config?.url;
     const method = error.config?.method;
     
-    // Retry logic for 5xx errors (server errors)
-    if (status >= 500 && config && config.retryCount < maxRetries) {
+    // Retry logic for 5xx errors (server errors) — only safe GET requests
+    const isGetRequest = error.config?.method?.toLowerCase() === 'get';
+    if (isGetRequest && status >= 500 && config && config.retryCount < maxRetries) {
       config.retryCount += 1;
       
       return new Promise((resolve) => {
