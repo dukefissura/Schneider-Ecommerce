@@ -1,9 +1,14 @@
-import React, { createContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useState, useEffect, useCallback, useContext } from 'react';
+import { AuthContext } from './AuthContext';
 
 export const CartContext = createContext();
 
 export const CartProvider = ({ children }) => {
+  const { user } = useContext(AuthContext);
   const [cartItems, setCartItems] = useState([]);
+
+  // Chave única por usuário
+  const storageKey = user?.id ? `cart_${user.id}` : null;
 
   const getStockLimit = useCallback((item) => {
     const stock = Number(item?.stock);
@@ -13,28 +18,34 @@ export const CartProvider = ({ children }) => {
     return Infinity;
   }, []);
 
-  // Load cart from localStorage on mount
+  // Ao logar: carrega o carrinho salvo deste usuário
+  // Ao deslogar: limpa o state (mas mantém o localStorage para quando logar de novo)
   useEffect(() => {
-    try {
-      const savedCart = localStorage.getItem('cart');
-      if (savedCart) {
-        setCartItems(JSON.parse(savedCart));
-      }
-    } catch (error) {
-      localStorage.removeItem('cart');
+    if (!user?.id) {
+      setCartItems([]);
+      return;
     }
-  }, []);
+    try {
+      const saved = localStorage.getItem(`cart_${user.id}`);
+      setCartItems(saved ? JSON.parse(saved) : []);
+    } catch {
+      localStorage.removeItem(`cart_${user.id}`);
+      setCartItems([]);
+    }
+  }, [user?.id]);
 
-  // Save cart to localStorage whenever it changes
+  // Persiste sempre que o carrinho mudar (apenas quando logado)
   useEffect(() => {
+    if (!storageKey) return;
     try {
-      localStorage.setItem('cart', JSON.stringify(cartItems));
-    } catch (error) {
-      // localStorage is full, silently fail
+      localStorage.setItem(storageKey, JSON.stringify(cartItems));
+    } catch {
+      // localStorage cheio
     }
-  }, [cartItems]);
+  }, [cartItems, storageKey]);
 
   const addToCart = useCallback((product) => {
+    if (!user?.id) return; // não logado: ignorar
     if (!product || !product.id) {
       console.error('addToCart: produto inválido ou sem id');
       return;
