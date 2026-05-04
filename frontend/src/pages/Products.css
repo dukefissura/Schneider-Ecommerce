@@ -143,13 +143,15 @@
 
 /* TOOLBAR */
 .products-toolbar {
-  background: white;
-  border-radius: 8px;
-  padding: 12px 20px;
+  background: #fff;
+  border-radius: 14px;
+  padding: 10px 18px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+  border: 1px solid #f0f0f0;
+  gap: 12px;
 }
 
 .toolbar-left {
@@ -158,53 +160,83 @@
   gap: 10px;
 }
 
+.toolbar-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: #555;
+  background: #f5f5f5;
+  border-radius: 20px;
+  padding: 5px 14px;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.toolbar-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
 .toolbar-label {
-  font-size: 14px;
-  color: #666;
+  font-size: 13px;
+  color: #888;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .toolbar-select {
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 7px 12px;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 10px;
+  padding: 7px 32px 7px 13px;
   font-size: 13px;
+  font-weight: 600;
   color: #333;
-  background: white;
+  background: #fafafa url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
+  -webkit-appearance: none;
+  appearance: none;
   cursor: pointer;
   font-family: inherit;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .toolbar-select:focus {
   outline: none;
   border-color: #fe8917;
+  box-shadow: 0 0 0 3px rgba(254,137,23,0.12);
+  background-color: #fff;
 }
 
 .toolbar-right {
   display: flex;
-  gap: 6px;
+  gap: 0;
+  background: #f4f4f4;
+  border-radius: 10px;
+  padding: 3px;
 }
 
 .view-btn {
-  background: #f5f5f5;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  padding: 8px 10px;
+  background: transparent;
+  border: none;
+  border-radius: 8px;
+  padding: 7px 11px;
   cursor: pointer;
-  color: #666;
+  color: #999;
   font-size: 14px;
-  transition: all 0.2s;
+  transition: all 0.18s ease;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-.view-btn:hover,
+.view-btn:hover {
+  color: #fe8917;
+  background: rgba(254,137,23,0.08);
+}
+
 .view-btn.active {
   background: #fe8917;
   color: white;
-  border-color: #fe8917;
+  box-shadow: 0 2px 6px rgba(254,137,23,0.35);
 }
 
 /* ============================================
