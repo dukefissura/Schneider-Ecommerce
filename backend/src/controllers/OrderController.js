@@ -6,7 +6,7 @@ require('dotenv').config();
 exports.createOrder = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
-    const { items, shippingAddress } = req.body;
+    const { items, shippingAddress, shippingMethod, shippingCost } = req.body;
     const userId = req.user.id;
 
     if (!items || items.length === 0) {
@@ -45,10 +45,11 @@ exports.createOrder = async (req, res) => {
 
     // Create order
     const orderNumber = `ORD-${Date.now()}`;
+    const shipping = parseFloat(shippingCost) || 0;
     const order = await Order.create({
       userId,
       orderNumber,
-      totalPrice,
+      totalPrice: totalPrice + shipping,
       shippingAddress,
       status: 'pending',
       paymentStatus: 'pending',
