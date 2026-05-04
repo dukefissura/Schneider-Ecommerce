@@ -50,6 +50,17 @@ export default function Products() {
     api.get("/categories").then(r => setCategories(r.data)).catch(() => setCategories([]));
   }, []);
 
+  // Sync filters when URL params change (e.g. clicking category links in header)
+  useEffect(() => {
+    const newCategoryId = searchParams.get("categoryId") || "";
+    const newSearch = searchParams.get("search") || "";
+    setFilters(f => {
+      if (f.categoryId === newCategoryId && f.search === newSearch) return f;
+      return { ...f, categoryId: newCategoryId, search: newSearch };
+    });
+    setPage(1);
+  }, [searchParams]);
+
   useEffect(() => {
     fetchProducts();
   }, [page, filters, priceRange]);
