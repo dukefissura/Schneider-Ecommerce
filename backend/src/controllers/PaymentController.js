@@ -8,7 +8,7 @@ if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
 }
 
 const mpClient = new MercadoPagoConfig({
-  accessToken: process.env.MERCADOPAGO_ACCESS_TOKEN || '',
+  accessToken: (process.env.MERCADOPAGO_ACCESS_TOKEN || '').trim(),
   options: { timeout: 5000 },
 });
 
