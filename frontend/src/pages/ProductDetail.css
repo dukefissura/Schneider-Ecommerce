@@ -177,6 +177,31 @@
   pointer-events: none;
 }
 
+.price-promo-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 12px;
+  background: #fe8917;
+  color: #fff;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 6px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+.price-compare {
+  font-size: 12px;
+  color: #aaa;
+  margin-bottom: 2px;
+}
+
+.price-compare s {
+  color: #ef4444;
+  font-weight: 600;
+}
+
 .price-pix-badge {
   display: inline-flex;
   align-items: center;

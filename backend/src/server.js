@@ -271,6 +271,26 @@ const seedAdmin = async () => {
 
 sequelize.sync({ alter: false }).then(async () => {
   await createDirectories();
+
+  // ── Migração aditiva: adiciona colunas ao products sem dropar nada ──────
+  const addColumnIfMissing = async (table, column, definition) => {
+    try {
+      await sequelize.getQueryInterface().addColumn(table, column, definition);
+      console.log(`✅ Coluna '${column}' adicionada à tabela '${table}'`);
+    } catch (e) {
+      // ER_DUP_FIELDNAME (1060) = coluna já existe, ignorar
+      if (e.original && e.original.errno === 1060) return;
+      console.warn(`⚠️  Não foi possível adicionar '${column}': ${e.message}`);
+    }
+  };
+  const { DataTypes } = require('sequelize');
+  await addColumnIfMissing('products', 'compareAtPrice',        { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
+  await addColumnIfMissing('products', 'pixDiscountPercent',    { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: null });
+  await addColumnIfMissing('products', 'maxInstallments',       { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
+  await addColumnIfMissing('products', 'installmentFeePercent', { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: 0   });
+  await addColumnIfMissing('products', 'promoLabel',            { type: DataTypes.STRING(50),     allowNull: true, defaultValue: null });
+  // ────────────────────────────────────────────────────────────────────────
+
   await seedAdmin();
   // One-time: set admin password from ADMIN_PASSWORD env var if provided
   if (process.env.ADMIN_PASSWORD) {

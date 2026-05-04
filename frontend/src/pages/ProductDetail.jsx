@@ -184,20 +184,44 @@ export default function ProductDetail() {
             <div className="price-section">
               {(() => {
                 const price = parseFloat(product.price) || 0;
-                const pixDiscountPercent = settings.pixDiscount || 5;
-                const installments = Math.ceil(price / settings.installmentDivider) || 1;
-                const installmentValue = (price / installments).toFixed(2);
+                // Usa valor por produto; se null/undefined cai no padrão da loja
+                const pixDiscountPercent = product.pixDiscountPercent != null
+                  ? parseFloat(product.pixDiscountPercent)
+                  : (settings.pixDiscount || 5);
+                const installments = product.maxInstallments != null
+                  ? parseInt(product.maxInstallments)
+                  : Math.ceil(price / (settings.installmentDivider || price)) || 1;
+                const feePercent = product.installmentFeePercent != null
+                  ? parseFloat(product.installmentFeePercent)
+                  : 0;
+                const compareAt = product.compareAtPrice ? parseFloat(product.compareAtPrice) : null;
                 const discountedPrice = price * (1 - pixDiscountPercent / 100);
-                
+
+                // Parcela com juros (fórmula Price of Annuity)
+                let installmentValue;
+                if (feePercent > 0 && installments > 1) {
+                  const r = feePercent / 100;
+                  installmentValue = ((price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1)).toFixed(2);
+                } else {
+                  installmentValue = (price / installments).toFixed(2);
+                }
+
                 return (
                   <>
+                    {product.promoLabel && (
+                      <div className="price-promo-badge">{product.promoLabel}</div>
+                    )}
+                    {compareAt && compareAt > price && (
+                      <div className="price-compare">De <s>R$ {compareAt.toFixed(2)}</s></div>
+                    )}
                     <div className="price-pix-badge">
                       ✦ {pixDiscountPercent}% de desconto no PIX
                     </div>
                     <div className="price-original">R$ {price.toFixed(2)}</div>
                     <div className="price-current">{formatCurrency(discountedPrice)}</div>
                     <div className="price-installment">
-                      Ou em até <strong>{installments}x de R$ {installmentValue}</strong> sem juros
+                      Ou em até <strong>{installments}x de R$ {installmentValue}</strong>
+                      {feePercent > 0 ? ` (${feePercent}% a.m.)` : ' sem juros'}
                     </div>
                   </>
                 );

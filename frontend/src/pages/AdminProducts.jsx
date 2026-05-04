@@ -29,6 +29,11 @@ export default function AdminProducts() {
     stock: '',
     categoryId: '',
     sku: '',
+    compareAtPrice: '',
+    pixDiscountPercent: '',
+    maxInstallments: '',
+    installmentFeePercent: '',
+    promoLabel: '',
   });
 
   useEffect(() => {
@@ -191,6 +196,11 @@ export default function AdminProducts() {
         stock: product.stock || 0,
         categoryId: product.categoryId || '',
         sku: product.sku || '',
+        compareAtPrice:        product.compareAtPrice        != null ? product.compareAtPrice        : '',
+        pixDiscountPercent:    product.pixDiscountPercent    != null ? product.pixDiscountPercent    : '',
+        maxInstallments:       product.maxInstallments       != null ? product.maxInstallments       : '',
+        installmentFeePercent: product.installmentFeePercent != null ? product.installmentFeePercent : '',
+        promoLabel:            product.promoLabel            || '',
       });
       setEditingId(product.id);
       setShowForm(true);
@@ -211,7 +221,7 @@ export default function AdminProducts() {
   };
 
   const resetForm = () => {
-    setFormData({ name: '', description: '', price: '', stock: '', categoryId: '', sku: '' });
+    setFormData({ name: '', description: '', price: '', stock: '', categoryId: '', sku: '', compareAtPrice: '', pixDiscountPercent: '', maxInstallments: '', installmentFeePercent: '', promoLabel: '' });
     setExistingImages([]);
     setNewImagePreviews([]);
     setNewImageData([]);
@@ -308,7 +318,112 @@ export default function AdminProducts() {
               />
             </div>
 
-            {/* Images section */}
+            {/* ── Precificação avançada ───────────────────────────────────────── */}
+            <div style={{ borderTop: '1px solid #e5e7eb', margin: '20px 0 16px', paddingTop: 16 }}>
+              <h4 style={{ margin: '0 0 14px', fontSize: 13, fontWeight: 700, color: '#374151', textTransform: 'uppercase', letterSpacing: '.05em' }}>
+                Precificação &amp; Condições de Pagamento
+              </h4>
+
+              {/* Compare price + Promo label */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Preço "De" — riscado (R$)
+                    <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>opcional</span>
+                  </label>
+                  <input className="admin-input"
+                    type="number" name="compareAtPrice" step="0.01" min="0"
+                    value={formData.compareAtPrice} onChange={handleInputChange}
+                    placeholder="Ex: 199.90  (deixe vazio para não exibir)"
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Tag / Badge promocional
+                    <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>opcional</span>
+                  </label>
+                  <select className="admin-input" name="promoLabel" value={formData.promoLabel} onChange={handleInputChange}>
+                    <option value="">Sem tag</option>
+                    <option value="PROMOÇÃO">PROMOÇÃO</option>
+                    <option value="OFERTA">OFERTA</option>
+                    <option value="NOVO">NOVO</option>
+                    <option value="LANÇAMENTO">LANÇAMENTO</option>
+                    <option value="MAIS VENDIDO">MAIS VENDIDO</option>
+                    <option value="EXCLUSIVO">EXCLUSIVO</option>
+                  </select>
+                </div>
+              </div>
+
+              {/* PIX discount */}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '16px' }}>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Desconto PIX (%)
+                    <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>vazio = padrão da loja</span>
+                  </label>
+                  <input className="admin-input"
+                    type="number" name="pixDiscountPercent" step="0.5" min="0" max="100"
+                    value={formData.pixDiscountPercent} onChange={handleInputChange}
+                    placeholder="Ex: 10"
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Máx. parcelas sem juros
+                    <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>vazio = padrão da loja</span>
+                  </label>
+                  <input className="admin-input"
+                    type="number" name="maxInstallments" step="1" min="1" max="24"
+                    value={formData.maxInstallments} onChange={handleInputChange}
+                    placeholder="Ex: 12"
+                  />
+                </div>
+                <div className="admin-form-group">
+                  <label className="admin-label">
+                    Juros por parcela (%)
+                    <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>0 = sem juros</span>
+                  </label>
+                  <input className="admin-input"
+                    type="number" name="installmentFeePercent" step="0.1" min="0" max="30"
+                    value={formData.installmentFeePercent} onChange={handleInputChange}
+                    placeholder="Ex: 2.5"
+                  />
+                </div>
+              </div>
+
+              {/* Preview */}
+              {(formData.price || formData.compareAtPrice || formData.pixDiscountPercent || formData.maxInstallments) && (
+                <div style={{ background: '#f0f9ff', border: '1px solid #bae6fd', borderRadius: 8, padding: '10px 14px', fontSize: 13 }}>
+                  <strong style={{ display: 'block', marginBottom: 6, color: '#0369a1' }}>Pré-visualização:</strong>
+                  {formData.compareAtPrice && parseFloat(formData.compareAtPrice) > 0 && (
+                    <div style={{ color: '#9ca3af', textDecoration: 'line-through', fontSize: 12 }}>
+                      De R$ {parseFloat(formData.compareAtPrice).toFixed(2)}
+                    </div>
+                  )}
+                  {formData.price && (
+                    <div style={{ fontWeight: 700, fontSize: 16 }}>Por R$ {parseFloat(formData.price || 0).toFixed(2)}</div>
+                  )}
+                  {formData.pixDiscountPercent && parseFloat(formData.pixDiscountPercent) > 0 && formData.price && (
+                    <div style={{ color: '#16a34a', fontSize: 12 }}>
+                      ✦ {formData.pixDiscountPercent}% desc. no PIX → R$ {(parseFloat(formData.price) * (1 - parseFloat(formData.pixDiscountPercent) / 100)).toFixed(2)}
+                    </div>
+                  )}
+                  {formData.maxInstallments && parseInt(formData.maxInstallments) > 1 && formData.price && (
+                    <div style={{ color: '#374151', fontSize: 12 }}>
+                      {(() => {
+                        const n = parseInt(formData.maxInstallments) || 1;
+                        const fee = parseFloat(formData.installmentFeePercent) || 0;
+                        const p = parseFloat(formData.price) || 0;
+                        if (fee === 0) return `Ou ${n}x de R$ ${(p / n).toFixed(2)} sem juros`;
+                        const r = fee / 100;
+                        const pmt = (p * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                        return `Ou ${n}x de R$ ${pmt.toFixed(2)} (com ${fee}% a.m.)`;
+                      })()}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <div className="admin-form-group">
               <label className="admin-label">
                 Imagens do Produto

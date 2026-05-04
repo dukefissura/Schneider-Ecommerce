@@ -153,7 +153,10 @@ exports.getProductById = async (req, res) => {
 
 exports.createProduct = async (req, res) => {
   try {
-    const { name, description, price, stock, categoryId, sku, image } = req.body;
+    const {
+      name, description, price, stock, categoryId, sku, image,
+      compareAtPrice, pixDiscountPercent, maxInstallments, installmentFeePercent, promoLabel,
+    } = req.body;
 
     if (!name || !price) {
       return res.status(400).json({ message: 'Name and price are required' });
@@ -175,6 +178,11 @@ exports.createProduct = async (req, res) => {
       sku: sku || `SKU-${Date.now()}`,
       image,
       active: true,
+      compareAtPrice:        compareAtPrice        != null ? parseFloat(compareAtPrice)        : null,
+      pixDiscountPercent:    pixDiscountPercent    != null ? parseFloat(pixDiscountPercent)    : null,
+      maxInstallments:       maxInstallments       != null ? parseInt(maxInstallments)         : null,
+      installmentFeePercent: installmentFeePercent != null ? parseFloat(installmentFeePercent) : 0,
+      promoLabel:            promoLabel            || null,
     });
 
     res.status(201).json({
@@ -190,7 +198,10 @@ exports.createProduct = async (req, res) => {
 exports.updateProduct = async (req, res) => {
   try {
     const { id } = req.params;
-    const { name, description, price, stock, categoryId, sku, image, active } = req.body;
+    const {
+      name, description, price, stock, categoryId, sku, image, active,
+      compareAtPrice, pixDiscountPercent, maxInstallments, installmentFeePercent, promoLabel,
+    } = req.body;
 
     const product = await Product.findByPk(id);
     if (!product) {
@@ -214,6 +225,18 @@ exports.updateProduct = async (req, res) => {
     if (sku) product.sku = sku;
     if (image) product.image = image;
     if (active !== undefined) product.active = active;
+
+    // Campos de precificação por produto
+    if (compareAtPrice !== undefined)
+      product.compareAtPrice = compareAtPrice != null && compareAtPrice !== '' ? parseFloat(compareAtPrice) : null;
+    if (pixDiscountPercent !== undefined)
+      product.pixDiscountPercent = pixDiscountPercent != null && pixDiscountPercent !== '' ? parseFloat(pixDiscountPercent) : null;
+    if (maxInstallments !== undefined)
+      product.maxInstallments = maxInstallments != null && maxInstallments !== '' ? parseInt(maxInstallments) : null;
+    if (installmentFeePercent !== undefined)
+      product.installmentFeePercent = installmentFeePercent != null && installmentFeePercent !== '' ? parseFloat(installmentFeePercent) : 0;
+    if (promoLabel !== undefined)
+      product.promoLabel = promoLabel || null;
 
     await product.save();
 

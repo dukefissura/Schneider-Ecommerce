@@ -41,6 +41,37 @@ const Product = sequelize.define('Product', {
     type: DataTypes.BOOLEAN,
     defaultValue: true,
   },
+  // ── Preço "De/Por" (riscado) ──────────────────────────────────────────────
+  compareAtPrice: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+    defaultValue: null,
+  },
+  // ── Desconto PIX por produto (null = usa configuração da loja) ────────────
+  pixDiscountPercent: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: true,
+    defaultValue: null,
+  },
+  // ── Parcelamento por produto ──────────────────────────────────────────────
+  maxInstallments: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+  },
+  installmentFeePercent: {
+    type: DataTypes.DECIMAL(5, 2),
+    allowNull: true,
+    defaultValue: 0,
+    comment: '0 = sem juros; ex: 2.5 = 2,5% a.m.',
+  },
+  // ── Tag / Badge promocional ───────────────────────────────────────────────
+  promoLabel: {
+    type: DataTypes.STRING(50),
+    allowNull: true,
+    defaultValue: null,
+    comment: 'Ex: PROMOÇÃO, NOVO, OFERTA, LANÇAMENTO',
+  },
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,
