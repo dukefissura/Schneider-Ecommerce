@@ -139,29 +139,26 @@ app.use('/images/products', express.static(path.join(__dirname, '../public/produ
 app.use('/images', express.static(path.join(__dirname, '../public/images'), { fallthrough: true }));
 app.use('/images', express.static(path.join(__dirname, '../public'), { fallthrough: false }));
 
-// Em produção: serve o build do frontend (dist/)
-if (process.env.NODE_ENV === 'production') {
-  const distPath = path.resolve(__dirname, '../../frontend/dist');
-  if (require('fs').existsSync(distPath)) {
-    // Assets com hash no nome: cache longo (imutáveis)
-    app.use('/assets', express.static(path.join(distPath, 'assets'), {
-      maxAge: '1y',
-      immutable: true,
-    }));
-    // index.html e outros: nunca cachear
-    app.use(express.static(distPath, {
-      setHeaders: (res, filePath) => {
-        if (filePath.endsWith('index.html')) {
-          res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        }
-      },
-    }));
-    console.log(`📦 Serving frontend from: ${distPath}`);
-  } else {
-    console.warn(`⚠️  Frontend dist not found at: ${distPath}`);
-  }
+// Serve o build do frontend (dist/) se existir; caso contrário usa public local
+const distPath = path.resolve(__dirname, '../../frontend/dist');
+if (fs.existsSync(distPath)) {
+  // Assets com hash no nome: cache longo (imutáveis)
+  app.use('/assets', express.static(path.join(distPath, 'assets'), {
+    maxAge: '1y',
+    immutable: true,
+  }));
+  // index.html e outros: nunca cachear
+  app.use(express.static(distPath, {
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+      }
+    },
+  }));
+  console.log(`📦 Serving frontend from: ${distPath}`);
 } else {
   app.use(express.static(path.join(__dirname, '../frontend/public')));
+  console.warn(`⚠️  Frontend dist not found at: ${distPath} — using fallback public folder`);
 }
 
 // Routes
@@ -204,27 +201,25 @@ const { errorHandler } = require('./middleware/errorHandler');
 // Error handling middleware (must be last)
 app.use(errorHandler);
 
-// Em produção: redireciona rotas não-API para o React app
-if (process.env.NODE_ENV === 'production') {
-  const distPath = path.resolve(__dirname, '../../frontend/dist');
-  if (fs.existsSync(distPath)) {
-    const indexPath = path.join(distPath, 'index.html');
-    app.get('*', (req, res) => {
-      // Não servir index.html para /api/* requests
-      if (req.path.startsWith('/api')) {
-        return res.status(404).json({ message: 'Route not found' });
-      }
-      // Servir index.html para todas as outras rotas (SPA routing)
-      if (fs.existsSync(indexPath)) {
-        res.sendFile(indexPath);
-      } else {
-        res.status(404).json({ message: 'Frontend index not found' });
-      }
-    });
-  }
+// SPA catch-all: redireciona rotas não-API para o React app (client-side routing)
+if (fs.existsSync(distPath)) {
+  const indexPath = path.join(distPath, 'index.html');
+  app.get('*', (req, res) => {
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ message: 'Route not found' });
+    }
+    if (fs.existsSync(indexPath)) {
+      res.sendFile(indexPath);
+    } else {
+      res.status(404).json({ message: 'Frontend index not found' });
+    }
+  });
 } else {
   app.use((req, res) => {
-    res.status(404).json({ message: 'Route not found' });
+    if (req.path.startsWith('/api')) {
+      return res.status(404).json({ message: 'Route not found' });
+    }
+    res.status(503).send('Frontend not available');
   });
 }
 
