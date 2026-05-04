@@ -1,4 +1,5 @@
 [build]
+builder = "NIXPACKS"
 buildCommand = "if [ -d backend ]; then cd backend; fi; npm install; if [ -d ../frontend ]; then cd ../frontend && npm install && npm run build; fi"
 
 [deploy]
