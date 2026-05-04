@@ -202,7 +202,9 @@ export default function AdminProducts() {
           const file = new File([u8arr], `imagem${idx + 1}.${mime.split('/')[1]}`, { type: mime });
           form.append('images', file);
         });
-        await api.post(`/products/${productId}/images`, form);
+        await api.post(`/products/${productId}/images`, form, {
+          headers: { 'Content-Type': undefined },
+        });
       }
 
       alert(editingId ? 'Produto atualizado com sucesso!' : 'Produto criado com sucesso!');
