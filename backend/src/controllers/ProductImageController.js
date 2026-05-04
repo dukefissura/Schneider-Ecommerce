@@ -39,52 +39,47 @@ exports.uploadProductImage = async (req, res) => {
     const existingCount = await ProductImage.count({ where: { productId } });
     console.log(`📊 [Upload] Product has ${existingCount} existing images`);
 
-    // Validar arquivos e fazer upload
-    const uploadedImages = [];
+    const MAX_IMAGES = 5;
+    if (existingCount >= MAX_IMAGES) {
+      return res.status(400).json({ message: `Limite de ${MAX_IMAGES} imagens por produto atingido.` });
+    }
+
+    // Validar e filtrar arquivos
     const allowedTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-    const maxSize = 5 * 1024 * 1024; // 5MB
-    
-    let displayOrder = existingCount;
+    const maxSize = 5 * 1024 * 1024;
+    const slotsAvailable = MAX_IMAGES - existingCount;
 
-    for (const file of req.files) {
-      // Validar arquivo
-      if (!allowedTypes.includes(file.mimetype)) {
-        console.warn(`⚠️  Invalid file type: ${file.originalname} (${file.mimetype})`);
-        continue;
-      }
+    const validFiles = req.files
+      .filter(f => allowedTypes.includes(f.mimetype) && f.size <= maxSize)
+      .slice(0, slotsAvailable);
 
-      if (file.size > maxSize) {
-        console.warn(`⚠️  File too large: ${file.originalname}`);
-        continue;
-      }
+    if (validFiles.length === 0) {
+      return res.status(400).json({ message: 'Nenhuma imagem válida foi enviada' });
+    }
 
-      // Upload para Cloudinary
-      const cloudResult = await uploadToCloudinary(file.buffer, `ferragem-schneider/products/${productId}`);
-      console.log(`☁️  Cloudinary upload: ${cloudResult.public_id}`);
+    // Upload paralelo para o Cloudinary
+    const folder = `ferragem-schneider/products/${productId}`;
+    const cloudResults = await Promise.all(
+      validFiles.map(f => uploadToCloudinary(f.buffer, folder))
+    );
+    console.log(`☁️  ${cloudResults.length} imagem(ns) enviada(s) ao Cloudinary`);
 
-      // Criar registro no banco
-      const imageUrl = cloudResult.secure_url;
-      const isPrimary = existingCount === 0 && uploadedImages.length === 0; // Primeira imagem da sessão
-
+    // Criar registros no banco (sequencial para manter displayOrder correto)
+    const uploadedImages = [];
+    for (let i = 0; i < cloudResults.length; i++) {
+      const isPrimary = existingCount === 0 && i === 0;
       const productImage = await ProductImage.create({
         productId,
-        imageUrl,
+        imageUrl: cloudResults[i].secure_url,
         altText: product.name,
-        displayOrder,
+        displayOrder: existingCount + i,
         isPrimary,
       });
-
-      console.log(`✅ Created image record: id=${productImage.id}, isPrimary=${isPrimary}, displayOrder=${displayOrder}`);
-
-      // Se esta é a primeira imagem, atualizar o campo image do Product
       if (isPrimary) {
-        product.image = imageUrl;
+        product.image = cloudResults[i].secure_url;
         await product.save();
-        console.log(`🎯 Updated product image to: ${imageUrl}`);
       }
-
       uploadedImages.push(productImage);
-      displayOrder++;
     }
 
     if (uploadedImages.length === 0) {

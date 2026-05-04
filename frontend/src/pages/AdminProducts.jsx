@@ -117,6 +117,8 @@ export default function AdminProducts() {
     if (e.key === 'Escape') cancelInlineEdit();
   };
 
+  const MAX_IMAGES = 5;
+
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
     const maxSizeBytes = 5 * 1024 * 1024;
@@ -124,13 +126,27 @@ export default function AdminProducts() {
     const validFiles = [];
     const errors = [];
 
-    files.forEach(file => {
+    const totalExisting = existingImages.length + newImagePreviews.length;
+    const slotsAvailable = MAX_IMAGES - totalExisting;
+
+    if (slotsAvailable <= 0) {
+      alert(`Limite de ${MAX_IMAGES} imagens por produto atingido.`);
+      e.target.value = '';
+      return;
+    }
+
+    files.slice(0, slotsAvailable).forEach(file => {
       if (file.size > maxSizeBytes) { errors.push(`Arquivo muito grande: ${file.name}`); return; }
       if (!allowedTypes.includes(file.type)) { errors.push(`Tipo inválido: ${file.name}`); return; }
       validFiles.push(file);
     });
 
-    if (errors.length) { alert(errors.join('\n')); return; }
+    if (files.length > slotsAvailable) {
+      errors.push(`Apenas ${slotsAvailable} imagem(ns) adicionada(s) (limite de ${MAX_IMAGES} por produto).`);
+    }
+
+    if (errors.length) { alert(errors.join('\n')); }
+    if (validFiles.length === 0) { e.target.value = ''; return; }
 
     Promise.all(validFiles.map(file => new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -529,7 +545,7 @@ export default function AdminProducts() {
                 onChange={handleImageChange}
               />
               <p style={{ fontSize: 11, color: '#9ca3af', marginTop: 6 }}>
-                Selecione uma ou mais imagens (JPEG, PNG, WEBP, GIF — máx. 5MB cada).
+                Selecione até {MAX_IMAGES} imagens no total (JPEG, PNG, WEBP, GIF — máx. 5MB cada).
                 A primeira imagem será a principal.
               </p>
             </div>

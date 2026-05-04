@@ -25,7 +25,7 @@ const upload = multer({
 router.post(
   '/:productId/images',
   authenticateToken,
-  upload.array('images', 10),
+  upload.array('images', 5),
   ProductImageController.uploadProductImage
 );
 
