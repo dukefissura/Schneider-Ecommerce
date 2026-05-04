@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight, FaHome, FaBoxOpen } from 'react-icons/fa';
+import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight } from 'react-icons/fa';
 import api from '../services/api';
 import './Header.css';
 
@@ -216,14 +216,7 @@ export default function Header() {
 
             {/* Navigation */}
             <nav className={`nav ${isMenuOpen ? 'open' : ''}`}>
-              <Link to="/" onClick={closeMenu} className="mobile-primary-link">
-                <span className="mobile-primary-icon"><FaHome /></span>
-                <span>Home</span>
-              </Link>
-              <Link to="/products" onClick={closeMenu} className="mobile-primary-link">
-                <span className="mobile-primary-icon"><FaBoxOpen /></span>
-                <span>Produtos</span>
-              </Link>
+
 
 
               <div className={`mobile-departments ${isMobileDeptOpen ? 'open' : ''}`}>
