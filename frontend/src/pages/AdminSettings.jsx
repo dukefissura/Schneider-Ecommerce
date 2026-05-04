@@ -292,38 +292,6 @@ export default function AdminSettings() {
           </div>
         </div>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Configurações de Precificação</h2>
-          </div>
-          <div className="settings-grid">
-            <div className="form-group">
-              <label className="form-label">Desconto PIX (%)</label>
-              <input 
-                className="form-control" 
-                type="number" 
-                step="0.01" 
-                min="0" 
-                max="100"
-                value={form.pixDiscount || '5'} 
-                onChange={e => set('pixDiscount', e.target.value)}
-              />
-              <small style={{ marginTop: 4, display: 'block' }}>Percentagem de desconto oferecido para pagamentos via PIX</small>
-            </div>
-            <div className="form-group">
-              <label className="form-label">Divisor de Parcelamento</label>
-              <input 
-                className="form-control" 
-                type="number" 
-                step="1" 
-                min="1"
-                value={form.installmentDivider || '65'} 
-                onChange={e => set('installmentDivider', e.target.value)}
-              />
-              <small style={{ marginTop: 4, display: 'block' }}>Valor usado para calcular número de parcelas (ex: preço ÷ 65 = nº parcelas)</small>
-            </div>
-          </div>
-        </div>
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
