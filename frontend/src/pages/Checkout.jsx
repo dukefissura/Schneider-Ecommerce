@@ -52,14 +52,14 @@ export default function Checkout() {
   });
 
   useEffect(() => {
-    if (cartItems.length === 0) { navigate('/cart'); return; }
+    if (cartItems.length === 0 && !orderCreatedId) { navigate('/cart'); return; }
     if (isPickup) {
       setShippingCost(0);
     } else {
       fetchAddresses();
       fetchShippingMethods();
     }
-  }, [cartItems.length, navigate, isPickup]);
+  }, [cartItems.length, navigate, isPickup, orderCreatedId]);
 
   const fetchShippingMethods = async () => {
     try {
