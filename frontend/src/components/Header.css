@@ -281,21 +281,22 @@
   display: none;
   align-items: center;
   justify-content: center;
-  width: 40px;
-  height: 40px;
-  border-radius: 10px;
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-  color: white;
+  width: 36px;
+  height: 36px;
+  border-radius: 4px;
+  background: transparent;
+  color: #1a1a1a;
   border: none;
-  font-size: 18px;
-  transition: all var(--transition-base) ease;
+  font-size: 20px;
+  transition: color 0.2s ease;
   cursor: pointer;
   flex-shrink: 0;
 }
 
 .menu-toggle:hover {
-  transform: scale(1.04);
-  box-shadow: 0 8px 16px rgba(254, 137, 23, 0.26);
+  color: #444;
+  transform: none;
+  box-shadow: none;
 }
 
 .nav {
@@ -765,7 +766,7 @@
 
 /* ===== RESPONSIVE DESIGN ===== */
 
-/* Tablet (768px and below) */
+/* Tablet / Mobile (768px and below) */
 @media (max-width: 768px) {
   .header {
     position: sticky;
@@ -773,57 +774,129 @@
     z-index: 999;
   }
 
-  .header-content {
-    padding: 8px 12px;
-    gap: 12px;
+  .header .container {
+    padding: 0;
   }
 
-  .category-strip {
-    display: none;
+  /* ── Barra principal ── */
+  .header-content {
+    display: flex;
+    align-items: center;
+    padding: 8px;
+    gap: 0;
+    position: relative;
+  }
+
+  /* Ocultar elementos desnecessários no mobile */
+  .category-strip    { display: none; }
+  .trust-strip       { display: none; }
+  .contact-section   { display: none; }
+  .header-actions    { display: none !important; }
+  .user-menu         { display: none !important; }
+  .user-link         { display: none !important; }
+  .admin-panel-btn   { display: none !important; }
+  .cart-link         { display: none !important; }
+
+  /* ── Logo (esquerda) ── */
+  .header-left {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
   }
 
   .logo {
-    min-width: 160px;
-    font-size: 18px;
+    flex-shrink: 0;
   }
 
   .logo-image {
-    width: 210px;
-    height: 58px;
-    max-height: 58px;
+    width: 90px;
+    height: auto;
+    max-height: 38px;
+    object-fit: contain;
+    display: block;
   }
 
-  .trust-strip-content {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2px 10px;
-    padding: 8px 0;
-    min-height: auto;
-    font-size: 9px;
+  /* ── Busca pill (centro) ── */
+  .search-bar {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0 8px;
+    position: static !important;
+    transform: none;
+    display: flex !important;
+    align-items: center;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    padding: 0 3px 0 14px;
+    height: 44px;
+    overflow: hidden;
   }
 
-  /* Menu Toggle */
+  .search-bar:focus-within {
+    border-color: #555;
+    box-shadow: none;
+  }
+
+  .search-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 400;
+    padding: 0;
+    height: 44px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #222;
+  }
+
+  .search-btn {
+    position: static !important;
+    transform: none !important;
+    right: auto !important;
+    top: auto !important;
+    background: #1a1a1a !important;
+    color: #fff !important;
+    border: none;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    border-radius: 999px;
+    font-size: 14px;
+    box-shadow: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .search-btn svg { width: 14px; height: 14px; }
+  .search-btn:hover { background: #333 !important; animation: none; box-shadow: none; }
+  .search-btn:active { background: #000 !important; }
+
+  /* ── Hambúrguer (direita) ── */
   .menu-toggle {
-    display: inline-flex;
+    flex: 0 0 auto;
+    display: inline-flex !important;
     width: 40px;
     height: 40px;
-    min-width: 40px;
     padding: 8px;
   }
 
-  /* Navigation Menu */
+  /* ── Nav dropdown ── */
   .nav {
     display: none;
-    position: absolute;
-    top: calc(100% + 8px);
-    left: 12px;
-    right: 12px;
-    margin: 0;
-    border-radius: 14px;
-    border: 1px solid #ffd7ba;
+    position: fixed;
+    top: 57px;
+    left: 0;
+    right: 0;
+    z-index: 1000;
     background: #fff9f9;
-    box-shadow: 0 12px 28px rgba(42, 42, 42, 0.14);
+    border-bottom: 1px solid #ffd7ba;
+    box-shadow: 0 12px 28px rgba(42,42,42,0.14);
     padding: 12px;
-    z-index: 350;
     flex-direction: column;
     gap: 6px;
     align-items: stretch;
@@ -831,9 +904,7 @@
     overflow-y: auto;
   }
 
-  .nav.open {
-    display: flex;
-  }
+  .nav.open { display: flex; }
 
   .nav a {
     width: 100%;
@@ -871,17 +942,9 @@
     color: var(--primary);
   }
 
-  .nav a::after {
-    display: none;
-  }
-
-  .nav a:active {
-    background: #ffe5cc;
-  }
-
-  .nav a:hover {
-    background: #fff1e5;
-  }
+  .nav a::after { display: none; }
+  .nav a:active  { background: #ffe5cc; }
+  .nav a:hover   { background: #fff1e5; }
 
   .mobile-departments {
     display: block;
@@ -911,28 +974,17 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-    text-align: left;
   }
 
-  .mobile-departments-trigger-text strong {
-    font-size: 14px;
-    line-height: 1.1;
-  }
-
-  .mobile-departments-trigger-text small {
-    font-size: 11px;
-    color: #6b7280;
-    font-weight: 600;
-  }
+  .mobile-departments-trigger-text strong { font-size: 14px; line-height: 1.1; }
+  .mobile-departments-trigger-text small  { font-size: 11px; color: #6b7280; font-weight: 600; }
 
   .mobile-departments-chevron {
     font-size: 12px;
     transition: transform 0.2s ease;
   }
 
-  .mobile-departments.open .mobile-departments-chevron {
-    transform: rotate(180deg);
-  }
+  .mobile-departments.open .mobile-departments-chevron { transform: rotate(180deg); }
 
   .mobile-departments-list {
     display: none;
@@ -945,15 +997,9 @@
     overflow-y: auto;
   }
 
-  .mobile-departments-list.open {
-    display: grid;
-    gap: 4px;
-  }
+  .mobile-departments-list.open { display: grid; gap: 4px; }
 
-  .mobile-department-search-wrap {
-    position: relative;
-    margin: 2px 2px 6px;
-  }
+  .mobile-department-search-wrap { position: relative; margin: 2px 2px 6px; }
 
   .mobile-department-search-icon {
     position: absolute;
@@ -978,7 +1024,7 @@
 
   .mobile-department-search-input:focus {
     border-color: #fdba74;
-    box-shadow: 0 0 0 2px rgba(251, 146, 60, 0.15);
+    box-shadow: 0 0 0 2px rgba(251,146,60,0.15);
   }
 
   .mobile-department-link {
@@ -995,21 +1041,11 @@
     min-height: 42px;
   }
 
-  .mobile-department-link svg {
-    font-size: 11px;
-    color: #9ca3af;
-  }
-
-  .mobile-department-link-all {
-    background: #fff7ed;
-    color: #b45309;
-  }
+  .mobile-department-link svg { font-size: 11px; color: #9ca3af; }
+  .mobile-department-link-all { background: #fff7ed; color: #b45309; }
 
   .mobile-department-link:hover,
-  .mobile-department-link:active {
-    background: #fff1e5;
-    color: var(--primary);
-  }
+  .mobile-department-link:active { background: #fff1e5; color: var(--primary); }
 
   .mobile-department-empty {
     text-align: center;
@@ -1019,43 +1055,7 @@
     padding: 10px 8px;
   }
 
-  /* Hide Search Bar on Mobile */
-  .search-bar {
-    display: none;
-  }
-
-  /* Hide Contact Section on Mobile */
-  .contact-section {
-    display: none;
-  }
-
-  /* Adjust Dropdown Position */
-  .user-menu .dropdown {
-    right: -8px;
-    min-width: 200px;
-    top: calc(100% + 4px);
-    box-shadow: -8px 8px 24px rgba(42, 42, 42, 0.15);
-  }
-
-  /* Header Actions */
-  .header-actions {
-    gap: 8px;
-    display: flex;
-    align-items: center;
-  }
-
-  .cart-link {
-    width: 40px;
-    height: 40px;
-    min-width: 40px;
-    padding: 8px;
-  }
-
-  .btn-primary {
-    padding: 10px 18px;
-    font-size: 13px;
-    min-height: 40px;
-  }
+  .btn-primary { padding: 10px 18px; font-size: 13px; min-height: 40px; }
 }
 
 /* Mobile (480px and below) */
@@ -1065,38 +1065,126 @@
     top: 0;
   }
 
-  .header-content {
-    padding: 8px 12px;
-    gap: 8px;
+  .header .container {
+    padding: 0;
   }
 
-  .category-strip {
-    display: none;
+  .header-content {
+    padding: 8px;
+    gap: 0;
+    justify-content: flex-start;
+  }
+
+  .category-strip { display: none; }
+  .trust-strip { display: none; }
+  .trust-strip-content { display: none; }
+  .contact-section { display: none; }
+  .user-menu, .user-link { display: none; }
+  .admin-panel-btn { display: none; }
+  .header-actions { order: 3; display: none; }
+
+  .header-left {
+    order: 1;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+
+  .logo { min-width: auto; font-size: 12px; }
+  .logo-image {
+    width: 100px;
+    height: auto;
+    max-height: 36px;
+    object-fit: contain;
+  }
+
+  .search-bar {
+    order: 2;
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    max-width: none;
+    margin: 0 8px;
+    border: 1px solid #ddd;
+    border-radius: 999px;
+    padding: 0 3px 0 12px;
+    height: 40px;
+    overflow: hidden;
+    background: #fff;
+    box-shadow: none;
+    gap: 0;
+    align-items: center;
+  }
+  .search-input {
+    font-size: 13px;
+    padding: 0;
+    height: 40px;
+    font-weight: 400;
+    flex: 1;
+    min-width: 0;
+    border: none;
+    outline: none;
+    background: transparent;
+  }
+  .search-btn {
+    position: static !important;
+    right: auto !important;
+    top: auto !important;
+    transform: none !important;
+    background: #1a1a1a !important;
+    color: #fff !important;
+    border: none;
+    width: 48px;
+    height: 34px;
+    min-width: 48px;
+    border-radius: 999px;
+    font-size: 13px;
+    box-shadow: none;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-right: 2px;
+  }
+  .search-btn svg { width: 16px; height: 16px; }
+  .search-btn:hover { background: #333 !important; animation: none; box-shadow: none; }
+
+  /* Hambúrguer direita */
+  .menu-toggle {
+    order: 4;
+    display: inline-flex;
+    width: 38px;
+    height: 38px;
+    min-width: 38px;
+    flex-shrink: 0;
+    padding: 7px;
+    margin-left: 4px;
   }
 
   .header-left {
     gap: 8px;
+    order: 1;
+    flex-shrink: 0;
   }
 
-  .logo {
-    min-width: auto;
-    font-size: 12px;
+  .search-bar {
+    order: 2;
+    flex: 1;
+    display: flex;
+    max-width: none;
+    margin: 0 6px 0 8px;
+    border: 2px solid #222;
+    border-radius: 999px;
+    padding: 0 0 0 14px;
+    height: 44px;
+    position: relative;
+    overflow: visible;
+    background: #fff;
+    box-shadow: none;
+    gap: 0;
   }
-
-  .logo-image {
-    width: 130px;
-    height: 40px;
-    max-height: 40px;
-  }
-
-  .trust-strip {
-    display: none;
-  }
-
-  .trust-strip-content {
-    display: none;
-  }
-
   /* Adjust Nav Mobile */
   .nav {
     position: fixed;

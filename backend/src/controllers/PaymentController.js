@@ -47,7 +47,7 @@ exports.createPreference = async (req, res) => {
 
     const { orderId } = req.body;
 
-    const order = await Order.findByPk(orderId, { include: ['items'] });
+    const order = await Order.findByPk(orderId);
     if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
     if (order.paymentStatus !== 'pending') {
       return res.status(400).json({ message: 'Pedido já pago.' });

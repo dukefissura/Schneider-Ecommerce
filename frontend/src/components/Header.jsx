@@ -299,7 +299,7 @@ export default function Header() {
           <form className="search-bar" onSubmit={handleSearch}>
             <input
               type="text"
-              placeholder="O que você procura?"
+              placeholder=""
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="search-input"

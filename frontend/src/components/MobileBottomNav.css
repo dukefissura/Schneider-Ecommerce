@@ -3,14 +3,15 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 100;
-  background: #fff;
-  border-top: 1px solid #f3f4f6;
+  z-index: 1000;
+  background: #ffffff;
+  border-top: 1px solid #f0f0f0;
   display: flex;
   justify-content: space-around;
-  align-items: center;
-  height: 62px;
-  box-shadow: 0 -2px 12px rgba(0,0,0,0.04);
+  align-items: stretch;
+  height: 68px;
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
 .mobile-bottom-nav-item {
@@ -19,42 +20,69 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  color: #6b7280;
+  color: #9ca3af;
   text-decoration: none;
   font-size: 12px;
   font-weight: 600;
-  padding: 6px 0 0 0;
-  transition: color 0.15s;
+  padding: 8px 0 6px;
+  transition: color 0.2s ease, transform 0.15s ease;
   position: relative;
+  gap: 3px;
+}
+
+.mobile-bottom-nav-item:active {
+  transform: scale(0.92);
+}
+
+/* Indicador de ativo no topo */
+.mobile-bottom-nav-item.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 32px;
+  height: 3px;
+  background: #fe8917;
+  border-radius: 0 0 4px 4px;
+}
+
+/* Ícone com fundo pill quando ativo */
+.mobile-bottom-nav-item.active svg,
+.mobile-bottom-nav-item.active > svg {
+  filter: drop-shadow(0 0 6px rgba(254, 137, 23, 0.35));
+}
+
+.mobile-bottom-nav-item.active {
+  color: #fe8917;
 }
 
 .mobile-bottom-nav-cart-badge {
   position: absolute;
-  top: 2px;
-  right: 22px;
+  top: 6px;
+  right: calc(50% - 20px);
   background: #fe8917;
   color: #fff;
-  border-radius: 50%;
-  min-width: 16px;
-  height: 16px;
+  border-radius: 10px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
   font-size: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: bold;
+  font-weight: 700;
   z-index: 2;
   pointer-events: none;
-}
-
-.mobile-bottom-nav-item.active,
-.mobile-bottom-nav-item:active {
-  color: #fe8917;
+  border: 2px solid #fff;
+  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.4);
 }
 
 .mobile-bottom-nav-label {
-  font-size: 11px;
-  margin-top: 2px;
-  letter-spacing: 0.01em;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
 }
 
 @media (min-width: 900px) {
