@@ -14,9 +14,11 @@ export default function MyOrders() {
   const fetchOrders = async () => {
     try {
       const response = await api.get(`/orders/my-orders?page=${page}`);
-      setOrders(response.data.data);
+      const raw = response.data;
+      setOrders(Array.isArray(raw) ? raw : (raw?.data ?? []));
     } catch (error) {
       console.error('Failed to fetch orders:', error);
+      setOrders([]);
     } finally {
       setLoading(false);
     }
@@ -46,7 +48,7 @@ export default function MyOrders() {
                 </div>
                 <div style={{ textAlign: 'right' }}>
                   <div style={{ fontWeight: 'bold', fontSize: '18px', color: 'var(--primary)' }}>
-                    R$ {order.totalPrice.toFixed(2)}
+                    R$ {Number(order.totalPrice || 0).toFixed(2)}
                   </div>
                   <span style={{
                     background: order.status === 'delivered' ? 'var(--success)' : order.status === 'cancelled' ? 'var(--danger)' : 'var(--warning)',
