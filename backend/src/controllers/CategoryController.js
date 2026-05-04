@@ -93,9 +93,12 @@ exports.deleteCategory = async (req, res) => {
       return res.status(404).json({ message: 'Category not found' });
     }
 
+    // Exclui todos os produtos da categoria antes de excluir a categoria
+    const deletedCount = await Product.destroy({ where: { categoryId: id } });
+
     await category.destroy();
 
-    res.json({ message: 'Category deleted successfully' });
+    res.json({ message: 'Category deleted successfully', deletedProducts: deletedCount });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });

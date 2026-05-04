@@ -50,9 +50,11 @@ export default function AdminCategories() {
   };
 
   const handleDelete = async (cat) => {
-    if (!window.confirm(`Deletar a categoria "${cat.name}"? Isso pode afetar produtos vinculados.`)) return;
+    if (!window.confirm(`Excluir a categoria "${cat.name}"?\n\nATENÇÃO: todos os produtos desta categoria serão excluídos permanentemente.`)) return;
     try {
-      await api.delete(`/categories/${cat.id}`);
+      const res = await api.delete(`/categories/${cat.id}`);
+      const n = res.data?.deletedProducts;
+      alert(`Categoria excluída.${n ? ` ${n} produto(s) também foram excluídos.` : ''}`);
       fetchCategories();
     } catch (err) {
       alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));
