@@ -90,7 +90,7 @@ export const CartProvider = ({ children }) => {
       
       return [...prevItems, { ...normalizedProduct, quantity: initialQuantity }];
     });
-  }, [getStockLimit]);
+  }, [getStockLimit, user]);
 
   const removeFromCart = useCallback((productId) => {
     setCartItems(prevItems => prevItems.filter(item => item.id !== productId));
