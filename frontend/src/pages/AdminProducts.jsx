@@ -178,15 +178,18 @@ export default function AdminProducts() {
       if (editingId) {
         await api.put(`/products/${editingId}`, submitData);
         productId = editingId;
-        alert('Produto atualizado com sucesso!');
       } else {
         const res = await api.post('/products', submitData);
-        productId = res.data.id || res.data.product?.id;
-        alert('Produto criado com sucesso!');
+        productId = res.data.product?.id || res.data.id;
+      }
+
+      if (!productId) {
+        alert('Erro: ID do produto não retornado pelo servidor');
+        return;
       }
 
       // Upload new images if any
-      if (newImageData.length > 0 && productId) {
+      if (newImageData.length > 0) {
         const form = new FormData();
         newImageData.forEach((img, idx) => {
           const match = img.match(/^data:(image\/[a-zA-Z]+);base64,(.+)$/);
@@ -202,6 +205,7 @@ export default function AdminProducts() {
         await api.post(`/products/${productId}/images`, form);
       }
 
+      alert(editingId ? 'Produto atualizado com sucesso!' : 'Produto criado com sucesso!');
       resetForm();
       fetchData();
     } catch (error) {
