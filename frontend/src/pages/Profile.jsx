@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+﻿import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -80,7 +80,7 @@ export default function Profile() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     if (passwordData.newPassword !== passwordData.confirmPassword)
-      return showMessage('As senhas não conferem', 'error');
+      return showMessage('As senhas nÃ£o conferem', 'error');
     setLoading(true);
     try {
       await api.post('/users/change-password', { currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword });
@@ -91,11 +91,11 @@ export default function Profile() {
   };
 
   const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Deseja excluir este endereço?')) return;
+    if (!window.confirm('Deseja excluir este endereÃ§o?')) return;
     try {
       await api.delete(`/addresses/${id}`);
       setAddresses(prev => prev.filter(a => a.id !== id));
-    } catch { alert('Erro ao excluir endereço.'); }
+    } catch { alert('Erro ao excluir endereÃ§o.'); }
   };
 
   const handleAddAddress = async (e) => {
@@ -105,8 +105,8 @@ export default function Profile() {
       setAddresses(prev => [...prev, r.data]);
       setAddingAddress(false);
       setNewAddress({ street: '', number: '', complement: '', neighborhood: '', city: '', state: '', cep: '' });
-      showMessage('Endereço adicionado!');
-    } catch { showMessage('Erro ao adicionar endereço', 'error'); }
+      showMessage('EndereÃ§o adicionado!');
+    } catch { showMessage('Erro ao adicionar endereÃ§o', 'error'); }
     finally { setLoading(false); }
   };
 
@@ -122,9 +122,9 @@ export default function Profile() {
   const TABS = [
     { id: 'info',      icon: <FaUser />,        label: 'Meu Perfil' },
     { id: 'orders',    icon: <FaBoxOpen />,      label: 'Pedidos' },
-    { id: 'addresses', icon: <FaMapMarkerAlt />, label: 'Endereços' },
+    { id: 'addresses', icon: <FaMapMarkerAlt />, label: 'EndereÃ§os' },
     { id: 'favorites', icon: <FaHeart />,        label: 'Favoritos' },
-    { id: 'security',  icon: <FaShieldAlt />,    label: 'Segurança' },
+    { id: 'security',  icon: <FaShieldAlt />,    label: 'SeguranÃ§a' },
   ];
 
   return (
@@ -166,11 +166,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* ── Meu Perfil ── */}
+          {/* â”€â”€ Meu Perfil â”€â”€ */}
           {activeTab === 'info' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Informações Pessoais</h2>
+                <h2>InformaÃ§Ãµes Pessoais</h2>
                 {!editMode && (
                   <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><FaEdit /> Editar</button>
                 )}
@@ -179,7 +179,7 @@ export default function Profile() {
                 <div className="pf-field">
                   <label>Email</label>
                   <input type="email" value={user?.email} disabled />
-                  <span className="pf-field-hint">O e-mail não pode ser alterado</span>
+                  <span className="pf-field-hint">O e-mail nÃ£o pode ser alterado</span>
                 </div>
                 <div className="pf-row">
                   <div className="pf-field">
@@ -213,7 +213,7 @@ export default function Profile() {
                 </div>
                 <div className="pf-stat" onClick={() => setActiveTab('addresses')} style={{cursor:'pointer'}}>
                   <span className="pf-stat-num">{addresses.length}</span>
-                  <span className="pf-stat-label">Endereços</span>
+                  <span className="pf-stat-label">EndereÃ§os</span>
                 </div>
                 <div className="pf-stat" onClick={() => setActiveTab('favorites')} style={{cursor:'pointer'}}>
                   <span className="pf-stat-num">{favorites.length}</span>
@@ -223,7 +223,7 @@ export default function Profile() {
             </div>
           )}
 
-          {/* ── Pedidos ── */}
+          {/* â”€â”€ Pedidos â”€â”€ */}
           {activeTab === 'orders' && (
             <div className="pf-card">
               <div className="pf-card-head">
@@ -253,11 +253,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* ── Endereços ── */}
+          {/* â”€â”€ EndereÃ§os â”€â”€ */}
           {activeTab === 'addresses' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Meus Endereços</h2>
+                <h2>Meus EndereÃ§os</h2>
                 <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><FaPlus /> Adicionar</button>
               </div>
 
@@ -269,7 +269,7 @@ export default function Profile() {
                       <input required value={newAddress.street} onChange={e => setNewAddress({...newAddress, street: e.target.value})} placeholder="Rua das Flores" />
                     </div>
                     <div className="pf-field">
-                      <label>Número</label>
+                      <label>NÃºmero</label>
                       <input required value={newAddress.number} onChange={e => setNewAddress({...newAddress, number: e.target.value})} placeholder="123" />
                     </div>
                   </div>
@@ -298,14 +298,14 @@ export default function Profile() {
                     </div>
                   </div>
                   <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar endereço'}</button>
+                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar endereÃ§o'}</button>
                     <button type="button" className="pf-btn-secondary" onClick={() => setAddingAddress(false)}><FaTimes /> Cancelar</button>
                   </div>
                 </form>
               )}
 
               {addresses.length === 0 && !addingAddress ? (
-                <div className="pf-empty"><FaMapMarkerAlt className="pf-empty-icon" /><p>Nenhum endereço cadastrado</p></div>
+                <div className="pf-empty"><FaMapMarkerAlt className="pf-empty-icon" /><p>Nenhum endereÃ§o cadastrado</p></div>
               ) : (
                 <div className="pf-addr-grid">
                   {addresses.map(addr => (
@@ -314,8 +314,8 @@ export default function Profile() {
                         <FaMapMarkerAlt className="pf-addr-pin" />
                         <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><FaTrash /></button>
                       </div>
-                      <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
-                      <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} – {addr.state}</p>
+                      <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` â€“ ${addr.complement}` : ''}</p>
+                      <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} â€“ {addr.state}</p>
                       <p className="pf-addr-cep">CEP: {addr.zipCode || addr.cep}</p>
                     </div>
                   ))}
@@ -324,7 +324,7 @@ export default function Profile() {
             </div>
           )}
 
-          {/* ── Favoritos ── */}
+          {/* â”€â”€ Favoritos â”€â”€ */}
           {activeTab === 'favorites' && (
             <div className="pf-card">
               <div className="pf-card-head">
@@ -358,11 +358,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* ── Segurança ── */}
+          {/* â”€â”€ SeguranÃ§a â”€â”€ */}
           {activeTab === 'security' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Segurança</h2>
+                <h2>SeguranÃ§a</h2>
               </div>
               <form onSubmit={handleChangePassword} className="pf-form">
                 <p className="pf-section-sub">Alterar senha</p>
@@ -392,12 +392,12 @@ export default function Profile() {
               </form>
 
               <div className="pf-security-tips">
-                <p className="pf-section-sub">Dicas de segurança</p>
+                <p className="pf-section-sub">Dicas de seguranÃ§a</p>
                 <ul>
-                  <li>✓ Mínimo de 8 caracteres</li>
-                  <li>✓ Combine maiúsculas, minúsculas e números</li>
-                  <li>✓ Não compartilhe sua senha</li>
-                  <li>✓ Altere periodicamente</li>
+                  <li>âœ“ MÃ­nimo de 8 caracteres</li>
+                  <li>âœ“ Combine maiÃºsculas, minÃºsculas e nÃºmeros</li>
+                  <li>âœ“ NÃ£o compartilhe sua senha</li>
+                  <li>âœ“ Altere periodicamente</li>
                 </ul>
               </div>
             </div>
@@ -408,374 +408,3 @@ export default function Profile() {
   );
 }
 
-
-export default function Profile() {
-  const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('info');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState('');
-  const [orders, setOrders] = useState([]);
-  
-  // Personal Info State
-  const [editMode, setEditMode] = useState(false);
-  const [formData, setFormData] = useState({ name: '', phone: '', cpf: '' });
-  
-  // Password State
-  const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  
-  // Addresses State
-  const [addresses, setAddresses] = useState([]);
-
-  useEffect(() => {
-    if (user) {
-      setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' });
-    }
-    fetchOrders();
-    fetchAddresses();
-  }, [user]);
-
-  const fetchOrders = async () => {
-    try {
-      const response = await api.get('/orders/my-orders');
-      setOrders(response.data.data || response.data || []);
-    } catch (err) {
-      console.error('Erro ao buscar pedidos:', err);
-    }
-  };
-
-  const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Deseja excluir este endereço?')) return;
-    try {
-      await api.delete(`/addresses/${id}`);
-      setAddresses(prev => prev.filter(a => a.id !== id));
-    } catch {
-      alert('Erro ao excluir endereço.');
-    }
-  };
-
-  const fetchAddresses = async () => {
-    try {
-      const response = await api.get('/addresses');
-      setAddresses(response.data.data || response.data || []);
-    } catch (err) {
-      console.error('Erro ao buscar endereços:', err);
-    }
-  };
-
-  const showMessage = (text, type = 'success') => {
-    setMessage(text);
-    setMessageType(type);
-    setTimeout(() => setMessage(''), 5000);
-  };
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
-
-  const handlePasswordChange = (e) => {
-    setPasswordData({ ...passwordData, [e.target.name]: e.target.value });
-  };
-
-  const handleSubmitProfile = async (e) => {
-    e.preventDefault();
-    setLoading(true);
-    try {
-      await api.put('/users/profile', formData);
-      showMessage('Perfil atualizado com sucesso!', 'success');
-      setEditMode(false);
-    } catch (err) {
-      showMessage('Erro ao atualizar perfil', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    
-    if (passwordData.newPassword !== passwordData.confirmPassword) {
-      showMessage('As senhas não conferem', 'error');
-      return;
-    }
-
-    setLoading(true);
-    try {
-      await api.post('/users/change-password', {
-        currentPassword: passwordData.currentPassword,
-        newPassword: passwordData.newPassword
-      });
-      showMessage('Senha alterada com sucesso!', 'success');
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (err) {
-      showMessage(err.response?.data?.message || 'Erro ao alterar senha', 'error');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="profile-container">
-      {/* Header Card */}
-      <div className="profile-header">
-        <div className="profile-avatar">
-          <div className="avatar-circle">
-            {user?.name?.charAt(0).toUpperCase()}
-          </div>
-        </div>
-        <div className="profile-welcome">
-          <h1>Bem-vindo, {user?.name}!</h1>
-          <p className="profile-email">{user?.email}</p>
-          <p className="profile-member">Membro desde {user?.createdAt ? new Date(user.createdAt).toLocaleDateString('pt-BR') : '---'}</p>
-        </div>
-        <div className="profile-badge">
-          {user?.role === 'admin' ? (
-            <span className="badge admin-badge">👑 ADMINISTRADOR</span>
-          ) : (
-            <span className="badge customer-badge">⭐ CLIENTE</span>
-          )}
-        </div>
-      </div>
-
-      {/* Message Alert */}
-      {message && (
-        <div className={`alert alert-${messageType}`}>
-          {messageType === 'success' ? '✓ ' : '✗ '}{message}
-        </div>
-      )}
-
-      {/* Tabs Navigation */}
-      <div className="profile-tabs-nav">
-        <button
-          className={`tab-btn ${activeTab === 'info' ? 'active' : ''}`}
-          onClick={() => setActiveTab('info')}
-        >
-          <FaUser /> Informações Pessoais
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'orders' ? 'active' : ''}`}
-          onClick={() => setActiveTab('orders')}
-        >
-          📦 Meus Pedidos
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'addresses' ? 'active' : ''}`}
-          onClick={() => setActiveTab('addresses')}
-        >
-          <FaMapMarkerAlt /> Endereços
-        </button>
-        <button
-          className={`tab-btn ${activeTab === 'security' ? 'active' : ''}`}
-          onClick={() => setActiveTab('security')}
-        >
-          <FaLock /> Segurança
-        </button>
-      </div>
-
-      {/* Tab Contents */}
-      <div className="profile-content">
-
-        {/* Informações Pessoais */}
-        {activeTab === 'info' && (
-          <div className="tab-pane">
-            <div className="section-header">
-              <h2>Informações Pessoais</h2>
-              {!editMode && (
-                <button className="btn-edit-toggle" onClick={() => setEditMode(true)}>
-                  <FaEdit /> Editar
-                </button>
-              )}
-            </div>
-
-            <form onSubmit={handleSubmitProfile} className="profile-form">
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Email (não pode ser alterado)</label>
-                  <input type="email" value={user?.email} disabled className="input-disabled" />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Nome Completo</label>
-                  <input
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    disabled={!editMode}
-                    className={!editMode ? 'input-disabled' : ''}
-                  />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Telefone</label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={formData.phone}
-                    onChange={handleChange}
-                    disabled={!editMode}
-                    placeholder="(55) 99999-9999"
-                    className={!editMode ? 'input-disabled' : ''}
-                  />
-                </div>
-                <div className="form-group">
-                  <label>CPF</label>
-                  <input
-                    type="text"
-                    name="cpf"
-                    value={formData.cpf}
-                    onChange={handleChange}
-                    disabled={!editMode}
-                    placeholder="000.000.000-00"
-                    className={!editMode ? 'input-disabled' : ''}
-                  />
-                </div>
-              </div>
-
-              {editMode && (
-                <div className="form-actions">
-                  <button type="submit" className="btn-primary" disabled={loading}>
-                    <FaCheck /> {loading ? 'Salvando...' : 'Salvar Alterações'}
-                  </button>
-                  <button
-                    type="button"
-                    className="btn-secondary"
-                    onClick={() => {
-                      setEditMode(false);
-                      setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' });
-                    }}
-                  >
-                    <FaTimes /> Cancelar
-                  </button>
-                </div>
-              )}
-            </form>
-          </div>
-        )}
-
-        {/* Meus Pedidos */}
-        {activeTab === 'orders' && (
-          <div className="tab-pane">
-            <h2>Histórico de Pedidos</h2>
-            {orders.length === 0 ? (
-              <div className="empty-state">
-                <p>📦 Você ainda não tem pedidos</p>
-                <a href="/products" className="btn-primary">Fazer Primeira Compra</a>
-              </div>
-            ) : (
-              <div className="orders-grid">
-                {orders.map(order => (
-                  <div key={order.id} className="order-card">
-                    <div className="order-header">
-                      <span className="order-number">Pedido #{order.orderNumber || order.id}</span>
-                      <span className={`order-status ${order.status}`}>{order.status}</span>
-                    </div>
-                    <div className="order-details">
-                      <p><strong>Data:</strong> {new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>
-                      <p><strong>Total:</strong> R$ {Number(order.totalPrice).toFixed(2)}</p>
-                      <p><strong>Pagamento:</strong> <span className={`payment-${order.paymentStatus}`}>{order.paymentStatus}</span></p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Endereços */}
-        {activeTab === 'addresses' && (
-          <div className="tab-pane">
-            <h2>Meus Endereços</h2>
-            {addresses.length === 0 ? (
-              <div className="empty-state">
-                <p>📍 Você ainda não tem endereços salvos</p>
-              </div>
-            ) : (
-              <div className="addresses-grid">
-                {addresses.map(addr => (
-                  <div key={addr.id} className="address-card">
-                    <div className="address-card-header">
-                      <strong>{addr.type || 'Endereço'}</strong>
-                      <button className="address-delete-btn" onClick={() => handleDeleteAddress(addr.id)} title="Excluir endereço"><FaTrash /></button>
-                    </div>
-                    <p>{addr.street}, {addr.number}</p>
-                    {addr.complement && <p>{addr.complement}</p>}
-                    <p>{addr.city}, {addr.state} {addr.zipCode}</p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* Segurança */}
-        {activeTab === 'security' && (
-          <div className="tab-pane">
-            <h2>Alterar Senha</h2>
-            <form onSubmit={handleChangePassword} className="profile-form">
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Senha Atual</label>
-                  <input
-                    type="password"
-                    name="currentPassword"
-                    value={passwordData.currentPassword}
-                    onChange={handlePasswordChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Nova Senha</label>
-                  <input
-                    type="password"
-                    name="newPassword"
-                    value={passwordData.newPassword}
-                    onChange={handlePasswordChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-row">
-                <div className="form-group">
-                  <label>Confirmar Nova Senha</label>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={passwordData.confirmPassword}
-                    onChange={handlePasswordChange}
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="form-actions">
-                <button type="submit" className="btn-primary" disabled={loading}>
-                  {loading ? 'Alterando...' : 'Alterar Senha'}
-                </button>
-              </div>
-            </form>
-
-            <div className="security-info">
-              <h3>Dicas de Segurança</h3>
-              <ul>
-                <li>✓ Use uma senha com pelo menos 8 caracteres</li>
-                <li>✓ Combine letras maiúsculas, minúsculas e números</li>
-                <li>✓ Não compartilhe sua senha com ninguém</li>
-                <li>✓ Altere sua senha regularmente</li>
-              </ul>
-            </div>
-          </div>
-        )}
-
-      </div>
-    </div>
-  );
-}
