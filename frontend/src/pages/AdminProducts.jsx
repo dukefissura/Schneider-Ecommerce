@@ -199,9 +199,7 @@ export default function AdminProducts() {
           const file = new File([u8arr], `imagem${idx + 1}.${mime.split('/')[1]}`, { type: mime });
           form.append('images', file);
         });
-        await api.post(`/products/${productId}/images`, form, {
-          headers: { 'Content-Type': 'multipart/form-data' },
-        });
+        await api.post(`/products/${productId}/images`, form);
       }
 
       resetForm();

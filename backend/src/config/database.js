@@ -12,12 +12,17 @@ const sequelize = new Sequelize(
     logging: false,
     dialectOptions: {
       charset: 'utf8mb4',
+      connectTimeout: 20000,
     },
     define: {
       charset: 'utf8mb4',
       collate: 'utf8mb4_unicode_ci',
     },
     pool: {
+      max: 10,
+      min: 0,
+      acquire: 30000,
+      idle: 10000,
       afterCreate: (connection, done) => {
         connection.query("SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci", (err) => {
           done(err, connection);
