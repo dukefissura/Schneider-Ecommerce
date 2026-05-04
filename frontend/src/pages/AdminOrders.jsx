@@ -11,6 +11,12 @@ const STATUS_OPTIONS = [
   { value: 'cancelled',  label: 'Cancelado' },
 ];
 
+const PAYMENT_STATUS_OPTIONS = [
+  { value: 'pending',   label: 'Pendente' },
+  { value: 'completed', label: 'Pago' },
+  { value: 'failed',    label: 'Falhou' },
+];
+
 const fmt = (n) => `R$ ${Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
 export default function AdminOrders() {
@@ -79,6 +85,15 @@ export default function AdminOrders() {
     }
   };
 
+  const updatePaymentStatus = async (order, paymentStatus) => {
+    try {
+      await api.put(`/orders/${order.id}/payment-status`, { paymentStatus });
+      setOrders(prev => prev.map(o => o.id === order.id ? { ...o, paymentStatus } : o));
+    } catch (err) {
+      alert('Erro: ' + (err.response?.data?.message || err.message));
+    }
+  };
+
   const filtered = orders.filter(o => {
     const q = search.toLowerCase();
     const matchSearch = !q || (o.orderNumber || String(o.id)).includes(q) || (o.User?.name || '').toLowerCase().includes(q);
@@ -127,7 +142,15 @@ export default function AdminOrders() {
                       <div style={{ color: '#9ca3af', fontSize: '11px' }}>{order.User?.email}</div>
                     </td>
                     <td>{fmt(order.totalPrice)}</td>
-                    <td><span className={`status-badge ${order.paymentStatus === 'paid' ? 'delivered' : order.paymentStatus === 'failed' ? 'cancelled' : 'pending'}`}>{order.paymentStatus || 'pending'}</span></td>
+                    <td>
+                      <select
+                        className={`status-badge-select pay-${order.paymentStatus === 'completed' ? 'completed' : order.paymentStatus === 'failed' ? 'failed' : 'pending'}`}
+                        value={order.paymentStatus || 'pending'}
+                        onChange={e => updatePaymentStatus(order, e.target.value)}
+                      >
+                        {PAYMENT_STATUS_OPTIONS.map(p => <option key={p.value} value={p.value}>{p.label}</option>)}
+                      </select>
+                    </td>
                     <td>
                       <select
                         className="admin-input"

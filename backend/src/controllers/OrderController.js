@@ -317,3 +317,25 @@ exports.updateTracking = async (req, res) => {
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
+
+exports.updatePaymentStatus = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { paymentStatus } = req.body;
+    const allowed = ['pending', 'completed', 'failed'];
+    if (!allowed.includes(paymentStatus)) {
+      return res.status(400).json({ message: 'Status de pagamento inválido.' });
+    }
+    const order = await Order.findByPk(id);
+    if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    const updates = { paymentStatus };
+    if (paymentStatus === 'completed' && order.status === 'pending') {
+      updates.status = 'processing';
+    }
+    await order.update(updates);
+    res.json({ message: 'Status de pagamento atualizado.', order });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Server error' });
+  }
+};

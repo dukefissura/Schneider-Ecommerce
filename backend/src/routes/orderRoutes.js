@@ -13,5 +13,6 @@ router.put('/:id/cancel', authenticateToken, OrderController.cancelOrder);
 router.get('/', authenticateToken, adminOnly, OrderController.getAllOrders);
 router.put('/:id/status', authenticateToken, adminOnly, OrderController.updateOrderStatus);
 router.put('/:id/tracking', authenticateToken, adminOnly, OrderController.updateTracking);
+router.put('/:id/payment-status', authenticateToken, adminOnly, OrderController.updatePaymentStatus);
 
 module.exports = router;
