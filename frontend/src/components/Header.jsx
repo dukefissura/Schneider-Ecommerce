@@ -47,6 +47,7 @@ export default function Header() {
   const [settings, setSettings] = useState({});
   const userMenuRef = useRef(null);
   const deptMenuRef = useRef(null);
+  const userDropdownTimer = useRef(null);
 
   const departmentGroups = categories.length > 0
     ? categories.map((c) => ({ id: c.id, name: c.name }))
@@ -322,8 +323,8 @@ export default function Header() {
               <div 
                 ref={userMenuRef}
                 className={`user-menu ${isUserDropdownOpen ? 'active' : ''}`}
-                onMouseEnter={() => setIsUserDropdownOpen(true)}
-                onMouseLeave={() => setIsUserDropdownOpen(false)}
+                onMouseEnter={() => { clearTimeout(userDropdownTimer.current); setIsUserDropdownOpen(true); }}
+                onMouseLeave={() => { userDropdownTimer.current = setTimeout(() => setIsUserDropdownOpen(false), 200); }}
               >
                 <button
                   type="button"
