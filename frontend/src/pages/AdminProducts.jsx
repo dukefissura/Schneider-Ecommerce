@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import { FaEdit, FaTrash, FaPlus, FaTimes, FaCheck } from 'react-icons/fa';
 import AdminLayout from '../components/AdminLayout';
+import RichTextEditor from '../components/RichTextEditor';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -274,12 +275,9 @@ export default function AdminProducts() {
             {/* Description */}
             <div className="admin-form-group">
               <label className="admin-label">Descrição</label>
-              <textarea className="admin-textarea"
-                name="description"
+              <RichTextEditor
                 value={formData.description}
-                onChange={handleInputChange}
-                placeholder="Descreva o produto em detalhes..."
-                rows="3"
+                onChange={html => setFormData(prev => ({ ...prev, description: html }))}
               />
             </div>
 

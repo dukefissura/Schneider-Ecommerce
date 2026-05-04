@@ -207,7 +207,14 @@ export default function ProductDetail() {
             {/* Description */}
             <div className="description-section">
               <h3>Descrição</h3>
-              <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>
+              {product.description && product.description.trim().startsWith('<') ? (
+                <div
+                  className="product-description-html"
+                  dangerouslySetInnerHTML={{ __html: product.description }}
+                />
+              ) : (
+                <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>
+              )}
             </div>
 
             {/* Specs */}
