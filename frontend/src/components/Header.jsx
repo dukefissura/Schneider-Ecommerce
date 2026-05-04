@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight, FaHome, FaBoxOpen, FaInfoCircle } from 'react-icons/fa';
+import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight, FaHome, FaBoxOpen } from 'react-icons/fa';
 import api from '../services/api';
 import './Header.css';
 
@@ -29,7 +29,6 @@ const FALLBACK_QUICK_LINKS = [
   { label: 'Tintas', to: '/products?search=tinta' },
   { label: 'Iluminação', to: '/products?search=iluminacao' },
   { label: 'Ofertas', to: '/products?search=oferta' },
-  { label: 'Dicas', to: '/sobre' },
 ];
 
 export default function Header() {
@@ -225,10 +224,7 @@ export default function Header() {
                 <span className="mobile-primary-icon"><FaBoxOpen /></span>
                 <span>Produtos</span>
               </Link>
-              <Link to="/sobre" onClick={closeMenu} className="mobile-primary-link">
-                <span className="mobile-primary-icon"><FaInfoCircle /></span>
-                <span>Sobre Nós</span>
-              </Link>
+
 
               <div className={`mobile-departments ${isMobileDeptOpen ? 'open' : ''}`}>
                 <button

@@ -38,6 +38,7 @@ export default function Footer() {
               <li><Link to="/">Home</Link></li>
               <li><Link to="/products">Produtos</Link></li>
               <li><Link to="/cart">Carrinho</Link></li>
+              <li><Link to="/sobre">Sobre Nós</Link></li>
             </ul>
           </div>
           <div className="footer-section contact">
