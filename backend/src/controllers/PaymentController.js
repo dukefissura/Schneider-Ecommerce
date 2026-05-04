@@ -88,8 +88,8 @@ exports.createPreference = async (req, res) => {
       sandboxInitPoint: preference.sandbox_init_point,
     });
   } catch (error) {
-    console.error('[PaymentController] createPreference error:', error?.message);
-    res.status(500).json({ message: 'Erro ao criar preferência de pagamento.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    console.error('[PaymentController] createPreference error:', error?.message, error?.cause, JSON.stringify(error?.response?.data || {}));
+    res.status(500).json({ message: 'Erro ao criar preferência de pagamento.', error: error.message });
   }
 };
 
