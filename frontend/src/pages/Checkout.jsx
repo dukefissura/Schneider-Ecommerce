@@ -19,6 +19,8 @@ export default function Checkout() {
   const { cartItems, getTotal, clearCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
+  const isPickup = location.state?.pickupInStore === true;
 
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('pix'); // 'pix' | 'credit_card' | 'boleto'
@@ -51,9 +53,13 @@ export default function Checkout() {
 
   useEffect(() => {
     if (cartItems.length === 0) { navigate('/cart'); return; }
-    fetchAddresses();
-    fetchShippingMethods();
-  }, [cartItems.length, navigate]);
+    if (isPickup) {
+      setShippingCost(0);
+    } else {
+      fetchAddresses();
+      fetchShippingMethods();
+    }
+  }, [cartItems.length, navigate, isPickup]);
 
   const fetchShippingMethods = async () => {
     try {
