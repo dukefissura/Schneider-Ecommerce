@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { FaEdit, FaTrash, FaPlus, FaTimes, FaCheck } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaPlus, FaTimes, FaCheck, FaStar } from 'react-icons/fa';
 import AdminLayout from '../components/AdminLayout';
 import RichTextEditor from '../components/RichTextEditor';
 
@@ -14,6 +14,10 @@ export default function AdminProducts() {
   // Inline price/stock editing
   const [inlineEdit, setInlineEdit] = useState(null); // { id, field, value }
   const [inlineSaving, setInlineSaving] = useState(false);
+
+  // Produtos em destaque na home
+  const [featuredIds, setFeaturedIds] = useState([]);
+  const [savingFeatured, setSavingFeatured] = useState(false);
 
   // Images already saved in the DB (shown when editing)
   const [existingImages, setExistingImages] = useState([]);
@@ -38,7 +42,32 @@ export default function AdminProducts() {
 
   useEffect(() => {
     fetchData();
+    fetchFeatured();
   }, []);
+
+  const fetchFeatured = async () => {
+    try {
+      const res = await api.get('/store-settings');
+      const ids = JSON.parse(res.data.home_featured_product_ids || '[]');
+      setFeaturedIds(Array.isArray(ids) ? ids.map(Number) : []);
+    } catch { /* ignora */ }
+  };
+
+  const toggleFeatured = async (productId) => {
+    const next = featuredIds.includes(productId)
+      ? featuredIds.filter(id => id !== productId)
+      : [...featuredIds, productId];
+    setFeaturedIds(next);
+    setSavingFeatured(true);
+    try {
+      await api.put('/store-settings', { home_featured_product_ids: JSON.stringify(next) });
+    } catch (err) {
+      alert('Erro ao salvar: ' + (err.response?.data?.message || err.message));
+      setFeaturedIds(featuredIds); // reverte
+    } finally {
+      setSavingFeatured(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -536,6 +565,7 @@ export default function AdminProducts() {
                   <th>Preço</th>
                   <th>Estoque</th>
                   <th>SKU</th>
+                  <th title="Exibir na Home">Home</th>
                   <th>Ações</th>
                 </tr>
               </thead>
@@ -601,6 +631,16 @@ export default function AdminProducts() {
                       )}
                     </td>
                     <td>{product.sku || '-'}</td>
+                    <td style={{ textAlign: 'center' }}>
+                      <button
+                        title={featuredIds.includes(product.id) ? 'Remover da home' : 'Destacar na home'}
+                        onClick={() => toggleFeatured(product.id)}
+                        disabled={savingFeatured}
+                        style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: featuredIds.includes(product.id) ? '#f59e0b' : '#d1d5db', transition: 'color 0.15s', padding: 2 }}
+                      >
+                        <FaStar />
+                      </button>
+                    </td>
                     <td>
                       <div style={{ display: 'flex', gap: '5px' }}>
                         <button onClick={() => handleEdit(product)} className="btn-admin secondary sm">
