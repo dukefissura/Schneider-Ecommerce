@@ -48,7 +48,7 @@ export default function OrderDetail() {
                 <strong>{item.Product?.name}</strong>
                 <p style={{ color: 'var(--secondary)', fontSize: '14px' }}>Qtd: {item.quantity}</p>
               </div>
-              <span style={{ fontWeight: 'bold' }}>R$ {item.subtotal.toFixed(2)}</span>
+              <span style={{ fontWeight: 'bold' }}>R$ {Number(item.subtotal || 0).toFixed(2)}</span>
             </div>
           ))}
         </div>
@@ -57,7 +57,7 @@ export default function OrderDetail() {
       <div style={{ background: 'white', padding: '20px', borderRadius: '8px', marginTop: '30px', textAlign: 'right' }}>
         <h3>Total do Pedido</h3>
         <div style={{ fontSize: '28px', color: 'var(--primary)', fontWeight: 'bold' }}>
-          R$ {order.totalPrice.toFixed(2)}
+          R$ {Number(order.totalPrice || 0).toFixed(2)}
         </div>
       </div>
     </div>
