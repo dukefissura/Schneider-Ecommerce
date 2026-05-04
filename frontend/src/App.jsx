@@ -37,6 +37,7 @@ import AdminReviews from './pages/AdminReviews';
 import AdminActivity from './pages/AdminActivity';
 import AdminManagers from './pages/AdminManagers';
 import SobreNos from './pages/SobreNos';
+import OrderConfirmation from './pages/OrderConfirmation';
 
 const PrivateRoute = ({ children, requiredRole = null }) => {
   const { user, loading } = useAuth();
@@ -71,6 +72,7 @@ function AppRoutes() {
       <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/verify-email" element={<VerifyEmail />} />
       <Route path="/sobre" element={<SobreNos />} />
+      <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
       <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
       <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
       <Route path="/my-orders" element={<PrivateRoute><MyOrders /></PrivateRoute>} />
