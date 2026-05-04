@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { FaTrash, FaMinus, FaPlus, FaShoppingCart, FaLock, FaTag, FaTruck, FaArrowRight } from 'react-icons/fa';
+import { FaTrash, FaMinus, FaPlus, FaShoppingCart, FaLock, FaTag, FaTruck, FaArrowRight, FaStore, FaMapMarkerAlt } from 'react-icons/fa';
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
 import api from '../services/api';
@@ -17,13 +17,14 @@ export default function Cart() {
   const [couponError, setCouponError] = useState('');
   const [couponLoading, setCouponLoading] = useState(false);
   const [removingId, setRemovingId] = useState(null);
+  const [deliveryMethod, setDeliveryMethod] = useState('delivery');
 
   const formatCurrency = (value) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
 
   const handleCheckout = () => {
     if (!user) navigate('/login');
-    else navigate('/checkout');
+    else navigate('/checkout', { state: { pickupInStore: deliveryMethod === 'pickup' } });
   };
 
   const handleRemove = (id) => {
@@ -173,9 +174,35 @@ export default function Cart() {
                   {couponError && <p className="coupon-error">{couponError}</p>}
                 </div>
 
-                <div className="cart-shipping-info">
-                  <FaTruck className="shipping-truck-icon" />
-                  <span>Calcule o frete e prazo de entrega no checkout</span>
+                <div className="cart-delivery-selector">
+                  <label
+                    className={`delivery-option${deliveryMethod === 'delivery' ? ' delivery-option--active' : ''}`}
+                    onClick={() => setDeliveryMethod('delivery')}
+                  >
+                    <input type="radio" name="deliveryMethod" value="delivery" checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} />
+                    <FaTruck className="delivery-option-icon" />
+                    <div>
+                      <strong>Entrega no endereço</strong>
+                      <span>Calcule o frete no checkout</span>
+                    </div>
+                  </label>
+                  <label
+                    className={`delivery-option${deliveryMethod === 'pickup' ? ' delivery-option--active' : ''}`}
+                    onClick={() => setDeliveryMethod('pickup')}
+                  >
+                    <input type="radio" name="deliveryMethod" value="pickup" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} />
+                    <FaStore className="delivery-option-icon" />
+                    <div>
+                      <strong>Retirar na Ferragem</strong>
+                      <span>Gratuito · Retirar no balcão</span>
+                    </div>
+                  </label>
+                  {deliveryMethod === 'pickup' && (
+                    <div className="pickup-address-info">
+                      <FaMapMarkerAlt />
+                      <span>Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS</span>
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -193,10 +220,17 @@ export default function Cart() {
                         <span>-{formatCurrency(discount)}</span>
                       </div>
                     )}
-                    <div className="summary-line">
-                      <span>Frete</span>
-                      <span className="shipping-tbd">A calcular</span>
-                    </div>
+                    {deliveryMethod === 'delivery' ? (
+                      <div className="summary-line">
+                        <span>Frete</span>
+                        <span className="shipping-tbd">A calcular</span>
+                      </div>
+                    ) : (
+                      <div className="summary-line summary-line--free">
+                        <span>Retirada na loja</span>
+                        <span className="shipping-free">Grátis</span>
+                      </div>
+                    )}
                   </div>
                   <div className="summary-divider" />
                   <div className="summary-total">
