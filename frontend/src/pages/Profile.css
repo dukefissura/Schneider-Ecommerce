@@ -448,6 +448,36 @@
   margin-bottom: 6px;
 }
 
+.address-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.address-card-header strong {
+  color: #2a2a2a;
+  font-size: 15px;
+}
+
+.address-delete-btn {
+  background: none;
+  border: none;
+  color: #ccc;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  transition: color 0.2s, background 0.2s;
+  display: flex;
+  align-items: center;
+}
+
+.address-delete-btn:hover {
+  color: #ef4444;
+  background: #fee2e2;
+}
+
 /* ===== SECURITY INFO ===== */
 .security-info {
   background: #f9f6f3;

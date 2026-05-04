@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { FaUser, FaMapMarkerAlt, FaLock, FaEdit, FaCheck, FaTimes } from 'react-icons/fa';
+import { FaUser, FaMapMarkerAlt, FaLock, FaEdit, FaCheck, FaTimes, FaTrash } from 'react-icons/fa';
 import './Profile.css';
 
 export default function Profile() {
@@ -36,6 +36,16 @@ export default function Profile() {
       setOrders(response.data.data || response.data || []);
     } catch (err) {
       console.error('Erro ao buscar pedidos:', err);
+    }
+  };
+
+  const handleDeleteAddress = async (id) => {
+    if (!window.confirm('Deseja excluir este endereço?')) return;
+    try {
+      await api.delete(`/addresses/${id}`);
+      setAddresses(prev => prev.filter(a => a.id !== id));
+    } catch {
+      alert('Erro ao excluir endereço.');
     }
   };
 
@@ -283,7 +293,10 @@ export default function Profile() {
               <div className="addresses-grid">
                 {addresses.map(addr => (
                   <div key={addr.id} className="address-card">
-                    <p><strong>{addr.type || 'Endereço'}</strong></p>
+                    <div className="address-card-header">
+                      <strong>{addr.type || 'Endereço'}</strong>
+                      <button className="address-delete-btn" onClick={() => handleDeleteAddress(addr.id)} title="Excluir endereço"><FaTrash /></button>
+                    </div>
                     <p>{addr.street}, {addr.number}</p>
                     {addr.complement && <p>{addr.complement}</p>}
                     <p>{addr.city}, {addr.state} {addr.zipCode}</p>
