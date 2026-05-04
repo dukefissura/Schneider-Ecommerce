@@ -80,7 +80,7 @@ export default function Profile() {
   const handleChangePassword = async (e) => {
     e.preventDefault();
     if (passwordData.newPassword !== passwordData.confirmPassword)
-      return showMessage('As senhas nÃ£o conferem', 'error');
+      return showMessage('As senhas não conferem', 'error');
     setLoading(true);
     try {
       await api.post('/users/change-password', { currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword });
@@ -91,11 +91,11 @@ export default function Profile() {
   };
 
   const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Deseja excluir este endereÃ§o?')) return;
+    if (!window.confirm('Deseja excluir este endereço?')) return;
     try {
       await api.delete(`/addresses/${id}`);
       setAddresses(prev => prev.filter(a => a.id !== id));
-    } catch { alert('Erro ao excluir endereÃ§o.'); }
+    } catch { alert('Erro ao excluir endereço.'); }
   };
 
   const handleAddAddress = async (e) => {
@@ -105,8 +105,8 @@ export default function Profile() {
       setAddresses(prev => [...prev, r.data]);
       setAddingAddress(false);
       setNewAddress({ street: '', number: '', complement: '', neighborhood: '', city: '', state: '', cep: '' });
-      showMessage('EndereÃ§o adicionado!');
-    } catch { showMessage('Erro ao adicionar endereÃ§o', 'error'); }
+      showMessage('Endereço adicionado!');
+    } catch { showMessage('Erro ao adicionar endereço', 'error'); }
     finally { setLoading(false); }
   };
 
@@ -122,9 +122,9 @@ export default function Profile() {
   const TABS = [
     { id: 'info',      icon: <FaUser />,        label: 'Meu Perfil' },
     { id: 'orders',    icon: <FaBoxOpen />,      label: 'Pedidos' },
-    { id: 'addresses', icon: <FaMapMarkerAlt />, label: 'EndereÃ§os' },
+    { id: 'addresses', icon: <FaMapMarkerAlt />, label: 'Endereços' },
     { id: 'favorites', icon: <FaHeart />,        label: 'Favoritos' },
-    { id: 'security',  icon: <FaShieldAlt />,    label: 'SeguranÃ§a' },
+    { id: 'security',  icon: <FaShieldAlt />,    label: 'Segurança' },
   ];
 
   return (
@@ -166,11 +166,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* â”€â”€ Meu Perfil â”€â”€ */}
+          {/* ── Meu Perfil ── */}
           {activeTab === 'info' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>InformaÃ§Ãµes Pessoais</h2>
+                <h2>Informações Pessoais</h2>
                 {!editMode && (
                   <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><FaEdit /> Editar</button>
                 )}
@@ -179,7 +179,7 @@ export default function Profile() {
                 <div className="pf-field">
                   <label>Email</label>
                   <input type="email" value={user?.email} disabled />
-                  <span className="pf-field-hint">O e-mail nÃ£o pode ser alterado</span>
+                  <span className="pf-field-hint">O e-mail não pode ser alterado</span>
                 </div>
                 <div className="pf-row">
                   <div className="pf-field">
@@ -213,7 +213,7 @@ export default function Profile() {
                 </div>
                 <div className="pf-stat" onClick={() => setActiveTab('addresses')} style={{cursor:'pointer'}}>
                   <span className="pf-stat-num">{addresses.length}</span>
-                  <span className="pf-stat-label">EndereÃ§os</span>
+                  <span className="pf-stat-label">Endereços</span>
                 </div>
                 <div className="pf-stat" onClick={() => setActiveTab('favorites')} style={{cursor:'pointer'}}>
                   <span className="pf-stat-num">{favorites.length}</span>
@@ -223,7 +223,7 @@ export default function Profile() {
             </div>
           )}
 
-          {/* â”€â”€ Pedidos â”€â”€ */}
+          {/* ── Pedidos ── */}
           {activeTab === 'orders' && (
             <div className="pf-card">
               <div className="pf-card-head">
@@ -253,11 +253,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* â”€â”€ EndereÃ§os â”€â”€ */}
+          {/* ── Endereços ── */}
           {activeTab === 'addresses' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Meus EndereÃ§os</h2>
+                <h2>Meus Endereços</h2>
                 <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><FaPlus /> Adicionar</button>
               </div>
 
@@ -269,7 +269,7 @@ export default function Profile() {
                       <input required value={newAddress.street} onChange={e => setNewAddress({...newAddress, street: e.target.value})} placeholder="Rua das Flores" />
                     </div>
                     <div className="pf-field">
-                      <label>NÃºmero</label>
+                      <label>Número</label>
                       <input required value={newAddress.number} onChange={e => setNewAddress({...newAddress, number: e.target.value})} placeholder="123" />
                     </div>
                   </div>
@@ -298,14 +298,14 @@ export default function Profile() {
                     </div>
                   </div>
                   <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar endereÃ§o'}</button>
+                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar endereço'}</button>
                     <button type="button" className="pf-btn-secondary" onClick={() => setAddingAddress(false)}><FaTimes /> Cancelar</button>
                   </div>
                 </form>
               )}
 
               {addresses.length === 0 && !addingAddress ? (
-                <div className="pf-empty"><FaMapMarkerAlt className="pf-empty-icon" /><p>Nenhum endereÃ§o cadastrado</p></div>
+                <div className="pf-empty"><FaMapMarkerAlt className="pf-empty-icon" /><p>Nenhum endereço cadastrado</p></div>
               ) : (
                 <div className="pf-addr-grid">
                   {addresses.map(addr => (
@@ -314,8 +314,8 @@ export default function Profile() {
                         <FaMapMarkerAlt className="pf-addr-pin" />
                         <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><FaTrash /></button>
                       </div>
-                      <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` â€“ ${addr.complement}` : ''}</p>
-                      <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} â€“ {addr.state}</p>
+                      <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
+                      <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} – {addr.state}</p>
                       <p className="pf-addr-cep">CEP: {addr.zipCode || addr.cep}</p>
                     </div>
                   ))}
@@ -324,7 +324,7 @@ export default function Profile() {
             </div>
           )}
 
-          {/* â”€â”€ Favoritos â”€â”€ */}
+          {/* ── Favoritos ── */}
           {activeTab === 'favorites' && (
             <div className="pf-card">
               <div className="pf-card-head">
@@ -358,11 +358,11 @@ export default function Profile() {
             </div>
           )}
 
-          {/* â”€â”€ SeguranÃ§a â”€â”€ */}
+          {/* ── Segurança ── */}
           {activeTab === 'security' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>SeguranÃ§a</h2>
+                <h2>Segurança</h2>
               </div>
               <form onSubmit={handleChangePassword} className="pf-form">
                 <p className="pf-section-sub">Alterar senha</p>
@@ -392,12 +392,12 @@ export default function Profile() {
               </form>
 
               <div className="pf-security-tips">
-                <p className="pf-section-sub">Dicas de seguranÃ§a</p>
+                <p className="pf-section-sub">Dicas de segurança</p>
                 <ul>
-                  <li>âœ“ MÃ­nimo de 8 caracteres</li>
-                  <li>âœ“ Combine maiÃºsculas, minÃºsculas e nÃºmeros</li>
-                  <li>âœ“ NÃ£o compartilhe sua senha</li>
-                  <li>âœ“ Altere periodicamente</li>
+                  <li>✓ Mínimo de 8 caracteres</li>
+                  <li>✓ Combine maiúsculas, minúsculas e números</li>
+                  <li>✓ Não compartilhe sua senha</li>
+                  <li>✓ Altere periodicamente</li>
                 </ul>
               </div>
             </div>
