@@ -7,9 +7,18 @@ const router = express.Router();
 // Public: calculate shipping for a cart
 router.post('/calculate', ShippingController.calculate);
 
+// Public: list active checkout shipping methods
+router.get('/methods', ShippingController.getCheckoutMethods);
+
 // Admin: settings
 router.get('/settings', authenticateToken, adminOnly, ShippingController.getSettings);
 router.put('/settings', authenticateToken, adminOnly, ShippingController.updateSettings);
+
+// Admin: checkout shipping methods CRUD
+router.get('/methods/all', authenticateToken, adminOnly, ShippingController.getAllCheckoutMethods);
+router.post('/methods', authenticateToken, adminOnly, ShippingController.createCheckoutMethod);
+router.put('/methods/:id', authenticateToken, adminOnly, ShippingController.updateCheckoutMethod);
+router.delete('/methods/:id', authenticateToken, adminOnly, ShippingController.deleteCheckoutMethod);
 
 // Admin: zones CRUD
 router.get('/zones', authenticateToken, adminOnly, ShippingController.getZones);

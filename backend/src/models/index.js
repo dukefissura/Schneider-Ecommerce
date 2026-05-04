@@ -12,6 +12,7 @@ const Coupon = require('./Coupon');
 const Notification = require('./Notification');
 const ShippingZone = require('./ShippingZone');
 const ShippingSetting = require('./ShippingSetting');
+const ShippingMethod = require('./ShippingMethod');
 const StoreSetting = require('./StoreSetting');
 const Banner = require('./Banner');
 const ActivityLog = require('./ActivityLog');
@@ -66,6 +67,7 @@ module.exports = {
   Notification,
   ShippingZone,
   ShippingSetting,
+  ShippingMethod,
   StoreSetting,
   Banner,
   ActivityLog,

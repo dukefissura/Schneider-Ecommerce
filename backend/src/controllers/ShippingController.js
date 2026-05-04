@@ -1,5 +1,20 @@
 const ShippingZone = require('../models/ShippingZone');
 const ShippingSetting = require('../models/ShippingSetting');
+const ShippingMethod = require('../models/ShippingMethod');
+
+// Default checkout shipping methods seed
+const DEFAULT_METHODS = [
+  { name: 'Padrão', description: '7-10 dias úteis', price: 15.00, estimatedDays: '7-10 dias úteis', sortOrder: 0, isActive: true },
+  { name: 'Expresso', description: '2-3 dias úteis', price: 35.00, estimatedDays: '2-3 dias úteis', sortOrder: 1, isActive: true },
+  { name: 'Mesmo Dia', description: 'Entrega hoje', price: 69.90, estimatedDays: 'Entrega hoje', sortOrder: 2, isActive: true },
+];
+
+async function ensureDefaultMethods() {
+  const count = await ShippingMethod.count();
+  if (count === 0) {
+    await ShippingMethod.bulkCreate(DEFAULT_METHODS);
+  }
+}
 
 // Default settings seed
 const DEFAULT_SETTINGS = {
@@ -123,5 +138,80 @@ exports.calculate = async (req, res) => {
     res.json({ price: defaultRate, label: 'Frete padrão', estimatedDays: 7, free: false });
   } catch (err) {
     res.status(500).json({ message: 'Erro ao calcular frete', error: err.message });
+  }
+};
+
+// GET /shipping/methods — public: list active checkout shipping options
+exports.getCheckoutMethods = async (req, res) => {
+  try {
+    await ensureDefaultMethods();
+    const methods = await ShippingMethod.findAll({
+      where: { isActive: true },
+      order: [['sortOrder', 'ASC'], ['id', 'ASC']],
+    });
+    res.json(methods);
+  } catch (err) {
+    res.status(500).json({ message: 'Erro ao buscar métodos de entrega', error: err.message });
+  }
+};
+
+// GET /shipping/methods/all — admin: list all (including inactive)
+exports.getAllCheckoutMethods = async (req, res) => {
+  try {
+    await ensureDefaultMethods();
+    const methods = await ShippingMethod.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
+    res.json(methods);
+  } catch (err) {
+    res.status(500).json({ message: 'Erro ao buscar métodos de entrega', error: err.message });
+  }
+};
+
+// POST /shipping/methods — admin: create
+exports.createCheckoutMethod = async (req, res) => {
+  try {
+    const { name, description, price, estimatedDays, isActive, sortOrder } = req.body;
+    if (!name || price === undefined) {
+      return res.status(400).json({ message: 'Nome e preço são obrigatórios' });
+    }
+    const method = await ShippingMethod.create({
+      name, description, price: parseFloat(price),
+      estimatedDays, isActive: isActive !== false,
+      sortOrder: sortOrder || 0,
+    });
+    res.status(201).json(method);
+  } catch (err) {
+    res.status(500).json({ message: 'Erro ao criar método de entrega', error: err.message });
+  }
+};
+
+// PUT /shipping/methods/:id — admin: update
+exports.updateCheckoutMethod = async (req, res) => {
+  try {
+    const method = await ShippingMethod.findByPk(req.params.id);
+    if (!method) return res.status(404).json({ message: 'Método não encontrado' });
+    const { name, description, price, estimatedDays, isActive, sortOrder } = req.body;
+    await method.update({
+      name: name !== undefined ? name : method.name,
+      description: description !== undefined ? description : method.description,
+      price: price !== undefined ? parseFloat(price) : method.price,
+      estimatedDays: estimatedDays !== undefined ? estimatedDays : method.estimatedDays,
+      isActive: isActive !== undefined ? isActive : method.isActive,
+      sortOrder: sortOrder !== undefined ? sortOrder : method.sortOrder,
+    });
+    res.json(method);
+  } catch (err) {
+    res.status(500).json({ message: 'Erro ao atualizar método de entrega', error: err.message });
+  }
+};
+
+// DELETE /shipping/methods/:id — admin: delete
+exports.deleteCheckoutMethod = async (req, res) => {
+  try {
+    const method = await ShippingMethod.findByPk(req.params.id);
+    if (!method) return res.status(404).json({ message: 'Método não encontrado' });
+    await method.destroy();
+    res.json({ message: 'Método removido' });
+  } catch (err) {
+    res.status(500).json({ message: 'Erro ao remover método de entrega', error: err.message });
   }
 };
