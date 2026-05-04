@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { FaEdit, FaTrash, FaPlus, FaTimes } from 'react-icons/fa';
+import { FaEdit, FaTrash, FaPlus, FaTimes, FaCheck } from 'react-icons/fa';
 import AdminLayout from '../components/AdminLayout';
 
 export default function AdminProducts() {
@@ -9,6 +9,10 @@ export default function AdminProducts() {
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState(null);
+
+  // Inline price/stock editing
+  const [inlineEdit, setInlineEdit] = useState(null); // { id, field, value }
+  const [inlineSaving, setInlineSaving] = useState(false);
 
   // Images already saved in the DB (shown when editing)
   const [existingImages, setExistingImages] = useState([]);
@@ -47,8 +51,35 @@ export default function AdminProducts() {
   };
 
   const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+    const { name, value } = e.target;    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const startInlineEdit = (product, field) => {
+    setInlineEdit({ id: product.id, field, value: field === 'price' ? parseFloat(product.price).toFixed(2) : String(product.stock) });
+  };
+
+  const saveInlineEdit = async () => {
+    if (!inlineEdit) return;
+    setInlineSaving(true);
+    try {
+      const payload = inlineEdit.field === 'price'
+        ? { price: parseFloat(inlineEdit.value) }
+        : { stock: parseInt(inlineEdit.value) || 0 };
+      await api.put(`/products/${inlineEdit.id}`, payload);
+      setProducts(prev => prev.map(p => p.id === inlineEdit.id ? { ...p, ...payload } : p));
+      setInlineEdit(null);
+    } catch (err) {
+      alert('Erro ao salvar: ' + (err.response?.data?.message || err.message));
+    } finally {
+      setInlineSaving(false);
+    }
+  };
+
+  const cancelInlineEdit = () => setInlineEdit(null);
+
+  const handleInlineKeyDown = (e) => {
+    if (e.key === 'Enter') saveInlineEdit();
+    if (e.key === 'Escape') cancelInlineEdit();
   };
 
   const handleImageChange = (e) => {
@@ -408,10 +439,53 @@ export default function AdminProducts() {
                     <td><strong>{product.name}</strong></td>
                     <td>{product.Category?.name || '-'}</td>
                     <td style={{ color: 'var(--primary)', fontWeight: 'bold' }}>
-                      R$ {parseFloat(product.price).toFixed(2)}
+                      {inlineEdit?.id === product.id && inlineEdit.field === 'price' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <span style={{ fontSize: 12 }}>R$</span>
+                          <input
+                            autoFocus
+                            type="number" step="0.01" min="0"
+                            value={inlineEdit.value}
+                            onChange={e => setInlineEdit(ie => ({ ...ie, value: e.target.value }))}
+                            onKeyDown={handleInlineKeyDown}
+                            style={{ width: 80, padding: '2px 4px', border: '1px solid var(--primary)', borderRadius: 4, fontSize: 13, fontWeight: 'bold', color: 'var(--primary)' }}
+                          />
+                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><FaCheck /></button>
+                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><FaTimes /></button>
+                        </div>
+                      ) : (
+                        <span
+                          title="Clique para editar"
+                          style={{ cursor: 'pointer', borderBottom: '1px dashed var(--primary)' }}
+                          onClick={() => startInlineEdit(product, 'price')}
+                        >
+                          R$ {parseFloat(product.price).toFixed(2)}
+                        </span>
+                      )}
                     </td>
-                    <td style={{ color: product.stock < 5 ? '#dc2626' : '#16a34a' }}>
-                      {product.stock > 0 ? product.stock : 'Fora'}
+                    <td>
+                      {inlineEdit?.id === product.id && inlineEdit.field === 'stock' ? (
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                          <input
+                            autoFocus
+                            type="number" min="0"
+                            value={inlineEdit.value}
+                            onChange={e => setInlineEdit(ie => ({ ...ie, value: e.target.value }))}
+                            onKeyDown={handleInlineKeyDown}
+                            style={{ width: 64, padding: '2px 4px', border: '1px solid #6b7280', borderRadius: 4, fontSize: 13 }}
+                          />
+                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><FaCheck /></button>
+                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><FaTimes /></button>
+                        </div>
+                      ) : (
+                        <span
+                          title="Clique para editar"
+                          style={{ cursor: 'pointer', color: product.stock < 5 ? '#dc2626' : '#16a34a', borderBottom: '1px dashed currentColor' }}
+                          onClick={() => startInlineEdit(product, 'stock')}
+                        >
+                          {product.stock > 0 ? product.stock : 'Fora'}
+                        </span>
+                      )}
                     </td>
                     <td>{product.sku || '-'}</td>
                     <td>
