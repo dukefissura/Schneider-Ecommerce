@@ -38,7 +38,7 @@
 
 .product-detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 32px;
   margin-bottom: 48px;
   align-items: start;
