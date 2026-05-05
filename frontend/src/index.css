@@ -67,6 +67,7 @@
 html {
   scroll-behavior: smooth;
   --header-height: 200px;
+  overflow-x: hidden;
 }
 
 body {
@@ -80,6 +81,7 @@ body {
   color: var(--dark);
   min-height: 100vh;
   padding-top: var(--header-height);
+  overflow-x: hidden;
 }
 
 #root {
