@@ -231,6 +231,7 @@ export default function Home() {
   const promoProducts = products.slice(0, 8);
   const novosProducts = products.slice(8, 16);
   const middleProducts = novosProducts.length > 0 ? novosProducts : promoProducts;
+  const maisProducts = products.slice(16, 24);
 
   return (
     <div className="home-page">
@@ -372,6 +373,21 @@ export default function Home() {
           {siteSettings.home_cta_button_text || 'Ver Todos os Produtos'}
         </Link>
       </section>
+
+      {/* Seção Mais Produtos */}
+      {maisProducts.length > 0 && (
+        <section className="products-section">
+          <div className="section-header">
+            <h2 className="section-title">{siteSettings.home_section3_title || 'Mais Produtos'}</h2>
+            <Link to="/products" className="section-link">Ver todos →</Link>
+          </div>
+          <div className="products-grid">
+            {maisProducts.map((product) => (
+              <ProductCard key={`mais-${product.id}`} product={product} onAddToCart={handleAddToCart} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
