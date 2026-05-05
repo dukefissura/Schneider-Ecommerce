@@ -347,24 +347,6 @@ export default function Home() {
         )}
       </section>
 
-      {/* Categorias */}
-      <section className="categories-section">
-        <div className="categories-header">
-          <h2>{siteSettings.home_departments_title || 'DEPARTAMENTOS'}</h2>
-        </div>
-        <div className="categories-grid">
-          {categories.map((category) => (
-            <Link 
-              key={category.id} 
-              to={`/products?categoryId=${category.id}`}
-              className="category-card"
-            >
-              {category.name}
-            </Link>
-          ))}
-        </div>
-      </section>
-
       {/* CTA Final */}
       <section className="cta-section">
         <h2>{siteSettings.home_cta_title || 'Procurando algo especial?'}</h2>
@@ -388,6 +370,24 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      {/* Categorias */}
+      <section className="categories-section">
+        <div className="categories-header">
+          <h2>{siteSettings.home_departments_title || 'DEPARTAMENTOS'}</h2>
+        </div>
+        <div className="categories-grid">
+          {categories.map((category) => (
+            <Link 
+              key={category.id} 
+              to={`/products?categoryId=${category.id}`}
+              className="category-card"
+            >
+              {category.name}
+            </Link>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
