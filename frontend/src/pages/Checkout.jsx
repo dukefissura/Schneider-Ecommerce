@@ -648,10 +648,7 @@ export default function Checkout() {
               {cartItems.map(item => (
                 <div key={item.id} className="summary-item">
                   <div className="summary-item-left">
-                    <div className="summary-item-img-wrap">
-                      <ImageWithFallback src={item.image} alt={item.name} width={48} height={48} className="summary-item-img" />
-                      <span className="summary-item-qty">{item.quantity}</span>
-                    </div>
+                    <span className="summary-item-qty-badge">{item.quantity}×</span>
                     <p className="summary-item-name">{item.name}</p>
                   </div>
                   <p className="summary-item-price">{fmt(item.price * item.quantity)}</p>

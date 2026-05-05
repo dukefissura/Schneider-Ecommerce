@@ -697,6 +697,14 @@
   min-width: 0;
 }
 
+.summary-item-qty-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
 .summary-item-img-wrap {
   position: relative;
   flex-shrink: 0;
