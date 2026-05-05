@@ -12,7 +12,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const [imgIndex, setImgIndex] = useState(0);
   const intervalRef = useRef(null);
 
-  const images = (product.ProductImages || [])
+  const images = (product.images || product.ProductImages || [])
     .map(img => img.imageUrl || img.image_url)
     .filter(Boolean);
   if (images.length === 0) images.push(product.image || '/images/placeholder.png');
