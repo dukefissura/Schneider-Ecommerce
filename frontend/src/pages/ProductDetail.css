@@ -32,9 +32,13 @@
 }
 
 /* ─── Main layout ────────────────────────────────── */
+.product-detail-page {
+  overflow-x: hidden;
+}
+
 .product-detail-layout {
   display: grid;
-  grid-template-columns: 55% 1fr;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   gap: 32px;
   margin-bottom: 48px;
   align-items: start;
