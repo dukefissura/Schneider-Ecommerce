@@ -84,6 +84,13 @@ body {
   overflow-x: hidden;
 }
 
+@media (max-width: 768px) {
+  body {
+    /* Header is sticky on mobile (in document flow), no padding needed */
+    padding-top: 0;
+  }
+}
+
 #root {
   min-height: 100vh;
 }

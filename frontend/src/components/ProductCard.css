@@ -211,3 +211,23 @@
 .btn-add-cart:active {
   transform: translateY(0);
 }
+
+@media (max-width: 480px) {
+  .product-image-wrapper {
+    height: 160px;
+  }
+
+  .product-name {
+    font-size: 11px;
+  }
+
+  .price-main {
+    font-size: 13px;
+  }
+
+  .btn-add-cart {
+    font-size: 10px;
+    padding: 8px;
+    min-height: 36px;
+  }
+}

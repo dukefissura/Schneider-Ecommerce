@@ -257,7 +257,7 @@
   height: 36px;
   border: none;
   text-align: center;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   background: transparent;
   color: var(--text-primary);
@@ -326,7 +326,7 @@
   padding: 11px 16px;
   border: 1.5px solid var(--border);
   border-radius: 10px;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   letter-spacing: 0.05em;
   color: var(--text-primary);
@@ -628,4 +628,15 @@
   .col-qtd::before { content: attr(data-label); font-weight: 600; color: var(--text-secondary); }
   .col-acao { display: none; }
   .cart-item-remove-mobile { display: inline-flex; }
+}
+
+@media (max-width: 480px) {
+  .cart-page { padding: 16px 0 80px; }
+  .cart-page-header h1 { font-size: 20px; }
+  .cart-coupon-card { padding: 16px; }
+  .coupon-input-row { flex-direction: column; }
+  .coupon-apply-btn { width: 100%; }
+  .cart-summary { padding: 20px 16px; }
+  .summary-total-value { font-size: 22px; }
+  .btn-checkout { font-size: 15px; padding: 14px 20px; }
 }

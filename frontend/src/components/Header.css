@@ -830,7 +830,7 @@
   .search-input {
     flex: 1;
     min-width: 0;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: 400;
     padding: 0;
     height: 44px;
@@ -1107,7 +1107,7 @@
     align-items: center;
   }
   .search-input {
-    font-size: 13px;
+    font-size: 16px;
     padding: 0;
     height: 40px;
     font-weight: 400;
