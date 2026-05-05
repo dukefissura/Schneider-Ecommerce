@@ -335,6 +335,7 @@ export default function AdminProducts() {
             <div className="admin-form-group">
               <label className="admin-label">Descrição</label>
               <RichTextEditor
+                key={editingId || 'new'}
                 value={formData.description}
                 onChange={html => setFormData(prev => ({ ...prev, description: html }))}
               />

@@ -231,7 +231,7 @@ export default function ProductDetail() {
             {/* Description */}
             <div className="description-section">
               <h3>Descrição</h3>
-              {product.description && product.description.trim().startsWith('<') ? (
+              {product.description && /<[a-z][\s\S]*>/i.test(product.description) ? (
                 <div
                   className="product-description-html"
                   dangerouslySetInnerHTML={{ __html: product.description }}
