@@ -100,6 +100,12 @@ exports.createCoupon = async (req, res) => {
       return res.status(400).json({ message: 'Preencha todos os campos obrigatórios' });
     }
 
+    // Validar tipo de desconto
+    const VALID_DISCOUNT_TYPES = ['percentage', 'fixed'];
+    if (!VALID_DISCOUNT_TYPES.includes(discountType)) {
+      return res.status(400).json({ message: 'Tipo de desconto inválido. Use: percentage ou fixed' });
+    }
+
     // Validar que desconto é positivo
     const parsedDiscount = parseFloat(discountValue);
     if (isNaN(parsedDiscount) || parsedDiscount <= 0) {
@@ -140,6 +146,13 @@ exports.updateCoupon = async (req, res) => {
     const coupon = await Coupon.findByPk(id);
     if (!coupon) {
       return res.status(404).json({ message: 'Cupom não encontrado' });
+    }
+
+    if (discountType !== undefined) {
+      const VALID_TYPES = ['percentage', 'fixed'];
+      if (!VALID_TYPES.includes(discountType)) {
+        return res.status(400).json({ message: 'Tipo de desconto inválido. Use: percentage ou fixed' });
+      }
     }
 
     if (discountValue !== undefined) {

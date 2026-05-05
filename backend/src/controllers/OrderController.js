@@ -1,4 +1,4 @@
-const { Order, OrderItem, Product, User } = require('../models');
+const { Order, OrderItem, Product, User, Coupon } = require('../models');
 const { sequelize } = require('../config/database');
 const EmailService = require('../services/EmailService');
 require('dotenv').config();
@@ -6,50 +6,83 @@ require('dotenv').config();
 exports.createOrder = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
-    const { items, shippingAddress, shippingMethod, shippingCost } = req.body;
+    const { items, shippingAddress, shippingMethod, shippingCost, couponId } = req.body;
     const userId = req.user.id;
 
-    if (!items || items.length === 0) {
+    if (!items || !Array.isArray(items) || items.length === 0) {
       await transaction.rollback();
       return res.status(400).json({ message: 'Cart cannot be empty' });
+    }
+
+    // Validate items format
+    for (const item of items) {
+      const qty = parseInt(item.quantity);
+      if (!item.productId || !Number.isInteger(qty) || qty < 1) {
+        await transaction.rollback();
+        return res.status(400).json({ message: 'Item inválido no carrinho' });
+      }
     }
 
     let totalPrice = 0;
     const orderItems = [];
 
-    // Validate and calculate total (with locking to prevent race conditions)
+    // Validate and calculate total using SERVER-SIDE prices (prevent price manipulation)
     for (const item of items) {
+      const qty = parseInt(item.quantity);
       const product = await Product.findByPk(item.productId, { 
         transaction,
-        lock: transaction.LOCK.UPDATE // Lock row for update
+        lock: transaction.LOCK.UPDATE
       });
       
-      if (!product) {
+      if (!product || !product.active) {
         await transaction.rollback();
-        return res.status(404).json({ message: `Product ${item.productId} not found` });
+        return res.status(404).json({ message: `Produto ${item.productId} não encontrado` });
       }
 
-      if (product.stock < item.quantity) {
+      if (product.stock < qty) {
         await transaction.rollback();
-        return res.status(400).json({ message: `Insufficient stock for ${product.name}` });
+        return res.status(400).json({ message: `Estoque insuficiente para ${product.name}` });
       }
 
-      totalPrice += product.price * item.quantity;
+      totalPrice += product.price * qty;
       orderItems.push({
         productId: item.productId,
-        quantity: item.quantity,
-        price: product.price,
-        subtotal: product.price * item.quantity,
+        quantity: qty,
+        price: product.price, // always use server price
+        subtotal: product.price * qty,
       });
     }
 
+    // Apply coupon discount (validate again server-side)
+    let couponDiscount = 0;
+    let validatedCoupon = null;
+    if (couponId) {
+      validatedCoupon = await Coupon.findByPk(couponId, { transaction, lock: transaction.LOCK.UPDATE });
+      if (validatedCoupon && validatedCoupon.isActive) {
+        const now = new Date();
+        const usageOk = !validatedCoupon.maxUses || validatedCoupon.currentUses < validatedCoupon.maxUses;
+        const dateOk = now >= validatedCoupon.validFrom && now <= validatedCoupon.validUntil;
+        const minOk = totalPrice >= (validatedCoupon.minOrderValue || 0);
+        if (usageOk && dateOk && minOk) {
+          couponDiscount = validatedCoupon.discountType === 'percentage'
+            ? (totalPrice * validatedCoupon.discountValue) / 100
+            : validatedCoupon.discountValue;
+          couponDiscount = Math.min(couponDiscount, totalPrice);
+          validatedCoupon.currentUses += 1;
+          await validatedCoupon.save({ transaction });
+        }
+      }
+    }
+
+    const shipping = parseFloat(shippingCost) || 0;
+    const finalTotal = Math.max(0, totalPrice - couponDiscount) + shipping;
+
     // Create order
     const orderNumber = `ORD-${Date.now()}`;
-    const shipping = parseFloat(shippingCost) || 0;
     const order = await Order.create({
       userId,
       orderNumber,
-      totalPrice: totalPrice + shipping,
+      totalPrice: finalTotal,
       shippingAddress,
       status: 'pending',
       paymentStatus: 'pending',
@@ -57,18 +90,10 @@ exports.createOrder = async (req, res) => {
 
     // Create order items and update stock atomically
     for (const item of orderItems) {
-      await OrderItem.create({
-        orderId: order.id,
-        ...item,
-      }, { transaction });
-
-      // Update product stock within transaction
-      const product = await Product.findByPk(item.productId, { transaction });
-      product.stock -= item.quantity;
-      await product.save({ transaction });
+      await OrderItem.create({ orderId: order.id, ...item }, { transaction });
+      await Product.decrement('stock', { by: item.quantity, where: { id: item.productId }, transaction });
     }
 
-    // Commit transaction
     await transaction.commit();
 
     const orderWithItems = await Order.findByPk(order.id, {
@@ -176,8 +201,8 @@ exports.getOrderById = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
-    // Check if user is admin or owner
-    if (req.user.role !== 'admin' && order.userId !== req.user.id) {
+    // Check if user is admin or owner (null userId always denies non-admin)
+    if (req.user.role !== 'admin' && (order.userId == null || order.userId !== req.user.id)) {
       return res.status(403).json({ message: 'Access denied' });
     }
 

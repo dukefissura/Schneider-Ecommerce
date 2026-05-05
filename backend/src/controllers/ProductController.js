@@ -82,16 +82,22 @@ exports.getAllProducts = async (req, res) => {
 
     let findOptions = {
       where,
+      attributes: {
+        include: [
+          [
+            sequelize.literal('(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)'),
+            'averageRating'
+          ],
+          [
+            sequelize.literal('(SELECT COUNT(*) FROM reviews r WHERE r.productId = `Product`.`id`)'),
+            'reviewCount'
+          ]
+        ]
+      },
       include: [
         {
           model: Category,
           attributes: ['id', 'name']
-        },
-        {
-          model: Review,
-          attributes: ['id', 'rating', 'comment', 'userId'],
-          required: false,
-          include: [{ association: 'user', attributes: ['name'] }]
         }
       ],
       limit: safeLimit,
@@ -103,20 +109,11 @@ exports.getAllProducts = async (req, res) => {
 
     const products = await Product.findAndCountAll(findOptions);
 
-    // Calcular rating médio para cada produto
-    const productsWithRating = products.rows.map(product => {
-      const reviews = product.Reviews || [];
-      const avgRating = reviews.length > 0
-        ? (reviews.reduce((sum, r) => sum + r.rating, 0) / reviews.length).toFixed(1)
-        : 0;
-
-      return {
-        ...product.dataValues,
-        averageRating: avgRating,
-        reviewCount: reviews.length,
-        reviews: reviews
-      };
-    });
+    const productsWithRating = products.rows.map(product => ({
+      ...product.dataValues,
+      averageRating: parseFloat(product.dataValues.averageRating || 0).toFixed(1),
+      reviewCount: parseInt(product.dataValues.reviewCount || 0),
+    }));
 
     res.json({
       total: products.count,
