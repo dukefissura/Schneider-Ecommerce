@@ -1,4 +1,4 @@
-const { Product, Category, Review, ProductImage } = require('../models');
+const { Product, Category, Review } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const { getPagination, escapeLikeString } = require('../utils/validators');
@@ -98,13 +98,6 @@ exports.getAllProducts = async (req, res) => {
         {
           model: Category,
           attributes: ['id', 'name']
-        },
-        {
-          model: ProductImage,
-          as: 'images',
-          attributes: ['imageUrl', 'displayOrder'],
-          order: [['displayOrder', 'ASC']],
-          separate: true
         }
       ],
       limit: safeLimit,
