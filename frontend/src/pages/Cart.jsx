@@ -99,7 +99,7 @@ export default function Cart() {
                           </Link>
                           <div className="cart-item-info">
                             <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
-                            {item.description && <p className="cart-item-desc">{item.description.substring(0, 60)}...</p>}
+                            {item.description && <p className="cart-item-desc">{item.description.replace(/<[^>]+>/g, '').substring(0, 60)}...</p>}
                             <button className="cart-item-remove-mobile" onClick={() => handleRemove(item.id)}>
                               <FaTrash /> Remover
                             </button>

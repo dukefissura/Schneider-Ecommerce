@@ -194,7 +194,7 @@ export default function ProductDetail() {
                 const feePercent = product.installmentFeePercent != null
                   ? parseFloat(product.installmentFeePercent)
                   : 0;
-                const compareAt = product.compareAtPrice ? parseFloat(product.compareAtPrice) : null;
+                const compareAt = parseFloat(product.compareAtPrice) > 0 ? parseFloat(product.compareAtPrice) : null;
                 const discountedPrice = price * (1 - pixDiscountPercent / 100);
 
                 // Parcela com juros (fórmula Price of Annuity)
