@@ -25,13 +25,13 @@
   font-size: 12px;
   font-weight: 600;
   padding: 8px 0 6px;
-  transition: color 0.2s ease, transform 0.15s ease;
+  transition: color 0.2s ease, opacity 0.15s ease;
   position: relative;
   gap: 3px;
 }
 
 .mobile-bottom-nav-item:active {
-  transform: scale(0.92);
+  opacity: 0.75;
 }
 
 /* Indicador de ativo no topo */
@@ -50,7 +50,7 @@
 /* Ícone com fundo pill quando ativo */
 .mobile-bottom-nav-item.active svg,
 .mobile-bottom-nav-item.active > svg {
-  filter: drop-shadow(0 0 6px rgba(254, 137, 23, 0.35));
+  color: #fe8917;
 }
 
 .mobile-bottom-nav-item.active {

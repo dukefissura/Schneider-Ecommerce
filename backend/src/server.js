@@ -162,9 +162,9 @@ if (fs.existsSync(distPath)) {
 }
 
 // Routes
+app.use('/api', apiLimiter); // Aplicado antes de todas as rotas para cobrir /auth e /users
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
-app.use('/api', apiLimiter);
 app.use('/api/products', productRoutes);
 app.use('/api/products', productImageRoutes);
 app.use('/api/categories', categoryRoutes);

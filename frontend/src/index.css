@@ -116,7 +116,7 @@ button {
 }
 
 button:active {
-  transform: translateY(1px) scale(0.995);
+  opacity: 0.85;
 }
 
 .btn-primary {
@@ -229,7 +229,13 @@ label {
 
 .main-content {
   flex: 1;
-  animation: fade-in 0.35s ease;
+}
+
+/* Layout mobile: espaço para top bar (56px) e bottom nav (68px) */
+.main-content--mobile {
+  padding-top: 54px;
+  padding-bottom: 68px;
+  animation: none;
 }
 
 .main-content--admin {

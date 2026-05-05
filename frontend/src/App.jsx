@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -7,6 +7,10 @@ import Header from './components/Header';
 import ErrorBoundary from './components/ErrorBoundary';
 import Footer from './components/Footer';
 import WhatsAppWidget from './components/WhatsAppWidget';
+import MobileTopBar from './components/MobileTopBar';
+import MobileBottomNav from './components/MobileBottomNav';
+import MobileDrawer from './components/MobileDrawer';
+import useIsMobile from './utils/useIsMobile';
 
 // Pages
 import Home from './pages/Home';
@@ -41,13 +45,14 @@ import OrderConfirmation from './pages/OrderConfirmation';
 
 const PrivateRoute = ({ children, requiredRole = null }) => {
   const { user, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return <div className="loading"><div className="spinner"></div></div>;
   }
 
   if (!user || !user.id) {
-    return <Navigate to="/login" />;
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (requiredRole && user.role !== requiredRole) {
@@ -100,6 +105,8 @@ function AppRoutes() {
 function AppShell() {
   const location = useLocation();
   const isAdmin = location.pathname.startsWith('/admin');
+  const isMobile = useIsMobile();
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -107,13 +114,23 @@ function AppShell() {
 
   return (
     <div className="app-shell">
-      {!isAdmin && <Header />}
-      <main className={`main-content${isAdmin ? ' main-content--admin' : ''}`}>
+      {!isAdmin && (
+        isMobile ? (
+          <>
+            <MobileTopBar onMenuClick={() => setIsDrawerOpen(true)} />
+            <MobileDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+          </>
+        ) : (
+          <Header />
+        )
+      )}
+      <main className={`main-content${isAdmin ? ' main-content--admin' : ''}${(!isAdmin && isMobile) ? ' main-content--mobile' : ''}`}>
         <ErrorBoundary>
           <AppRoutes />
         </ErrorBoundary>
       </main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && !isMobile && <Footer />}
+      {!isAdmin && isMobile && <MobileBottomNav />}
       {!isAdmin && <WhatsAppWidget />}
     </div>
   );

@@ -9,7 +9,7 @@ import './MobileBottomNav.css';
 const navItems = [
   { label: 'Loja', path: '/', icon: <MdStorefront size={26} /> },
   { label: 'Carrinho', path: '/cart', icon: <FaShoppingCart size={23} />, isCart: true },
-  { label: 'Perfil', path: '/account', icon: <MdPersonOutline size={25} /> },
+  { label: 'Perfil', path: '/profile', icon: <MdPersonOutline size={25} /> },
 ];
 
 export default function MobileBottomNav() {
@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
           to={item.path}
           className={
             'mobile-bottom-nav-item' +
-            (location.pathname === item.path ? ' active' : '')
+            (location.pathname === item.path || (item.path === '/profile' && location.pathname === '/login') ? ' active' : '')
           }
         >
           {item.icon}

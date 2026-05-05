@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { FaSearch, FaTh, FaList } from "react-icons/fa";
+import { FaSearch, FaTh, FaList, FaChevronDown } from "react-icons/fa";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
 
@@ -34,6 +34,8 @@ export default function Products() {
   const [viewMode, setViewMode] = useState("grid");
   const [priceRange, setPriceRange] = useState([0, 5000]);
   const [maxPrice, setMaxPrice] = useState(5000);
+  const [sortOpen, setSortOpen] = useState(false);
+  const sortRef = useRef(null);
   const searchTimeout = useRef(null);
 
   const [filters, setFilters] = useState({
@@ -45,6 +47,14 @@ export default function Products() {
   const { addToCart } = useCart();
   const { user } = useAuth();
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const handleClickOutside = (e) => {
+      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, []);
 
   useEffect(() => {
     api.get("/categories").then(r => setCategories(r.data)).catch(() => setCategories([]));
@@ -192,13 +202,26 @@ export default function Products() {
             </div>
             <div className="toolbar-center">
               <span className="toolbar-label">Ordenar por:</span>
-              <select className="toolbar-select" value={filters.sortBy}
-                onChange={e => { setFilters(f => ({ ...f, sortBy: e.target.value })); setPage(1); }}>
-                <option value="newest">Mais recente</option>
-                <option value="price-asc">Menor preço</option>
-                <option value="price-desc">Maior preço</option>
-                <option value="rating">Mais avaliado</option>
-              </select>
+              <div className={`sort-dropdown${sortOpen ? " open" : ""}`} ref={sortRef}>
+                <button className="sort-dropdown-btn" onClick={() => setSortOpen(o => !o)}>
+                  {{ newest: "Mais recente", "price-asc": "Menor preço", "price-desc": "Maior preço", rating: "Mais avaliado" }[filters.sortBy]}
+                  <FaChevronDown className="sort-dropdown-arrow" />
+                </button>
+                <ul className="sort-dropdown-menu">
+                  {[
+                    { value: "newest", label: "Mais recente" },
+                    { value: "price-asc", label: "Menor preço" },
+                    { value: "price-desc", label: "Maior preço" },
+                    { value: "rating", label: "Mais avaliado" },
+                  ].map(opt => (
+                    <li key={opt.value}
+                      className={`sort-dropdown-item${filters.sortBy === opt.value ? " selected" : ""}`}
+                      onClick={() => { setFilters(f => ({ ...f, sortBy: opt.value })); setPage(1); setSortOpen(false); }}>
+                      {opt.label}
+                    </li>
+                  ))}
+                </ul>
+              </div>
             </div>
             <div className="toolbar-right">
               <button className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")}><FaTh /></button>

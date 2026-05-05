@@ -11,6 +11,7 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const from = location.state?.from?.pathname || '/';  
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -18,8 +19,8 @@ export default function Login() {
 
     if (token) {
       localStorage.setItem('token', token);
-      window.history.replaceState({}, document.title, '/login');
-      navigate('/');
+      // Recarrega a página para que o AuthContext releia o token do localStorage
+      window.location.replace('/');
     }
   }, [location.search, navigate]);
 
@@ -34,7 +35,7 @@ export default function Login() {
 
     try {
       await login(formData.email, formData.password);
-      navigate('/');
+      navigate(from, { replace: true });
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao fazer login');
     } finally {

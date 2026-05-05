@@ -2,16 +2,6 @@
    PRODUCTS PAGE — CLEAN DESIGN
    ============================================ */
 
-/* A animação fade-in usa transform no .main-content, quebrando position:fixed */
-.main-content:has(.products-page),
-.app-shell:has(.products-page) .main-content {
-  animation: none !important;
-  transform: none !important;
-  will-change: auto !important;
-  filter: none !important;
-  perspective: none !important;
-}
-
 .products-page {
   min-height: calc(100vh - 200px);
   background: #fff;
@@ -187,7 +177,11 @@
 .toolbar-select {
   border: 1.5px solid #e8e8e8;
   border-radius: 10px;
-  padding: 7px 32px 7px 13px;
+  height: 36px;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 32px 0 13px;
+  width: auto;
   font-size: 13px;
   font-weight: 600;
   color: #333;
@@ -197,6 +191,93 @@
   cursor: pointer;
   font-family: inherit;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+/* === Custom Sort Dropdown === */
+.sort-dropdown {
+  position: relative;
+}
+
+.sort-dropdown-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  background: #fafafa;
+  border: 1.5px solid #e8e8e8;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #333;
+  cursor: pointer;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+  white-space: nowrap;
+}
+
+.sort-dropdown-btn:hover {
+  border-color: #fe8917;
+  background: #fff;
+}
+
+.sort-dropdown.open .sort-dropdown-btn {
+  border-color: #fe8917;
+  background: #fff;
+}
+
+.sort-dropdown-arrow {
+  font-size: 10px;
+  color: #999;
+  flex-shrink: 0;
+}
+
+.sort-dropdown.open .sort-dropdown-arrow {
+  transform: rotate(180deg);
+}
+
+.sort-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 100%;
+  background: #fff;
+  border: 1.5px solid #ebebeb;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+  list-style: none;
+  margin: 0;
+  padding: 6px;
+  z-index: 100;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.sort-dropdown.open .sort-dropdown-menu {
+  visibility: visible;
+  pointer-events: all;
+}
+
+.sort-dropdown-item {
+  padding: 9px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #444;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  white-space: nowrap;
+}
+
+.sort-dropdown-item:hover {
+  background: #fff5ec;
+  color: #fe8917;
+}
+
+.sort-dropdown-item.selected {
+  background: #fe8917;
+  color: #fff;
+  font-weight: 600;
 }
 
 .toolbar-select:focus {

@@ -1,14 +1,28 @@
-import React, { useState } from 'react';
-import { FaBars, FaSearch, FaShoppingCart } from 'react-icons/fa';
-import { Link } from 'react-router-dom';
-import { useNavigate } from 'react-router-dom';
-import { useCart } from '../context/CartContext';
+import React, { useState, useEffect, useRef } from 'react';
+import { FaBars, FaSearch } from 'react-icons/fa';
+import { FiHeart } from 'react-icons/fi';
+import { useNavigate, Link } from 'react-router-dom';
 import './MobileTopBar.css';
 
 export default function MobileTopBar({ onMenuClick }) {
   const [search, setSearch] = useState('');
+  const [hidden, setHidden] = useState(false);
+  const lastScrollY = useRef(0);
   const navigate = useNavigate();
-  const { getItemCount } = useCart();
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const current = Math.max(0, window.scrollY);
+      if (current > lastScrollY.current && current > 60) {
+        setHidden(true);
+      } else {
+        setHidden(false);
+      }
+      lastScrollY.current = current;
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,12 +33,11 @@ export default function MobileTopBar({ onMenuClick }) {
   };
 
   return (
-    <div className="mobile-top-bar">
-      <div className="mobile-topbar-left">
-        <Link to="/" className="mobile-topbar-logo">
-          <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" />
-        </Link>
-      </div>
+    <div className={`mobile-top-bar${hidden ? ' mobile-top-bar--hidden' : ''}`}>
+      <Link to="/profile?tab=favorites" className="mobile-topbar-heart" aria-label="Favoritos">
+        <FiHeart />
+      </Link>
+
       <form className="mobile-topbar-search" onSubmit={handleSubmit}>
         <input
           type="text"
@@ -33,15 +46,14 @@ export default function MobileTopBar({ onMenuClick }) {
           onChange={e => setSearch(e.target.value)}
           aria-label="Buscar produtos"
         />
-        <button type="submit" className="mobile-topbar-search-btn" aria-label="Buscar">
+        <button type="submit" aria-label="Buscar">
           <FaSearch />
         </button>
       </form>
-      <div className="mobile-topbar-actions">
-        <button className="mobile-topbar-menu" onClick={onMenuClick} aria-label="Abrir menu">
-          <FaBars />
-        </button>
-      </div>
+
+      <button className="mobile-topbar-menu" onClick={onMenuClick} aria-label="Menu">
+        <FaBars />
+      </button>
     </div>
   );
 }
