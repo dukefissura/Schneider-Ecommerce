@@ -1,4 +1,4 @@
-import React, { memo, useState } from 'react';
+import React, { memo, useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import ImageWithFallback from './ImageWithFallback';
@@ -9,9 +9,14 @@ const formatCurrency = (value) =>
 
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const { settings } = useStoreSettings();
-  const [hovered, setHovered] = useState(false);
-  const imageUrl = product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image;
-  const secondImageUrl = product.ProductImages?.[1]?.imageUrl || product.ProductImages?.[1]?.image_url || null;
+  const [imgIndex, setImgIndex] = useState(0);
+  const intervalRef = useRef(null);
+
+  const images = (product.ProductImages || [])
+    .map(img => img.imageUrl || img.image_url)
+    .filter(Boolean);
+  if (images.length === 0) images.push(product.image || '/images/placeholder.png');
+
   const reviewCount = product.reviews?.length || product.reviewCount || 0;
   const avgRating = parseFloat(product.averageRating) || 0;
   const filledStars = Math.round(avgRating);
@@ -20,20 +25,40 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const installmentValue = (price / installments).toFixed(2);
   const pixDiscountPercent = settings.pixDiscount || 5;
 
+  const handleMouseEnter = () => {
+    if (images.length <= 1) return;
+    intervalRef.current = setInterval(() => {
+      setImgIndex(prev => (prev + 1) % images.length);
+    }, 1500);
+  };
+
+  const handleMouseLeave = () => {
+    clearInterval(intervalRef.current);
+    setImgIndex(0);
+  };
+
   return (
     <div className="product-card">
       <Link
         to={`/products/${product.id}`}
         className="product-image-wrapper"
-        onMouseEnter={() => setHovered(true)}
-        onMouseLeave={() => setHovered(false)}
+        onMouseEnter={handleMouseEnter}
+        onMouseLeave={handleMouseLeave}
       >
-        <img
-          src={hovered && secondImageUrl ? secondImageUrl : imageUrl}
-          alt={product.name}
-          className="product-image"
-          onError={e => { e.target.src = '/images/placeholder.png'; }}
-        />
+        <div
+          className="product-images-track"
+          style={{ transform: `translateX(-${imgIndex * 100}%)` }}
+        >
+          {images.map((src, i) => (
+            <img
+              key={i}
+              src={src}
+              alt={product.name}
+              className="product-image"
+              onError={e => { e.target.src = '/images/placeholder.png'; }}
+            />
+          ))}
+        </div>
         {product.discount && (
           <span className="discount-badge">-{product.discount}%</span>
         )}
