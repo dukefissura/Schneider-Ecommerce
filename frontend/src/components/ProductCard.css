@@ -217,7 +217,7 @@
   padding: 7px 10px;
   border-radius: 4px;
   font-weight: 700;
-  font-size: 10px;
+  font-size: 9px;
   cursor: pointer;
   text-transform: uppercase;
   transition: background 0.2s ease, box-shadow 0.2s ease;
@@ -243,9 +243,12 @@
 .btn-cart-text-short { display: none; }
 .btn-cart-text-full  { display: inline; }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .btn-cart-text-short { display: inline; }
   .btn-cart-text-full  { display: none; }
+}
+
+@media (max-width: 480px) {
   .product-image-wrapper {
     height: 130px;
   }
