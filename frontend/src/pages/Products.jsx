@@ -280,7 +280,7 @@ export default function Products() {
           {!loading && totalPages > 1 && (
             <div className="pagination">
               <button onClick={() => setPage(1)} disabled={page === 1} className="btn-page">«</button>
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-page">Anterior</button>
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-page"><span className="btn-page-text">Anterior</span></button>
               <div className="page-numbers">
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   const p = Math.max(1, Math.min(page - 2, totalPages - 4)) + i;
@@ -289,7 +289,7 @@ export default function Products() {
                   );
                 })}
               </div>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="btn-page">Próxima</button>
+              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="btn-page"><span className="btn-page-text">Próxima</span></button>
               <button onClick={() => setPage(totalPages)} disabled={page === totalPages} className="btn-page">»</button>
             </div>
           )}

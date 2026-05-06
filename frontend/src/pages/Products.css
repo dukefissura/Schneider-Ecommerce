@@ -656,6 +656,27 @@
 .btn-page-num:hover { border-color: #fe8917; color: #fe8917; }
 .btn-page-num.active { background: #fe8917; color: white; border-color: #fe8917; }
 
+@media (max-width: 480px) {
+  .pagination {
+    gap: 6px;
+  }
+
+  .btn-page-text {
+    display: none;
+  }
+
+  .btn-page {
+    padding: 7px 10px;
+    font-size: 12px;
+  }
+
+  .btn-page-num {
+    width: 32px;
+    height: 32px;
+    font-size: 12px;
+  }
+}
+
 .no-products button {
   margin-top: 12px;
 }
