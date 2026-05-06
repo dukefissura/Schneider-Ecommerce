@@ -14,10 +14,28 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const avgRating = parseFloat(product.averageRating) || 0;
   const filledStars = Math.round(avgRating);
   const price = parseFloat(product.price) || 0;
-  const installments = Math.ceil(price / settings.installmentDivider) || 1;
-  const installmentValue = (price / installments).toFixed(2);
-  const pixDiscountPercent = settings.pixDiscount || 5;
+  const pixDiscountPercent = parseFloat(product.pixDiscountPercent) || settings.pixDiscount || 5;
   const pixPrice = price * (1 - pixDiscountPercent / 100);
+
+  // Use per-product installment settings if set by admin, otherwise fall back to store divider
+  let installments, installmentValue, installmentHasFee;
+  const productMaxInstallments = product.maxInstallments ? parseInt(product.maxInstallments) : null;
+  const productFeePercent = parseFloat(product.installmentFeePercent) || 0;
+  if (productMaxInstallments && productMaxInstallments > 1) {
+    installments = productMaxInstallments;
+    installmentHasFee = productFeePercent > 0;
+    if (productFeePercent === 0) {
+      installmentValue = (price / installments).toFixed(2);
+    } else {
+      const r = productFeePercent / 100;
+      const pmt = (price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1);
+      installmentValue = pmt.toFixed(2);
+    }
+  } else {
+    installments = Math.ceil(price / settings.installmentDivider) || 1;
+    installmentValue = (price / installments).toFixed(2);
+    installmentHasFee = false;
+  }
 
   return (
     <div className="product-card">
@@ -65,7 +83,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
             )}
           </div>
           <span className="price-installment">
-            Em até {installments}x de R${installmentValue} sem juros
+            Em até {installments}x de R${installmentValue} {installmentHasFee ? `(com ${productFeePercent}% a.m.)` : 'sem juros'}
           </span>
           <span className="price-pix">
             {formatCurrency(pixPrice)} no PIX ({pixDiscountPercent}% off)
