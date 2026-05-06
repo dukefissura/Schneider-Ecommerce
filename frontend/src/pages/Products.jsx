@@ -231,6 +231,23 @@ export default function Products() {
             </div>
           </div>
 
+          {/* Category chips — mobile only */}
+          {categories.length > 0 && (
+            <div className="mobile-category-chips">
+              <button
+                className={`category-chip${!filters.categoryId ? " active" : ""}`}
+                onClick={() => handleCategoryClick("")}
+              >Todos</button>
+              {categories.map(cat => (
+                <button
+                  key={cat.id}
+                  className={`category-chip${filters.categoryId === String(cat.id) ? " active" : ""}`}
+                  onClick={() => handleCategoryClick(String(cat.id))}
+                >{cat.name}</button>
+              ))}
+            </div>
+          )}
+
           {/* Grid */}
           {loading ? (
             <div className={`products-grid ${viewMode === "list" ? "list-view" : ""}`}>

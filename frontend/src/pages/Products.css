@@ -669,6 +669,48 @@
   }
 }
 
+/* ============================================
+   MOBILE CATEGORY CHIPS
+   ============================================ */
+.mobile-category-chips {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .mobile-category-chips {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0 8px;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .mobile-category-chips::-webkit-scrollbar {
+    display: none;
+  }
+
+  .category-chip {
+    flex-shrink: 0;
+    background: #f3f4f6;
+    color: #444;
+    border: none;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: background 0.15s, color 0.15s;
+  }
+
+  .category-chip.active {
+    background: #fe8917;
+    color: #fff;
+  }
+}
+
 @media (max-width: 768px) {
   .products-sidebar {
     display: none;
