@@ -1,17 +1,24 @@
+.product-card a:focus-visible,
+.product-card a:focus {
+  outline: none;
+}
+
 .product-card {
   background: #fff !important;
   border: 1px solid #e5e7eb !important;
+  outline: none !important;
   border-radius: 6px;
-  overflow: visible;
-  transition: all 0.3s ease;
+  overflow: hidden;
+  transition: box-shadow 0.3s ease, transform 0.3s ease;
   display: flex;
   flex-direction: column;
   position: relative;
+  min-width: 0;
+  width: 100%;
 }
 
 .product-card:hover {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-  transform: translateY(-2px);
 }
 
 .product-image-wrapper {
@@ -66,14 +73,14 @@
 }
 
 .product-card:hover .product-image-wrapper img {
-  transform: scale(1.06);
+  transform: none;
 }
 
 .discount-badge,
 .new-badge {
   position: absolute;
   top: 10px;
-  right: 10px;
+  left: 10px;
   background: #e74c3c;
   color: white;
   padding: 6px 12px;
@@ -151,6 +158,14 @@
   flex: 1;
 }
 
+.price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
 .price-label {
   display: block;
   font-size: 9px;
@@ -165,7 +180,12 @@
   font-size: 14px;
   font-weight: 700;
   color: #1a1a1a;
-  margin-bottom: 4px;
+}
+
+.price-old {
+  font-size: 11px;
+  color: #999;
+  text-decoration: line-through;
 }
 
 .price-original {
@@ -212,22 +232,59 @@
   transform: translateY(0);
 }
 
+.btn-cart-text-short { display: none; }
+.btn-cart-text-full  { display: inline; }
+
 @media (max-width: 480px) {
+  .btn-cart-text-short { display: inline; }
+  .btn-cart-text-full  { display: none; }
   .product-image-wrapper {
-    height: 160px;
+    height: 130px;
+  }
+
+  .product-info {
+    padding: 8px 7px;
+    gap: 2px;
+  }
+
+  .product-category {
+    font-size: 9px;
+    margin-bottom: 2px;
   }
 
   .product-name {
     font-size: 11px;
+    -webkit-line-clamp: 2;
+    margin-bottom: 3px;
+  }
+
+  .product-rating {
+    display: none;
+  }
+
+  .price-label {
+    font-size: 8px;
   }
 
   .price-main {
     font-size: 13px;
+    font-weight: 800;
+  }
+
+  .price-original {
+    font-size: 10px;
+  }
+
+  .price-installment {
+    font-size: 9px;
   }
 
   .btn-add-cart {
-    font-size: 10px;
-    padding: 8px;
-    min-height: 36px;
+    font-size: 9px;
+    padding: 7px 4px;
+    min-height: 32px;
+    border-radius: 4px;
+    letter-spacing: -0.2px;
+    overflow: hidden;
   }
 }

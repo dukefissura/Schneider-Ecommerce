@@ -57,9 +57,12 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
         )}
 
         <div className="product-price">
-          <span className="price-label">No PIX ({pixDiscountPercent}%)</span>
-          <span className="price-main">{formatCurrency(price * (1 - pixDiscountPercent / 100))}</span>
-          <span className="price-original">{formatCurrency(price)}</span>
+          <div className="price-row">
+            <span className="price-main">{formatCurrency(price)}</span>
+            {product.discount && (
+              <span className="price-old">{formatCurrency(price * (1 + product.discount / 100))}</span>
+            )}
+          </div>
           <span className="price-installment">
             Em até {installments}x de R${installmentValue} sem juros
           </span>
@@ -69,7 +72,8 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           className="btn-add-cart"
           onClick={() => onAddToCart(product)}
         >
-          Adicionar ao Carrinho
+          <span className="btn-cart-text-full">Adicionar ao Carrinho</span>
+          <span className="btn-cart-text-short">+ Carrinho</span>
         </button>
       </div>
     </div>

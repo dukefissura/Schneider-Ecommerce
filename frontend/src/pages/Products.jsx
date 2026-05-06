@@ -95,7 +95,9 @@ export default function Products() {
           }
         }
       } else setProducts([]);
-    } catch { setProducts([]); }
+    } catch {
+      setProducts([]);
+    }
     finally { setLoading(false); }
   };
 

@@ -6,6 +6,7 @@
   min-height: calc(100vh - 200px);
   background: #fff;
   padding: 32px 0 60px;
+  overflow-x: hidden;
 }
 
 /* LAYOUT: sidebar + main */
@@ -16,6 +17,8 @@
   display: flex;
   gap: 28px;
   align-items: flex-start;
+  box-sizing: border-box;
+  width: 100%;
 }
 
 /* ============================================
@@ -126,6 +129,8 @@
    MAIN CONTENT
    ============================================ */
 .products-main {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 20px;
@@ -353,11 +358,6 @@
 /* ============================================
    PRODUCT CARD
    ============================================ */
-.products-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-}
 
 
 
@@ -665,7 +665,7 @@
    ============================================ */
 @media (max-width: 1024px) {
   .products-grid {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
@@ -675,7 +675,30 @@
   }
 
   .products-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .products-layout {
+    padding: 0 12px;
+  }
+
+  .products-main {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .products-toolbar {
+    grid-template-columns: auto 1fr;
+    padding: 8px 12px;
+    gap: 8px;
+  }
+
+  .toolbar-left {
+    display: none;
+  }
+
+  .toolbar-label {
+    display: none;
   }
 
   .toolbar-count { display: none; }
@@ -683,10 +706,19 @@
 
 @media (max-width: 480px) {
   .products-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
 
   .products-layout {
     padding: 0 12px;
+    width: 100%;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .products-main {
+    min-width: 0;
+    width: 100%;
   }
 }
