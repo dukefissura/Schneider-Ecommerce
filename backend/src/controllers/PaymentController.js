@@ -1,7 +1,54 @@
 require('dotenv').config();
+const crypto = require('crypto');
 const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
 const { Order, OrderItem, Product, User } = require('../models');
 const EmailService = require('../services/EmailService');
+
+/**
+ * Verifies the Mercado Pago webhook signature.
+ * Uses MERCADOPAGO_WEBHOOK_SECRET configured in the MP dashboard under "Notificações".
+ * Returns true if valid (or if secret is not configured — logs a warning).
+ */
+function verifyMpWebhookSignature(req) {
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  if (!secret) {
+    console.warn('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — webhook signature verification is DISABLED');
+    return true;
+  }
+
+  const xSignature = req.headers['x-signature'];
+  const xRequestId = req.headers['x-request-id'];
+  // data.id can come from query string (IPN) or body (webhooks v2)
+  const dataId = req.query['data.id'] || req.body?.data?.id;
+
+  if (!xSignature || !xRequestId || !dataId) {
+    console.warn('[Webhook] Missing signature headers — rejecting request');
+    return false;
+  }
+
+  // Parse ts and v1 from "ts=<timestamp>,v1=<hmac>"
+  const parts = {};
+  xSignature.split(',').forEach(part => {
+    const eqIdx = part.indexOf('=');
+    if (eqIdx !== -1) parts[part.slice(0, eqIdx).trim()] = part.slice(eqIdx + 1).trim();
+  });
+
+  const { ts, v1 } = parts;
+  if (!ts || !v1) {
+    console.warn('[Webhook] Malformed x-signature header');
+    return false;
+  }
+
+  // MP signed string format: "id:<dataId>;request-id:<xRequestId>;ts:<ts>;"
+  const signedString = `id:${dataId};request-id:${xRequestId};ts:${ts};`;
+  const expected = crypto.createHmac('sha256', secret).update(signedString).digest('hex');
+
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(v1, 'hex'));
+  } catch {
+    return false;
+  }
+}
 
 if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
   console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - payments will not work');
@@ -188,6 +235,12 @@ exports.getPaymentStatus = async (req, res) => {
  * Receives Mercado Pago notifications (IPN)
  */
 exports.handleWebhook = async (req, res) => {
+  // Verify signature before processing any payment state changes
+  if (!verifyMpWebhookSignature(req)) {
+    console.warn('[Webhook] Invalid MP signature — request rejected');
+    return res.sendStatus(401);
+  }
+
   try {
     const { type, data } = req.body;
 

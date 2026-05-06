@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -133,13 +133,19 @@ export default function Checkout() {
     return t;
   };
 
+  // Ref-based guard prevents duplicate orders from rapid double-clicks,
+  // even before React re-renders and disables the button.
+  const isSubmittingRef = useRef(false);
+
   const handleCreateOrder = async () => {
+    if (isSubmittingRef.current) return;
     if (!isPickup && !selectedAddressId) { setError('Selecione um endereço de entrega'); return; }
     if (!Array.isArray(cartItems) || cartItems.length === 0) { setError('Carrinho está vazio'); return; }
     const invalidItems = cartItems.filter(item => !item.quantity || item.quantity < 1 || !Number.isInteger(item.quantity));
     if (invalidItems.length > 0) { setError('Alguns itens possuem quantidade inválida'); return; }
 
     setError('');
+    isSubmittingRef.current = true;
     setLoading(true);
     try {
       let shippingAddressText;
@@ -172,6 +178,7 @@ export default function Checkout() {
       else if (status === 409) setError('Estoque insuficiente para alguns produtos.');
       else setError(message);
     } finally {
+      isSubmittingRef.current = false;
       setLoading(false);
     }
   };

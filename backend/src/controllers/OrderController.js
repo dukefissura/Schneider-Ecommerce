@@ -1,5 +1,6 @@
 const { Order, OrderItem, Product, User, Coupon } = require('../models');
 const { sequelize } = require('../config/database');
+const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
 require('dotenv').config();
 
@@ -26,7 +27,9 @@ exports.createOrder = async (req, res) => {
     let totalPrice = 0;
     const orderItems = [];
 
-    // Validate and calculate total using SERVER-SIDE prices (prevent price manipulation)
+    // Validate stock and calculate total using SERVER-SIDE prices.
+    // The LOCK.UPDATE is acquired before the stock check AND the decrement happens
+    // immediately after, preventing race conditions between concurrent orders.
     for (const item of items) {
       const qty = parseInt(item.quantity);
       const product = await Product.findByPk(item.productId, { 
@@ -44,11 +47,23 @@ exports.createOrder = async (req, res) => {
         return res.status(400).json({ message: `Estoque insuficiente para ${product.name}` });
       }
 
+      // Decrement immediately while we still hold the exclusive row lock.
+      // The WHERE stock >= qty acts as a DB-level safety net against negative values.
+      const [affectedRows] = await Product.decrement('stock', {
+        by: qty,
+        where: { id: product.id, stock: { [Op.gte]: qty } },
+        transaction,
+      });
+      if (affectedRows === 0) {
+        await transaction.rollback();
+        return res.status(400).json({ message: `Estoque insuficiente para ${product.name}` });
+      }
+
       totalPrice += product.price * qty;
       orderItems.push({
         productId: item.productId,
         quantity: qty,
-        price: product.price, // always use server price
+        price: product.price,
         subtotal: product.price * qty,
       });
     }
@@ -88,10 +103,9 @@ exports.createOrder = async (req, res) => {
       paymentStatus: 'pending',
     }, { transaction });
 
-    // Create order items and update stock atomically
+    // Create order items (stock already decremented in validation loop above)
     for (const item of orderItems) {
       await OrderItem.create({ orderId: order.id, ...item }, { transaction });
-      await Product.decrement('stock', { by: item.quantity, where: { id: item.productId }, transaction });
     }
 
     await transaction.commit();
