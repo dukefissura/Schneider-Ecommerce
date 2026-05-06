@@ -214,20 +214,20 @@
   background: #fe8917;
   color: white;
   border: none;
-  padding: 10px;
+  padding: 7px 10px;
   border-radius: 4px;
   font-weight: 700;
-  font-size: 11px;
+  font-size: 10px;
   cursor: pointer;
   text-transform: uppercase;
-  transition: all 0.3s ease;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
   width: 100%;
-  min-height: 32px;
+  min-height: 28px;
   display: flex;
   align-items: center;
   justify-content: center;
   white-space: nowrap;
-  gap: 6px;
+  gap: 5px;
 }
 
 .btn-add-cart:hover {
@@ -288,9 +288,9 @@
   }
 
   .btn-add-cart {
-    font-size: 9px;
-    padding: 7px 4px;
-    min-height: 32px;
+    font-size: 8.5px;
+    padding: 6px 4px;
+    min-height: 26px;
     border-radius: 4px;
     letter-spacing: -0.2px;
     overflow: hidden;
