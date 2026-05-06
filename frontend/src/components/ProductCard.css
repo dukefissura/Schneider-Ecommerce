@@ -240,13 +240,8 @@
   transform: translateY(0);
 }
 
-.btn-cart-text-short { display: none; }
-.btn-cart-text-full  { display: inline; }
-
-@media (max-width: 600px) {
-  .btn-cart-text-short { display: inline; }
-  .btn-cart-text-full  { display: none; }
-}
+.btn-cart-text-short { display: inline; }
+.btn-cart-text-full  { display: none; }
 
 @media (max-width: 480px) {
   .product-image-wrapper {
