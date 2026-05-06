@@ -17,6 +17,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const installments = Math.ceil(price / settings.installmentDivider) || 1;
   const installmentValue = (price / installments).toFixed(2);
   const pixDiscountPercent = settings.pixDiscount || 5;
+  const pixPrice = price * (1 - pixDiscountPercent / 100);
 
   return (
     <div className="product-card">
@@ -65,6 +66,9 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           </div>
           <span className="price-installment">
             Em até {installments}x de R${installmentValue} sem juros
+          </span>
+          <span className="price-pix">
+            {formatCurrency(pixPrice)} no PIX ({pixDiscountPercent}% off)
           </span>
         </div>
 
