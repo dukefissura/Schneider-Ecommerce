@@ -36,6 +36,12 @@ const DEFAULTS = {
     { id: 3, image: '/banners/prancheta-3.png', alt: 'Entrega rápida e flexível', link: '/products' },
     { id: 4, image: '/banners/prancheta-4.png', alt: 'Atendimento 100% humanizado', link: '/products' },
   ]),
+  trust_indicators: JSON.stringify([
+    { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+    { icon: 'lock',     text: 'Compra 100% segura' },
+    { icon: 'check',    text: 'Garantia do fornecedor' },
+    { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+  ]),
   pixDiscount: '5',
   installmentDivider: '65',
   maintenance_mode: 'false',

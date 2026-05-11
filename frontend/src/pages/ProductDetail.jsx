@@ -4,7 +4,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
-import { FaShoppingCart, FaArrowLeft, FaTruck, FaLock, FaCheckCircle, FaExchangeAlt } from 'react-icons/fa';
+import { FaShoppingCart, FaArrowLeft, FaTruck, FaLock, FaCheckCircle, FaExchangeAlt, FaStar, FaTag, FaShieldAlt, FaUndo } from 'react-icons/fa';
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
@@ -298,24 +298,40 @@ export default function ProductDetail() {
             )}
 
             {/* Trust Indicators */}
-            <div className="trust-indicators">
-              <div className="trust-item">
-                <FaTruck className="trust-icon" />
-                <span>Frete grátis acima de R$ 100</span>
-              </div>
-              <div className="trust-item">
-                <FaLock className="trust-icon" />
-                <span>Compra 100% segura</span>
-              </div>
-              <div className="trust-item">
-                <FaCheckCircle className="trust-icon" />
-                <span>Garantia do fornecedor</span>
-              </div>
-              <div className="trust-item">
-                <FaExchangeAlt className="trust-icon" />
-                <span>Troca fácil em 7 dias</span>
-              </div>
-            </div>
+            {(() => {
+              const DEFAULT_TRUST = [
+                { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+                { icon: 'lock',     text: 'Compra 100% segura' },
+                { icon: 'check',    text: 'Garantia do fornecedor' },
+                { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+              ];
+              const ICON_MAP = {
+                truck:    FaTruck,
+                lock:     FaLock,
+                check:    FaCheckCircle,
+                exchange: FaExchangeAlt,
+                star:     FaStar,
+                tag:      FaTag,
+                shield:   FaShieldAlt,
+                undo:     FaUndo,
+              };
+              const items = (settings.trust_indicators && settings.trust_indicators.length > 0)
+                ? settings.trust_indicators
+                : DEFAULT_TRUST;
+              return (
+                <div className="trust-indicators">
+                  {items.map((item, idx) => {
+                    const Icon = ICON_MAP[item.icon] || FaCheckCircle;
+                    return (
+                      <div className="trust-item" key={idx}>
+                        <Icon className="trust-icon" />
+                        <span>{item.text}</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })()}
           </div>
         </div>
 

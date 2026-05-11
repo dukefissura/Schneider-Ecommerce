@@ -23,6 +23,24 @@ const DEFAULT_TRUST_ITEMS = [
   'Compra 100% segura',
 ];
 
+const DEFAULT_TRUST_INDICATORS = [
+  { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+  { icon: 'lock',     text: 'Compra 100% segura' },
+  { icon: 'check',    text: 'Garantia do fornecedor' },
+  { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+];
+
+const TRUST_ICON_OPTIONS = [
+  { value: 'truck',    label: '🚚 Caminhão (frete)' },
+  { value: 'lock',     label: '🔒 Cadeado (segurança)' },
+  { value: 'check',    label: '✔️ Check (garantia)' },
+  { value: 'exchange', label: '🔁 Setas (troca)' },
+  { value: 'star',     label: '⭐ Estrela' },
+  { value: 'tag',      label: '🏷️ Tag (desconto)' },
+  { value: 'shield',   label: '🛡️ Escudo' },
+  { value: 'undo',     label: '↩️ Retorno' },
+];
+
 function parseJsonArray(raw, fallback) {
   if (!raw) return fallback;
   try {
@@ -43,6 +61,7 @@ export default function AdminSettings() {
   const [miniBanners, setMiniBanners] = useState(DEFAULT_MINI_BANNERS);
   const [mediumBanners, setMediumBanners] = useState(DEFAULT_MEDIUM_BANNERS);
   const [trustItems, setTrustItems] = useState(DEFAULT_TRUST_ITEMS);
+  const [trustIndicators, setTrustIndicators] = useState(DEFAULT_TRUST_INDICATORS);
   const [allCategories, setAllCategories] = useState([]);
   const [quickCategoryIds, setQuickCategoryIds] = useState([]);
   const [allProducts, setAllProducts] = useState([]);
@@ -88,6 +107,15 @@ export default function AdminSettings() {
       setMiniBanners(parsedMini);
       setMediumBanners(parsedMedium);
       setTrustItems(parsedTrust);
+
+      const parsedIndicators = parseJsonArray(data.trust_indicators, DEFAULT_TRUST_INDICATORS)
+        .slice(0, 4)
+        .map((item, idx) => ({
+          icon: item?.icon || DEFAULT_TRUST_INDICATORS[idx].icon,
+          text: String(item?.text || DEFAULT_TRUST_INDICATORS[idx].text),
+        }));
+      setTrustIndicators(parsedIndicators);
+
       const parsedQCIds = parseJsonArray(data.quick_category_ids, []).map(Number).filter(Boolean);
       setQuickCategoryIds(parsedQCIds);
       const parsedFPIds = parseJsonArray(data.home_featured_product_ids, []).map(Number).filter(Boolean);
@@ -166,6 +194,7 @@ export default function AdminSettings() {
       const payload = {
         ...form,
         trust_strip_items: JSON.stringify(trustItems),
+        trust_indicators: JSON.stringify(trustIndicators),
         quick_category_ids: JSON.stringify(quickCategoryIds),
         home_featured_product_ids: JSON.stringify(featuredProductIds),
         home_mini_banners: JSON.stringify(
@@ -292,6 +321,33 @@ export default function AdminSettings() {
           </div>
         </div>
 
+        <div className="admin-section" style={{ marginBottom: 20 }}>
+          <div className="admin-section-header">
+            <h2 className="admin-section-title">Página de Produto - Indicadores de confiança</h2>
+          </div>
+          <div className="settings-grid">
+            {trustIndicators.map((item, idx) => (
+              <div className="form-group" key={`ti-${idx}`} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+                <label className="form-label">Item {idx + 1}</label>
+                <select
+                  className="form-control"
+                  value={item.icon}
+                  onChange={e => setTrustIndicators(prev => prev.map((v, i) => i === idx ? { ...v, icon: e.target.value } : v))}
+                >
+                  {TRUST_ICON_OPTIONS.map(opt => (
+                    <option key={opt.value} value={opt.value}>{opt.label}</option>
+                  ))}
+                </select>
+                <input
+                  className="form-control"
+                  placeholder="Texto do item"
+                  value={item.text}
+                  onChange={e => setTrustIndicators(prev => prev.map((v, i) => i === idx ? { ...v, text: e.target.value } : v))}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">

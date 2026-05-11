@@ -14,9 +14,21 @@ export function StoreSettingsProvider({ children }) {
     const fetchSettings = async () => {
       try {
         const response = await api.get('/api/store-settings');
+        const data = response.data || {};
+
+        let trustIndicators;
+        try {
+          const parsed = JSON.parse(data.trust_indicators || '[]');
+          trustIndicators = Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+        } catch (_) {
+          trustIndicators = null;
+        }
+
         setSettings({
-          pixDiscount: parseFloat(response.data.pixDiscount || 5),
-          installmentDivider: parseFloat(response.data.installmentDivider || 65),
+          pixDiscount: parseFloat(data.pixDiscount || 5),
+          installmentDivider: parseFloat(data.installmentDivider || 65),
+          trust_strip_items: data.trust_strip_items || null,
+          trust_indicators: trustIndicators,
         });
       } catch (error) {
         console.warn('Failed to fetch store settings, using defaults:', error.message);
