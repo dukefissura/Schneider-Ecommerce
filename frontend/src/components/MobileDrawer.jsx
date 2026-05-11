@@ -1,7 +1,8 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaTimes, FaUser, FaBoxOpen, FaSignOutAlt, FaHome, FaStore, FaInfoCircle, FaChevronRight, FaShieldAlt } from 'react-icons/fa';
+import { FaTimes, FaUser, FaBoxOpen, FaSignOutAlt, FaHome, FaStore, FaInfoCircle, FaChevronRight, FaShieldAlt, FaTh } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import './MobileDrawer.css';
 
 const NAV_ITEMS = [
@@ -24,6 +25,14 @@ export default function MobileDrawer({ isOpen, onClose }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [categories, setCategories] = useState([]);
+
+  useEffect(() => {
+    api.get('/categories').then(r => {
+      const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
+      setCategories(raw.filter(c => c && c.name));
+    }).catch(() => {});
+  }, []);
 
   useEffect(() => { onClose(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -86,6 +95,19 @@ export default function MobileDrawer({ isOpen, onClose }) {
               <FaChevronRight className="mobile-drawer-item-arrow" />
             </Link>
           ))}
+
+          {categories.length > 0 && (
+            <>
+              <p className="mobile-drawer-section-label">Departamentos</p>
+              {categories.map(cat => (
+                <Link key={cat.id} to={`/products?categoryId=${cat.id}`} className="mobile-drawer-item">
+                  <span className="mobile-drawer-item-icon"><FaTh /></span>
+                  <span className="mobile-drawer-item-label">{cat.name}</span>
+                  <FaChevronRight className="mobile-drawer-item-arrow" />
+                </Link>
+              ))}
+            </>
+          )}
 
           {user && (
             <>
