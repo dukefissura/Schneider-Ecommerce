@@ -25,7 +25,7 @@ nao.product-card a:focus-visible,
 
 .product-image-wrapper {
   position: relative;
-  background: var(--bg-secondary, #f7f5f1) !important;
+  background: #ffffff !important;
   display: flex;
   align-items: center;
   justify-content: center;
