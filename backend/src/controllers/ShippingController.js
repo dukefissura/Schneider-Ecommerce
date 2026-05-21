@@ -2,6 +2,11 @@ const ShippingZone = require('../models/ShippingZone');
 const ShippingSetting = require('../models/ShippingSetting');
 const ShippingMethod = require('../models/ShippingMethod');
 
+function handleServerError(res, clientMessage, err) {
+  console.error(clientMessage, err);
+  return res.status(500).json({ message: clientMessage });
+}
+
 // Default checkout shipping methods seed
 const DEFAULT_METHODS = [
   { name: 'Padrão', description: '7-10 dias úteis', price: 15.00, estimatedDays: '7-10 dias úteis', sortOrder: 0, isActive: true },
@@ -38,7 +43,7 @@ exports.getSettings = async (req, res) => {
     rows.forEach(r => { settings[r.key] = r.value; });
     res.json(settings);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar configurações de frete', error: err.message });
+    return handleServerError(res, 'Erro ao buscar configurações de frete', err);
   }
 };
 
@@ -54,7 +59,7 @@ exports.updateSettings = async (req, res) => {
     }
     res.json({ message: 'Configurações atualizadas' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao atualizar configurações', error: err.message });
+    return handleServerError(res, 'Erro ao atualizar configurações', err);
   }
 };
 
@@ -64,7 +69,7 @@ exports.getZones = async (req, res) => {
     const zones = await ShippingZone.findAll({ order: [['name', 'ASC']] });
     res.json(zones);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar zonas de frete', error: err.message });
+    return handleServerError(res, 'Erro ao buscar zonas de frete', err);
   }
 };
 
@@ -78,7 +83,7 @@ exports.createZone = async (req, res) => {
     const zone = await ShippingZone.create({ name, cepStart, cepEnd, state, price, estimatedDays, isActive });
     res.status(201).json(zone);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao criar zona de frete', error: err.message });
+    return handleServerError(res, 'Erro ao criar zona de frete', err);
   }
 };
 
@@ -90,7 +95,7 @@ exports.updateZone = async (req, res) => {
     await zone.update(req.body);
     res.json(zone);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao atualizar zona', error: err.message });
+    return handleServerError(res, 'Erro ao atualizar zona', err);
   }
 };
 
@@ -102,7 +107,7 @@ exports.deleteZone = async (req, res) => {
     await zone.destroy();
     res.json({ message: 'Zona removida' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao remover zona', error: err.message });
+    return handleServerError(res, 'Erro ao remover zona', err);
   }
 };
 
@@ -137,7 +142,7 @@ exports.calculate = async (req, res) => {
 
     res.json({ price: defaultRate, label: 'Frete padrão', estimatedDays: 7, free: false });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao calcular frete', error: err.message });
+    return handleServerError(res, 'Erro ao calcular frete', err);
   }
 };
 
@@ -151,7 +156,7 @@ exports.getCheckoutMethods = async (req, res) => {
     });
     res.json(methods);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar métodos de entrega', error: err.message });
+    return handleServerError(res, 'Erro ao buscar métodos de entrega', err);
   }
 };
 
@@ -162,7 +167,7 @@ exports.getAllCheckoutMethods = async (req, res) => {
     const methods = await ShippingMethod.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
     res.json(methods);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar métodos de entrega', error: err.message });
+    return handleServerError(res, 'Erro ao buscar métodos de entrega', err);
   }
 };
 
@@ -180,7 +185,7 @@ exports.createCheckoutMethod = async (req, res) => {
     });
     res.status(201).json(method);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao criar método de entrega', error: err.message });
+    return handleServerError(res, 'Erro ao criar método de entrega', err);
   }
 };
 
@@ -200,7 +205,7 @@ exports.updateCheckoutMethod = async (req, res) => {
     });
     res.json(method);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao atualizar método de entrega', error: err.message });
+    return handleServerError(res, 'Erro ao atualizar método de entrega', err);
   }
 };
 
@@ -212,6 +217,6 @@ exports.deleteCheckoutMethod = async (req, res) => {
     await method.destroy();
     res.json({ message: 'Método removido' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao remover método de entrega', error: err.message });
+    return handleServerError(res, 'Erro ao remover método de entrega', err);
   }
 };

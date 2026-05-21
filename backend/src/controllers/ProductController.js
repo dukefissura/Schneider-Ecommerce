@@ -2,6 +2,7 @@ const { Product, Category, Review } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const { getPagination, escapeLikeString } = require('../utils/validators');
+const { sanitizeProductHtml } = require('../utils/htmlSanitizer');
 
 exports.getAllProducts = async (req, res) => {
   try {
@@ -168,7 +169,7 @@ exports.createProduct = async (req, res) => {
 
     const product = await Product.create({
       name: name.trim(),
-      description,
+      description: sanitizeProductHtml(description),
       price: parsedPrice,
       stock: isNaN(parsedStock) || parsedStock < 0 ? 0 : parsedStock,
       categoryId,
@@ -206,7 +207,7 @@ exports.updateProduct = async (req, res) => {
     }
 
     if (name) product.name = name.trim();
-    if (description !== undefined) product.description = description;
+    if (description !== undefined) product.description = sanitizeProductHtml(description);
     if (price !== undefined && price !== null) {
       const parsedPrice = parseFloat(price);
       if (isNaN(parsedPrice) || parsedPrice < 0) {

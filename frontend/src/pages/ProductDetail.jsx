@@ -11,6 +11,37 @@ import ProductGallery from '../components/ProductGallery';
 import './ProductDetail.css';
 import { ArrowLeft, ShoppingCart } from '@phosphor-icons/react';
 
+const sanitizeDescriptionHtml = (html) => {
+  if (!html || typeof html !== 'string' || typeof window === 'undefined' || typeof DOMParser === 'undefined') {
+    return '';
+  }
+
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const blockedTags = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'link', 'meta'];
+
+  blockedTags.forEach((tag) => {
+    doc.querySelectorAll(tag).forEach((el) => el.remove());
+  });
+
+  doc.querySelectorAll('*').forEach((el) => {
+    [...el.attributes].forEach((attr) => {
+      const name = attr.name.toLowerCase();
+      const value = attr.value || '';
+
+      if (name.startsWith('on')) {
+        el.removeAttribute(attr.name);
+        return;
+      }
+
+      if ((name === 'href' || name === 'src') && /^(javascript|data|vbscript):/i.test(value.trim())) {
+        el.removeAttribute(attr.name);
+      }
+    });
+  });
+
+  return doc.body.innerHTML;
+};
+
 export default function ProductDetail() {
   const { id } = useParams();
   const [product, setProduct] = useState(null);
@@ -235,7 +266,7 @@ export default function ProductDetail() {
               {product.description && /<[a-z][\s\S]*>/i.test(product.description) ? (
                 <div
                   className="product-description-html"
-                  dangerouslySetInnerHTML={{ __html: product.description }}
+                  dangerouslySetInnerHTML={{ __html: sanitizeDescriptionHtml(product.description) }}
                 />
               ) : (
                 <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>

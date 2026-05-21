@@ -84,17 +84,39 @@ const allowedOrigins = [
   'https://www.ferragemschneider.com.br',
 ].filter(Boolean);
 
+const normalizeOrigin = (originValue) => {
+  try {
+    const parsed = new URL(originValue);
+    return `${parsed.protocol}//${parsed.host}`;
+  } catch (_) {
+    return null;
+  }
+};
+
+const allowedOriginSet = new Set(allowedOrigins.map(normalizeOrigin).filter(Boolean));
+
 const corsOptions = {
   origin: function(origin, callback) {
-    // Permite requests sem origin (mobile apps, Postman) ou origins permitidas
-    const isAllowed =
-      !origin ||
-      allowedOrigins.some(o => origin === o || origin.startsWith(o)) ||
-      // Permite *.railway.app apenas em desenvolvimento
-      (process.env.NODE_ENV !== 'production' && (
-        /\.railway\.app$/.test(origin) ||
-        /\.up\.railway\.app$/.test(origin)
-      ));
+    // Permite requests sem origin (mobile apps, Postman) ou origins explicitamente permitidas.
+    if (!origin) {
+      callback(null, true);
+      return;
+    }
+
+    const normalizedOrigin = normalizeOrigin(origin);
+    if (!normalizedOrigin) {
+      callback(new Error('Not allowed by CORS'));
+      return;
+    }
+
+    const parsedOrigin = new URL(normalizedOrigin);
+    const isRailwayPreview =
+      process.env.NODE_ENV !== 'production' && (
+        /\.railway\.app$/i.test(parsedOrigin.hostname) ||
+        /\.up\.railway\.app$/i.test(parsedOrigin.hostname)
+      );
+
+    const isAllowed = allowedOriginSet.has(normalizedOrigin) || isRailwayPreview;
     if (isAllowed) {
       callback(null, true);
     } else {
@@ -122,7 +144,7 @@ app.use((req, res, next) => {
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://static.cloudflareinsights.com",
+      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
       "img-src 'self' data: blob: https:",
