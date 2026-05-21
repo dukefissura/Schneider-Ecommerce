@@ -269,8 +269,12 @@ const seedAdmin = async () => {
 
     const existing = await User.findOne({ where: { email: adminEmail } });
     if (!existing) {
-      // Cria admin apenas se não existir — nunca sobrescreve senha de admin existente
-      const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
+      // Cria admin apenas se não existir e se ADMIN_PASSWORD estiver configurada.
+      const adminPassword = process.env.ADMIN_PASSWORD;
+      if (!adminPassword) {
+        console.warn('⚠️  ADMIN_PASSWORD não configurada; criação automática de admin foi ignorada por segurança.');
+        return;
+      }
       await User.create({
         name: 'Admin',
         email: adminEmail,

@@ -66,6 +66,12 @@ const mpClient = new MercadoPagoConfig({
 const mpPayment = new Payment(mpClient);
 const mpPreference = new Preference(mpClient);
 
+function canAccessOrder(reqUser, order) {
+  if (!reqUser || !order) return false;
+  if (reqUser.role === 'admin') return true;
+  return Number(order.userId) === Number(reqUser.id);
+}
+
 async function sendOrderConfirmationEmail(orderId) {
   try {
     const orderWithItems = await Order.findByPk(orderId, {
@@ -100,6 +106,9 @@ exports.createPreference = async (req, res) => {
 
     const order = await Order.findByPk(orderId);
     if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if (!canAccessOrder(req.user, order)) {
+      return res.status(403).json({ message: 'Acesso negado ao pedido.' });
+    }
     if (order.paymentStatus !== 'pending') {
       return res.status(400).json({ message: 'Pedido já pago.' });
     }
@@ -140,7 +149,10 @@ exports.createPreference = async (req, res) => {
     });
   } catch (error) {
     console.error('[PaymentController] createPreference error:', error?.message, error?.cause, JSON.stringify(error?.response?.data || {}));
-    res.status(500).json({ message: 'Erro ao criar preferência de pagamento.', error: error.message });
+    res.status(500).json({
+      message: 'Erro ao criar preferência de pagamento.',
+      ...(process.env.NODE_ENV === 'development' && { error: error.message }),
+    });
   }
 };
 
@@ -162,6 +174,9 @@ exports.createPixPayment = async (req, res) => {
 
     const order = await Order.findByPk(orderId);
     if (!order) return res.status(404).json({ message: 'Pedido não encontrado.' });
+    if (!canAccessOrder(req.user, order)) {
+      return res.status(403).json({ message: 'Acesso negado ao pedido.' });
+    }
     if (order.paymentStatus !== 'pending') {
       return res.status(400).json({ message: 'Pedido já pago.' });
     }
@@ -210,12 +225,23 @@ exports.getPaymentStatus = async (req, res) => {
 
     if (!payment) return res.status(404).json({ message: 'Pagamento não encontrado.' });
 
+    const order = payment.external_reference
+      ? await Order.findByPk(payment.external_reference)
+      : null;
+
+    if (!order) {
+      return res.status(404).json({ message: 'Pedido do pagamento não encontrado.' });
+    }
+
+    if (!canAccessOrder(req.user, order)) {
+      return res.status(403).json({ message: 'Acesso negado ao status do pagamento.' });
+    }
+
     const mpStatusMap = { approved: 'completed', rejected: 'failed', cancelled: 'failed' };
     const internalStatus = mpStatusMap[payment.status] || 'pending';
 
     if (internalStatus === 'completed') {
-      const order = await Order.findByPk(payment.external_reference);
-      if (order && order.paymentStatus !== 'completed') {
+      if (order.paymentStatus !== 'completed') {
         order.paymentStatus = 'completed';
         order.mercadoPagoId = String(payment.id);
         order.status = 'processing';
