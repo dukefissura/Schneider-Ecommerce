@@ -156,10 +156,19 @@ app.use((req, res, next) => {
 });
 
 // Serve uploaded product images
-app.use('/images/products', express.static(path.join(__dirname, '../public/products'), { fallthrough: false }));
+const imageStaticOptions = {
+  fallthrough: false,
+  maxAge: '30d',
+  etag: true,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'public, max-age=2592000, stale-while-revalidate=86400');
+  },
+};
+
+app.use('/images/products', express.static(path.join(__dirname, '../public/products'), imageStaticOptions));
 // Serve images uploaded via UploadController (saved in public/images/)
-app.use('/images', express.static(path.join(__dirname, '../public/images'), { fallthrough: true }));
-app.use('/images', express.static(path.join(__dirname, '../public'), { fallthrough: false }));
+app.use('/images', express.static(path.join(__dirname, '../public/images'), { ...imageStaticOptions, fallthrough: true }));
+app.use('/images', express.static(path.join(__dirname, '../public'), imageStaticOptions));
 
 // Serve o build do frontend (dist/) se existir; caso contrário usa public local
 const distPath = path.resolve(__dirname, '../../frontend/dist');

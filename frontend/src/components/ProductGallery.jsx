@@ -2,6 +2,7 @@ import React, { useState, useEffect, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
+import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
 import './ProductGallery.css';
 import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
 
@@ -193,11 +194,15 @@ export default function ProductGallery({ productId, images: initialImages = [], 
             {currentImage ? (
               <div className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}>
                 <ImageWithFallback
-                  src={currentImage.imageUrl}
+                  src={getOptimizedImageUrl(currentImage.imageUrl, { width: 1000 })}
                   alt={currentImage.altText || 'Product image'}
                   width={500}
                   height={500}
                   className="main-image"
+                  loading="eager"
+                  decoding="async"
+                  fetchPriority="high"
+                  sizes={getResponsiveSizes('hero-banner')}
                   style={{
                     transform: `scale(${zoomLevel})`,
                     transformOrigin: `${mousePos.x}% ${mousePos.y}%`
@@ -268,10 +273,14 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                   aria-label={`Selecionar imagem ${index + 1}`}
                 >
                   <ImageWithFallback
-                    src={image.imageUrl}
+                    src={getOptimizedImageUrl(image.imageUrl, { width: 120 })}
                     alt={`Thumbnail ${index + 1}`}
                     width={80}
                     height={80}
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
+                    sizes={getResponsiveSizes('thumb')}
                   />
 
                 </button>

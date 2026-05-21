@@ -14,10 +14,17 @@ export default function ImageWithFallback({
   alt, 
   width = 60, 
   height = 60, 
-  className = '' 
+  className = '',
+  loading = 'lazy',
+  decoding = 'async',
+  fetchPriority,
+  sizes,
+  style,
+  onLoad,
+  onError,
 }) {
   const [error, setError] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(true);
 
   const placeholderDataUrl = `data:image/svg+xml;base64,${btoa(ImagePlaceholder({ width, height }))}`;
 
@@ -28,16 +35,25 @@ export default function ImageWithFallback({
       width={width}
       height={height}
       className={className}
-      onError={() => setError(true)}
-      onLoad={() => setLoading(false)}
+      loading={loading}
+      decoding={decoding}
+      fetchPriority={fetchPriority}
+      sizes={sizes}
+      onError={(event) => {
+        setError(true);
+        if (onError) onError(event);
+      }}
+      onLoad={(event) => {
+        setIsLoading(false);
+        if (onLoad) onLoad(event);
+      }}
       style={{
-        opacity: loading ? 0.6 : 1,
+        opacity: isLoading ? 0.6 : 1,
         transition: 'opacity 0.3s',
         maxWidth: '100%',
         maxHeight: '100%',
         objectFit: 'contain',
-        width: 'auto',
-        height: 'auto'
+        ...style,
       }}
     />
   );

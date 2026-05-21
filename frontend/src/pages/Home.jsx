@@ -4,6 +4,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
 import './Home.css';
 
 export default function Home() {
@@ -244,10 +245,18 @@ export default function Home() {
                 className="carousel-slides"
                 style={{ transform: `translateX(-${currentSlide * 100}%)` }}
               >
-                {banners.map((banner) => (
+                {banners.map((banner, index) => (
                   <div key={banner.id} className="carousel-slide">
                     <a href={safeHref(banner.linkUrl || banner.link, '/products')}>
-                      <img src={banner.imageUrl || banner.image} alt={banner.title || banner.alt} className="carousel-banner-img" />
+                      <img
+                        src={getOptimizedImageUrl(banner.imageUrl || banner.image, { width: 1600 })}
+                        alt={banner.title || banner.alt}
+                        className="carousel-banner-img"
+                        sizes={getResponsiveSizes('hero-banner')}
+                        loading={index === 0 ? 'eager' : 'lazy'}
+                        decoding="async"
+                        fetchPriority={index === 0 ? 'high' : 'low'}
+                      />
                     </a>
                   </div>
                 ))}
@@ -275,9 +284,12 @@ export default function Home() {
               <div className="mini-carousel-wrapper">
                 <a href={safeHref(mc.link, '/products')} className="mini-carousel-img-wrap">
                   <img
-                    src={mc.slides[0].image}
+                    src={getOptimizedImageUrl(mc.slides[0].image, { width: 520 })}
                     alt={mc.slides[0].alt}
                     className="mini-carousel-img"
+                    loading="lazy"
+                    decoding="async"
+                    fetchPriority="low"
                   />
                 </a>
               </div>
@@ -316,7 +328,13 @@ export default function Home() {
         <div className="medium-banners-grid">
           {mediumBanners.map((banner) => (
             <Link key={banner.id} to={safeInternalRoute(banner.link, '/products')} className="medium-banner-card">
-              <img src={banner.image} alt={banner.alt} />
+              <img
+                src={getOptimizedImageUrl(banner.image, { width: 720 })}
+                alt={banner.alt}
+                loading="lazy"
+                decoding="async"
+                fetchPriority="low"
+              />
             </Link>
           ))}
         </div>

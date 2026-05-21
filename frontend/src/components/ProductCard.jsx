@@ -2,6 +2,8 @@ import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
 
 import { useStoreSettings } from '../context/StoreSettingsContext';
+import ImageWithFallback from './ImageWithFallback';
+import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
 import './ProductCard.css';
 import { Star } from '@phosphor-icons/react';
 
@@ -11,7 +13,7 @@ const formatCurrency = (value) =>
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
   const { settings } = useStoreSettings();
 
-  const imageUrl = product.image || '/images/placeholder.png';
+  const imageUrl = getOptimizedImageUrl(product.image || '/images/placeholder.png', { width: 420 });
   const reviewCount = product.reviews?.length || product.reviewCount || 0;
   const avgRating = parseFloat(product.averageRating) || 0;
   const filledStars = Math.round(avgRating);
@@ -45,11 +47,16 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
         to={`/products/${product.id}`}
         className="product-image-wrapper"
       >
-        <img
+        <ImageWithFallback
           src={imageUrl}
           alt={product.name}
+          width={420}
+          height={420}
           className="product-image"
-          onError={e => { e.target.src = '/images/placeholder.png'; }}
+          sizes={getResponsiveSizes('product-card')}
+          loading="lazy"
+          decoding="async"
+          fetchPriority="low"
         />
         {product.discount && (
           <span className="discount-badge">-{product.discount}%</span>
