@@ -1,9 +1,9 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/react';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { MagnifyingGlass, SquaresFour, List, CaretDown } from "@phosphor-icons/react";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
 

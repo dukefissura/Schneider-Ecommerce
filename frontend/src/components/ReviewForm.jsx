@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Star, X, Check } from '@phosphor-icons/react';
+
 import api from '../services/api';
 import './ReviewForm.css';
 

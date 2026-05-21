@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Storefront, UserCircle, ShoppingCart } from '@phosphor-icons/react';
+
 import { useCart } from '../context/CartContext';
 import './MobileBottomNav.css';
 

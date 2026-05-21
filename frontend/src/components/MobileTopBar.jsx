@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { List, MagnifyingGlass, Heart } from '@phosphor-icons/react';
+
 import { useNavigate, Link } from 'react-router-dom';
 import './MobileTopBar.css';
 

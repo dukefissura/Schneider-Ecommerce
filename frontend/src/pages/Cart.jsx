@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { Trash, Minus, Plus, ShoppingCart, Lock, Tag, Truck, ArrowRight, Storefront, MapPin } from '@phosphor-icons/react';
+
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
 import api from '../services/api';

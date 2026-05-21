@@ -4,7 +4,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
-import { ShoppingCart, ArrowLeft, Truck, Lock, CheckCircle, ArrowsLeftRight, Star, Tag, ShieldCheck, ArrowCounterClockwise } from '@phosphor-icons/react';
+
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';

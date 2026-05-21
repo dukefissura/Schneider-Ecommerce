@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { MapPin, Truck, Tag, ClipboardText, Check, CaretRight, Lock, Plus, CreditCard, Barcode, QrCode, Copy, CheckCircle, Storefront } from '@phosphor-icons/react';
+
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';

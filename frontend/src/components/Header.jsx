@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { ShoppingCart, User, SignOut, List, X, Phone, MagnifyingGlass, CaretDown, CaretRight } from '@phosphor-icons/react';
+
 import api from '../services/api';
 import './Header.css';
 

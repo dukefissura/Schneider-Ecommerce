@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Star, UserCircle, CalendarBlank, Check, ThumbsUp, ThumbsDown } from '@phosphor-icons/react';
+
 import api from '../services/api';
 import RatingDistribution from './RatingDistribution';
 import './ReviewList.css';
