@@ -100,7 +100,7 @@ export default function Footer() {
           <p>&copy; {currentYear} {s.store_name || 'Ferragem Schneider'}. Todos os direitos reservados.</p>
           <p className="footer-dev-credit">
             Desenvolvido por Wedev{' '}
-            <a href="mailto:contatowedev@gmail.com">contatowedev@gmail.com</a>
+            <a href="https://wedevteam.com.br" target="_blank" rel="noreferrer">wedevteam.com.br</a>
           </p>
         </div>
       </div>
