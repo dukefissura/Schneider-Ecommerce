@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { CaretRight, House, Info, Package, ShieldCheck, SignOut, SquaresFour, Storefront, User, X } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
