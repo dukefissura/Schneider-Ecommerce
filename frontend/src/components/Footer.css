@@ -1,8 +1,9 @@
 .footer {
-  background-color: var(--dark);
-  color: #fff;
-  padding: 20px 0 12px;
-  margin-top: 24px;
+  background-color: var(--bg-dark, #1c1917);
+  color: rgba(255, 255, 255, 0.78);
+  padding: 32px 0 16px;
+  margin-top: 32px;
+  border-top: 1px solid rgba(240, 124, 16, 0.15);
 }
 
 .footer-logo {
@@ -54,15 +55,19 @@
 }
 
 .footer-section h4 {
-  margin-bottom: 10px;
-  color: white;
-  font-size: 13px;
+  margin-bottom: 12px;
+  color: #fff;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
 .footer-section p {
-  color: #f6e9df;
-  font-size: 12px;
-  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 12.5px;
+  line-height: 1.6;
 }
 
 .footer-section ul {
@@ -80,13 +85,13 @@
   align-items: start;
   gap: 6px;
   margin-bottom: 0;
-  color: #f6e9df;
+  color: rgba(255, 255, 255, 0.6);
   font-size: 12px;
   line-height: 1.4;
 }
 
 .company-info .label {
-  color: #ffd9ba;
+  color: rgba(255, 255, 255, 0.85);
   font-weight: 600;
 }
 
@@ -95,20 +100,21 @@
 }
 
 .footer-section a {
-  color: #f8dcc4;
+  color: rgba(255, 255, 255, 0.58);
   text-decoration: none;
-  transition: color 0.2s;
+  transition: color var(--transition-fast, 200ms);
 }
 
 .footer-section a:hover {
-  color: #fff;
+  color: var(--primary, #f07c10);
 }
 
 .footer-bottom {
-  border-top: 1px solid rgba(255, 154, 24, 0.3);
-  padding-top: 16px; /* Reduzido para menos espaço interno */
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 16px;
   text-align: center;
-  color: #ffd9ba;
+  color: rgba(255, 255, 255, 0.38);
+  font-size: 12px;
 }
 
 .footer-dev-credit {

@@ -296,7 +296,7 @@ export default function Header() {
               aria-label="Buscar produtos"
             />
             <button type="submit" className="search-btn" aria-label="Enviar busca">
-              <FaSearch />
+              <FaSearch size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
             </button>
           </form>
 

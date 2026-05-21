@@ -1,27 +1,29 @@
-/* ===== NEW HOME PAGE STYLES - FERRAGEM URUGUAIANA DESIGN ===== */
+/* ===== NEW HOME PAGE STYLES - FERRAGEM SCHENEIDER DESIGN ===== */
 
 .home-page {
   width: 100%;
-  background: #fff;
+  background: var(--bg-primary, #fffdf9);
 }
 
 @media (max-width: 1024px) {
   .home-page {
-    background: white !important;
+    background: var(--bg-primary, #fffdf9) !important;
   }
 }
 
 /* ===== TOP BANNER ===== */
 .top-banner {
-  background: #2a2a2a;
-  color: #fff;
-  padding: 10px 12px;
+  background: var(--bg-dark, #1c1917);
+  color: rgba(255, 255, 255, 0.82);
+  padding: 9px 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 12px;
+  font-size: 11.5px;
+  font-weight: 500;
   flex-wrap: wrap;
   gap: 8px;
+  letter-spacing: 0.01em;
 }
 
 .top-banner p {
@@ -31,18 +33,22 @@
 }
 
 .top-banner-link {
-  color: #fe8917;
+  color: var(--primary, #f07c10);
   text-decoration: none;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
   margin-left: 8px;
-  transition: color 0.3s ease;
-  padding: 4px 8px;
+  transition: color var(--transition-fast, 200ms);
+  padding: 3px 8px;
+  border-radius: 99px;
+  border: 1px solid rgba(240, 124, 16, 0.3);
+  font-size: 11px;
 }
 
 .top-banner-link:hover {
-  color: #ff9a18;
-  text-decoration: underline;
+  color: #fff;
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 /* ===== CAROUSEL/BANNER SECTION ===== */
@@ -326,10 +332,12 @@
 
 .mini-carousel-title {
   text-align: center;
-  font-weight: 600;
-  font-size: 14px;
+  font-weight: 700;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 13px;
+  letter-spacing: -0.01em;
   padding: 10px;
-  color: #333;
+  color: var(--text-primary, #1a1714);
   margin: 0;
 }
 
@@ -372,14 +380,14 @@
 /* ===== MEDIUM BANNERS SECTION ===== */
 .medium-banners-section {
   max-width: 1400px;
-  margin: 20px auto 30px;
-  padding: 0 20px;
+  margin: 24px auto 32px;
+  padding: 0 12px;
 }
 
 .medium-banners-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
+  gap: 14px;
 }
 
 @media (max-width: 900px) {
@@ -398,9 +406,9 @@
   position: relative;
   display: block;
   overflow: hidden;
-  border-radius: 20px;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,0.08);
+  border-radius: 16px;
+  transition: transform var(--transition-base), box-shadow var(--transition-base);
+  border: 1px solid var(--border, #e8e2d9);
 }
 
 .medium-banner-card img {
@@ -408,17 +416,18 @@
   height: auto;
   object-fit: cover;
   display: block;
-  transition: transform 0.35s ease;
+  transition: transform var(--transition-slow);
   image-rendering: auto;
 }
 
 .medium-banner-card:hover img {
-  transform: none;
+  transform: scale(1.03);
 }
 
 .medium-banner-card:hover {
   transform: translateY(-4px);
-  box-shadow: 0 20px 42px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 16px 40px rgba(28, 16, 6, 0.12);
+  border-color: rgba(240, 124, 16, 0.2);
 }
 
 .medium-banner-overlay {
@@ -427,8 +436,8 @@
 
 /* ===== MIDDLE PRODUCTS SECTION ===== */
 .middle-products-section {
-  background: white;
-  padding: 20px 12px 24px;
+  background: var(--bg-secondary, #f7f5f1);
+  padding: 28px 12px 32px;
   margin: 0 0 16px;
 }
 
@@ -577,14 +586,14 @@
 
 /* ===== PRODUCTS SECTION ===== */
 .products-section {
-  background: white;
-  padding: 20px 12px;
-  margin: 0 0 12px 0;
+  background: var(--bg-primary, #fffdf9);
+  padding: 24px 12px;
+  margin: 0 0 4px 0;
 }
 
 .section-header {
   max-width: 1400px;
-  margin: 0 auto 16px;
+  margin: 0 auto 18px;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -592,32 +601,53 @@
 }
 
 .section-link {
-  font-size: 14px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 700;
   color: var(--primary);
   text-decoration: none;
   white-space: nowrap;
+  padding: 5px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--primary);
+  transition: background var(--transition-fast), color var(--transition-fast);
+  letter-spacing: -0.01em;
 }
 
 .section-link:hover {
-  text-decoration: underline;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
 }
 
 .section-header h2 {
-  font-size: 20px;
-  font-weight: 700;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: var(--text-primary, #1a1714);
   margin: 0;
-  padding-bottom: 12px;
-  border-bottom: 2px solid #cccccc;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.section-header h2::before {
+  content: '';
   display: inline-block;
+  width: 4px;
+  height: 22px;
+  background: var(--primary);
+  border-radius: 99px;
+  flex-shrink: 0;
 }
 
 .products-grid {
   max-width: 1400px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 14px;
   padding: 0 12px;
 }
 
@@ -636,12 +666,12 @@
 }
 
 .spinner {
-  border: 4px solid #f0f0f0;
-  border-top: 4px solid #fe8917;
+  border: 3px solid var(--border, #e8e2d9);
+  border-top: 3px solid var(--primary, #f07c10);
   border-radius: 50%;
-  width: 40px;
-  height: 40px;
-  animation: spin 1s linear infinite;
+  width: 36px;
+  height: 36px;
+  animation: spin 0.8s linear infinite;
   margin: 0 auto 16px;
 }
 
@@ -652,46 +682,61 @@
 
 .loading p,
 .no-products p {
-  color: #666;
-  font-size: 16px;
+  color: var(--text-secondary, #5c5650);
+  font-size: 15px;
 }
 
 /* ===== CTA SECTION ===== */
 .cta-section {
-  background: #fe8917;
-  color: white;
-  padding: 60px 20px;
+  background: var(--primary, #f07c10);
+  color: #fff;
+  padding: 72px 20px;
   text-align: center;
   margin: 40px 0 0 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.cta-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 50% 100%, rgba(0, 0, 0, 0.12), transparent 60%);
+  pointer-events: none;
 }
 
 .cta-section h2 {
-  font-size: 36px;
-  font-weight: 700;
-  margin: 0 0 16px 0;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+  margin: 0 0 14px 0;
+  text-wrap: balance;
 }
 
 .cta-section p {
-  font-size: 18px;
-  margin: 0 0 28px 0;
-  opacity: 0.95;
-  max-width: 600px;
-  margin-left: auto;
-  margin-right: auto;
+  font-size: 17px;
+  margin: 0 auto 32px;
+  opacity: 0.75;
+  max-width: 520px;
+  line-height: 1.55;
 }
 
 .btn-primary {
-  background: white;
-  color: #fe8917;
-  padding: 12px 32px;
-  border: none;
-  border-radius: 4px;
-  font-weight: 700;
-  font-size: 16px;
+  background: rgba(0, 0, 0, 0.18);
+  color: #fff;
+  padding: 13px 32px;
+  border: 2px solid rgba(255, 255, 255, 0.5);
+  border-radius: 10px;
+  font-weight: 800;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 15px;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
-  transition: all 0.3s ease;
+  transition: all var(--transition-fast, 200ms);
+  box-shadow: none;
   text-transform: uppercase;
 }
 
