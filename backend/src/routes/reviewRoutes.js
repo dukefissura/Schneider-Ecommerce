@@ -9,7 +9,7 @@ router.get('/product/:productId', ReviewController.getProductReviews);
 router.get('/product/:productId/stats', ReviewController.getReviewStats);
 router.put('/:id', authenticateToken, ReviewController.updateReview);
 router.delete('/:id', authenticateToken, ReviewController.deleteReview);
-router.post('/:id/helpful', ReviewController.markHelpful);
+router.post('/:id/helpful', authenticateToken, ReviewController.markHelpful);
 
 // Admin
 router.get('/', authenticateToken, adminOnly, ReviewController.getAllReviews);

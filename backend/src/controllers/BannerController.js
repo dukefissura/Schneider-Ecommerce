@@ -25,7 +25,8 @@ exports.updateBanner = async (req, res) => {
   try {
     const banner = await Banner.findByPk(req.params.id);
     if (!banner) return res.status(404).json({ message: 'Banner não encontrado' });
-    await banner.update(req.body);
+    const { title, subtitle, imageUrl, linkUrl, buttonText, position, isActive } = req.body;
+    await banner.update({ title, subtitle, imageUrl, linkUrl, buttonText, position, isActive });
     res.json(banner);
   } catch (err) {
     res.status(500).json({ message: 'Erro ao atualizar banner', error: err.message });

@@ -12,7 +12,11 @@ const EmailService = require('../services/EmailService');
 function verifyMpWebhookSignature(req) {
   const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
   if (!secret) {
-    console.warn('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — webhook signature verification is DISABLED');
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — rejecting webhook in production');
+      return false;
+    }
+    console.warn('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — webhook signature verification is DISABLED (development only)');
     return true;
   }
 
