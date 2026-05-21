@@ -1,5 +1,6 @@
 .header {
-  background: rgba(255, 253, 249, 0.96);
+  --header-surface: #ffffff;
+  background: var(--header-surface);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border, #e8e2d9);
@@ -59,7 +60,7 @@
 .category-strip {
   border-top: none;
   border-bottom: none;
-  background: #fff;
+  background: var(--header-surface);
 }
 
 .category-strip-inner {
@@ -121,7 +122,7 @@
   top: calc(100% + 1px);
   left: 0;
   width: min(920px, calc(100vw - 40px));
-  background: var(--bg-primary, #fffdf9);
+  background: #fffdf9;
   border: none;
   border-top: none;
   border-radius: 0 0 16px 16px;
@@ -194,7 +195,7 @@
 
 .departments-highlight {
   padding: 28px;
-  background: linear-gradient(155deg, #fff6ef 0%, #fff 60%);
+  background: linear-gradient(155deg, #fff6ef 0%, #fffdf9 60%);
 }
 
 .departments-highlight h4 {
@@ -218,7 +219,7 @@
 
 .departments-highlight-links a {
   display: block;
-  background: #fff;
+  background: #fffdf9;
   border: 1px solid #eadfce;
   border-radius: 10px;
   padding: 10px 12px;
