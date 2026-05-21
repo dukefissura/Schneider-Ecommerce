@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import RichTextEditor from '../components/RichTextEditor';
+import { Check, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);

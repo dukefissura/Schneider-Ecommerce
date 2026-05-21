@@ -7,6 +7,7 @@ import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
 import api from '../services/api';
 import './Cart.css';
+import { ArrowRight, Lock, MapPin, Minus, Plus, ShoppingCart, Storefront, Tag, Trash, Truck } from '@phosphor-icons/react';
 
 export default function Cart() {
   const { cartItems, removeFromCart, updateQuantity, getTotal } = useCart();

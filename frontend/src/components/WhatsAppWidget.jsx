@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import './WhatsAppWidget.css';
+import { Clock, Envelope, Phone, WhatsappLogo, X } from '@phosphor-icons/react';
 
 export default function WhatsAppWidget() {
   const [isOpen, setIsOpen] = useState(false);

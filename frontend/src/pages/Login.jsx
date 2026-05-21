@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
+import { FacebookLogo, GoogleLogo } from '@phosphor-icons/react';
 
 export default function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' });

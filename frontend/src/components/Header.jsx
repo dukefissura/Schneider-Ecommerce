@@ -5,6 +5,7 @@ import { useCart } from '../context/CartContext';
 
 import api from '../services/api';
 import './Header.css';
+import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
 
 const FALLBACK_DEPARTMENTS = [
   { name: 'Banheiro' },

@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';
+import { Barcode, CaretRight, Check, CheckCircle, ClipboardText, Copy, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck } from '@phosphor-icons/react';
 
 const STEPS = [
   { id: 1, label: 'Endereço', icon: MapPin },

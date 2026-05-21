@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import './ProductCard.css';
+import { Star } from '@phosphor-icons/react';
 
 const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);

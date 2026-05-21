@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import './OrderDetail.css';
+import { ArrowLeft, CheckCircle, Clock, CreditCard, MapPin, Package, Truck, X } from '@phosphor-icons/react';
 
 const STATUS_MAP = {
   pending:    { label: 'Pendente',     color: '#f59e0b', bg: '#fef3c7', icon: <Clock /> },

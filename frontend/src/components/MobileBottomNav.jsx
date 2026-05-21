@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 
 import { useCart } from '../context/CartContext';
 import './MobileBottomNav.css';
+import { ShoppingCart, Storefront, UserCircle } from '@phosphor-icons/react';
 
 
 const navItems = [

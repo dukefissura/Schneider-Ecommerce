@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import './Profile.css';
+import { CaretRight, Check, Eye, EyeSlash, Heart, Lock, MapPin, Package, PencilSimple, Plus, ShieldCheck, SignOut, Trash, User, X } from '@phosphor-icons/react';
 
 const STATUS_MAP = {
   pending:    { label: 'Pendente',    color: '#f59e0b', bg: '#fef3c7' },

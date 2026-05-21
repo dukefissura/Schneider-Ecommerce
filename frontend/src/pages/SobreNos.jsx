@@ -1,6 +1,7 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
 import './SobreNos.css';
+import { Envelope, MapPin, Phone } from '@phosphor-icons/react';
 
 export default function SobreNos() {
   const avaliacoes = [

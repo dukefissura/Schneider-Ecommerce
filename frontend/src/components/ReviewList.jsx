@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import RatingDistribution from './RatingDistribution';
 import './ReviewList.css';
+import { CalendarBlank, Check, Star, ThumbsDown, ThumbsUp, UserCircle } from '@phosphor-icons/react';
 
 const StarRating = ({ rating }) => {
   const stars = [];

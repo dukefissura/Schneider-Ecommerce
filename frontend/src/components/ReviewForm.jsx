@@ -2,6 +2,7 @@ import { useState } from 'react';
 
 import api from '../services/api';
 import './ReviewForm.css';
+import { Check, X } from '@phosphor-icons/react';
 
 const StarSelector = ({ rating, onRatingChange }) => {
   const [hoverRating, setHoverRating] = useState(0);

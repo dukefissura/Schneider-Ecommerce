@@ -9,6 +9,7 @@ import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
 import './ProductDetail.css';
+import { ArrowLeft, ShoppingCart } from '@phosphor-icons/react';
 
 export default function ProductDetail() {
   const { id } = useParams();

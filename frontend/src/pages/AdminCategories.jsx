@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
+import { X } from '@phosphor-icons/react';
 
 const EMPTY_FORM = { name: '', description: '', slug: '' };
 

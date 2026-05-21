@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import './MyOrders.css';
+import { CaretRight, Package, ShoppingBag } from '@phosphor-icons/react';
 
 const STATUS_MAP = {
   pending:    { label: 'Pendente',    color: '#f59e0b', bg: '#fef3c7' },

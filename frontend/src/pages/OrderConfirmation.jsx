@@ -2,6 +2,7 @@
 import { Link, useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import './OrderConfirmation.css';
+import { CheckCircle, CircleNotch, Package, ShoppingBag, User } from '@phosphor-icons/react';
 
 export default function OrderConfirmation() {
   const [searchParams] = useSearchParams();

@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
 import './ProductGallery.css';
+import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
 
 export default function ProductGallery({ productId, images: initialImages = [], onImagesChange }) {
   const { user } = useContext(AuthContext);

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 
 import { useNavigate, Link } from 'react-router-dom';
 import './MobileTopBar.css';
+import { Heart, List, MagnifyingGlass } from '@phosphor-icons/react';
 
 export default function MobileTopBar({ onMenuClick }) {
   const [search, setSearch] = useState('');
