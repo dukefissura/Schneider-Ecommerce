@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
-import { FaGoogle, FaFacebookF } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
@@ -88,14 +87,14 @@ export default function Login() {
               className="social-button google"
               onClick={() => handleSocialLogin('google')}
             >
-              <FaGoogle /> Google
+              <GoogleLogo /> Google
             </button>
             <button
               type="button"
               className="social-button facebook"
               onClick={() => handleSocialLogin('facebook')}
             >
-              <FaFacebookF /> Facebook
+              <FacebookLogo /> Facebook
             </button>
           </div>
         </div>

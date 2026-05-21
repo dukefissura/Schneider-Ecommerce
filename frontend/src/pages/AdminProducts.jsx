@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import api from '../services/api';
-import { FaEdit, FaTrash, FaPlus, FaTimes, FaCheck, FaStar } from 'react-icons/fa';
 import AdminLayout from '../components/AdminLayout';
 import RichTextEditor from '../components/RichTextEditor';
 
@@ -298,7 +297,7 @@ export default function AdminProducts() {
             className={`btn-admin ${showForm ? 'secondary' : 'primary'}`}
             style={{ gap: '8px' }}
           >
-            {showForm ? <><FaTimes /> Cancelar</> : <><FaPlus /> Novo Produto</>}
+            {showForm ? <><X /> Cancelar</> : <><Plus /> Novo Produto</>}
           </button>
         </div>
       </div>
@@ -505,7 +504,7 @@ export default function AdminProducts() {
                           style={{ position: 'absolute', top: 2, right: 2, background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
                           title="Remover imagem"
                         >
-                          <FaTimes size={10} />
+                          <X size={10} />
                         </button>
                       </div>
                     ))}
@@ -531,7 +530,7 @@ export default function AdminProducts() {
                           style={{ position: 'absolute', top: 2, right: 2, background: '#dc2626', color: '#fff', border: 'none', borderRadius: '50%', width: 20, height: 20, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}
                           title="Remover imagem"
                         >
-                          <FaTimes size={10} />
+                          <X size={10} />
                         </button>
                       </div>
                     ))}
@@ -614,8 +613,8 @@ export default function AdminProducts() {
                             onKeyDown={handleInlineKeyDown}
                             style={{ width: 80, padding: '2px 4px', border: '1px solid var(--primary)', borderRadius: 4, fontSize: 13, fontWeight: 'bold', color: 'var(--primary)' }}
                           />
-                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><FaCheck /></button>
-                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><FaTimes /></button>
+                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><Check /></button>
+                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><X /></button>
                         </div>
                       ) : (
                         <span
@@ -638,8 +637,8 @@ export default function AdminProducts() {
                             onKeyDown={handleInlineKeyDown}
                             style={{ width: 64, padding: '2px 4px', border: '1px solid #6b7280', borderRadius: 4, fontSize: 13 }}
                           />
-                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><FaCheck /></button>
-                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><FaTimes /></button>
+                          <button onClick={saveInlineEdit} disabled={inlineSaving} title="Salvar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#16a34a', fontSize: 14, padding: 2 }}><Check /></button>
+                          <button onClick={cancelInlineEdit} title="Cancelar" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#dc2626', fontSize: 14, padding: 2 }}><X /></button>
                         </div>
                       ) : (
                         <span
@@ -659,16 +658,16 @@ export default function AdminProducts() {
                         disabled={savingFeatured}
                         style={{ background: 'none', border: 'none', cursor: 'pointer', fontSize: 18, color: featuredIds.includes(product.id) ? '#f59e0b' : '#d1d5db', transition: 'color 0.15s', padding: 2 }}
                       >
-                        <FaStar />
+                        <Star />
                       </button>
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: '5px' }}>
                         <button onClick={() => handleEdit(product)} className="btn-admin secondary sm">
-                          <FaEdit /> Editar
+                          <PencilSimple /> Editar
                         </button>
                         <button onClick={() => handleDelete(product.id)} className="btn-admin danger sm">
-                          <FaTrash /> Deletar
+                          <Trash /> Deletar
                         </button>
                       </div>
                     </td>

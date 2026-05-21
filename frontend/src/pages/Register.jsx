@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { FaGoogle, FaFacebookF, FaEye, FaEyeSlash, FaCheck } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import './Auth.css';
@@ -120,10 +119,10 @@ export default function Register() {
         <div className="social-login">
           <div className="social-buttons">
             <button type="button" className="social-button google" onClick={() => handleSocialLogin('google')}>
-              <FaGoogle /> Continuar com Google
+              <GoogleLogo /> Continuar com Google
             </button>
             <button type="button" className="social-button facebook" onClick={() => handleSocialLogin('facebook')}>
-              <FaFacebookF /> Continuar com Facebook
+              <FacebookLogo /> Continuar com Facebook
             </button>
           </div>
         </div>
@@ -155,7 +154,7 @@ export default function Register() {
                 autoComplete="new-password"
               />
               <button type="button" className="toggle-password" onClick={() => setShowPassword(v => !v)}>
-                {showPassword ? <FaEyeSlash /> : <FaEye />}
+                {showPassword ? <EyeSlash /> : <Eye />}
               </button>
             </div>
             <PasswordStrength password={formData.password} />
@@ -175,7 +174,7 @@ export default function Register() {
                 autoComplete="new-password"
               />
               <button type="button" className="toggle-password" onClick={() => setShowConfirm(v => !v)}>
-                {showConfirm ? <FaEyeSlash /> : <FaEye />}
+                {showConfirm ? <EyeSlash /> : <Eye />}
               </button>
             </div>
             {formData.confirmPassword && formData.password !== formData.confirmPassword && (

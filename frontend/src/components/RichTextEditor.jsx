@@ -1,38 +1,32 @@
 import React, { useRef, useEffect, useCallback } from 'react';
-import {
-  FaBold, FaItalic, FaUnderline, FaStrikethrough,
-  FaListUl, FaListOl, FaAlignLeft, FaAlignCenter, FaAlignRight,
-  FaLink, FaUnlink, FaEraser, FaQuoteLeft, FaMinus
-} from 'react-icons/fa';
-
 /* --------------------------------------------------------
    Botões do toolbar
 -------------------------------------------------------- */
 const TOOLBAR = [
   { group: 'text', items: [
-    { cmd: 'bold',          icon: <FaBold />,         title: 'Negrito (Ctrl+B)' },
-    { cmd: 'italic',        icon: <FaItalic />,       title: 'Itálico (Ctrl+I)' },
-    { cmd: 'underline',     icon: <FaUnderline />,    title: 'Sublinhado (Ctrl+U)' },
-    { cmd: 'strikeThrough', icon: <FaStrikethrough />,title: 'Tachado' },
+    { cmd: 'bold',          icon: <TextB />,         title: 'Negrito (Ctrl+B)' },
+    { cmd: 'italic',        icon: <TextItalic />,       title: 'Itálico (Ctrl+I)' },
+    { cmd: 'underline',     icon: <TextUnderline />,    title: 'Sublinhado (Ctrl+U)' },
+    { cmd: 'strikeThrough', icon: <TextStrikethrough />,title: 'Tachado' },
   ]},
   { group: 'block', items: [
     { cmd: 'formatBlock', value: 'h2', label: 'H2', title: 'Título (H2)' },
     { cmd: 'formatBlock', value: 'h3', label: 'H3', title: 'Subtítulo (H3)' },
     { cmd: 'formatBlock', value: 'p',  label: '¶',  title: 'Parágrafo' },
-    { cmd: 'formatBlock', value: 'blockquote', icon: <FaQuoteLeft />, title: 'Citação' },
+    { cmd: 'formatBlock', value: 'blockquote', icon: <Quotes />, title: 'Citação' },
   ]},
   { group: 'list', items: [
-    { cmd: 'insertUnorderedList', icon: <FaListUl />, title: 'Lista com marcadores' },
-    { cmd: 'insertOrderedList',   icon: <FaListOl />, title: 'Lista numerada' },
+    { cmd: 'insertUnorderedList', icon: <ListBullets />, title: 'Lista com marcadores' },
+    { cmd: 'insertOrderedList',   icon: <ListNumbers />, title: 'Lista numerada' },
   ]},
   { group: 'align', items: [
-    { cmd: 'justifyLeft',   icon: <FaAlignLeft />,   title: 'Alinhar à esquerda' },
-    { cmd: 'justifyCenter', icon: <FaAlignCenter />, title: 'Centralizar' },
-    { cmd: 'justifyRight',  icon: <FaAlignRight />,  title: 'Alinhar à direita' },
+    { cmd: 'justifyLeft',   icon: <TextAlignLeft />,   title: 'Alinhar à esquerda' },
+    { cmd: 'justifyCenter', icon: <TextAlignCenter />, title: 'Centralizar' },
+    { cmd: 'justifyRight',  icon: <TextAlignRight />,  title: 'Alinhar à direita' },
   ]},
   { group: 'misc', items: [
-    { cmd: 'insertHorizontalRule', icon: <FaMinus />, title: 'Linha horizontal' },
-    { cmd: 'removeFormat',         icon: <FaEraser />,title: 'Remover formatação' },
+    { cmd: 'insertHorizontalRule', icon: <Minus />, title: 'Linha horizontal' },
+    { cmd: 'removeFormat',         icon: <Eraser />,title: 'Remover formatação' },
   ]},
 ];
 
@@ -103,11 +97,11 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Descrev
         {/* Link buttons separately */}
         <span className="rte-sep" />
         <button type="button" title="Inserir link" className="rte-btn" onMouseDown={handleLink}>
-          <FaLink />
+          <LinkSimple />
         </button>
         <button type="button" title="Remover link" className="rte-btn"
           onMouseDown={e => exec(e, 'unlink')}>
-          <FaUnlink />
+          <LinkBreak />
         </button>
       </div>
 

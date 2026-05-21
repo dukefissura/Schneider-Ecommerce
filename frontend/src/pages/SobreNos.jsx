@@ -1,6 +1,5 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { FaMapMarkerAlt, FaPhone, FaEnvelope } from 'react-icons/fa';
 import './SobreNos.css';
 
 export default function SobreNos() {
@@ -159,17 +158,17 @@ export default function SobreNos() {
         <p>Tire suas dúvidas, solicite orçamentos ou receba suporte rápido e dedicado. Estamos prontos para ajudar você!</p>
         <div className="contato-cards">
           <div className="contato-card">
-            <FaMapMarkerAlt className="contato-icon" />
+            <MapPin className="contato-icon" />
             <h4>ENDEREÇO:</h4>
             <p>Rua Cabo Luiz Quevedo, 4475, Uruguaiana-RS</p>
           </div>
           <div className="contato-card">
-            <FaPhone className="contato-icon" />
+            <Phone className="contato-icon" />
             <h4>TELEFONE:</h4>
             <p>Tel: (55) 3411-5076<br />Cel: (55) 9 9966-8178</p>
           </div>
           <div className="contato-card">
-            <FaEnvelope className="contato-icon" />
+            <Envelope className="contato-icon" />
             <h4>EMAIL:</h4>
             <p>financeiro@ferragemschneider.com</p>
           </div>

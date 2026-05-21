@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Star, X, Check } from '@phosphor-icons/react';
 import api from '../services/api';
 import './ReviewForm.css';
 
@@ -101,12 +102,12 @@ export default function ReviewForm({ onSubmitSuccess, isOpen, onClose, productId
       <div className="review-form-modal" onClick={e => e.stopPropagation()}>
         <div className="form-header">
           <h2>Deixe sua Avaliação</h2>
-          <button className="close-btn" onClick={onClose} type="button">×</button>
+          <button className="close-btn" onClick={onClose} type="button"><X size={18} /></button>
         </div>
 
         {success ? (
           <div className="success-message">
-            <div className="success-icon">✓</div>
+            <div className="success-icon"><Check size={32} /></div>
             <p>Avaliação enviada com sucesso!</p>
           </div>
         ) : (

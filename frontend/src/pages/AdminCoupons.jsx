@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { X } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -161,7 +162,7 @@ export default function AdminCoupons() {
           <div className="admin-modal" onClick={e => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h3 className="admin-modal-title">{modal === 'new' ? 'Novo Cupom' : 'Editar Cupom'}</h3>
-              <button className="admin-modal-close" onClick={closeModal}>✕</button>
+              <button className="admin-modal-close" onClick={closeModal}><X size={18} /></button>
             </div>
             <form onSubmit={handleSave}>
               <div className="admin-form-grid">

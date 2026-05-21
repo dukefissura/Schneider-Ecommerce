@@ -1,19 +1,18 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { FaTimes, FaUser, FaBoxOpen, FaSignOutAlt, FaHome, FaStore, FaInfoCircle, FaChevronRight, FaShieldAlt, FaTh } from 'react-icons/fa';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import './MobileDrawer.css';
 
 const NAV_ITEMS = [
-  { to: '/', icon: <FaHome />, label: 'Início' },
-  { to: '/products', icon: <FaStore />, label: 'Produtos' },
-  { to: '/sobre', icon: <FaInfoCircle />, label: 'Sobre Nós' },
+  { to: '/', icon: <House />, label: 'Início' },
+  { to: '/products', icon: <Storefront />, label: 'Produtos' },
+  { to: '/sobre', icon: <Info />, label: 'Sobre Nós' },
 ];
 
 const USER_ITEMS = [
-  { to: '/profile', icon: <FaUser />, label: 'Minha Conta' },
-  { to: '/my-orders', icon: <FaBoxOpen />, label: 'Meus Pedidos' },
+  { to: '/profile', icon: <User />, label: 'Minha Conta' },
+  { to: '/my-orders', icon: <Package />, label: 'Meus Pedidos' },
 ];
 
 function getInitials(name) {
@@ -55,7 +54,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
             <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" className="mobile-drawer-logo" />
           </Link>
           <button className="mobile-drawer-close" onClick={onClose} aria-label="Fechar menu">
-            <FaTimes />
+            <X />
           </button>
         </div>
 
@@ -92,7 +91,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
                 {item.icon}
               </span>
               <span className="mobile-drawer-item-label">{item.label}</span>
-              <FaChevronRight className="mobile-drawer-item-arrow" />
+              <CaretRight className="mobile-drawer-item-arrow" />
             </Link>
           ))}
 
@@ -101,9 +100,9 @@ export default function MobileDrawer({ isOpen, onClose }) {
               <p className="mobile-drawer-section-label">Departamentos</p>
               {categories.map(cat => (
                 <Link key={cat.id} to={`/products?categoryId=${cat.id}`} className="mobile-drawer-item">
-                  <span className="mobile-drawer-item-icon"><FaTh /></span>
+                  <span className="mobile-drawer-item-icon"><SquaresFour /></span>
                   <span className="mobile-drawer-item-label">{cat.name}</span>
-                  <FaChevronRight className="mobile-drawer-item-arrow" />
+                  <CaretRight className="mobile-drawer-item-arrow" />
                 </Link>
               ))}
             </>
@@ -118,16 +117,16 @@ export default function MobileDrawer({ isOpen, onClose }) {
                     {item.icon}
                   </span>
                   <span className="mobile-drawer-item-label">{item.label}</span>
-                  <FaChevronRight className="mobile-drawer-item-arrow" />
+                  <CaretRight className="mobile-drawer-item-arrow" />
                 </Link>
               ))}
               {user.role === 'admin' && (
                 <Link to="/admin" className="mobile-drawer-item">
                   <span className="mobile-drawer-item-icon">
-                    <FaShieldAlt />
+                    <ShieldCheck />
                   </span>
                   <span className="mobile-drawer-item-label">Painel Admin</span>
-                  <FaChevronRight className="mobile-drawer-item-arrow" />
+                  <CaretRight className="mobile-drawer-item-arrow" />
                 </Link>
               )}
             </>
@@ -138,7 +137,7 @@ export default function MobileDrawer({ isOpen, onClose }) {
         <div className="mobile-drawer-footer">
           {user && (
             <button className="mobile-drawer-logout-btn" onClick={handleLogout}>
-              <FaSignOutAlt />
+              <SignOut />
               Sair da conta
             </button>
           )}

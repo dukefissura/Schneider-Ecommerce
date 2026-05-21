@@ -1,6 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { FaBars, FaSearch } from 'react-icons/fa';
-import { FiHeart } from 'react-icons/fi';
+import { List, MagnifyingGlass, Heart } from '@phosphor-icons/react';
 import { useNavigate, Link } from 'react-router-dom';
 import './MobileTopBar.css';
 
@@ -35,7 +34,7 @@ export default function MobileTopBar({ onMenuClick }) {
   return (
     <div className={`mobile-top-bar${hidden ? ' mobile-top-bar--hidden' : ''}`}>
       <Link to="/profile?tab=favorites" className="mobile-topbar-heart" aria-label="Favoritos">
-        <FiHeart />
+        <Heart />
       </Link>
 
       <form className="mobile-topbar-search" onSubmit={handleSubmit}>
@@ -47,12 +46,12 @@ export default function MobileTopBar({ onMenuClick }) {
           aria-label="Buscar produtos"
         />
         <button type="submit" aria-label="Buscar">
-          <FaSearch />
+          <MagnifyingGlass />
         </button>
       </form>
 
       <button className="mobile-topbar-menu" onClick={onMenuClick} aria-label="Menu">
-        <FaBars />
+        <List />
       </button>
     </div>
   );

@@ -2,11 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import {
-  FaUser, FaMapMarkerAlt, FaLock, FaEdit, FaCheck, FaTimes, FaTrash,
-  FaBoxOpen, FaHeart, FaSignOutAlt, FaPlus, FaChevronRight, FaShieldAlt,
-  FaEye, FaEyeSlash
-} from 'react-icons/fa';
 import './Profile.css';
 
 const STATUS_MAP = {
@@ -121,11 +116,11 @@ export default function Profile() {
   const handleLogout = () => { logout(); navigate('/'); };
 
   const TABS = [
-    { id: 'info',      icon: <FaUser />,        label: 'Meu Perfil' },
-    { id: 'orders',    icon: <FaBoxOpen />,      label: 'Pedidos' },
-    { id: 'addresses', icon: <FaMapMarkerAlt />, label: 'Endereços' },
-    { id: 'favorites', icon: <FaHeart />,        label: 'Favoritos' },
-    { id: 'security',  icon: <FaShieldAlt />,    label: 'Segurança' },
+    { id: 'info',      icon: <User />,        label: 'Meu Perfil' },
+    { id: 'orders',    icon: <Package />,      label: 'Pedidos' },
+    { id: 'addresses', icon: <MapPin />, label: 'Endereços' },
+    { id: 'favorites', icon: <Heart />,        label: 'Favoritos' },
+    { id: 'security',  icon: <ShieldCheck />,    label: 'Segurança' },
   ];
 
   return (
@@ -149,13 +144,13 @@ export default function Profile() {
                 <span className="pf-nav-label">{t.label}</span>
                 {t.id === 'orders'    && orders.length    > 0 && <span className="pf-nav-badge">{orders.length}</span>}
                 {t.id === 'favorites' && favorites.length > 0 && <span className="pf-nav-badge">{favorites.length}</span>}
-                <FaChevronRight className="pf-nav-arrow" />
+                <CaretRight className="pf-nav-arrow" />
               </button>
             ))}
           </nav>
 
           <button className="pf-logout" onClick={handleLogout}>
-            <FaSignOutAlt /> Sair da conta
+            <SignOut /> Sair da conta
           </button>
         </aside>
 
@@ -163,7 +158,7 @@ export default function Profile() {
         <main className="pf-main">
           {message && (
             <div className={`pf-alert pf-alert--${messageType}`}>
-              {messageType === 'success' ? <FaCheck /> : <FaTimes />} {message}
+              {messageType === 'success' ? <Check /> : <X />} {message}
             </div>
           )}
 
@@ -173,7 +168,7 @@ export default function Profile() {
               <div className="pf-card-head">
                 <h2>Informações Pessoais</h2>
                 {!editMode && (
-                  <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><FaEdit /> Editar</button>
+                  <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><PencilSimple /> Editar</button>
                 )}
               </div>
               <form onSubmit={handleSubmitProfile} className="pf-form">
@@ -200,8 +195,8 @@ export default function Profile() {
                 </div>
                 {editMode && (
                   <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar'}</button>
-                    <button type="button" className="pf-btn-secondary" onClick={() => { setEditMode(false); setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' }); }}><FaTimes /> Cancelar</button>
+                    <button type="submit" className="pf-btn-primary" disabled={loading}><Check /> {loading ? 'Salvando...' : 'Salvar'}</button>
+                    <button type="button" className="pf-btn-secondary" onClick={() => { setEditMode(false); setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' }); }}><X /> Cancelar</button>
                   </div>
                 )}
               </form>
@@ -229,10 +224,10 @@ export default function Profile() {
             <div className="pf-card">
               <div className="pf-card-head">
                 <h2>Meus Pedidos</h2>
-                <Link to="/my-orders" className="pf-btn-ghost">Ver todos <FaChevronRight /></Link>
+                <Link to="/my-orders" className="pf-btn-ghost">Ver todos <CaretRight /></Link>
               </div>
               {orders.length === 0 ? (
-                <div className="pf-empty"><FaBoxOpen className="pf-empty-icon" /><p>Nenhum pedido ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
+                <div className="pf-empty"><Package className="pf-empty-icon" /><p>Nenhum pedido ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
               ) : (
                 <div className="pf-orders">
                   {orders.slice(0, 5).map(order => {
@@ -245,7 +240,7 @@ export default function Profile() {
                         </div>
                         <span className="pf-order-status" style={{ color: st.color, background: st.bg }}>{st.label}</span>
                         <span className="pf-order-price">R$ {Number(order.totalPrice || 0).toFixed(2)}</span>
-                        <FaChevronRight className="pf-order-arrow" />
+                        <CaretRight className="pf-order-arrow" />
                       </Link>
                     );
                   })}
@@ -259,7 +254,7 @@ export default function Profile() {
             <div className="pf-card">
               <div className="pf-card-head">
                 <h2>Meus Endereços</h2>
-                <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><FaPlus /> Adicionar</button>
+                <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><Plus /> Adicionar</button>
               </div>
 
               {addingAddress && (
@@ -299,21 +294,21 @@ export default function Profile() {
                     </div>
                   </div>
                   <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><FaCheck /> {loading ? 'Salvando...' : 'Salvar endereço'}</button>
-                    <button type="button" className="pf-btn-secondary" onClick={() => setAddingAddress(false)}><FaTimes /> Cancelar</button>
+                    <button type="submit" className="pf-btn-primary" disabled={loading}><Check /> {loading ? 'Salvando...' : 'Salvar endereço'}</button>
+                    <button type="button" className="pf-btn-secondary" onClick={() => setAddingAddress(false)}><X /> Cancelar</button>
                   </div>
                 </form>
               )}
 
               {addresses.length === 0 && !addingAddress ? (
-                <div className="pf-empty"><FaMapMarkerAlt className="pf-empty-icon" /><p>Nenhum endereço cadastrado</p></div>
+                <div className="pf-empty"><MapPin className="pf-empty-icon" /><p>Nenhum endereço cadastrado</p></div>
               ) : (
                 <div className="pf-addr-grid">
                   {addresses.map(addr => (
                     <div key={addr.id} className="pf-addr-card">
                       <div className="pf-addr-top">
-                        <FaMapMarkerAlt className="pf-addr-pin" />
-                        <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><FaTrash /></button>
+                        <MapPin className="pf-addr-pin" />
+                        <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><Trash /></button>
                       </div>
                       <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
                       <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} – {addr.state}</p>
@@ -330,21 +325,21 @@ export default function Profile() {
             <div className="pf-card">
               <div className="pf-card-head">
                 <h2>Meus Favoritos</h2>
-                <Link to="/products" className="pf-btn-ghost">Ver produtos <FaChevronRight /></Link>
+                <Link to="/products" className="pf-btn-ghost">Ver produtos <CaretRight /></Link>
               </div>
               {favorites.length === 0 ? (
-                <div className="pf-empty"><FaHeart className="pf-empty-icon" /><p>Nenhum favorito ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
+                <div className="pf-empty"><Heart className="pf-empty-icon" /><p>Nenhum favorito ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
               ) : (
                 <div className="pf-fav-grid">
                   {favorites.map(fav => {
                     const prod = fav.Product ?? fav;
                     return (
                       <div key={prod.id} className="pf-fav-card">
-                        <button className="pf-fav-del" onClick={() => handleRemoveFavorite(prod.id)} title="Remover"><FaTimes /></button>
+                        <button className="pf-fav-del" onClick={() => handleRemoveFavorite(prod.id)} title="Remover"><X /></button>
                         <Link to={`/products/${prod.id}`}>
                           {prod.images?.[0]
                             ? <img src={prod.images[0]} alt={prod.name} className="pf-fav-img" />
-                            : <div className="pf-fav-img pf-fav-img--empty"><FaBoxOpen /></div>
+                            : <div className="pf-fav-img pf-fav-img--empty"><Package /></div>
                           }
                           <div className="pf-fav-info">
                             <span className="pf-fav-name">{prod.name}</span>
@@ -382,13 +377,13 @@ export default function Profile() {
                         const k = field === 'currentPassword' ? 'current' : field === 'newPassword' ? 'new' : 'confirm';
                         setShowPwd(p => ({...p, [k]: !p[k]}));
                       }}>
-                        {showPwd[field === 'currentPassword' ? 'current' : field === 'newPassword' ? 'new' : 'confirm'] ? <FaEyeSlash /> : <FaEye />}
+                        {showPwd[field === 'currentPassword' ? 'current' : field === 'newPassword' ? 'new' : 'confirm'] ? <EyeSlash /> : <Eye />}
                       </button>
                     </div>
                   </div>
                 ))}
                 <div className="pf-actions">
-                  <button type="submit" className="pf-btn-primary" disabled={loading}><FaLock /> {loading ? 'Alterando...' : 'Alterar Senha'}</button>
+                  <button type="submit" className="pf-btn-primary" disabled={loading}><Lock /> {loading ? 'Alterando...' : 'Alterar Senha'}</button>
                 </div>
               </form>
 

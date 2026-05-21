@@ -2,17 +2,17 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { FaMapMarkerAlt, FaTruck, FaTag, FaClipboardList, FaCheck, FaChevronRight, FaLock, FaPlus, FaCreditCard, FaBarcode, FaQrcode, FaCopy, FaCheckCircle, FaStore } from 'react-icons/fa';
+import { MapPin, Truck, Tag, ClipboardText, Check, CaretRight, Lock, Plus, CreditCard, Barcode, QrCode, Copy, CheckCircle, Storefront } from '@phosphor-icons/react';
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';
 
 const STEPS = [
-  { id: 1, label: 'Endereço', icon: FaMapMarkerAlt },
-  { id: 2, label: 'Entrega', icon: FaTruck },
-  { id: 3, label: 'Cupom', icon: FaTag },
-  { id: 4, label: 'Revisão', icon: FaClipboardList },
-  { id: 5, label: 'Pagamento', icon: FaCreditCard },
+  { id: 1, label: 'Endereço', icon: MapPin },
+  { id: 2, label: 'Entrega', icon: Truck },
+  { id: 3, label: 'Cupom', icon: Tag },
+  { id: 4, label: 'Revisão', icon: ClipboardText },
+  { id: 5, label: 'Pagamento', icon: CreditCard },
 ];
 
 export default function Checkout() {
@@ -266,7 +266,7 @@ export default function Checkout() {
                   style={{ cursor: isDone ? 'pointer' : 'default' }}
                 >
                   <div className="stepper-circle">
-                    {isDone ? <FaCheck /> : <Icon />}
+                    {isDone ? <Check /> : <Icon />}
                   </div>
                   <span className="stepper-label">{s.label}</span>
                 </div>
@@ -292,7 +292,7 @@ export default function Checkout() {
             {step === 1 && (
               <div className="step-panel">
                 <div className="step-panel-header">
-                  <FaMapMarkerAlt className="step-panel-icon" />
+                  <MapPin className="step-panel-icon" />
                   <h2>Endereço de Entrega</h2>
                 </div>
 
@@ -301,7 +301,7 @@ export default function Checkout() {
                     {addresses.map(addr => (
                       <label key={addr.id} className={`address-card${selectedAddressId === addr.id ? ' address-card--selected' : ''}`}>
                         <input type="radio" name="address" value={addr.id} checked={selectedAddressId === addr.id} onChange={() => setSelectedAddressId(addr.id)} />
-                        <div className="address-card-check"><FaCheck /></div>
+                        <div className="address-card-check"><Check /></div>
                         <div className="address-card-body">
                           <strong>{addr.name}</strong>
                           <p>{addr.street}, {addr.number}{addr.complement ? `, ${addr.complement}` : ''}</p>
@@ -319,7 +319,7 @@ export default function Checkout() {
                   className={`btn-add-address${showNewAddress ? ' btn-add-address--cancel' : ''}`}
                   onClick={() => setShowNewAddress(!showNewAddress)}
                 >
-                  {showNewAddress ? '✕ Cancelar' : <><FaPlus /> Novo Endereço</>}
+                  {showNewAddress ? '✕ Cancelar' : <><Plus /> Novo Endereço</>}
                 </button>
 
                 {showNewAddress && (
@@ -385,7 +385,7 @@ export default function Checkout() {
                 <div className="step-actions">
                   <div />
                   <button className="btn-next" onClick={nextStep} disabled={!canAdvance()}>
-                    Continuar <FaChevronRight />
+                    Continuar <CaretRight />
                   </button>
                 </div>
               </div>
@@ -395,7 +395,7 @@ export default function Checkout() {
             {step === 2 && (
               <div className="step-panel">
                 <div className="step-panel-header">
-                  <FaTruck className="step-panel-icon" />
+                  <Truck className="step-panel-icon" />
                   <h2>Opção de Entrega</h2>
                 </div>
                 <div className="shipping-options">
@@ -411,8 +411,8 @@ export default function Checkout() {
                         checked={String(shippingMethod) === String(method.id)}
                         onChange={() => { setShippingMethod(String(method.id)); setShippingCost(parseFloat(method.price)); }}
                       />
-                      <div className="shipping-card-check"><FaCheck /></div>
-                      <FaTruck className="shipping-card-icon" />
+                      <div className="shipping-card-check"><Check /></div>
+                      <Truck className="shipping-card-icon" />
                       <div className="shipping-card-body">
                         <strong>{method.name}</strong>
                         <span>{method.description}</span>
@@ -423,7 +423,7 @@ export default function Checkout() {
                 </div>
                 <div className="step-actions">
                   <button className="btn-back" onClick={prevStep}>← Voltar</button>
-                  <button className="btn-next" onClick={nextStep}>Continuar <FaChevronRight /></button>
+                  <button className="btn-next" onClick={nextStep}>Continuar <CaretRight /></button>
                 </div>
               </div>
             )}
@@ -432,14 +432,14 @@ export default function Checkout() {
             {step === 3 && (
               <div className="step-panel">
                 <div className="step-panel-header">
-                  <FaTag className="step-panel-icon" />
+                  <Tag className="step-panel-icon" />
                   <h2>Cupom de Desconto</h2>
                 </div>
                 <p className="step-subtitle">Tem um cupom? Aplique abaixo para obter desconto.</p>
                 {couponApplied ? (
                   <div className="coupon-applied-box">
                     <div className="coupon-applied-left">
-                      <FaTag />
+                      <Tag />
                       <div>
                         <strong>{couponApplied.code}</strong>
                         <span>
@@ -469,7 +469,7 @@ export default function Checkout() {
                 {couponError && <p className="coupon-error">{couponError}</p>}
                 <div className="step-actions">
                   <button className="btn-back" onClick={prevStep}>← Voltar</button>
-                  <button className="btn-next" onClick={nextStep}>Continuar <FaChevronRight /></button>
+                  <button className="btn-next" onClick={nextStep}>Continuar <CaretRight /></button>
                 </div>
               </div>
             )}
@@ -478,7 +478,7 @@ export default function Checkout() {
             {step === 4 && (
               <div className="step-panel">
                 <div className="step-panel-header">
-                  <FaClipboardList className="step-panel-icon" />
+                  <ClipboardText className="step-panel-icon" />
                   <h2>Revisão do Pedido</h2>
                 </div>
 
@@ -486,7 +486,7 @@ export default function Checkout() {
                 {isPickup ? (
                   <div className="review-section">
                     <div className="review-section-header">
-                      <span><FaStore /> Retirada na Ferragem</span>
+                      <span><Storefront /> Retirada na Ferragem</span>
                     </div>
                     <div className="review-content">
                       <strong>Rua Cabo Luís Quevedo, 4475</strong>
@@ -498,7 +498,7 @@ export default function Checkout() {
                   <>
                   <div className="review-section">
                     <div className="review-section-header">
-                      <span><FaMapMarkerAlt /> Endereço</span>
+                      <span><MapPin /> Endereço</span>
                       <button className="review-edit-btn" onClick={() => setStep(1)}>Editar</button>
                     </div>
                     {selectedAddress && (
@@ -511,7 +511,7 @@ export default function Checkout() {
                   </div>
                   <div className="review-section">
                     <div className="review-section-header">
-                      <span><FaTruck /> Entrega</span>
+                      <span><Truck /> Entrega</span>
                       <button className="review-edit-btn" onClick={() => setStep(2)}>Editar</button>
                     </div>
                     <div className="review-content">
@@ -546,7 +546,7 @@ export default function Checkout() {
                     {loading ? (
                       <span className="btn-spinner">Processando...</span>
                     ) : (
-                      <><FaLock /> Finalizar Pedido</>
+                      <><Lock /> Finalizar Pedido</>
                     )}
                   </button>
                 </div>
@@ -557,7 +557,7 @@ export default function Checkout() {
             {step === 5 && (
               <div className="step-panel">
                 <div className="step-panel-header">
-                  <FaCreditCard className="step-panel-icon" />
+                  <CreditCard className="step-panel-icon" />
                   <h2>Pagamento</h2>
                 </div>
 
@@ -565,7 +565,7 @@ export default function Checkout() {
                 <div className="payment-methods">
                   <label className={`payment-method-card${paymentMethod === 'pix' ? ' payment-method-card--selected' : ''}`}>
                     <input type="radio" name="pm" value="pix" checked={paymentMethod === 'pix'} onChange={() => { setPaymentMethod('pix'); setPixData(null); setPaymentError(''); }} />
-                    <FaQrcode className="pm-icon pm-icon--pix" />
+                    <QrCode className="pm-icon pm-icon--pix" />
                     <div className="pm-body">
                       <strong>PIX</strong>
                       <span>Aprovação imediata</span>
@@ -575,7 +575,7 @@ export default function Checkout() {
 
                   <label className={`payment-method-card${paymentMethod === 'credit_card' ? ' payment-method-card--selected' : ''}`}>
                     <input type="radio" name="pm" value="credit_card" checked={paymentMethod === 'credit_card'} onChange={() => { setPaymentMethod('credit_card'); setPixData(null); setPaymentError(''); }} />
-                    <FaCreditCard className="pm-icon pm-icon--card" />
+                    <CreditCard className="pm-icon pm-icon--card" />
                     <div className="pm-body">
                       <strong>Cartão de Crédito</strong>
                       <span>Até 12x sem juros</span>
@@ -584,7 +584,7 @@ export default function Checkout() {
 
                   <label className={`payment-method-card${paymentMethod === 'boleto' ? ' payment-method-card--selected' : ''}`}>
                     <input type="radio" name="pm" value="boleto" checked={paymentMethod === 'boleto'} onChange={() => { setPaymentMethod('boleto'); setPixData(null); setPaymentError(''); }} />
-                    <FaBarcode className="pm-icon pm-icon--boleto" />
+                    <Barcode className="pm-icon pm-icon--boleto" />
                     <div className="pm-body">
                       <strong>Boleto Bancário</strong>
                       <span>Vencimento em 1 dia útil</span>
@@ -603,7 +603,7 @@ export default function Checkout() {
                       <input type="text" placeholder="000.000.000-00" value={payerCpf} onChange={e => setPayerCpf(e.target.value)} maxLength={14} />
                     </div>
                     <button className="btn-next" style={{ marginTop: 16 }} onClick={handleCreatePixPayment} disabled={paymentLoading}>
-                      {paymentLoading ? 'Gerando PIX...' : <><FaQrcode /> Gerar Código PIX</>}
+                      {paymentLoading ? 'Gerando PIX...' : <><QrCode /> Gerar Código PIX</>}
                     </button>
                   </div>
                 )}
@@ -618,11 +618,11 @@ export default function Checkout() {
                     <div className="pix-copy-row">
                       <code className="pix-code">{pixData.pixCopyPaste?.substring(0, 40)}...</code>
                       <button className="pix-copy-btn" onClick={copyPix}>
-                        {pixCopied ? <><FaCheckCircle /> Copiado!</> : <><FaCopy /> Copiar</>}
+                        {pixCopied ? <><CheckCircle /> Copiado!</> : <><Copy /> Copiar</>}
                       </button>
                     </div>
                     <button className="btn-next" style={{ width: '100%', marginTop: 20 }} onClick={() => navigate(`/order-confirmation/${orderCreatedId}`)}>
-                      <FaCheckCircle /> Já realizei o pagamento
+                      <CheckCircle /> Já realizei o pagamento
                     </button>
                   </div>
                 )}
@@ -635,7 +635,7 @@ export default function Checkout() {
                       <span style={{display:"inline-flex",alignItems:"center",gap:"6px",fontWeight:700,fontSize:18,color:"#009ee3"}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#009ee3"/><path d="M6 12.5c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#fff" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12.5" r="2" fill="#fff"/></svg> Mercado Pago</span>
                     </div>
                     <button className="btn-place-order" style={{ marginTop: 20 }} onClick={handleMercadoPagoRedirect} disabled={paymentLoading}>
-                      {paymentLoading ? 'Redirecionando...' : <><FaLock /> Pagar com Mercado Pago</>}
+                      {paymentLoading ? 'Redirecionando...' : <><Lock /> Pagar com Mercado Pago</>}
                     </button>
                   </div>
                 )}
@@ -697,7 +697,7 @@ export default function Checkout() {
             </div>
 
             <div className="summary-security">
-              <FaLock />
+              <Lock />
               <span>Compra 100% segura e protegida</span>
             </div>
           </aside>

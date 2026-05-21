@@ -1,6 +1,5 @@
 ﻿import React, { useEffect, useState, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { FaCheckCircle, FaBoxOpen, FaUser, FaShoppingBag, FaSpinner } from 'react-icons/fa';
 import api from '../services/api';
 import './OrderConfirmation.css';
 
@@ -66,11 +65,11 @@ export default function OrderConfirmation() {
           </>
         ) : isPending ? (
           <>
-            <div className="oc-icon oc-icon--pending"><FaBoxOpen /></div>
+            <div className="oc-icon oc-icon--pending"><Package /></div>
             <h1 className="oc-title">Pedido recebido!</h1>
             {polling ? (
               <p className="oc-subtitle">
-                <FaSpinner className="oc-spinner" /> Aguardando confirmação do pagamento...
+                <CircleNotch className="oc-spinner" /> Aguardando confirmação do pagamento...
               </p>
             ) : (
               <p className="oc-subtitle">Seu pagamento está sendo processado.<br/>Você receberá uma confirmação por e-mail em breve.</p>
@@ -78,7 +77,7 @@ export default function OrderConfirmation() {
           </>
         ) : (
           <>
-            <div className="oc-icon oc-icon--success"><FaCheckCircle /></div>
+            <div className="oc-icon oc-icon--success"><CheckCircle /></div>
             <h1 className="oc-title">Obrigado pela compra!</h1>
             <p className="oc-subtitle">Seu pedido foi confirmado com sucesso.<br/>Acompanhe o status da entrega pelo seu perfil.</p>
           </>
@@ -110,9 +109,9 @@ export default function OrderConfirmation() {
           {isFailed ? (
             <Link to="/checkout" className="oc-btn oc-btn--primary">Tentar novamente</Link>
           ) : (
-            <Link to="/my-orders" className="oc-btn oc-btn--primary"><FaUser style={{marginRight:8}}/>Ver meus pedidos</Link>
+            <Link to="/my-orders" className="oc-btn oc-btn--primary"><User style={{marginRight:8}}/>Ver meus pedidos</Link>
           )}
-          <Link to="/products" className="oc-btn oc-btn--secondary"><FaShoppingBag style={{marginRight:8}}/>Continuar comprando</Link>
+          <Link to="/products" className="oc-btn oc-btn--secondary"><ShoppingBag style={{marginRight:8}}/>Continuar comprando</Link>
         </div>
 
         <p className="oc-email-note">✉️ Um e-mail de confirmação será enviado para você</p>

@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useContext } from 'react';
-import { FaChevronLeft, FaChevronRight, FaImage, FaTimes, FaPlus } from 'react-icons/fa';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
@@ -180,7 +179,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
           </div>
         ) : images.length === 0 ? (
           <div className="gallery-placeholder">
-            <FaImage size={48} />
+            <Image size={48} />
             <p>Sem imagens disponíveis</p>
           </div>
         ) : (
@@ -206,7 +205,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
               </div>
             ) : (
               <div className="gallery-placeholder">
-                <FaImage size={48} />
+                <Image size={48} />
                 <p>Imagem não disponível</p>
               </div>
             )}
@@ -218,14 +217,14 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                   onClick={handlePrevious}
                   aria-label="Imagem anterior"
                 >
-                  <FaChevronLeft />
+                  <CaretLeft />
                 </button>
                 <button
                   className="gallery-nav gallery-next"
                   onClick={handleNext}
                   aria-label="Próxima imagem"
                 >
-                  <FaChevronRight />
+                  <CaretRight />
                 </button>
               </>
             )}
@@ -281,7 +280,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                     onClick={() => handleDeleteImage(image.id, index)}
                     aria-label="Remover imagem"
                   >
-                    <FaTimes />
+                    <X />
                   </button>
                 )}
               </div>

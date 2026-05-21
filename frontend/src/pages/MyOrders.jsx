@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { FaBoxOpen, FaChevronRight, FaShoppingBag } from 'react-icons/fa';
 import api from '../services/api';
 import './MyOrders.css';
 
@@ -46,7 +45,7 @@ export default function MyOrders() {
 
         {orders.length === 0 ? (
           <div className="mo-empty">
-            <FaShoppingBag className="mo-empty-icon" />
+            <ShoppingBag className="mo-empty-icon" />
             <h2>Nenhum pedido ainda</h2>
             <p>Explore nossos produtos e faça seu primeiro pedido!</p>
             <Link to="/products" className="mo-empty-btn">Ver produtos</Link>
@@ -64,7 +63,7 @@ export default function MyOrders() {
                     <div className="mo-thumb">
                       {firstItem?.Product?.images?.[0]
                         ? <img src={firstItem.Product.images[0]} alt="" />
-                        : <FaBoxOpen className="mo-thumb-icon" />
+                        : <Package className="mo-thumb-icon" />
                       }
                       {extraCount > 0 && <span className="mo-thumb-more">+{extraCount}</span>}
                     </div>
@@ -88,7 +87,7 @@ export default function MyOrders() {
                       <span className="mo-status" style={{ color: st.color, background: st.bg }}>{st.label}</span>
                     </div>
 
-                    <FaChevronRight className="mo-arrow" />
+                    <CaretRight className="mo-arrow" />
                   </Link>
                 );
               })}

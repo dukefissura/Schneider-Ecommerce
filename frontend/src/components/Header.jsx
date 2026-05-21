@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
-import { FaShoppingCart, FaUser, FaSignOutAlt, FaBars, FaTimes, FaPhone, FaSearch, FaChevronDown, FaChevronRight } from 'react-icons/fa';
+import { ShoppingCart, User, SignOut, List, X, Phone, MagnifyingGlass, CaretDown, CaretRight } from '@phosphor-icons/react';
 import api from '../services/api';
 import './Header.css';
 
@@ -231,12 +231,12 @@ export default function Header() {
                     <strong>Departamentos</strong>
                     <small>{departmentGroups.length} categorias</small>
                   </span>
-                  <FaChevronDown className="mobile-departments-chevron" />
+                  <CaretDown className="mobile-departments-chevron" />
                 </button>
 
                 <div className={`mobile-departments-list ${isMobileDeptOpen ? 'open' : ''}`}>
                   <div className="mobile-department-search-wrap">
-                    <FaSearch className="mobile-department-search-icon" />
+                    <MagnifyingGlass className="mobile-department-search-icon" />
                     <input
                       type="text"
                       className="mobile-department-search-input"
@@ -252,7 +252,7 @@ export default function Header() {
                     className="mobile-department-link mobile-department-link-all"
                   >
                     <span>Ver todos os produtos</span>
-                    <FaChevronRight />
+                    <CaretRight />
                   </Link>
 
                   {filteredMobileDepartments.map((item) => (
@@ -263,7 +263,7 @@ export default function Header() {
                       className="mobile-department-link"
                     >
                       <span>{item.name}</span>
-                      <FaChevronRight />
+                      <CaretRight />
                     </Link>
                   ))}
 
@@ -282,7 +282,7 @@ export default function Header() {
             aria-label="Alternar menu"
             type="button"
           >
-            {isMenuOpen ? <FaTimes /> : <FaBars />}
+            {isMenuOpen ? <X /> : <List />}
           </button>
 
           {/* Search Bar */}
@@ -296,14 +296,14 @@ export default function Header() {
               aria-label="Buscar produtos"
             />
             <button type="submit" className="search-btn" aria-label="Enviar busca">
-              <FaSearch size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
+              <MagnifyingGlass size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
             </button>
           </form>
 
           {/* Contact Section */}
           <div className="contact-section">
             <a href={`tel:+${(settings.store_phone_link || settings.store_whatsapp || '55999668178').replace(/\D/g, '')}`} className="contact-phone">
-              <FaPhone /> {settings.store_phone || '(55) 99966-8178'}
+              <Phone /> {settings.store_phone || '(55) 99966-8178'}
             </a>
           </div>
 
@@ -315,7 +315,7 @@ export default function Header() {
               </Link>
             )}
             <Link to="/cart" className="cart-link" onClick={closeMenu}>
-              <FaShoppingCart />
+              <ShoppingCart />
               {getItemCount() > 0 && <span className="badge">{getItemCount()}</span>}
             </Link>
 
@@ -332,19 +332,19 @@ export default function Header() {
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
                   aria-label="Abrir menu do usuário"
                 >
-                  <FaUser />
+                  <User />
                 </button>
                 <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
                   <Link to="/profile" onClick={closeMenu}>Perfil</Link>
                   <Link to="/my-orders" onClick={closeMenu}>Meus Pedidos</Link>
                   <button onClick={handleLogout} className="logout-btn">
-                    <FaSignOutAlt /> Sair
+                    <SignOut /> Sair
                   </button>
                 </div>
               </div>
             ) : (
               <Link to="/login" className="user-link" onClick={closeMenu} aria-label="Entrar">
-                <FaUser />
+                <User />
               </Link>
             )}
           </div>
@@ -364,7 +364,7 @@ export default function Header() {
                 onClick={() => setIsDeptMenuOpen((open) => !open)}
               >
                 Departamentos
-                <FaChevronDown className="category-chevron" />
+                <CaretDown className="category-chevron" />
               </button>
 
               <div className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
@@ -378,7 +378,7 @@ export default function Header() {
                         onClick={closeMenu}
                       >
                         <span>{item.name}</span>
-                        <FaChevronRight />
+                        <CaretRight />
                       </Link>
                     ))}
                   </div>

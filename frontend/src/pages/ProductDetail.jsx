@@ -4,7 +4,7 @@ import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
-import { FaShoppingCart, FaArrowLeft, FaTruck, FaLock, FaCheckCircle, FaExchangeAlt, FaStar, FaTag, FaShieldAlt, FaUndo } from 'react-icons/fa';
+import { ShoppingCart, ArrowLeft, Truck, Lock, CheckCircle, ArrowsLeftRight, Star, Tag, ShieldCheck, ArrowCounterClockwise } from '@phosphor-icons/react';
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
@@ -135,7 +135,7 @@ export default function ProductDetail() {
       <div className="container">
         {/* Breadcrumb */}
         <Link to="/products" className="breadcrumb-back">
-          <FaArrowLeft /> Voltar ao Catálogo
+          <ArrowLeft /> Voltar ao Catálogo
         </Link>
 
         {/* Product Info */}
@@ -285,7 +285,7 @@ export default function ProductDetail() {
                 <div className="btn-out-of-stock">⚠ Produto fora de estoque</div>
               ) : (
                 <button onClick={handleAddToCart} className="btn-add-cart">
-                  <FaShoppingCart /> Adicionar ao Carrinho
+                  <ShoppingCart /> Adicionar ao Carrinho
                 </button>
               )}
             </div>
@@ -306,14 +306,14 @@ export default function ProductDetail() {
                 { icon: 'exchange', text: 'Troca fácil em 7 dias' },
               ];
               const ICON_MAP = {
-                truck:    FaTruck,
-                lock:     FaLock,
-                check:    FaCheckCircle,
-                exchange: FaExchangeAlt,
-                star:     FaStar,
-                tag:      FaTag,
-                shield:   FaShieldAlt,
-                undo:     FaUndo,
+                truck:    Truck,
+                lock:     Lock,
+                check:    CheckCircle,
+                exchange: ArrowsLeftRight,
+                star:     Star,
+                tag:      Tag,
+                shield:   ShieldCheck,
+                undo:     ArrowCounterClockwise,
               };
               const items = (settings.trust_indicators && settings.trust_indicators.length > 0)
                 ? settings.trust_indicators
@@ -321,7 +321,7 @@ export default function ProductDetail() {
               return (
                 <div className="trust-indicators">
                   {items.map((item, idx) => {
-                    const Icon = ICON_MAP[item.icon] || FaCheckCircle;
+                    const Icon = ICON_MAP[item.icon] || CheckCircle;
                     return (
                       <div className="trust-item" key={idx}>
                         <Icon className="trust-icon" />

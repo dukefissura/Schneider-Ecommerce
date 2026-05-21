@@ -1,15 +1,14 @@
 import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { MdStorefront, MdPersonOutline } from 'react-icons/md';
-import { FaShoppingCart } from 'react-icons/fa';
+import { Storefront, UserCircle, ShoppingCart } from '@phosphor-icons/react';
 import { useCart } from '../context/CartContext';
 import './MobileBottomNav.css';
 
 
 const navItems = [
-  { label: 'Loja', path: '/', icon: <MdStorefront size={26} /> },
-  { label: 'Carrinho', path: '/cart', icon: <FaShoppingCart size={23} />, isCart: true },
-  { label: 'Perfil', path: '/profile', icon: <MdPersonOutline size={25} /> },
+  { label: 'Loja', path: '/', icon: <Storefront size={26} /> },
+  { label: 'Carrinho', path: '/cart', icon: <ShoppingCart size={23} />, isCart: true },
+  { label: 'Perfil', path: '/profile', icon: <UserCircle size={25} /> },
 ];
 
 export default function MobileBottomNav() {

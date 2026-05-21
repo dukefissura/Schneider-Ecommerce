@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-import { FaTrash, FaMinus, FaPlus, FaShoppingCart, FaLock, FaTag, FaTruck, FaArrowRight, FaStore, FaMapMarkerAlt } from 'react-icons/fa';
+import { Trash, Minus, Plus, ShoppingCart, Lock, Tag, Truck, ArrowRight, Storefront, MapPin } from '@phosphor-icons/react';
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
 import api from '../services/api';
@@ -56,7 +56,7 @@ export default function Cart() {
       <div className="cart-page">
         <div className="container">
           <div className="cart-page-header">
-            <h1><FaShoppingCart className="cart-title-icon" />Carrinho de Compras</h1>
+            <h1><ShoppingCart className="cart-title-icon" />Carrinho de Compras</h1>
             {cartItems.length > 0 && (
               <span className="cart-item-count">{itemCount} {itemCount === 1 ? 'item' : 'itens'}</span>
             )}
@@ -64,10 +64,10 @@ export default function Cart() {
 
           {cartItems && cartItems.length === 0 ? (
             <div className="empty-cart">
-              <div className="empty-cart-illustration"><FaShoppingCart /></div>
+              <div className="empty-cart-illustration"><ShoppingCart /></div>
               <h2>Seu carrinho está vazio</h2>
               <p>Adicione produtos ao carrinho para continuar comprando.</p>
-              <Link to="/products" className="empty-cart-btn">Explorar Produtos <FaArrowRight /></Link>
+              <Link to="/products" className="empty-cart-btn">Explorar Produtos <ArrowRight /></Link>
             </div>
           ) : (
             <div className="cart-content">
@@ -101,14 +101,14 @@ export default function Cart() {
                             <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
                             {item.description && <p className="cart-item-desc">{item.description.replace(/<[^>]+>/g, '').substring(0, 60)}...</p>}
                             <button className="cart-item-remove-mobile" onClick={() => handleRemove(item.id)}>
-                              <FaTrash /> Remover
+                              <Trash /> Remover
                             </button>
                           </div>
                         </div>
                         <div className="col-preco" data-label="Preço:">{formatCurrency(item.price)}</div>
                         <div className="col-qtd" data-label="Quantidade:">
                           <div className="qty-control">
-                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}><FaMinus /></button>
+                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus /></button>
                             <input
                               type="number"
                               className="qty-input"
@@ -128,13 +128,13 @@ export default function Cart() {
                               disabled={reachedStockLimit}
                               title={reachedStockLimit ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
                             >
-                              <FaPlus />
+                              <Plus />
                             </button>
                           </div>
                         </div>
                         <div className="col-subtotal" data-label="Subtotal:"><strong>{formatCurrency(item.price * item.quantity)}</strong></div>
                         <div className="col-acao">
-                          <button className="remove-btn" onClick={() => handleRemove(item.id)}><FaTrash /></button>
+                          <button className="remove-btn" onClick={() => handleRemove(item.id)}><Trash /></button>
                         </div>
                       </div>
                       );
@@ -143,7 +143,7 @@ export default function Cart() {
                 </div>
 
                 <div className="cart-coupon-card">
-                  <div className="coupon-header"><FaTag className="coupon-icon" /><span>Cupom de Desconto</span></div>
+                  <div className="coupon-header"><Tag className="coupon-icon" /><span>Cupom de Desconto</span></div>
                   {couponApplied ? (
                     <div className="coupon-success">
                       <div className="coupon-success-info">
@@ -180,7 +180,7 @@ export default function Cart() {
                     onClick={() => setDeliveryMethod('delivery')}
                   >
                     <input type="radio" name="deliveryMethod" value="delivery" checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} />
-                    <FaTruck className="delivery-option-icon" />
+                    <Truck className="delivery-option-icon" />
                     <div>
                       <strong>Entrega no endereço</strong>
                       <span>Calcule o frete no checkout</span>
@@ -191,7 +191,7 @@ export default function Cart() {
                     onClick={() => setDeliveryMethod('pickup')}
                   >
                     <input type="radio" name="deliveryMethod" value="pickup" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} />
-                    <FaStore className="delivery-option-icon" />
+                    <Storefront className="delivery-option-icon" />
                     <div>
                       <strong>Retirar na Ferragem</strong>
                       <span>Gratuito · Retirar no balcão</span>
@@ -199,7 +199,7 @@ export default function Cart() {
                   </label>
                   {deliveryMethod === 'pickup' && (
                     <div className="pickup-address-info">
-                      <FaMapMarkerAlt />
+                      <MapPin />
                       <span>Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS</span>
                     </div>
                   )}
@@ -241,10 +241,10 @@ export default function Cart() {
                     <p className="summary-savings">Você está economizando {formatCurrency(discount)}!</p>
                   )}
                   <button className="checkout-btn" onClick={handleCheckout}>
-                    <FaLock />Prosseguir para Checkout
+                    <Lock />Prosseguir para Checkout
                   </button>
                   <Link to="/products" className="continue-btn">Continuar Comprando</Link>
-                  <div className="security-badge"><FaLock />Compra 100% segura e protegida</div>
+                  <div className="security-badge"><Lock />Compra 100% segura e protegida</div>
                 </div>
               </div>
             </div>

@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { FaWhatsapp, FaTimes, FaPhone, FaEnvelope, FaClock } from 'react-icons/fa';
 import './WhatsAppWidget.css';
 
 export default function WhatsAppWidget() {
@@ -37,12 +36,12 @@ export default function WhatsAppWidget() {
             <div className="whatsapp-header">
               <div className="header-info">
                 <div className="company-badge">
-                  <FaWhatsapp /> {companyName}
+                  <WhatsappLogo /> {companyName}
                 </div>
-                <p className="header-status">⚫ Online</p>
+                <p className="header-status"><span className="status-dot" style={{display:'inline-block',width:8,height:8,borderRadius:'50%',background:'#4ade80',marginRight:5}}></span> Online</p>
               </div>
               <button className="close-btn" onClick={() => setIsOpen(false)}>
-                <FaTimes />
+                <X />
               </button>
             </div>
 
@@ -76,18 +75,18 @@ export default function WhatsAppWidget() {
                       className="contact-btn whatsapp-btn" 
                       onClick={handleWhatsAppClick}
                     >
-                      <FaWhatsapp /> Enviar Mensagem
+                      <WhatsappLogo /> Enviar Mensagem
                     </button>
                     <button className="contact-btn call-btn" onClick={handleCall}>
-                      <FaPhone /> (55) 99966-8178
+                      <Phone /> (55) 99966-8178
                     </button>
                     <button className="contact-btn email-btn" onClick={handleEmail}>
-                      <FaEnvelope /> contato@ferragem.com
+                      <Envelope /> contato@ferragem.com
                     </button>
                   </div>
 
                   <div className="business-hours">
-                    <FaClock /> {businessHours}
+                    <Clock /> {businessHours}
                   </div>
                 </div>
               )}
@@ -95,7 +94,7 @@ export default function WhatsAppWidget() {
               {activeTab === 'info' && (
                 <div className="info-section">
                   <div className="info-card">
-                    <h4>📦 Frete Grátis</h4>
+                    <h4>Frete Grátis</h4>
                     <p>Para compras acima de R$ 100 para Uruguaiana</p>
                   </div>
 
@@ -129,7 +128,7 @@ export default function WhatsAppWidget() {
           onClick={handleWhatsAppClick}
           title="Clique para abrir WhatsApp"
         >
-          <FaWhatsapp />
+          <WhatsappLogo />
         </button>
       </div>
     </>

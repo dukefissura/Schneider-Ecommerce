@@ -1,5 +1,6 @@
 import React, { memo } from 'react';
 import { Link } from 'react-router-dom';
+import { Star } from '@phosphor-icons/react';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import './ProductCard.css';
 
@@ -68,7 +69,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           <div className="product-rating">
             <span className="stars">
               {Array.from({ length: 5 }, (_, i) => (
-                <span key={i} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }}>&#9733;</span>
+                <Star key={i} size={13} weight={i < filledStars ? 'fill' : 'regular'} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }} />
               ))}
             </span>
             <span className="rating-text">{reviewCount} avaliações</span>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Star, UserCircle, CalendarBlank, Check, ThumbsUp, ThumbsDown } from '@phosphor-icons/react';
 import api from '../services/api';
 import RatingDistribution from './RatingDistribution';
 import './ReviewList.css';
@@ -7,9 +8,7 @@ const StarRating = ({ rating }) => {
   const stars = [];
   for (let i = 1; i <= 5; i++) {
     stars.push(
-      <span key={i} className={`star ${i <= rating ? 'filled' : ''}`}>
-        ★
-      </span>
+      <Star key={i} size={14} weight={i <= rating ? 'fill' : 'regular'} style={{ color: i <= rating ? '#f59e0b' : '#d1d5db' }} />
     );
   }
   return <div className="star-rating">{stars}</div>;
@@ -78,7 +77,7 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
   if (reviews.length === 0) {
     return (
       <div className="reviews-empty">
-        <p>🤔 Nenhuma avaliação ainda. Seja o primeiro a avaliar este produto!</p>
+        <p>Nenhuma avaliação ainda. Seja o primeiro a avaliar este produto!</p>
       </div>
     );
   }
@@ -131,13 +130,13 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
               </div>
               <div className="review-meta">
                 <span className="review-author">
-                  👤 {review.user?.name || 'Usuário Anônimo'}
+                  <UserCircle size={14} /> {review.user?.name || 'Usuário Anônimo'}
                 </span>
                 <span className="review-date">
-                  📅 {new Date(review.createdAt).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
+                  <CalendarBlank size={14} /> {new Date(review.createdAt).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
                 {review.verified && (
-                  <span className="verified-badge">✓ Compra Verificada</span>
+                  <span className="verified-badge"><Check size={12} /> Compra Verificada</span>
                 )}
               </div>
             </div>
@@ -154,7 +153,7 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
                   title="Este comentário foi útil"
                   disabled={markedHelpful.has(review.id)}
                 >
-                  👍 Útil <span className="count">({review.helpful || 0})</span>
+                  <ThumbsUp size={14} /> Útil <span className="count">({review.helpful || 0})</span>
                 </button>
                 <button
                   className={`btn-helpful ${markedHelpful.has(review.id) ? 'voted' : ''}`}
@@ -162,7 +161,7 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
                   title="Este comentário não foi útil"
                   disabled={markedHelpful.has(review.id)}
                 >
-                  👎 Não útil <span className="count">({review.unhelpful || 0})</span>
+                  <ThumbsDown size={14} /> Não útil <span className="count">({review.unhelpful || 0})</span>
                 </button>
               </div>
 

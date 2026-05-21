@@ -1,15 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { FaArrowLeft, FaMapMarkerAlt, FaBoxOpen, FaCreditCard, FaCheckCircle, FaClock, FaTruck, FaTimes } from 'react-icons/fa';
 import api from '../services/api';
 import './OrderDetail.css';
 
 const STATUS_MAP = {
-  pending:    { label: 'Pendente',     color: '#f59e0b', bg: '#fef3c7', icon: <FaClock /> },
-  processing: { label: 'Processando',  color: '#3b82f6', bg: '#dbeafe', icon: <FaBoxOpen /> },
-  shipped:    { label: 'Enviado',      color: '#8b5cf6', bg: '#ede9fe', icon: <FaTruck /> },
-  delivered:  { label: 'Entregue',     color: '#10b981', bg: '#d1fae5', icon: <FaCheckCircle /> },
-  cancelled:  { label: 'Cancelado',    color: '#ef4444', bg: '#fee2e2', icon: <FaTimes /> },
+  pending:    { label: 'Pendente',     color: '#f59e0b', bg: '#fef3c7', icon: <Clock /> },
+  processing: { label: 'Processando',  color: '#3b82f6', bg: '#dbeafe', icon: <Package /> },
+  shipped:    { label: 'Enviado',      color: '#8b5cf6', bg: '#ede9fe', icon: <Truck /> },
+  delivered:  { label: 'Entregue',     color: '#10b981', bg: '#d1fae5', icon: <CheckCircle /> },
+  cancelled:  { label: 'Cancelado',    color: '#ef4444', bg: '#fee2e2', icon: <X /> },
 };
 
 const PAYMENT_MAP = {
@@ -54,7 +53,7 @@ export default function OrderDetail() {
         {/* Header */}
         <div className="od-header">
           <button className="od-back" onClick={() => navigate(-1)}>
-            <FaArrowLeft /> Voltar
+            <ArrowLeft /> Voltar
           </button>
           <div className="od-title-row">
             <div>
@@ -91,7 +90,7 @@ export default function OrderDetail() {
           {/* Info card */}
           <div className="od-card">
             <div className="od-card-header">
-              <FaCreditCard className="od-card-icon" />
+              <CreditCard className="od-card-icon" />
               <h2>Informações</h2>
             </div>
             <div className="od-info-list">
@@ -119,7 +118,7 @@ export default function OrderDetail() {
               )}
             </div>
             <div className="od-address">
-              <FaMapMarkerAlt className="od-address-icon" />
+              <MapPin className="od-address-icon" />
               <p>{order.shippingAddress}</p>
             </div>
           </div>
@@ -127,7 +126,7 @@ export default function OrderDetail() {
           {/* Items card */}
           <div className="od-card">
             <div className="od-card-header">
-              <FaBoxOpen className="od-card-icon" />
+              <Package className="od-card-icon" />
               <h2>Itens do Pedido</h2>
             </div>
             <div className="od-items">
@@ -136,7 +135,7 @@ export default function OrderDetail() {
                   {item.Product?.images?.[0] ? (
                     <img src={item.Product.images[0]} alt={item.Product.name} className="od-item-img" />
                   ) : (
-                    <div className="od-item-img od-item-img--placeholder"><FaBoxOpen /></div>
+                    <div className="od-item-img od-item-img--placeholder"><Package /></div>
                   )}
                   <div className="od-item-info">
                     <span className="od-item-name">{item.Product?.name || 'Produto'}</span>
