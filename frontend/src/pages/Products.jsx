@@ -3,7 +3,7 @@ import { useSearchParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
 import { useAuth } from "../context/AuthContext";
-import { FaSearch, FaTh, FaList, FaChevronDown } from "react-icons/fa";
+import { MagnifyingGlass, SquaresFour, List, CaretDown } from "@phosphor-icons/react";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
 
@@ -140,7 +140,7 @@ export default function Products() {
           <div className="sidebar-section">
             <h3 className="sidebar-title">Buscar</h3>
             <div className="sidebar-search-wrap">
-              <FaSearch className="sidebar-search-icon" />
+              <MagnifyingGlass className="sidebar-search-icon" />
               <input
                 type="text"
                 className="sidebar-search"
@@ -207,7 +207,7 @@ export default function Products() {
               <div className={`sort-dropdown${sortOpen ? " open" : ""}`} ref={sortRef}>
                 <button className="sort-dropdown-btn" onClick={() => setSortOpen(o => !o)}>
                   {{ newest: "Mais recente", "price-asc": "Menor preço", "price-desc": "Maior preço", rating: "Mais avaliado" }[filters.sortBy]}
-                  <FaChevronDown className="sort-dropdown-arrow" />
+                  <CaretDown className="sort-dropdown-arrow" />
                 </button>
                 <ul className="sort-dropdown-menu">
                   {[
@@ -226,8 +226,8 @@ export default function Products() {
               </div>
             </div>
             <div className="toolbar-right">
-              <button className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")}><FaTh /></button>
-              <button className={`view-btn ${viewMode === "list" ? "active" : ""}`} onClick={() => setViewMode("list")}><FaList /></button>
+              <button className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")}><SquaresFour /></button>
+              <button className={`view-btn ${viewMode === "list" ? "active" : ""}`} onClick={() => setViewMode("list")}><List /></button>
             </div>
           </div>
 
