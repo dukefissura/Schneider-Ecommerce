@@ -9,7 +9,18 @@ import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
 import './ProductDetail.css';
-import { ArrowLeft, ShoppingCart } from '@phosphor-icons/react';
+import {
+  ArrowCounterClockwise,
+  ArrowLeft,
+  ArrowsLeftRight,
+  CheckCircle,
+  Lock,
+  ShieldCheck,
+  ShoppingCart,
+  Star,
+  Tag,
+  Truck,
+} from '@phosphor-icons/react';
 
 const sanitizeDescriptionHtml = (html) => {
   if (!html || typeof html !== 'string' || typeof window === 'undefined' || typeof DOMParser === 'undefined') {
