@@ -10,7 +10,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
   
-  const [images, setImages] = useState(initialImages || []);
+  const [images, setImages] = useState(Array.isArray(initialImages) ? initialImages : []);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -20,8 +20,11 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   const [fadeOut, setFadeOut] = useState(false);
 
   useEffect(() => {
-    if (initialImages?.length > 0) {
+    if (Array.isArray(initialImages) && initialImages.length > 0) {
       setImages(initialImages);
+      setSelectedIndex(0);
+    } else if (!Array.isArray(initialImages)) {
+      setImages([]);
       setSelectedIndex(0);
     }
   }, [initialImages]);
@@ -37,7 +40,11 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     try {
       setLoading(true);
       const response = await api.get(`/products/${productId}/images`);
-      const fetchedImages = Array.isArray(response.data) ? response.data : [];
+      const fetchedImages = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray(response.data?.data)
+          ? response.data.data
+          : [];
       setImages(fetchedImages);
       if (fetchedImages.length > 0) {
         setSelectedIndex(0);

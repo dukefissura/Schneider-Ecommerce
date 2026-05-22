@@ -85,7 +85,12 @@ export default function ProductDetail() {
   const fetchProductImages = async () => {
     try {
       const response = await api.get(`/products/${id}/images`);
-      setProductImages(response.data || []);
+      const images = Array.isArray(response.data)
+        ? response.data
+        : Array.isArray(response.data?.data)
+          ? response.data.data
+          : [];
+      setProductImages(images);
     } catch (error) {
       setProductImages([]);
     }
@@ -176,7 +181,9 @@ export default function ProductDetail() {
           <div className="product-image-section">
             <ProductGallery 
               productId={id} 
-              images={productImages.length > 0 ? productImages : (product?.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
+              images={Array.isArray(productImages) && productImages.length > 0
+                ? productImages
+                : (product?.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
             />
           </div>
 
