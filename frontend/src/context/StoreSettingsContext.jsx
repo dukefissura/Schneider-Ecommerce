@@ -13,7 +13,7 @@ export function StoreSettingsProvider({ children }) {
   useEffect(() => {
     const fetchSettings = async () => {
       try {
-        const response = await api.get('/api/store-settings');
+        const response = await api.get('/store-settings');
         const data = response.data || {};
 
         let trustIndicators;
