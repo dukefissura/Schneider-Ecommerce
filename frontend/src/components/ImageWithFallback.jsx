@@ -27,20 +27,18 @@ export default function ImageWithFallback({
   const placeholderDataUrl = `data:image/svg+xml;base64,${btoa(ImagePlaceholder({ width, height }))}`;
   const lqip = getLqipUrl(src);
 
-  // 'lqip'    — mostrando placeholder de baixa qualidade (blurred)
-  // 'loading' — sem lqip, aguardando imagem full
-  // 'full'    — imagem completa carregada com sucesso
-  // 'error'   — falhou, mostrando placeholder SVG
+  // 'lqip'    — mostrando LQIP blurred (apenas Cloudinary)
+  // 'loading' — aguardando imagem sem LQIP (local/outra fonte)
+  // 'full'    — imagem completa visível
+  // 'error'   — falhou
   const initialPhase = src ? (lqip ? 'lqip' : 'loading') : 'error';
   const [phase, setPhase] = useState(initialPhase);
   const [displaySrc, setDisplaySrc] = useState(src ? (lqip || src) : placeholderDataUrl);
 
-  // Garante reset de estado quando a URL da imagem muda
   const prevSrcRef = useRef(src);
   useEffect(() => {
     if (prevSrcRef.current === src) return;
     prevSrcRef.current = src;
-
     if (!src) {
       setDisplaySrc(placeholderDataUrl);
       setPhase('error');
@@ -53,11 +51,10 @@ export default function ImageWithFallback({
 
   const handleLoad = (event) => {
     if (phase === 'lqip') {
-      // LQIP carregou — troca para a imagem em resolução completa
+      // LQIP carregou — troca para resolução completa
       setPhase('full');
       setDisplaySrc(src);
     } else {
-      // Imagem completa carregada
       setPhase('full');
       if (onLoad) onLoad(event);
     }
@@ -69,8 +66,8 @@ export default function ImageWithFallback({
     if (onError) onError(event);
   };
 
-  const isBlurred = phase === 'lqip';
-  const isInvisible = phase === 'loading'; // sem lqip: esconde até carregar
+  const isLoading = phase === 'lqip' || phase === 'loading';
+  const isBlurred  = phase === 'lqip';
 
   return (
     <img
@@ -78,7 +75,9 @@ export default function ImageWithFallback({
       alt={alt}
       width={width}
       height={height}
-      className={className}
+      // img-shimmer: exibe background animado enquanto carrega —
+      // background-color em <img> é visível antes do decode da imagem
+      className={`${className}${isLoading ? ' img-shimmer' : ''}`}
       loading={loading}
       decoding={decoding}
       fetchPriority={fetchPriority}
@@ -87,8 +86,7 @@ export default function ImageWithFallback({
       onError={handleError}
       style={{
         filter: isBlurred ? 'blur(8px) scale(1.08)' : 'none',
-        opacity: isInvisible ? 0 : 1,
-        transition: 'filter 0.35s ease, opacity 0.25s ease',
+        transition: 'filter 0.35s ease',
         maxWidth: '100%',
         maxHeight: '100%',
         objectFit: 'contain',

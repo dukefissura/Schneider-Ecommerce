@@ -2,6 +2,25 @@
    MODERN COMPONENT LIBRARY
    ======================================== */
 
+/* ── Shimmer skeleton para imagens ─────── */
+@keyframes img-shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* Aplica-se ao <img> enquanto carrega — background visível antes do decode */
+.img-shimmer {
+  background-color: var(--bg-tertiary, #ede8e0);
+  background-image: linear-gradient(
+    90deg,
+    var(--bg-tertiary, #ede8e0) 25%,
+    var(--border, #e8e2d9) 50%,
+    var(--bg-tertiary, #ede8e0) 75%
+  );
+  background-size: 200% 100%;
+  animation: img-shimmer 1.4s ease-in-out infinite;
+}
+
 /* Card Component */
 .modern-card {
   background: var(--bg-primary);

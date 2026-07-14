@@ -145,21 +145,38 @@ export default function Home() {
     const fetchInitialData = async () => {
       try {
         setLoading(true);
-        
-        // Buscar categorias
-        const categoriesResponse = await api.get('/categories');
-        const categoriesData = Array.isArray(categoriesResponse.data)
-          ? categoriesResponse.data
-          : (categoriesResponse.data?.data || []);
-        setCategories(categoriesData.slice(0, 7));
-        
-        // Buscar produtos para seções
+
+        // Etapa 1: categorias + settings + banners em PARALELO (antes: sequencial ~600ms)
+        const [categoriesRes, settingsRes, bannersRes] = await Promise.allSettled([
+          api.get('/categories'),
+          api.get('/store-settings'),
+          api.get('/banners'),
+        ]);
+
+        // Categorias
+        if (categoriesRes.status === 'fulfilled') {
+          const raw = categoriesRes.value.data;
+          const data = Array.isArray(raw) ? raw : (raw?.data || []);
+          setCategories(data.slice(0, 7));
+        }
+
+        // Settings
+        const settingsData = settingsRes.status === 'fulfilled'
+          ? (settingsRes.value.data || {})
+          : {};
+        setSiteSettings(settingsData);
+
+        // Banners
+        if (bannersRes.status === 'fulfilled') {
+          const raw = bannersRes.value.data;
+          const list = Array.isArray(raw) ? raw : (raw?.banners || []);
+          const active = list.filter(b => b.isActive).sort((a, b) => a.position - b.position);
+          if (active.length > 0) setDbBanners(active);
+        }
+
+        // Etapa 2: produtos (pode depender de settings para IDs fixados)
         let allProducts = [];
         try {
-          const settingsRes = await api.get('/store-settings');
-          const settingsData = settingsRes.data || {};
-          setSiteSettings(settingsData);
-
           const pinnedIds = JSON.parse(settingsData.home_featured_product_ids || '[]');
           if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
             const pinnedRes = await api.get(`/products?limit=200`);
@@ -177,12 +194,6 @@ export default function Home() {
           allProducts = productsResponse.data?.data || [];
         }
         setProducts(allProducts);
-        try {
-          const bannersRes = await api.get('/banners');
-          const list = Array.isArray(bannersRes.data) ? bannersRes.data : (bannersRes.data?.banners || []);
-          const active = list.filter(b => b.isActive).sort((a, b) => a.position - b.position);
-          if (active.length > 0) setDbBanners(active);
-        } catch (_) { /* usa banners estaticos */ }
 
       } catch (error) {
         console.error('Error fetching data:', error);
