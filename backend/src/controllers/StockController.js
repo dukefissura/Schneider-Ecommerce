@@ -10,7 +10,8 @@ exports.getStock = async (req, res) => {
     const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'price', 'active'] });
     res.json(products);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar estoque', error: err.message });
+    console.error('Erro ao buscar estoque:', err);
+    res.status(500).json({ message: 'Erro ao buscar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -33,7 +34,8 @@ exports.adjustStock = async (req, res) => {
 
     res.json({ product: { id: product.id, name: product.name, stock: newStock } });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao ajustar estoque', error: err.message });
+    console.error('Erro ao ajustar estoque:', err);
+    res.status(500).json({ message: 'Erro ao ajustar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -49,6 +51,7 @@ exports.getMovements = async (req, res) => {
     });
     res.json(movements);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar movimentações', error: err.message });
+    console.error('Erro ao buscar movimentações:', err);
+    res.status(500).json({ message: 'Erro ao buscar movimentações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };

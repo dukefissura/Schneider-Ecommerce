@@ -1,5 +1,4 @@
 const { Order, OrderItem, User, Product } = require('../models');
-const { sequelize } = require('sequelize');
 const Sequelize = require('sequelize');
 
 exports.getDashboardStats = async (req, res) => {
@@ -108,8 +107,9 @@ exports.getTopProducts = async (req, res) => {
 
 exports.getCustomersReport = async (req, res) => {
   try {
-    const { page = 1, limit = 10 } = req.query;
-    const offset = (page - 1) * limit;
+    const rawPage = Math.max(1, parseInt(req.query.page) || 1);
+    const rawLimit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
+    const offset = (rawPage - 1) * rawLimit;
 
     const customers = await User.findAll({
       attributes: [
@@ -131,7 +131,7 @@ exports.getCustomersReport = async (req, res) => {
       group: ['User.id'],
       raw: true,
       subQuery: false,
-      limit: parseInt(limit),
+      limit: rawLimit,
       offset,
       order: [[Sequelize.fn('SUM', Sequelize.col('Orders.totalPrice')), 'DESC']],
     });

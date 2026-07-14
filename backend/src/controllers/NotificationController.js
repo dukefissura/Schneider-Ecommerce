@@ -3,8 +3,10 @@ const { Notification, User } = require('../models');
 exports.getNotifications = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { page = 1, limit = 20, unreadOnly = false } = req.query;
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(req.query.page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+    const { unreadOnly = false } = req.query;
+    const offset = (safePage - 1) * safeLimit;
 
     const where = { userId };
     if (unreadOnly === 'true') {
@@ -14,15 +16,15 @@ exports.getNotifications = async (req, res) => {
     const notifications = await Notification.findAndCountAll({
       where,
       order: [['createdAt', 'DESC']],
-      limit: parseInt(limit),
+      limit: safeLimit,
       offset
     });
 
     res.json({
       data: notifications.rows,
       total: notifications.count,
-      page: parseInt(page),
-      pages: Math.ceil(notifications.count / limit)
+      page: safePage,
+      pages: Math.ceil(notifications.count / safeLimit)
     });
   } catch (error) {
     console.error('Error fetching notifications:', error);

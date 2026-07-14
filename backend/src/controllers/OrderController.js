@@ -303,6 +303,12 @@ exports.cancelOrder = async (req, res) => {
       return res.status(404).json({ message: 'Order not found' });
     }
 
+    // Check ownership: only admin or the order owner can cancel
+    if (req.user.role !== 'admin' && (order.userId == null || Number(order.userId) !== Number(req.user.id))) {
+      await transaction.rollback();
+      return res.status(403).json({ message: 'Access denied' });
+    }
+
     if (order.status !== 'pending') {
       await transaction.rollback();
       return res.status(400).json({ message: 'Can only cancel pending orders' });
