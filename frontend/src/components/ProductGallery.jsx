@@ -6,6 +6,13 @@ import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimiza
 import './ProductGallery.css';
 import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
 
+// Pré-carrega silenciosamente a imagem seguinte/anterior para navegação instantânea
+function prefetchImage(url) {
+  if (!url) return;
+  const img = new window.Image();
+  img.src = url;
+}
+
 export default function ProductGallery({ productId, images: initialImages = [], onImagesChange }) {
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
@@ -28,6 +35,15 @@ export default function ProductGallery({ productId, images: initialImages = [], 
       setSelectedIndex(0);
     }
   }, [initialImages]);
+
+  // Pré-carrega imagens adjacentes sempre que o índice ou lista muda
+  useEffect(() => {
+    if (images.length <= 1) return;
+    const nextIdx = (selectedIndex + 1) % images.length;
+    const prevIdx = (selectedIndex - 1 + images.length) % images.length;
+    prefetchImage(getOptimizedImageUrl(images[nextIdx]?.imageUrl, { width: 1000 }));
+    prefetchImage(getOptimizedImageUrl(images[prevIdx]?.imageUrl, { width: 1000 }));
+  }, [selectedIndex, images]);
 
   // Carregar imagens do servidor quando o productId muda
   useEffect(() => {

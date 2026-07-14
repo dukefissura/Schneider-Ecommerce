@@ -7,6 +7,17 @@ export default defineConfig({
     outDir: 'dist',
     emptyOutDir: true,
     cssMinify: 'esbuild',
+    // Imagens/fontes menores que 4KB são inlined como base64 (evita requests extra)
+    assetsInlineLimit: 4096,
+    rollupOptions: {
+      output: {
+        // Separa vendor (react, react-dom, etc.) em chunk próprio para melhor cache
+        manualChunks: {
+          vendor: ['react', 'react-dom', 'react-router-dom'],
+          icons: ['@phosphor-icons/react'],
+        },
+      },
+    },
   },
   server: {
     port: 3000,
