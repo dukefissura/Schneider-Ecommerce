@@ -6,7 +6,8 @@ exports.getBanners = async (req, res) => {
     const banners = await Banner.findAll({ where, order: [['position', 'ASC'], ['id', 'ASC']] });
     res.json(banners);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar banners', error: err.message });
+    console.error('Error fetching banners:', err);
+    res.status(500).json({ message: 'Erro ao buscar banners', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -17,7 +18,8 @@ exports.createBanner = async (req, res) => {
     const banner = await Banner.create({ title, subtitle, imageUrl, linkUrl, buttonText, position: position || 0, isActive: isActive !== false });
     res.status(201).json(banner);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao criar banner', error: err.message });
+    console.error('Error creating banner:', err);
+    res.status(500).json({ message: 'Erro ao criar banner', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -29,7 +31,8 @@ exports.updateBanner = async (req, res) => {
     await banner.update({ title, subtitle, imageUrl, linkUrl, buttonText, position, isActive });
     res.json(banner);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao atualizar banner', error: err.message });
+    console.error('Error updating banner:', err);
+    res.status(500).json({ message: 'Erro ao atualizar banner', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -40,6 +43,7 @@ exports.deleteBanner = async (req, res) => {
     await banner.destroy();
     res.json({ message: 'Banner removido' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao remover banner', error: err.message });
+    console.error('Error deleting banner:', err);
+    res.status(500).json({ message: 'Erro ao remover banner', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };

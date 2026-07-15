@@ -480,13 +480,15 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    // Update password (will be hashed by User model's beforeCreate/beforeUpdate hook)
-    user.password = newPassword;
-    
-    // Clear reset token and expiry after successful reset
+    // Hash password explicitamente — User.beforeCreate NÃO dispara em save() (UPDATE);
+    // sem este hash o password seria salvo em texto puro.
+    const salt = await bcrypt.genSalt(10);
+    user.password = await bcrypt.hash(newPassword, salt);
+
+    // Invalidar token imediatamente após uso (prevent token reuse)
     user.resetToken = null;
     user.resetTokenExpires = null;
-    
+
     await user.save();
 
     // Send confirmation email (non-blocking)

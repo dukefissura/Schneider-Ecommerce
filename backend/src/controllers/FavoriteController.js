@@ -50,22 +50,23 @@ exports.removeFromFavorites = async (req, res) => {
 exports.getFavorites = async (req, res) => {
   try {
     const userId = req.user.id;
-    const { page = 1, limit = 12 } = req.query;
-    const offset = (page - 1) * limit;
+    const safePage = Math.max(1, parseInt(req.query.page) || 1);
+    const safeLimit = Math.min(50, Math.max(1, parseInt(req.query.limit) || 12));
+    const offset = (safePage - 1) * safeLimit;
 
     const favorites = await Favorite.findAndCountAll({
       where: { userId },
       include: [{ model: Product, attributes: ['id', 'name', 'description', 'price', 'image', 'stock'] }],
       order: [['createdAt', 'DESC']],
-      limit: parseInt(limit),
+      limit: safeLimit,
       offset
     });
 
     res.json({
       data: favorites.rows.map(f => f.Product),
       total: favorites.count,
-      page: parseInt(page),
-      pages: Math.ceil(favorites.count / limit)
+      page: safePage,
+      pages: Math.ceil(favorites.count / safeLimit)
     });
   } catch (error) {
     console.error('Error fetching favorites:', error);

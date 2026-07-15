@@ -31,7 +31,7 @@ class WhatsAppController {
       console.error('WhatsApp send message error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar mensagem via WhatsApp',
-        details: error.message,
+        ...(process.env.NODE_ENV === 'development' && { details: error.message }),
       });
     }
   }
@@ -73,7 +73,7 @@ class WhatsAppController {
       console.error('WhatsApp send contact error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar consulta via WhatsApp',
-        details: error.message,
+        ...(process.env.NODE_ENV === 'development' && { details: error.message }),
       });
     }
   }
@@ -120,7 +120,7 @@ Obrigado pela compra!
       console.error('WhatsApp send order error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar pedido via WhatsApp',
-        details: error.message,
+        ...(process.env.NODE_ENV === 'development' && { details: error.message }),
       });
     }
   }
@@ -151,7 +151,7 @@ Obrigado pela compra!
       console.error('WhatsApp send template error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar template via WhatsApp',
-        details: error.message,
+        ...(process.env.NODE_ENV === 'development' && { details: error.message }),
       });
     }
   }

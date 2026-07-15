@@ -101,7 +101,7 @@ exports.getProductReviews = async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching reviews:', error);
-    res.status(500).json({ message: 'Erro ao buscar avaliações', details: error.message });
+    res.status(500).json({ message: 'Erro ao buscar avaliações', ...(process.env.NODE_ENV === 'development' && { details: error.message }) });
   }
 };
 
@@ -154,12 +154,25 @@ exports.updateReview = async (req, res) => {
     const { id } = req.params;
     const { rating, title, comment } = req.body;
 
+    // Validar rating
+    if (rating !== undefined) {
+      const r = parseInt(rating);
+      if (isNaN(r) || r < 1 || r > 5) {
+        return res.status(400).json({ message: 'Rating deve estar entre 1 e 5' });
+      }
+    }
+
     const review = await Review.findOne({ where: { id, userId } });
     if (!review) {
       return res.status(404).json({ message: 'Avaliação não encontrada' });
     }
 
-    await review.update({ rating, title, comment });
+    const updates = {};
+    if (rating !== undefined) updates.rating = parseInt(rating);
+    if (title !== undefined) updates.title = String(title).slice(0, 200);
+    if (comment !== undefined) updates.comment = String(comment).slice(0, 2000);
+
+    await review.update(updates);
     res.json(review);
   } catch (error) {
     console.error('Error updating review:', error);
@@ -191,15 +204,25 @@ exports.markHelpful = async (req, res) => {
     const { id } = req.params;
     const { helpful } = req.body;
 
+    // Validar tipo do campo
+    if (typeof helpful !== 'boolean') {
+      return res.status(400).json({ message: 'helpful deve ser true ou false' });
+    }
+
     const review = await Review.findByPk(id);
     if (!review) {
       return res.status(404).json({ message: 'Avaliação não encontrada' });
     }
 
+    // Impedir que o autor vote na própria avaliação
+    if (review.userId === req.user.id) {
+      return res.status(403).json({ message: 'Não é possível votar na própria avaliação' });
+    }
+
     if (helpful) {
-      review.helpful += 1;
+      review.helpful = (review.helpful || 0) + 1;
     } else {
-      review.unhelpful += 1;
+      review.unhelpful = (review.unhelpful || 0) + 1;
     }
 
     await review.save();
@@ -218,8 +241,10 @@ exports.markHelpful = async (req, res) => {
 // Admin: get all reviews
 exports.getAllReviews = async (req, res) => {
   try {
-    const { page = 1, limit = 20, approved } = req.query;
-    const offset = (page - 1) * parseInt(limit);
+    const safePage = Math.max(1, parseInt(req.query.page) || 1);
+    const safeLimit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 20));
+    const { approved } = req.query;
+    const offset = (safePage - 1) * safeLimit;
     const where = {};
     if (approved !== undefined) where.approved = approved === 'true';
     const { count, rows } = await Review.findAndCountAll({
@@ -229,10 +254,10 @@ exports.getAllReviews = async (req, res) => {
         { model: Product, attributes: ['id', 'name'] },
       ],
       order: [['createdAt', 'DESC']],
-      limit: parseInt(limit),
+      limit: safeLimit,
       offset,
     });
-    res.json({ total: count, page: parseInt(page), data: rows });
+    res.json({ total: count, page: safePage, pages: Math.ceil(count / safeLimit), data: rows });
   } catch (error) {
     res.status(500).json({ message: 'Erro ao buscar avaliações', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
