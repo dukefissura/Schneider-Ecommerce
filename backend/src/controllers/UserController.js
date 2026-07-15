@@ -1,9 +1,9 @@
 const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
 const { User } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
-require('dotenv').config();
 
 const generateToken = (user) => {
   return jwt.sign(
@@ -245,7 +245,6 @@ exports.changePassword = async (req, res) => {
     }
 
     // Atualizar senha
-    const bcrypt = require('bcryptjs');
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
     await user.save();
@@ -259,11 +258,18 @@ exports.changePassword = async (req, res) => {
 
 exports.getAllUsers = async (req, res) => {
   try {
-    const users = await User.findAll({
-      attributes: { exclude: ['password'] },
+    const page = Math.max(1, parseInt(req.query.page) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
+    const offset = (page - 1) * limit;
+
+    const { count, rows } = await User.findAndCountAll({
+      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'resetToken', 'resetTokenExpires'] },
+      order: [['createdAt', 'DESC']],
+      limit,
+      offset,
     });
 
-    res.json(users);
+    res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });

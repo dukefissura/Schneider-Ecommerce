@@ -135,7 +135,7 @@ exports.getProductById = async (req, res) => {
     const { id } = req.params;
 
     const product = await Product.findByPk(id, {
-      include: [{ model: Category }],
+      include: [{ model: Category, attributes: ['id', 'name'] }],
     });
 
     if (!product) {

@@ -1,4 +1,3 @@
-require('dotenv').config();
 const crypto = require('crypto');
 const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
 const { Order, OrderItem, Product, User } = require('../models');

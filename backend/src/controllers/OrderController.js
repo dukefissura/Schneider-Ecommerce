@@ -2,7 +2,6 @@ const { Order, OrderItem, Product, User, Coupon } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
-require('dotenv').config();
 
 exports.createOrder = async (req, res) => {
   const transaction = await sequelize.transaction();

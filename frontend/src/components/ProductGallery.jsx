@@ -45,9 +45,9 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     prefetchImage(getOptimizedImageUrl(images[prevIdx]?.imageUrl, { width: 1000 }));
   }, [selectedIndex, images]);
 
-  // Carregar imagens do servidor quando o productId muda
+  // Só busca do servidor se nenhuma imagem foi passada via props (evita double-fetch)
   useEffect(() => {
-    if (productId) {
+    if (productId && !(Array.isArray(initialImages) && initialImages.length > 0)) {
       fetchImages();
     }
   }, [productId]);

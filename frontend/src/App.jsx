@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -12,36 +12,46 @@ import MobileBottomNav from './components/MobileBottomNav';
 import MobileDrawer from './components/MobileDrawer';
 import useIsMobile from './utils/useIsMobile';
 
-// Pages
+// Página inicial — eager para first-paint imediato
 import Home from './pages/Home';
-import Products from './pages/Products';
-import ProductDetail from './pages/ProductDetail';
-import Cart from './pages/Cart';
-import Checkout from './pages/Checkout';
-import Login from './pages/Login';
-import Register from './pages/Register';
-import ForgotPassword from './pages/ForgotPassword';
-import ResetPassword from './pages/ResetPassword';
-import VerifyEmail from './pages/VerifyEmail';
-import Profile from './pages/Profile';
-import MyOrders from './pages/MyOrders';
-import OrderDetail from './pages/OrderDetail';
-import AdminDashboard from './pages/AdminDashboard';
-import AdminProducts from './pages/AdminProducts';
-import AdminOrders from './pages/AdminOrders';
-import AdminReports from './pages/AdminReports';
-import AdminCategories from './pages/AdminCategories';
-import AdminCustomers from './pages/AdminCustomers';
-import AdminCoupons from './pages/AdminCoupons';
-import AdminShipping from './pages/AdminShipping';
-import AdminSettings from './pages/AdminSettings';
-import AdminStock from './pages/AdminStock';
-import AdminBanners from './pages/AdminBanners';
-import AdminReviews from './pages/AdminReviews';
-import AdminActivity from './pages/AdminActivity';
-import AdminManagers from './pages/AdminManagers';
-import SobreNos from './pages/SobreNos';
-import OrderConfirmation from './pages/OrderConfirmation';
+
+// Demais páginas — lazy para reduzir bundle inicial
+const Products        = lazy(() => import('./pages/Products'));
+const ProductDetail   = lazy(() => import('./pages/ProductDetail'));
+const Cart            = lazy(() => import('./pages/Cart'));
+const Checkout        = lazy(() => import('./pages/Checkout'));
+const Login           = lazy(() => import('./pages/Login'));
+const Register        = lazy(() => import('./pages/Register'));
+const ForgotPassword  = lazy(() => import('./pages/ForgotPassword'));
+const ResetPassword   = lazy(() => import('./pages/ResetPassword'));
+const VerifyEmail     = lazy(() => import('./pages/VerifyEmail'));
+const Profile         = lazy(() => import('./pages/Profile'));
+const MyOrders        = lazy(() => import('./pages/MyOrders'));
+const OrderDetail     = lazy(() => import('./pages/OrderDetail'));
+const SobreNos        = lazy(() => import('./pages/SobreNos'));
+const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+
+// Admin — nunca carregados por usuários comuns
+const AdminDashboard  = lazy(() => import('./pages/AdminDashboard'));
+const AdminProducts   = lazy(() => import('./pages/AdminProducts'));
+const AdminOrders     = lazy(() => import('./pages/AdminOrders'));
+const AdminReports    = lazy(() => import('./pages/AdminReports'));
+const AdminCategories = lazy(() => import('./pages/AdminCategories'));
+const AdminCustomers  = lazy(() => import('./pages/AdminCustomers'));
+const AdminCoupons    = lazy(() => import('./pages/AdminCoupons'));
+const AdminShipping   = lazy(() => import('./pages/AdminShipping'));
+const AdminSettings   = lazy(() => import('./pages/AdminSettings'));
+const AdminStock      = lazy(() => import('./pages/AdminStock'));
+const AdminBanners    = lazy(() => import('./pages/AdminBanners'));
+const AdminReviews    = lazy(() => import('./pages/AdminReviews'));
+const AdminActivity   = lazy(() => import('./pages/AdminActivity'));
+const AdminManagers   = lazy(() => import('./pages/AdminManagers'));
+
+const PageLoader = () => (
+  <div className="loading" style={{ minHeight: '60vh' }}>
+    <div className="spinner" />
+  </div>
+);
 
 const PrivateRoute = ({ children, requiredRole = null }) => {
   const { user, loading } = useAuth();
@@ -64,41 +74,43 @@ const PrivateRoute = ({ children, requiredRole = null }) => {
 
 function AppRoutes() {
   return (
-    <Routes>
-      {/* Public routes */}
-      <Route path="/" element={<Home />} />
-      <Route path="/home" element={<Home />} />
-      <Route path="/products" element={<Products />} />
-      <Route path="/products/:id" element={<ProductDetail />} />
-      <Route path="/cart" element={<Cart />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
-      <Route path="/forgot-password" element={<ForgotPassword />} />
-      <Route path="/reset-password" element={<ResetPassword />} />
-      <Route path="/verify-email" element={<VerifyEmail />} />
-      <Route path="/sobre" element={<SobreNos />} />
-      <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
-      <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
-      <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
-      <Route path="/my-orders" element={<PrivateRoute><MyOrders /></PrivateRoute>} />
-      <Route path="/orders/:id" element={<PrivateRoute><OrderDetail /></PrivateRoute>} />
-      {/* Admin routes */}
-      <Route path="/admin" element={<PrivateRoute requiredRole="admin"><AdminDashboard /></PrivateRoute>} />
-      <Route path="/admin/products" element={<PrivateRoute requiredRole="admin"><AdminProducts /></PrivateRoute>} />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        {/* Public routes */}
+        <Route path="/" element={<Home />} />
+        <Route path="/home" element={<Home />} />
+        <Route path="/products" element={<Products />} />
+        <Route path="/products/:id" element={<ProductDetail />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/forgot-password" element={<ForgotPassword />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/verify-email" element={<VerifyEmail />} />
+        <Route path="/sobre" element={<SobreNos />} />
+        <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
+        <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
+        <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+        <Route path="/my-orders" element={<PrivateRoute><MyOrders /></PrivateRoute>} />
+        <Route path="/orders/:id" element={<PrivateRoute><OrderDetail /></PrivateRoute>} />
+        {/* Admin routes */}
+        <Route path="/admin" element={<PrivateRoute requiredRole="admin"><AdminDashboard /></PrivateRoute>} />
+        <Route path="/admin/products" element={<PrivateRoute requiredRole="admin"><AdminProducts /></PrivateRoute>} />
       <Route path="/admin/orders" element={<PrivateRoute requiredRole="admin"><AdminOrders /></PrivateRoute>} />
-      <Route path="/admin/reports" element={<PrivateRoute requiredRole="admin"><AdminReports /></PrivateRoute>} />
-      <Route path="/admin/categories" element={<PrivateRoute requiredRole="admin"><AdminCategories /></PrivateRoute>} />
-      <Route path="/admin/customers" element={<PrivateRoute requiredRole="admin"><AdminCustomers /></PrivateRoute>} />
-      <Route path="/admin/coupons" element={<PrivateRoute requiredRole="admin"><AdminCoupons /></PrivateRoute>} />
-      <Route path="/admin/shipping" element={<PrivateRoute requiredRole="admin"><AdminShipping /></PrivateRoute>} />
-      <Route path="/admin/stock" element={<PrivateRoute requiredRole="admin"><AdminStock /></PrivateRoute>} />
-      <Route path="/admin/banners" element={<PrivateRoute requiredRole="admin"><AdminBanners /></PrivateRoute>} />
-      <Route path="/admin/reviews" element={<PrivateRoute requiredRole="admin"><AdminReviews /></PrivateRoute>} />
-      <Route path="/admin/settings" element={<PrivateRoute requiredRole="admin"><AdminSettings /></PrivateRoute>} />
-      <Route path="/admin/managers" element={<PrivateRoute requiredRole="admin"><AdminManagers /></PrivateRoute>} />
-      <Route path="/admin/activity" element={<PrivateRoute requiredRole="admin"><AdminActivity /></PrivateRoute>} />
-      <Route path="*" element={<Navigate to="/" />} />
-    </Routes>
+        <Route path="/admin/reports" element={<PrivateRoute requiredRole="admin"><AdminReports /></PrivateRoute>} />
+        <Route path="/admin/categories" element={<PrivateRoute requiredRole="admin"><AdminCategories /></PrivateRoute>} />
+        <Route path="/admin/customers" element={<PrivateRoute requiredRole="admin"><AdminCustomers /></PrivateRoute>} />
+        <Route path="/admin/coupons" element={<PrivateRoute requiredRole="admin"><AdminCoupons /></PrivateRoute>} />
+        <Route path="/admin/shipping" element={<PrivateRoute requiredRole="admin"><AdminShipping /></PrivateRoute>} />
+        <Route path="/admin/stock" element={<PrivateRoute requiredRole="admin"><AdminStock /></PrivateRoute>} />
+        <Route path="/admin/banners" element={<PrivateRoute requiredRole="admin"><AdminBanners /></PrivateRoute>} />
+        <Route path="/admin/reviews" element={<PrivateRoute requiredRole="admin"><AdminReviews /></PrivateRoute>} />
+        <Route path="/admin/settings" element={<PrivateRoute requiredRole="admin"><AdminSettings /></PrivateRoute>} />
+        <Route path="/admin/managers" element={<PrivateRoute requiredRole="admin"><AdminManagers /></PrivateRoute>} />
+        <Route path="/admin/activity" element={<PrivateRoute requiredRole="admin"><AdminActivity /></PrivateRoute>} />
+        <Route path="*" element={<Navigate to="/" />} />
+      </Routes>
+    </Suspense>
   );
 }
 

@@ -11,15 +11,16 @@ exports.log = async (userId, action, entity, entityId, detail, ip) => {
 
 exports.getLogs = async (req, res) => {
   try {
-    const { page = 1, limit = 50 } = req.query;
-    const offset = (page - 1) * parseInt(limit);
+    const safePage = Math.max(1, parseInt(req.query.page) || 1);
+    const safeLimit = Math.min(200, Math.max(1, parseInt(req.query.limit) || 50));
+    const offset = (safePage - 1) * safeLimit;
     const { count, rows } = await ActivityLog.findAndCountAll({
       include: [{ model: User, as: 'admin', attributes: ['id', 'name', 'email'], required: false }],
       order: [['createdAt', 'DESC']],
-      limit: parseInt(limit),
+      limit: safeLimit,
       offset,
     });
-    res.json({ total: count, page: parseInt(page), data: rows });
+    res.json({ total: count, page: safePage, pages: Math.ceil(count / safeLimit), data: rows });
   } catch (err) {
     res.status(500).json({ message: 'Erro ao buscar logs', error: err.message });
   }
