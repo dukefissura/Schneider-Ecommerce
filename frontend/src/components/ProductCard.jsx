@@ -76,17 +76,16 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
           {product.name}
         </Link>
 
-        {/* visibility (não display:none) reserva a altura mesmo sem avaliações —
-            evita que um card sem reviews fique mais baixo que os demais e
-            "corte" o botão quando sozinho na última fileira do grid. */}
-        <div className="product-rating" style={reviewCount === 0 ? { visibility: 'hidden' } : undefined}>
-          <span className="stars">
-            {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} size={13} weight={i < filledStars ? 'fill' : 'regular'} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }} />
-            ))}
-          </span>
-          <span className="rating-text">{reviewCount} avaliações</span>
-        </div>
+        {reviewCount > 0 && (
+          <div className="product-rating">
+            <span className="stars">
+              {Array.from({ length: 5 }, (_, i) => (
+                <Star key={i} size={13} weight={i < filledStars ? 'fill' : 'regular'} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }} />
+              ))}
+            </span>
+            <span className="rating-text">{reviewCount} avaliações</span>
+          </div>
+        )}
 
         <div className="product-price">
           <div className="price-row">
