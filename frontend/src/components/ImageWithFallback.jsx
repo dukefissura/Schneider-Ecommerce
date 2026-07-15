@@ -85,10 +85,18 @@ export default function ImageWithFallback({
       onLoad={handleLoad}
       onError={handleError}
       style={{
-        filter: isBlurred ? 'blur(8px) scale(1.08)' : 'none',
+        // "scale()" não é uma função válida de filter (era ignorado pelo
+        // navegador, invalidando o blur inteiro). transform cuida do zoom.
+        filter: isBlurred ? 'blur(8px)' : 'none',
+        transform: isBlurred ? 'scale(1.08)' : 'none',
         transition: 'filter 0.35s ease',
         maxWidth: '100%',
         maxHeight: '100%',
+        // Mantém compatibilidade com navegadores/telas onde o CSS externo
+        // (ProductCard.css) ainda não carregou — evita que a imagem quebre
+        // o layout do card antes do stylesheet aplicar width/height:auto.
+        width: 'auto',
+        height: 'auto',
         objectFit: 'contain',
         ...style,
       }}

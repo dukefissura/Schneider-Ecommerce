@@ -10,7 +10,7 @@ import { Star } from '@phosphor-icons/react';
 const formatCurrency = (value) =>
   new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
 
-const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
+const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, priority = false }) {
   const { settings } = useStoreSettings();
 
   const imageUrl = getOptimizedImageUrl(product.image || '/images/placeholder.png', { width: 420 });
@@ -54,9 +54,12 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart }) {
           height={420}
           className="product-image"
           sizes={getResponsiveSizes('product-card')}
-          loading="lazy"
+          // priority: cards da primeira dobra (ex: seção "Destaques") carregam
+          // eager para evitar o "flash" de shimmer visto ao rolar a página —
+          // antes da otimização de imagens, todos os cards carregavam eager.
+          loading={priority ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority="low"
+          fetchPriority={priority ? 'high' : 'low'}
         />
         {product.discount && (
           <span className="discount-badge">-{product.discount}%</span>

@@ -328,7 +328,7 @@ export default function Home() {
         ) : (
           <div className="products-grid">
             {promoProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} />
+              <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} priority />
             ))}
           </div>
         )}
