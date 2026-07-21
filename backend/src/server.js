@@ -110,8 +110,13 @@ const corsOptions = {
     }
 
     const parsedOrigin = new URL(normalizedOrigin);
+    // Requer opt-in explicito (nao infere de NODE_ENV, que tem fallback
+    // ambiguo para 'development' quando a variavel nao e definida no
+    // Railway — depender disso permitiria qualquer subdominio publico
+    // *.railway.app/*.up.railway.app como origem CORS com credentials:true
+    // em producao, caso a env var seja esquecida).
     const isRailwayPreview =
-      process.env.NODE_ENV !== 'production' && (
+      process.env.ALLOW_RAILWAY_PREVIEW_ORIGINS === 'true' && (
         /\.railway\.app$/i.test(parsedOrigin.hostname) ||
         /\.up\.railway\.app$/i.test(parsedOrigin.hostname)
       );

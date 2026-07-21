@@ -74,7 +74,10 @@ function canAccessOrder(reqUser, order) {
 async function sendOrderConfirmationEmail(orderId) {
   try {
     const orderWithItems = await Order.findByPk(orderId, {
-      include: [{ model: OrderItem, include: [{ model: Product }] }, { model: User }],
+      include: [
+        { model: OrderItem, include: [{ model: Product }] },
+        { model: User, attributes: ['id', 'name', 'email'] },
+      ],
     });
 
     const user = orderWithItems?.User;

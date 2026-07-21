@@ -75,6 +75,9 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    // Revoga o token no servidor (best-effort, não bloqueia o logout local
+    // se a chamada falhar/network estiver offline).
+    api.post('/users/logout').catch(() => {});
     localStorage.removeItem('token');
     setToken(null);
     setUser(null);

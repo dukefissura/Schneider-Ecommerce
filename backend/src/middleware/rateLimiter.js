@@ -3,18 +3,36 @@ const { ipKeyGenerator } = require('express-rate-limit');
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
-// Rate limiter para login - máximo 5 tentativas por 15 minutos por IP
-const loginLimiter = rateLimit({
+// Rate limiter de LOGIN por IP — pega spray/credential-stuffing contra
+// MUITAS contas diferentes a partir de um mesmo IP (limite mais alto pois
+// cobre todo o trafego do IP, nao uma conta especifica).
+const loginLimiterByIP = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutos
+  max: process.env.NODE_ENV === 'development' ? 200 : 20,
+  message: 'Muitas tentativas de login a partir deste IP. Tente novamente em 15 minutos.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req, res) => ipKeyGenerator(req, res),
+});
+
+// Rate limiter de LOGIN por CONTA — pega brute force distribuido contra
+// UMA conta especifica a partir de varios IPs diferentes (limite baixo,
+// chaveado apenas pelo e-mail, independente do IP de origem).
+const loginLimiterByAccount = rateLimit({
   windowMs: 15 * 60 * 1000, // 15 minutos
   max: process.env.NODE_ENV === 'development' ? 100 : 5,
-  message: 'Muitas tentativas de login. Tente novamente em 15 minutos.',        
-  standardHeaders: true, // Return rate limit info in `RateLimit-*` headers     
-  legacyHeaders: false, // Disable `X-RateLimit-*` headers
+  message: 'Muitas tentativas de login para esta conta. Tente novamente em 15 minutos.',
+  standardHeaders: true,
+  legacyHeaders: false,
   keyGenerator: (req, res) => {
-    // Usar email como chave se disponível, senão IP com IPv6 support
-    return req.body.email || ipKeyGenerator(req, res);
-  }
+    const email = String(req.body?.email || '').toLowerCase().trim();
+    return email || ipKeyGenerator(req, res);
+  },
 });
+
+// Mantido para compatibilidade — usar loginLimiterByIP + loginLimiterByAccount
+// juntos nas rotas de login (protege contra os dois vetores de brute force).
+const loginLimiter = loginLimiterByAccount;
 
 // Rate limiter para registro - máximo 3 por hora por IP (20 em desenvolvimento)
 const registerLimiter = rateLimit({
@@ -51,7 +69,18 @@ const apiLimiter = rateLimit({
   },
 });
 
-// Rate limiter para senha reset - máximo 3 por hora
+// Rate limiter de RESET DE SENHA por IP — pega enumeracao/spray de e-mails
+// a partir de um mesmo IP.
+const passwordResetLimiterByIP = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hora
+  max: 20,
+  message: 'Muitas tentativas a partir deste IP. Tente novamente em 1 hora.',
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req, res) => ipKeyGenerator(req, res),
+});
+
+// Rate limiter para senha reset por CONTA - máximo 3 por hora
 const passwordResetLimiter = rateLimit({
   windowMs: 60 * 60 * 1000, // 1 hora
   max: 3,
@@ -59,7 +88,8 @@ const passwordResetLimiter = rateLimit({
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req, res) => {
-    return req.body.email || ipKeyGenerator(req, res);
+    const email = String(req.body?.email || '').toLowerCase().trim();
+    return email || ipKeyGenerator(req, res);
   }
 });
 
@@ -68,8 +98,11 @@ const forgotPasswordLimiter = passwordResetLimiter;
 
 module.exports = {
   loginLimiter,
+  loginLimiterByIP,
+  loginLimiterByAccount,
   registerLimiter,
   apiLimiter,
   passwordResetLimiter,
+  passwordResetLimiterByIP,
   forgotPasswordLimiter
 };

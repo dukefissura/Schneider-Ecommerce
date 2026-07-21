@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import api from '../services/api';
 import './Auth.css';
 import { FacebookLogo, GoogleLogo } from '@phosphor-icons/react';
 
@@ -15,13 +16,23 @@ export default function Login() {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const token = params.get('token');
+    const code = params.get('code');
 
-    if (token) {
-      localStorage.setItem('token', token);
-      // Recarrega a página para que o AuthContext releia o token do localStorage
-      window.location.replace('/');
-    }
+    if (!code) return;
+
+    // Troca o código de uso único (emitido no redirect do login social) pelo
+    // JWT real via POST — o token nunca trafega na URL/histórico do navegador.
+    (async () => {
+      try {
+        const { data } = await api.post('/auth/exchange', { code });
+        if (data?.token) {
+          localStorage.setItem('token', data.token);
+          window.location.replace('/');
+        }
+      } catch (err) {
+        setError('Não foi possível concluir o login social. Tente novamente.');
+      }
+    })();
   }, [location.search, navigate]);
 
   const handleChange = (e) => {

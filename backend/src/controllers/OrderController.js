@@ -110,7 +110,10 @@ exports.createOrder = async (req, res) => {
     await transaction.commit();
 
     const orderWithItems = await Order.findByPk(order.id, {
-      include: [{ model: OrderItem, include: [{ model: Product }] }, { model: User }],
+      include: [
+        { model: OrderItem, include: [{ model: Product }] },
+        { model: User, attributes: ['id', 'name', 'email'] },
+      ],
     });
 
     res.status(201).json({
@@ -205,7 +208,7 @@ exports.getOrderById = async (req, res) => {
 
     const order = await Order.findByPk(id, {
       include: [
-        { model: User },
+        { model: User, attributes: ['id', 'name', 'email'] },
         { model: OrderItem, include: [{ model: Product }] },
       ],
     });

@@ -2,19 +2,29 @@ const express = require('express');
 const router = express.Router();
 const UserController = require('../controllers/UserController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
-const { loginLimiter, registerLimiter, forgotPasswordLimiter, passwordResetLimiter } = require('../middleware/rateLimiter');
+const {
+  loginLimiterByIP,
+  loginLimiterByAccount,
+  registerLimiter,
+  forgotPasswordLimiter,
+  passwordResetLimiterByIP,
+  passwordResetLimiter,
+} = require('../middleware/rateLimiter');
 
 // Public routes com rate limiting
 router.post('/register', registerLimiter, UserController.register);
-router.post('/login', loginLimiter, UserController.login);
+// Login protegido por DOIS limitadores: por IP (pega spray contra varias
+// contas) e por conta (pega brute force distribuido contra uma conta so).
+router.post('/login', loginLimiterByIP, loginLimiterByAccount, UserController.login);
 router.get('/verify-email', UserController.verifyEmail);
-router.post('/forgot-password', forgotPasswordLimiter, UserController.forgotPassword);
-router.post('/reset-password', passwordResetLimiter, UserController.resetPassword);
+router.post('/forgot-password', passwordResetLimiterByIP, forgotPasswordLimiter, UserController.forgotPassword);
+router.post('/reset-password', passwordResetLimiterByIP, passwordResetLimiter, UserController.resetPassword);
 
 // Protected routes
 router.get('/profile', authenticateToken, UserController.getProfile);
 router.put('/profile', authenticateToken, UserController.updateProfile);
 router.post('/change-password', authenticateToken, UserController.changePassword);
+router.post('/logout', authenticateToken, UserController.logout);
 
 // Admin routes
 router.get('/', authenticateToken, adminOnly, UserController.getAllUsers);

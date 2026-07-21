@@ -1,17 +1,9 @@
-const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
-const { User } = require('../models');
+const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
-
-const generateToken = (user) => {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role },
-    process.env.JWT_SECRET,
-    { expiresIn: '2h' }
-  );
-};
+const generateToken = require('../utils/generateToken');
 
 exports.register = async (req, res) => {
   try {
@@ -150,6 +142,31 @@ exports.login = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+/**
+ * POST /api/users/logout
+ * Revoga o token JWT atual (via jti) adicionando-o à blocklist —
+ * torna-o inutilizável mesmo que ainda não tenha expirado, fechando a
+ * janela de exposição caso o token tenha sido interceptado.
+ */
+exports.logout = async (req, res) => {
+  try {
+    const jti = req.user?.jti;
+    const exp = req.user?.exp;
+    if (jti && exp) {
+      await RevokedToken.findOrCreate({
+        where: { jti },
+        defaults: { expiresAt: new Date(exp * 1000) },
+      });
+    }
+    res.json({ message: 'Logout realizado com sucesso.' });
+  } catch (error) {
+    console.error('Logout error:', error);
+    // Mesmo se a revogação falhar, o cliente já limpou o token localmente —
+    // não bloquear o fluxo de logout por um erro de infraestrutura.
+    res.json({ message: 'Logout realizado com sucesso.' });
   }
 };
 

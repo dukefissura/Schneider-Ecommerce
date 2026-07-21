@@ -17,6 +17,8 @@ const StoreSetting = require('./StoreSetting');
 const Banner = require('./Banner');
 const ActivityLog = require('./ActivityLog');
 const StockMovement = require('./StockMovement');
+const RevokedToken = require('./RevokedToken');
+const OAuthExchangeCode = require('./OAuthExchangeCode');
 
 // Definir relacionamentos
 Product.belongsTo(Category, { foreignKey: 'categoryId' });
@@ -72,4 +74,6 @@ module.exports = {
   Banner,
   ActivityLog,
   StockMovement,
+  RevokedToken,
+  OAuthExchangeCode,
 };

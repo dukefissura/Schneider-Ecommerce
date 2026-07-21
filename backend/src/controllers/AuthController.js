@@ -1,7 +1,7 @@
 const axios = require('axios');
-const jwt = require('jsonwebtoken');
 const crypto = require('crypto');
-const { User } = require('../models');
+const { User, OAuthExchangeCode } = require('../models');
+const generateToken = require('../utils/generateToken');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -11,12 +11,19 @@ const FACEBOOK_CLIENT_ID = process.env.FACEBOOK_CLIENT_ID;
 const FACEBOOK_CLIENT_SECRET = process.env.FACEBOOK_CLIENT_SECRET;
 const FACEBOOK_REDIRECT_URI = process.env.FACEBOOK_REDIRECT_URI;
 
-const generateToken = (user) => {
-  return jwt.sign(
-    { id: user.id, email: user.email, role: user.role }, 
-    process.env.JWT_SECRET,
-    { expiresIn: '2h' }
-  );
+/**
+ * Gera um codigo de troca de curta duracao (60s) para o fluxo de login
+ * social. Evita colocar o JWT diretamente na URL de redirect (nunca fica
+ * em logs de servidor, historico do navegador ou cabecalhos Referer).
+ */
+const createExchangeCode = async (userId) => {
+  const code = crypto.randomBytes(24).toString('hex');
+  await OAuthExchangeCode.create({
+    code,
+    userId,
+    expiresAt: new Date(Date.now() + 60 * 1000),
+  });
+  return code;
 };
 
 /**
@@ -149,8 +156,10 @@ exports.googleCallback = async (req, res) => {
       name: profile.name || profile.email,
     });
 
-    const token = generateToken(user);
-    const redirectUrl = `${FRONTEND_URL}/login?token=${encodeURIComponent(token)}&social=google`;
+    // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
+    // duracao pelo token via POST /api/auth/exchange (corpo, nao URL).
+    const code = await createExchangeCode(user.id);
+    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(code)}&social=google`;
     return res.redirect(redirectUrl);
   } catch (error) {
     console.error('Google OAuth callback failed:', error.response?.data || error.message);
@@ -219,8 +228,10 @@ exports.facebookCallback = async (req, res) => {
       name: profile.name || profile.email,
     });
 
-    const token = generateToken(user);
-    const redirectUrl = `${FRONTEND_URL}/login?token=${encodeURIComponent(token)}&social=facebook`;
+    // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
+    // duracao pelo token via POST /api/auth/exchange (corpo, nao URL).
+    const code = await createExchangeCode(user.id);
+    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(code)}&social=facebook`;
     return res.redirect(redirectUrl);
   } catch (error) {
     console.error('Facebook OAuth callback failed:', error.response?.data || error.message);
@@ -228,5 +239,44 @@ exports.facebookCallback = async (req, res) => {
       message: 'Facebook login failed',
       ...(process.env.NODE_ENV === 'development' && { error: error.response?.data || error.message }),
     });
+  }
+};
+
+/**
+ * POST /api/auth/exchange
+ * Troca um codigo de uso unico (emitido apos login social) pelo JWT real.
+ * O codigo expira em 60s e so pode ser usado uma vez — se o codigo vazar
+ * (ex: aparecer em algum log), a janela de exploracao e minima e o JWT
+ * em si nunca trafega pela URL.
+ */
+exports.exchangeCode = async (req, res) => {
+  try {
+    const { code } = req.body;
+    if (!code || typeof code !== 'string') {
+      return res.status(400).json({ message: 'Código de troca é obrigatório.' });
+    }
+
+    const exchange = await OAuthExchangeCode.findByPk(code);
+    if (!exchange || exchange.used || new Date() > exchange.expiresAt) {
+      return res.status(400).json({ message: 'Código de troca inválido ou expirado.' });
+    }
+
+    // Marca como usado imediatamente (uso único)
+    exchange.used = true;
+    await exchange.save();
+
+    const user = await User.findByPk(exchange.userId);
+    if (!user) {
+      return res.status(404).json({ message: 'Usuário não encontrado.' });
+    }
+
+    const token = generateToken(user);
+    res.json({
+      token,
+      user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    });
+  } catch (error) {
+    console.error('Exchange code error:', error.message);
+    res.status(500).json({ message: 'Erro ao trocar código.' });
   }
 };
