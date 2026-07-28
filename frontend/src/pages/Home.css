@@ -2,12 +2,12 @@
 
 .home-page {
   width: 100%;
-  background: var(--bg-primary, #fffdf9);
+  background: var(--bg-primary, #ffffff);
 }
 
 @media (max-width: 1024px) {
   .home-page {
-    background: var(--bg-primary, #fffdf9) !important;
+    background: var(--bg-primary, #ffffff) !important;
   }
 }
 
@@ -275,6 +275,7 @@
 }
 
 .mini-carousel {
+  border: 1px solid var(--border, #e8e2d9);
   background: #fff;
   border-radius: 12px;
   overflow: hidden;
@@ -330,16 +331,9 @@
   background: rgba(0,0,0,0.6);
 }
 
-.mini-carousel-title {
-  text-align: center;
-  font-weight: 700;
-  font-family: var(--font-display, 'Outfit', sans-serif);
-  font-size: 13px;
-  letter-spacing: -0.01em;
-  padding: 10px;
-  color: var(--text-primary, #1a1714);
-  margin: 0;
-}
+/* .mini-carousel-title removida: a legenda abaixo do banner era redundante,
+   o próprio banner já traz o nome da categoria na arte. O título virou
+   aria-label do link em Home.jsx. */
 
 @media (max-width: 768px) {
   .mini-carousels-section {
@@ -586,7 +580,7 @@
 
 /* ===== PRODUCTS SECTION ===== */
 .products-section {
-  background: var(--bg-primary, #fffdf9);
+  background: var(--bg-primary, #ffffff);
   padding: 24px 12px;
   margin: 0 0 4px 0;
 }
@@ -642,19 +636,34 @@
   flex-shrink: 0;
 }
 
+/* Número de colunas FIXO por breakpoint, em vez de auto-fill.
+   Com `repeat(auto-fill, minmax(160px, 1fr))` num container de 1400px cabiam
+   7–8 colunas: os cards ficavam estreitos (~175px, com o nome truncado) e as
+   seções de 8 produtos quebravam em 7 + 1 card órfão sozinho na última
+   fileira. Com 4 colunas, 8 produtos formam 2 fileiras completas e a
+   listagem do catálogo (20 por página) forma 5 — e passa a bater com o
+   .products-grid de Products.css, que já usava repeat(4, 1fr). */
 .products-grid {
-  max-width: 1400px;
+  max-width: 1320px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
-  gap: 14px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
   padding: 0 12px;
+}
+
+/* Notebooks menores: 3 colunas mantêm o card numa largura confortável. */
+@media (max-width: 1100px) {
+  .products-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
 }
 
 @media (max-width: 768px) {
   .products-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 12px;
     padding: 0;
   }
 }

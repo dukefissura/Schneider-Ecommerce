@@ -252,23 +252,39 @@ export default function ProductDetail() {
                   installmentValue = (price / installments).toFixed(2);
                 }
 
+                // Hierarquia: cada valor aparece UMA vez.
+                // Antes, R$ price saía riscado logo acima do preço PIX e de
+                // novo na linha de parcelamento — tres numeros riscados
+                // competindo. Agora: preco PIX em destaque, preco cheio como
+                // referencia secundaria, e "De" so quando ha comparativo real.
+                const temParcelamento = installments > 1;
+
                 return (
                   <>
                     {product.promoLabel && (
                       <div className="price-promo-badge">{product.promoLabel}</div>
                     )}
-                    {compareAt && compareAt > price && (
-                      <div className="price-compare">De <s>R$ {compareAt.toFixed(2)}</s></div>
-                    )}
-                    <div className="price-pix-badge">
-                      ✦ {pixDiscountPercent}% de desconto no PIX
-                    </div>
-                    <div className="price-original">R$ {price.toFixed(2)}</div>
+
                     <div className="price-current">{formatCurrency(discountedPrice)}</div>
-                    <div className="price-installment">
-                      Ou em até <strong>{installments}x de R$ {installmentValue}</strong>
-                      {feePercent > 0 ? ` (${feePercent}% a.m.)` : ' sem juros'}
+                    <div className="price-pix-note">
+                      à vista no PIX · {pixDiscountPercent}% de desconto
                     </div>
+
+                    <div className="price-secondary">
+                      <span className="price-full">R$ {price.toFixed(2)}</span> no cartão
+                      {temParcelamento && (
+                        <>
+                          {' '}em até <strong>{installments}x de R$ {installmentValue}</strong>
+                          {feePercent > 0 ? ` (${feePercent}% a.m.)` : ' sem juros'}
+                        </>
+                      )}
+                    </div>
+
+                    {compareAt && compareAt > price && (
+                      <div className="price-compare">
+                        De <s>R$ {compareAt.toFixed(2)}</s>
+                      </div>
+                    )}
                   </>
                 );
               })()}
@@ -287,19 +303,19 @@ export default function ProductDetail() {
               )}
             </div>
 
-            {/* Specs */}
-            <div className="specs-section">
+            {/* Specs — linha de dados, não dois cards */}
+            <dl className="specs-section">
               <div className="spec">
-                <span className="spec-label">SKU</span>
-                <span className="spec-value">{product.sku}</span>
+                <dt className="spec-label">SKU</dt>
+                <dd className="spec-value">{product.sku}</dd>
               </div>
               <div className="spec">
-                <span className="spec-label">Estoque</span>
-                <span className={`spec-value ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
-                  {product.stock > 0 ? `${product.stock} unidades` : 'Fora de Estoque'}
-                </span>
+                <dt className="spec-label">Estoque</dt>
+                <dd className={`spec-value ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
+                  {product.stock > 0 ? `${product.stock} unidades` : 'Fora de estoque'}
+                </dd>
               </div>
-            </div>
+            </dl>
 
             {/* Quantity & Add to Cart */}
             <div className="purchase-section">

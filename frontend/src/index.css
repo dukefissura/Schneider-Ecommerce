@@ -17,7 +17,7 @@
   --info: #2563eb;
 
   /* ── Backgrounds ── */
-  --bg-primary: #fffdf9;
+  --bg-primary: #ffffff;
   --bg-secondary: #f7f5f1;
   --bg-tertiary: #ede8e0;
   --bg-dark: #1c1917;
@@ -33,10 +33,10 @@
   --text-light: #cdc8c0;
 
   /* ── Interactive ── */
-  --light: #fffdf9;
+  --light: #ffffff;
   --gray: #e8e2d9;
   --dark: #1c1917;
-  --panel: #fffdf9;
+  --panel: #ffffff;
   --muted: #5c5650;
 
   /* ── Shadows (warm-tinted) ── */

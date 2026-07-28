@@ -1,12 +1,19 @@
 /* ===================================================
-   PRODUCT DETAIL PAGE — redesign moderno
-   Paleta: #fe8917 (laranja) / #2a2a2a (escuro) / #fff9f9
+   PRODUCT DETAIL PAGE
+   Fundo branco (--bg-primary); laranja --primary como único acento.
+   Superfícies brancas se separam do fundo por filete (--border), não
+   por diferença de cor.
    =================================================== */
 
 .product-detail-page {
-  min-height: calc(100vh - 200px);
+  /* dvh, não vh: evita o salto de layout no Safari iOS quando a barra
+     de endereço recolhe. */
+  min-height: calc(100dvh - 200px);
   padding: 32px 0 80px;
-  background: #f8f8f8;
+  /* Era #f8f8f8 — um cinza FRIO, único no site inteiro, que destoava do
+     creme quente das demais páginas. Com os cards removidos o conteúdo
+     passa a assentar direto sobre este fundo, então a cor importa. */
+  background: var(--bg-primary, #ffffff);
 }
 /* ─── Breadcrumb ─────────────────────────────────── */
 .breadcrumb-back {
@@ -36,11 +43,13 @@
   overflow-x: hidden;
 }
 
+/* Assimetria proposital: a imagem pesa mais que a coluna de texto, em vez
+   de 1fr/1fr perfeitamente simétrico. */
 .product-detail-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 32px;
-  margin-bottom: 48px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: 56px;
+  margin-bottom: 64px;
   align-items: start;
 }
 
@@ -53,9 +62,13 @@
 
 .product-image-container {
   background: #fff;
-  border-radius: 16px;
+  border: 1px solid var(--border, #e8e2d9);
+  /* Raio maior no container externo que nos elementos internos. */
+  border-radius: var(--radius-xl, 22px);
   overflow: hidden;
-  box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+  /* Sombra tingida de quente (28,16,6), não preto puro: acompanha a
+     temperatura do fundo creme em vez de acinzentá-lo. */
+  box-shadow: var(--shadow-lg, 0 10px 24px -4px rgba(28, 16, 6, 0.10));
 }
 
 .product-image-main {
@@ -67,44 +80,58 @@
 }
 
 /* ─── Info section ───────────────────────────────── */
+/* ─── Superfícies ─────────────────────────────────
+   O layout anterior empilhava 5 cards brancos idênticos (título, avaliação,
+   preço, descrição, specs, compra), todos com o mesmo fundo, raio e sombra.
+   Sem contraste entre eles, a elevação não comunicava nada — só ruído de
+   "caixa dentro de caixa" e espaço morto dentro de cada uma.
+
+   Agora o conteúdo respira direto sobre o fundo da página, separado por
+   espaçamento e filetes; só o bloco de compra (a ação da página) mantém
+   superfície elevada. */
 .product-info-section {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 28px;
   min-width: 0;
 }
 
 /* ─── Header ─────────────────────────────────────── */
 .product-header {
-  background: #fff;
-  border-radius: 14px;
-  padding: 24px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  box-shadow: none;
 }
 
+/* Rótulo de seção, não botão: sem pílula, borda ou fundo — a moldura sugeria
+   um controle clicável que não existe. Fica só o texto, como sobrelinha
+   do título (mesmo tratamento que o card do catálogo já usava). */
 .product-category-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 12px;
-  background: rgba(254,137,23,0.1);
-  color: #fe8917;
-  border-radius: 20px;
-  font-size: 11px;
+  display: block;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  color: var(--primary, #f07c10);
+  font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1px;
-  margin-bottom: 12px;
-  border: 1px solid rgba(254,137,23,0.2);
+  letter-spacing: 0.08em;
+  margin-bottom: 10px;
 }
 
-.product-name {
-  font-size: 26px;
+.product-info-section .product-name {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: clamp(28px, 2.6vw, 36px);
   font-weight: 800;
-  color: #1a1a1a;
-  margin: 0 0 0 0;
-  line-height: 1.25;
-  letter-spacing: -0.3px;
+  color: var(--text-primary, #1a1714);
+  margin: 0;
+  line-height: 1.15;
+  /* Tracking negativo dá presença ao título em tamanho display. */
+  letter-spacing: -0.025em;
+  /* Evita uma palavra órfã sozinha na última linha. */
+  text-wrap: balance;
   word-break: break-word;
   overflow-wrap: break-word;
 }
@@ -114,10 +141,12 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 20px;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  /* Cola no título, como metadado dele — não como bloco independente. */
+  margin-top: -18px;
 }
 
 .rating-stars {
@@ -165,22 +194,16 @@
 }
 
 /* ─── Price ──────────────────────────────────────── */
+/* Sem card e sem o "blob" radial laranja que ficava no canto — ele aparecia
+   como uma mancha sem propósito atrás do preço. O destaque vem do tamanho
+   do número, não de decoração ao redor. */
 .price-section {
-  padding: 20px 24px;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  padding: 24px 0 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 1px solid var(--border, #e8e2d9);
   position: relative;
-  overflow: hidden;
-}
-
-.price-section::before {
-  content: '';
-  position: absolute;
-  top: 0; right: 0;
-  width: 120px; height: 120px;
-  background: radial-gradient(circle, rgba(254,137,23,0.06) 0%, transparent 70%);
-  pointer-events: none;
 }
 
 .price-promo-badge {
@@ -197,117 +220,130 @@
   text-transform: uppercase;
 }
 
+/* Hierarquia em 4 níveis, do mais forte ao mais fraco:
+   1. price-current  — o que se paga no PIX (display, laranja)
+   2. price-pix-note — o que aquele número significa
+   3. price-secondary— preço cheio e parcelamento
+   4. price-compare  — referência riscada, só se houver comparativo real */
+.price-current {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: clamp(40px, 4vw, 52px);
+  font-weight: 900;
+  color: var(--primary, #f07c10);
+  line-height: 0.95;
+  margin-bottom: 6px;
+  letter-spacing: -0.035em;
+  /* Dígitos de largura fixa: o preço não "dança" ao trocar de produto. */
+  font-variant-numeric: tabular-nums;
+}
+
+.price-pix-note {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--success, #0d9e6e);
+  margin-bottom: 12px;
+  letter-spacing: 0.01em;
+}
+
+.price-secondary {
+  font-size: 14px;
+  color: var(--text-secondary, #5c5650);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.price-secondary .price-full {
+  font-weight: 700;
+  color: var(--text-primary, #1a1714);
+}
+
+.price-secondary strong {
+  color: var(--text-primary, #1a1714);
+  font-weight: 700;
+}
+
 .price-compare {
-  font-size: 12px;
-  color: #aaa;
-  margin-bottom: 2px;
+  font-size: 13px;
+  color: var(--text-tertiary, #a09890);
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
 }
 
 .price-compare s {
-  color: #ef4444;
-  font-weight: 600;
-}
-
-.price-pix-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 10px;
-  background: #dcfce7;
-  color: #16a34a;
-  border-radius: 20px;
-  font-size: 11px;
-  font-weight: 700;
-  margin-bottom: 8px;
-  border: 1px solid #bbf7d0;
-}
-
-.price-original {
-  font-size: 13px;
-  color: #aaa;
-  text-decoration: line-through;
-  margin-bottom: 2px;
+  color: var(--text-tertiary, #a09890);
   font-weight: 500;
-}
-
-.price-current {
-  font-size: 38px;
-  font-weight: 900;
-  color: #fe8917;
-  line-height: 1;
-  margin-bottom: 8px;
-  letter-spacing: -1px;
-}
-
-.price-installment {
-  font-size: 13px;
-  color: #777;
-  font-weight: 500;
-}
-
-.price-installment strong {
-  color: #444;
 }
 
 /* ─── Description ────────────────────────────────── */
 .description-section {
-  padding: 20px 24px;
-  background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  padding: 24px 0 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-top: 1px solid var(--border, #e8e2d9);
 }
 
+/* Sentence case em vez de CAIXA ALTA com letter-spacing — o rótulo
+   berrava mais que o próprio conteúdo. */
 .description-section h3 {
-  font-size: 11px;
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 15px;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #999;
-  margin: 0 0 10px 0;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--text-primary, #1a1714);
+  margin: 0 0 8px 0;
 }
 
-.description-section p {
-  color: #444;
+.description-section p,
+.description-section .product-description-html {
+  color: var(--text-secondary, #5c5650);
   line-height: 1.7;
   margin: 0;
-  font-size: 14px;
+  font-size: 15px;
+  /* ~65 caracteres por linha: acima disso o olho perde a próxima linha. */
+  max-width: 62ch;
+  text-wrap: pretty;
 }
 
 /* ─── Specs ──────────────────────────────────────── */
 .specs-section {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 24px;
+  margin: 0;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--border, #e8e2d9);
 }
 
+/* Dois dados de apoio não justificam dois cards com sombra. Viram uma
+   linha de metadados, com o filete separando do bloco anterior. */
 .spec {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding: 14px 16px;
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
-  border-bottom: 2px solid transparent;
-  transition: border-color 0.2s;
-}
-
-.spec:hover {
-  border-bottom-color: #fe8917;
+  gap: 2px;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  box-shadow: none;
+  border-bottom: none;
 }
 
 .spec-label {
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.8px;
-  color: #aaa;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-tertiary, #a09890);
+  margin: 0;
 }
 
 .spec-value {
   font-weight: 700;
-  color: #1a1a1a;
-  font-size: 14px;
+  color: var(--text-primary, #1a1714);
+  font-size: 15px;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
 }
 
 .spec-value.in-stock {
@@ -319,14 +355,18 @@
 }
 
 /* ─── Purchase Section ───────────────────────────── */
+/* ÚNICA superfície elevada da coluna. Agora que nada em volta compete,
+   a elevação passa a significar algo: aqui é a ação da página.
+   Sombra quente (mesma família do fundo creme), não preto puro. */
 .purchase-section {
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 22px 24px;
+  gap: 16px;
+  padding: 24px;
   background: #fff;
-  border-radius: 14px;
-  box-shadow: 0 1px 8px rgba(0,0,0,0.06);
+  border: 1px solid var(--border, #e8e2d9);
+  border-radius: var(--radius-lg, 16px);
+  box-shadow: var(--shadow-lg, 0 10px 24px -4px rgba(28, 16, 6, 0.10));
 }
 
 .quantity-row {
@@ -401,7 +441,7 @@
   outline: none;
 }
 
-.btn-add-cart {
+.purchase-section .btn-add-cart {
   width: 100%;
   padding: 15px 20px;
   background: linear-gradient(135deg, #fe8917, #ff9a18);
@@ -420,18 +460,18 @@
   letter-spacing: 0.3px;
 }
 
-.btn-add-cart:hover:not(:disabled) {
+.purchase-section .btn-add-cart:hover:not(:disabled) {
   transform: translateY(-2px);
   box-shadow: 0 8px 24px rgba(254,137,23,0.45);
   background: linear-gradient(135deg, #ff9a18, #fe8917);
 }
 
-.btn-add-cart:active:not(:disabled) {
+.purchase-section .btn-add-cart:active:not(:disabled) {
   transform: translateY(0);
   box-shadow: 0 2px 8px rgba(254,137,23,0.3);
 }
 
-.btn-add-cart:disabled {
+.purchase-section .btn-add-cart:disabled {
   background: #d1d5db;
   box-shadow: none;
   cursor: not-allowed;
@@ -469,27 +509,34 @@
 .trust-indicators {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 14px 24px;
+  padding: 24px 0 0;
+  border-top: 1px solid var(--border, #e8e2d9);
 }
 
 .trust-item {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 4px 0;
-  font-size: 12px;
+  padding: 0;
+  font-size: 13px;
   font-weight: 600;
-  color: #555;
+  color: var(--text-secondary, #5c5650);
+  line-height: 1.35;
 }
 
 .trust-item .trust-icon {
-  font-size: 16px;
+  font-size: 18px;
   flex-shrink: 0;
-  color: #fe8917;
+  color: var(--primary, #f07c10);
+  /* Ajuste ótico: o ícone alinhado pela matemática fica ~1px alto
+     em relação à altura-x do texto ao lado. */
+  transform: translateY(0.5px);
 }
 
 /* ─── Reviews Section ────────────────────────────── */
 .reviews-section {
+  border: 1px solid var(--border, #e8e2d9);
   background: #fff;
   border-radius: 16px;
   box-shadow: 0 1px 12px rgba(0,0,0,0.07);
@@ -607,3 +654,61 @@
   }
 }
 
+
+/* ─── Estados de foco (acessibilidade) ─────────────
+   A página não tinha nenhum indicador de foco visível: quem navega por
+   teclado ficava sem saber onde estava. Usa o token --ring do design system. */
+.qty-btn:focus-visible,
+.breadcrumb-back:focus-visible,
+.rating-write-link:focus-visible,
+.purchase-section .btn-add-cart:focus-visible {
+  outline: 2px solid var(--primary, #f07c10);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm, 6px);
+}
+
+.quantity-input:focus-within {
+  box-shadow: 0 0 0 3px var(--ring, rgba(240, 124, 16, 0.20));
+}
+
+/* Feedback de clique físico nos controles de quantidade. */
+.qty-btn:active {
+  transform: scale(0.92);
+}
+
+/* ─── Ajustes responsivos do redesign ─────────────── */
+@media (max-width: 900px) {
+  .product-detail-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  /* Em coluna única a imagem não deve grudar no topo. */
+  .product-image-section {
+    position: static;
+  }
+
+  .product-info-section {
+    gap: 24px;
+  }
+}
+
+@media (max-width: 600px) {
+  .product-name {
+    font-size: 24px;
+  }
+
+  .price-current {
+    font-size: 36px;
+  }
+
+  .trust-indicators,
+  .specs-section {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .purchase-section {
+    padding: 18px;
+  }
+}

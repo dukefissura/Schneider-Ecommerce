@@ -293,7 +293,16 @@ export default function Home() {
           {[...miniCarousels, ...miniCarousels].map((mc, i) => (
             <div key={i} className="mini-carousel">
               <div className="mini-carousel-wrapper">
-                <a href={safeHref(mc.link, '/products')} className="mini-carousel-img-wrap">
+                {/* O título ficava como legenda visível abaixo da imagem; o
+                    próprio banner já comunica a categoria. Vira aria-label
+                    para o link não ficar sem nome acessível — o alt da imagem
+                    tem fallback genérico ("Banner") quando o banner não traz
+                    texto alternativo próprio. */}
+                <a
+                  href={safeHref(mc.link, '/products')}
+                  className="mini-carousel-img-wrap"
+                  aria-label={mc.title || mc.slides[0].alt}
+                >
                   <img
                     src={getOptimizedImageUrl(mc.slides[0].image, { width: 520 })}
                     alt={mc.slides[0].alt}
@@ -304,7 +313,6 @@ export default function Home() {
                   />
                 </a>
               </div>
-              <p className="mini-carousel-title">{mc.title}</p>
             </div>
           ))}
         </div>

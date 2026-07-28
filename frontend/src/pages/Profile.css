@@ -1,7 +1,7 @@
 /* ── Layout ── */
 .pf-page {
-  min-height: 100vh;
-  background: #fff9f9;
+  min-height: 100dvh;
+  background: var(--bg-primary, #ffffff);
   padding: 40px 20px 60px;
 }
 
@@ -20,6 +20,7 @@
 
 /* ── Sidebar ── */
 .pf-sidebar {
+  border: 1px solid var(--border, #e8e2d9);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(0,0,0,0.07);
@@ -170,6 +171,7 @@
 
 /* ── Card ── */
 .pf-card {
+  border: 1px solid var(--border, #e8e2d9);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(0,0,0,0.06);
