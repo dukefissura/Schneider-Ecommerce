@@ -107,17 +107,17 @@ export default function AdminDashboard() {
           <span className="admin-stat-value">{stats?.totalOrders || 0}</span>
           <span className="admin-stat-sub">todos os tempos</span>
         </div>
-        <div className="admin-stat-card green">
+        <div className="admin-stat-card">
           <span className="admin-stat-label">Receita Total</span>
           <span className="admin-stat-value" style={{ fontSize: '26px' }}>{fmt(stats?.totalRevenue)}</span>
           <span className="admin-stat-sub">todos os tempos</span>
         </div>
-        <div className="admin-stat-card blue">
+        <div className="admin-stat-card">
           <span className="admin-stat-label">Clientes</span>
           <span className="admin-stat-value">{stats?.totalCustomers || 0}</span>
           <span className="admin-stat-sub">cadastrados</span>
         </div>
-        <div className="admin-stat-card purple">
+        <div className="admin-stat-card">
           <span className="admin-stat-label">Produtos</span>
           <span className="admin-stat-value">{stats?.totalProducts || 0}</span>
           <span className="admin-stat-sub">no catálogo</span>

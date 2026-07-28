@@ -45,7 +45,7 @@ export default function AdminCustomers() {
       {error && <div className="admin-error">{error}</div>}
 
       <div className="admin-stats-grid" style={{ marginBottom: 20 }}>
-        <div className="admin-stat-card blue">
+        <div className="admin-stat-card">
           <span className="admin-stat-label">Total Clientes</span>
           <span className="admin-stat-value">{customers.length}</span>
         </div>
@@ -53,7 +53,7 @@ export default function AdminCustomers() {
           <span className="admin-stat-label">Usuários</span>
           <span className="admin-stat-value">{customers.filter(c => c.role !== 'admin').length}</span>
         </div>
-        <div className="admin-stat-card purple">
+        <div className="admin-stat-card">
           <span className="admin-stat-label">Administradores</span>
           <span className="admin-stat-value">{customers.filter(c => c.role === 'admin').length}</span>
         </div>
