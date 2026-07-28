@@ -371,3 +371,29 @@
   background-color: #ccc;
   cursor: not-allowed;
 }
+
+/* Aviso de aceite dos Termos, abaixo do botão de criar conta.
+   Discreto o bastante para não competir com o CTA, legível o bastante para
+   cumprir o papel de dar ciência ao usuário. */
+.auth-terms-notice {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-tertiary, #a09890);
+  text-align: center;
+  max-width: 46ch;
+  margin-left: auto;
+  margin-right: auto;
+  text-wrap: pretty;
+}
+
+.auth-terms-notice a {
+  color: var(--text-secondary, #5c5650);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color var(--transition-fast, 200ms);
+}
+
+.auth-terms-notice a:hover {
+  color: var(--primary, #f07c10);
+}

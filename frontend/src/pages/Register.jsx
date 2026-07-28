@@ -200,6 +200,15 @@ export default function Register() {
           <button type="submit" className="btn-primary btn-block" disabled={loading}>
             {loading ? 'Criando conta...' : 'Criar conta'}
           </button>
+
+          {/* Aviso de aceite no ponto da ação. Redigido para cobrir também a
+              criação de conta por Google/Facebook, cujos botões ficam acima
+              nesta mesma tela. */}
+          <p className="auth-terms-notice">
+            Ao criar sua conta, você concorda com os{' '}
+            <Link to="/termos-de-uso">Termos de Uso</Link> e com a{' '}
+            <Link to="/politica-de-privacidade">Política de Privacidade</Link>.
+          </p>
         </form>
 
         <p className="auth-link" style={{ marginTop: 20 }}>
