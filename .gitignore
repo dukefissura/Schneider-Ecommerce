@@ -19,6 +19,10 @@ backend/.env.railway
 *.sql
 db_dump*.sql
 
+# Documentação interna — fica só no repositório local, não vai para o GitHub.
+# Os arquivos continuam existindo no disco; apenas deixam de ser versionados.
+docs/
+
 # Relatórios e saídas de ferramentas
 backend/audit-*.json
 backend/outdated-*.json
