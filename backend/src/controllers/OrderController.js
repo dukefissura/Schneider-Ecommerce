@@ -1,12 +1,50 @@
-const { Order, OrderItem, Product, User, Coupon } = require('../models');
+const { Order, OrderItem, Product, User, Coupon, ShippingMethod } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
 
+/**
+ * Resolve o custo de frete SEMPRE no servidor, a partir do ShippingMethod
+ * persistido. O valor enviado pelo cliente e ignorado por completo: aceita-lo
+ * permitiria enviar um frete negativo e reduzir (ou zerar) o total do pedido,
+ * que e exatamente o valor cobrado no Mercado Pago.
+ *
+ * @returns {{ ok: true, cost: number, label: string, methodId: number|null }}
+ *        | {{ ok: false, message: string }}
+ */
+async function resolveShipping(shippingMethod, transaction) {
+  // Retirada na loja: sem frete.
+  if (!shippingMethod || shippingMethod === 'pickup') {
+    return { ok: true, cost: 0, label: 'pickup', methodId: null };
+  }
+
+  const methodId = parseInt(shippingMethod, 10);
+  if (Number.isNaN(methodId)) {
+    return { ok: false, message: 'Método de entrega inválido.' };
+  }
+
+  const method = await ShippingMethod.findOne({
+    where: { id: methodId, isActive: true },
+    transaction,
+  });
+  if (!method) {
+    return { ok: false, message: 'Método de entrega inválido ou indisponível.' };
+  }
+
+  const price = parseFloat(method.price);
+  return {
+    ok: true,
+    cost: Number.isFinite(price) && price > 0 ? price : 0,
+    label: method.name,
+    methodId: method.id,
+  };
+}
+
 exports.createOrder = async (req, res) => {
   const transaction = await sequelize.transaction();
   try {
-    const { items, shippingAddress, shippingMethod, shippingCost, couponId } = req.body;
+    // `shippingCost` NAO e lido do corpo — vem do ShippingMethod (ver resolveShipping).
+    const { items, shippingAddress, shippingMethod, couponId } = req.body;
     const userId = req.user.id;
 
     if (!items || !Array.isArray(items) || items.length === 0) {
@@ -88,14 +126,28 @@ exports.createOrder = async (req, res) => {
       }
     }
 
-    const shipping = parseFloat(shippingCost) || 0;
-    const finalTotal = Math.max(0, totalPrice - couponDiscount) + shipping;
+    // Frete resolvido no servidor a partir do metodo escolhido.
+    const shippingResult = await resolveShipping(shippingMethod, transaction);
+    if (!shippingResult.ok) {
+      await transaction.rollback();
+      return res.status(400).json({ message: shippingResult.message });
+    }
+    const shipping = shippingResult.cost;
+
+    const subtotalAfterDiscount = Math.max(0, totalPrice - couponDiscount);
+    const finalTotal = subtotalAfterDiscount + shipping;
 
     // Create order
     const orderNumber = `ORD-${Date.now()}`;
     const order = await Order.create({
       userId,
       orderNumber,
+      subtotal: totalPrice,
+      discount: couponDiscount,
+      shippingCost: shipping,
+      shippingMethod: shippingResult.label,
+      shippingMethodId: shippingResult.methodId,
+      couponId: validatedCoupon && couponDiscount > 0 ? validatedCoupon.id : null,
       totalPrice: finalTotal,
       shippingAddress,
       status: 'pending',
@@ -328,6 +380,19 @@ exports.cancelOrder = async (req, res) => {
       }
       product.stock += item.quantity;
       await product.save({ transaction });
+    }
+
+    // Devolve o uso do cupom — sem isto, cupons de uso limitado se esgotam
+    // com pedidos cancelados que nunca viraram venda.
+    if (order.couponId) {
+      const coupon = await Coupon.findByPk(order.couponId, {
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
+      if (coupon && coupon.currentUses > 0) {
+        coupon.currentUses -= 1;
+        await coupon.save({ transaction });
+      }
     }
 
     order.status = 'cancelled';

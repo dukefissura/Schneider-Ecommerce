@@ -7,6 +7,7 @@ const Order = require('./Order');
 const OrderItem = require('./OrderItem');
 const Address = require('./Address');
 const Review = require('./Review');
+const ReviewVote = require('./ReviewVote');
 const Favorite = require('./Favorite');
 const Coupon = require('./Coupon');
 const Notification = require('./Notification');
@@ -42,6 +43,10 @@ Review.belongsTo(Product, { foreignKey: 'productId' });
 Product.hasMany(Review, { foreignKey: 'productId' });
 User.hasMany(Review, { foreignKey: 'userId' });
 
+ReviewVote.belongsTo(Review, { foreignKey: 'reviewId' });
+ReviewVote.belongsTo(User, { foreignKey: 'userId' });
+Review.hasMany(ReviewVote, { foreignKey: 'reviewId' });
+
 Favorite.belongsTo(User, { foreignKey: 'userId' });
 Favorite.belongsTo(Product, { foreignKey: 'productId' });
 User.hasMany(Favorite, { foreignKey: 'userId' });
@@ -64,6 +69,7 @@ module.exports = {
   OrderItem,
   Address,
   Review,
+  ReviewVote,
   Favorite,
   Coupon,
   Notification,

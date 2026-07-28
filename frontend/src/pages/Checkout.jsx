@@ -159,13 +159,14 @@ export default function Checkout() {
         shippingAddressText = `${addr.street}, ${addr.number}${addr.complement ? ', ' + addr.complement : ''} - ${addr.neighborhood}, ${addr.city} - ${addr.state}, ${addr.cep}`;
         addressId = selectedAddressId;
       }
+      // O servidor calcula subtotal, desconto, frete e total a partir do
+      // catalogo e do metodo de entrega escolhido — enviar valores aqui nao
+      // teria efeito (e permitiria manipular o preco, se fosse aceito).
       const orderData = {
         items: cartItems.map(item => ({ productId: item.id, quantity: item.quantity })),
         shippingAddress: shippingAddressText,
         shippingMethod: isPickup ? 'pickup' : shippingMethod,
-        shippingCost: isPickup ? 0 : shippingCost,
         couponId: couponApplied?.id,
-        totalAmount: calculateTotal(),
         addressId
       };
       const r = await api.post('/orders', orderData);

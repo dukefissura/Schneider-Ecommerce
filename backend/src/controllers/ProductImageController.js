@@ -1,5 +1,6 @@
 const { Product, ProductImage } = require('../models');
 const { v2: cloudinary } = require('cloudinary');
+const logger = require('../utils/logger');
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -21,23 +22,23 @@ exports.uploadProductImage = async (req, res) => {
   try {
     const { productId } = req.params;
     
-    console.log('📤 [Upload Start] productId:', productId, 'files:', req.files?.length || 0);
+    logger.debug('Upload iniciado', { productId, files: req.files?.length || 0 });
     
     if (!req.files || req.files.length === 0) {
-      console.log('❌ No files provided');
+      logger.debug('Upload sem arquivos', { productId });
       return res.status(400).json({ message: 'Nenhum arquivo de imagem fornecido' });
     }
 
     // Verificar se produto existe
     const product = await Product.findByPk(productId);
     if (!product) {
-      console.log('❌ Product not found:', productId);
+      logger.debug('Produto não encontrado', { productId });
       return res.status(404).json({ message: 'Produto não encontrado' });
     }
 
     // Contar imagens existentes
     const existingCount = await ProductImage.count({ where: { productId } });
-    console.log(`📊 [Upload] Product has ${existingCount} existing images`);
+    logger.debug(`📊 [Upload] Product has ${existingCount} existing images`);
 
     const MAX_IMAGES = 5;
     if (existingCount >= MAX_IMAGES) {
@@ -62,7 +63,7 @@ exports.uploadProductImage = async (req, res) => {
     const cloudResults = await Promise.all(
       validFiles.map(f => uploadToCloudinary(f.buffer, folder))
     );
-    console.log(`☁️  ${cloudResults.length} imagem(ns) enviada(s) ao Cloudinary`);
+    logger.debug(`☁️  ${cloudResults.length} imagem(ns) enviada(s) ao Cloudinary`);
 
     // Criar registros no banco (sequencial para manter displayOrder correto)
     const uploadedImages = [];
@@ -86,7 +87,7 @@ exports.uploadProductImage = async (req, res) => {
       return res.status(400).json({ message: 'Nenhuma imagem válida foi enviada' });
     }
 
-    console.log(`✅ [Upload Success] ${uploadedImages.length} image(s) uploaded for product ${productId}:`, uploadedImages.map(img => ({ id: img.id, url: img.imageUrl })));
+    logger.debug('Upload concluído', { productId, count: uploadedImages.length });
 
     // Retornar as imagens como array simples
     res.status(201).json({
@@ -103,7 +104,7 @@ exports.uploadProductImage = async (req, res) => {
       })),
     });
   } catch (error) {
-    console.error('❌ [Upload Error]', error);
+    logger.error('PRODUCT_IMAGE_UPLOAD', error);
     res.status(500).json({ message: 'Erro no servidor', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -111,12 +112,12 @@ exports.uploadProductImage = async (req, res) => {
 exports.getProductImages = async (req, res) => {
   try {
     const { productId } = req.params;
-    console.log('📸 [GET Images] Fetching images for productId:', productId);
+    logger.debug('Listando imagens', { productId });
 
     // Verificar se produto existe
     const product = await Product.findByPk(productId);
     if (!product) {
-      console.log('❌ Product not found:', productId);
+      logger.debug('Produto não encontrado', { productId });
       return res.status(404).json({ message: 'Product not found' });
     }
 
@@ -125,7 +126,7 @@ exports.getProductImages = async (req, res) => {
       order: [['isPrimary', 'DESC'], ['displayOrder', 'ASC']],
     });
 
-    console.log(`✅ Found ${images.length} images for product ${productId}:`, images.map(img => ({ id: img.id, url: img.imageUrl, isPrimary: img.isPrimary })));
+    logger.debug('Imagens encontradas', { productId, count: images.length });
     
     // Converter para plain objects e retornar
     const plainImages = images.map(img => ({
@@ -141,7 +142,7 @@ exports.getProductImages = async (req, res) => {
 
     res.json(plainImages);
   } catch (error) {
-    console.error('❌ [GET Images Error]', error);
+    logger.error('PRODUCT_IMAGE_LIST', error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -186,7 +187,7 @@ exports.updateProductImage = async (req, res) => {
       image: productImage,
     });
   } catch (error) {
-    console.error(error);
+    logger.error('PRODUCT_IMAGE_ERROR', error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -213,11 +214,11 @@ exports.deleteProductImage = async (req, res) => {
         const match = productImage.imageUrl.match(/\/upload\/(?:v\d+\/)?(.+?)(?:\.[^.]+)?$/);
         if (match) {
           await cloudinary.uploader.destroy(match[1]);
-          console.log(`🗑️  Cloudinary delete: ${match[1]}`);
+          logger.debug(`🗑️  Cloudinary delete: ${match[1]}`);
         }
       }
     } catch (err) {
-      console.warn('Could not delete from Cloudinary:', err);
+      logger.warn('Could not delete from Cloudinary:', err);
     }
 
     // Se era a imagem primária, designar outra como primária
@@ -241,7 +242,7 @@ exports.deleteProductImage = async (req, res) => {
 
     res.json({ message: 'Image deleted successfully' });
   } catch (error) {
-    console.error(error);
+    logger.error('PRODUCT_IMAGE_ERROR', error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -273,7 +274,7 @@ exports.reorderImages = async (req, res) => {
       images,
     });
   } catch (error) {
-    console.error(error);
+    logger.error('PRODUCT_IMAGE_ERROR', error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };

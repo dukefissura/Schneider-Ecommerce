@@ -52,6 +52,16 @@ const User = sequelize.define('User', {
     type: DataTypes.DATE,
     allowNull: true,
   },
+  /**
+   * Momento da ultima troca de senha. Todo JWT emitido ANTES desta data e
+   * rejeitado pelo middleware de autenticacao — e assim que trocar a senha
+   * derruba as sessoes ja abertas em todos os dispositivos, inclusive a de
+   * um atacante que tenha roubado o token.
+   */
+  passwordChangedAt: {
+    type: DataTypes.DATE,
+    allowNull: true,
+  },
   createdAt: {
     type: DataTypes.DATE,
     defaultValue: DataTypes.NOW,

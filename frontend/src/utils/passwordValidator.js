@@ -1,7 +1,17 @@
 /**
  * Password Strength Validator for Frontend
  * Validates password requirements and provides feedback
+ *
+ * ⚠️  Espelha as regras de backend/src/utils/passwordValidator.js
+ * (comprimento minimo em backend/src/utils/constants.js → PASSWORD_MIN_LENGTH).
+ * Este arquivo existe apenas para dar feedback imediato ao usuario — a
+ * validacao que vale e a do servidor. Ao mudar qualquer regra, mude nos dois
+ * lugares: divergencia faz a interface aprovar senha que a API recusa
+ * (ou o contrario, como ja ocorreu com o minimo de 9 vs 10 caracteres).
  */
+
+// Mantenha igual a PASSWORD_MIN_LENGTH do backend.
+const MIN_LENGTH = 10;
 
 /**
  * Get password strength level
@@ -13,7 +23,7 @@ export const getPasswordStrength = (password) => {
 
   let strength = 0;
   const requirements = {
-    length: password.length >= 10,
+    length: password.length >= MIN_LENGTH,
     uppercase: /[A-Z]/.test(password),
     lowercase: /[a-z]/.test(password),
     number: /[0-9]/.test(password),
@@ -44,8 +54,8 @@ export const getPasswordStrength = (password) => {
 export const validatePassword = (password) => {
   const requirements = {
     length: {
-      met: password.length >= 10,
-      message: 'Mínimo 10 caracteres',
+      met: password.length >= MIN_LENGTH,
+      message: `Mínimo ${MIN_LENGTH} caracteres`,
     },
     uppercase: {
       met: /[A-Z]/.test(password),

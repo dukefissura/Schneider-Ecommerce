@@ -6,7 +6,11 @@
 module.exports = {
   // Authentication
   JWT_EXPIRATION: '7d',
-  PASSWORD_MIN_LENGTH: 9,
+  // 10, nao 9: o validador do frontend (frontend/src/utils/passwordValidator.js)
+  // e o docstring do validador do backend ja exigiam 10. Com 9 aqui, o backend
+  // aceitava uma senha que a interface classificava como fraca.
+  // Ao alterar, atualize TAMBEM o validador do frontend.
+  PASSWORD_MIN_LENGTH: 10,
   
   // Rate Limiting (ms)
   RATE_LIMIT: {

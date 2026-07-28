@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import DOMPurify from 'dompurify';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -22,35 +23,30 @@ import {
   Truck,
 } from '@phosphor-icons/react';
 
+/**
+ * Segunda camada de sanitizacao (defesa em profundidade). O backend ja
+ * sanitiza a descricao com sanitize-html ao gravar; isto protege conteudo
+ * que tenha sido gravado ANTES dessa protecao existir, ou que chegue por
+ * qualquer outro caminho.
+ *
+ * Usa DOMPurify em vez de uma varredura manual do DOM: a implementacao
+ * anterior removia apenas uma lista fixa de tags e atributos `on*`, deixando
+ * passar vetores como `<svg><animate onbegin=...>` e mXSS por reparsing.
+ */
 const sanitizeDescriptionHtml = (html) => {
-  if (!html || typeof html !== 'string' || typeof window === 'undefined' || typeof DOMParser === 'undefined') {
+  if (!html || typeof html !== 'string' || typeof window === 'undefined') {
     return '';
   }
 
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  const blockedTags = ['script', 'style', 'iframe', 'object', 'embed', 'form', 'link', 'meta'];
-
-  blockedTags.forEach((tag) => {
-    doc.querySelectorAll(tag).forEach((el) => el.remove());
+  return DOMPurify.sanitize(html, {
+    ALLOWED_TAGS: [
+      'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
+      'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote',
+      'a',
+    ],
+    ALLOWED_ATTR: ['href', 'target', 'rel'],
+    ALLOW_DATA_ATTR: false,
   });
-
-  doc.querySelectorAll('*').forEach((el) => {
-    [...el.attributes].forEach((attr) => {
-      const name = attr.name.toLowerCase();
-      const value = attr.value || '';
-
-      if (name.startsWith('on')) {
-        el.removeAttribute(attr.name);
-        return;
-      }
-
-      if ((name === 'href' || name === 'src') && /^(javascript|data|vbscript):/i.test(value.trim())) {
-        el.removeAttribute(attr.name);
-      }
-    });
-  });
-
-  return doc.body.innerHTML;
 };
 
 export default function ProductDetail() {

@@ -378,7 +378,7 @@ export default function AdminProducts() {
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
                 <div className="admin-form-group">
                   <label className="admin-label">
-                    Preço "De" — riscado (R$)
+                    Preço &quot;De&quot; — riscado (R$)
                     <span style={{ fontWeight: 400, color: '#9ca3af', marginLeft: 6, fontSize: 11 }}>opcional</span>
                   </label>
                   <input className="admin-input"

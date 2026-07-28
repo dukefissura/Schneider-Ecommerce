@@ -34,6 +34,27 @@ if (missingEnvVars.length > 0) {
   process.exit(1);
 }
 
+// Recusa subir com um JWT_SECRET fraco ou com o placeholder do .env.example.
+// O placeholder e publico (esta versionado no repositorio) — usa-lo permite
+// que qualquer pessoa forje um token com role admin.
+const PLACEHOLDER_SECRET = /^(your|troque|change|changeme|secret|test|example|placeholder)/i;
+const jwtSecret = process.env.JWT_SECRET;
+
+if (jwtSecret.length < 32 || PLACEHOLDER_SECRET.test(jwtSecret)) {
+  const reason = jwtSecret.length < 32
+    ? `tem apenas ${jwtSecret.length} caracteres (mínimo 32)`
+    : 'é um valor placeholder';
+  const hint = 'Gere um com: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'base64url\'))"';
+
+  if (process.env.NODE_ENV === 'production') {
+    console.error(`❌ JWT_SECRET inseguro: ${reason}. Abortando.`);
+    console.error(`   ${hint}`);
+    process.exit(1);
+  }
+  console.warn(`⚠️  JWT_SECRET inseguro: ${reason}. O servidor NÃO subirá em produção assim.`);
+  console.warn(`   ${hint}`);
+}
+
 // Warn if optional variables are missing
 if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
   console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - Mercado Pago payments will not work');
@@ -134,6 +155,13 @@ const corsOptions = {
 
 // CORS é necessário apenas para a API (assets estáticos não devem passar por CORS).
 app.use('/api', cors(corsOptions));
+
+// O upload de imagem recebe data URIs base64 (uma imagem de 5MB vira ~6.7MB
+// de texto). O parser maior precisa ser montado ANTES do global: o primeiro
+// express.json() da cadeia consome o corpo, e um limite declarado depois
+// (na rota) nunca chega a ser aplicado.
+app.use('/api/upload', express.json({ limit: '10mb' }));
+
 app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
@@ -143,18 +171,36 @@ app.use((req, res, next) => {
   res.setHeader('X-App-Commit', appCommit);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
-  res.setHeader('X-XSS-Protection', '1; mode=block');
+  // 0, nao 1: o filtro XSS legado do IE/Edge foi descontinuado e o modo
+  // de bloqueio ja foi vetor de vulnerabilidade. A protecao real vem da CSP.
+  res.setHeader('X-XSS-Protection', '0');
   res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains');
+  // Nao vazar caminho completo (que pode conter IDs de pedido) para terceiros.
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  // Desliga APIs de dispositivo que a loja nao usa.
+  res.setHeader('Permissions-Policy', 'geolocation=(), microphone=(), camera=(), payment=(), usb=()');
   res.setHeader(
     'Content-Security-Policy',
     [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline' https://static.cloudflareinsights.com",
+      // Sem 'unsafe-inline': o Vite gera bundles com hash e o index.html nao
+      // tem script inline. Manter a diretiva anularia a CSP como defesa
+      // contra XSS, que e justamente o cenario que ela deveria conter.
+      "script-src 'self' https://static.cloudflareinsights.com",
+      // style-src mantem 'unsafe-inline': React aplica estilos inline via
+      // prop `style` em varios componentes.
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com data:",
+      // https: generico e proposital: o admin pode cadastrar produto/banner
+      // com URL de imagem de qualquer host. Restringir a res.cloudinary.com
+      // quebraria essas imagens, e img-src nao executa codigo — o ganho de
+      // seguranca nao compensa o risco.
       "img-src 'self' data: blob: https:",
       "connect-src 'self' https: wss:",
       "frame-ancestors 'none'",
+      "object-src 'none'",
+      "base-uri 'self'",
+      "form-action 'self'",
     ].join('; ')
   );
   next();
@@ -276,6 +322,15 @@ const createDirectories = async () => {
   }
 };
 
+/**
+ * Cria o usuario admin no primeiro boot, se ele ainda nao existir.
+ *
+ * A senha e definida APENAS na criacao. Um bloco anterior reescrevia a senha
+ * do admin a cada boot a partir de ADMIN_PASSWORD — o que revertia
+ * silenciosamente qualquer troca feita pela interface no proximo deploy, e
+ * mantinha a senha de producao viva numa variavel de ambiente indefinidamente.
+ * Para redefinir a senha manualmente, use `node reset-admin.js`.
+ */
 const seedAdmin = async () => {
   try {
     const { User } = require('./models');
@@ -302,10 +357,34 @@ const seedAdmin = async () => {
       if (existing.role !== 'admin' || !existing.emailVerified) {
         await existing.update({ role: 'admin', emailVerified: true });
       }
-      console.log(`✅ Admin já existe: ${adminEmail}`);
+      console.log(`✅ Admin já existe: ${adminEmail} (senha preservada)`);
     }
   } catch (err) {
     console.warn('⚠️  Não foi possível verificar admin:', err.message);
+  }
+};
+
+/**
+ * Remove tokens revogados e codigos de troca OAuth que ja passaram da data
+ * de expiracao — eles nao tem mais efeito algum, so ocupam espaco e tornam
+ * a checagem de revogacao progressivamente mais lenta.
+ */
+const purgeExpiredTokens = async () => {
+  try {
+    const { RevokedToken, OAuthExchangeCode } = require('./models');
+    const { Op } = require('sequelize');
+    const now = new Date();
+
+    const [revoked, codes] = await Promise.all([
+      RevokedToken.destroy({ where: { expiresAt: { [Op.lt]: now } } }),
+      OAuthExchangeCode.destroy({ where: { expiresAt: { [Op.lt]: now } } }),
+    ]);
+
+    if (revoked > 0 || codes > 0) {
+      console.log(`🧹 Expurgo: ${revoked} token(s) revogado(s) e ${codes} código(s) OAuth expirados removidos`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha no expurgo de tokens expirados:', err.message);
   }
 };
 
@@ -323,31 +402,55 @@ sequelize.sync({ alter: false }).then(async () => {
       console.warn(`⚠️  Não foi possível adicionar '${column}': ${e.message}`);
     }
   };
+
+  const addIndexIfMissing = async (table, fields, name) => {
+    try {
+      await sequelize.getQueryInterface().addIndex(table, fields, { name });
+      console.log(`✅ Índice '${name}' criado em '${table}'`);
+    } catch (e) {
+      // ER_DUP_KEYNAME (1061) = índice já existe, ignorar
+      if (e.original && e.original.errno === 1061) return;
+      console.warn(`⚠️  Não foi possível criar índice '${name}': ${e.message}`);
+    }
+  };
   const { DataTypes } = require('sequelize');
   await addColumnIfMissing('products', 'compareAtPrice',        { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'pixDiscountPercent',    { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'maxInstallments',       { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'installmentFeePercent', { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: 0   });
   await addColumnIfMissing('products', 'promoLabel',            { type: DataTypes.STRING(50),     allowNull: true, defaultValue: null });
+
+  // Detalhamento financeiro do pedido: antes, frete e desconto eram
+  // dissolvidos dentro de totalPrice e o metodo de entrega era descartado.
+  await addColumnIfMissing('orders',   'subtotal',              { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
+  await addColumnIfMissing('orders',   'discount',              { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0    });
+  await addColumnIfMissing('orders',   'shippingCost',          { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0    });
+  await addColumnIfMissing('orders',   'shippingMethod',        { type: DataTypes.STRING,         allowNull: true, defaultValue: null });
+  await addColumnIfMissing('orders',   'shippingMethodId',      { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
+  await addColumnIfMissing('orders',   'couponId',              { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
+
+  // Invalidacao de sessoes por troca de senha (ver middleware/auth.js).
+  await addColumnIfMissing('users',    'passwordChangedAt',     { type: DataTypes.DATE,           allowNull: true, defaultValue: null });
+
+  // Indices para as subqueries de avaliacao e para os joins de pedido —
+  // sem eles cada calculo de nota media faz varredura completa da tabela.
+  await addIndexIfMissing('reviews',     ['productId'], 'reviews_product_id_idx');
+  await addIndexIfMissing('order_items', ['orderId'],   'order_items_order_id_idx');
+  await addIndexIfMissing('order_items', ['productId'], 'order_items_product_id_idx');
+  await addIndexIfMissing('orders',      ['userId'],    'orders_user_id_idx');
   // ────────────────────────────────────────────────────────────────────────
 
   await seedAdmin();
-  // One-time: set admin password from ADMIN_PASSWORD env var if provided
-  if (process.env.ADMIN_PASSWORD) {
-    try {
-      const bcrypt = require('bcryptjs');
-      const { User } = require('./models');
-      const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
-      const hash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
-      await sequelize.query('UPDATE users SET password = ? WHERE email = ?', {
-        replacements: [hash, adminEmail],
-      });
-      console.log(`🔑 Admin password synced from ADMIN_PASSWORD env var`);
-    } catch (e) {
-      console.warn('⚠️  Could not sync admin password:', e.message);
-    }
-  }
-  
+  await purgeExpiredTokens();
+
+  // Expurgo periodico (a cada 6h) de tokens revogados e codigos OAuth ja
+  // expirados. Sem isto as tabelas crescem indefinidamente e a checagem de
+  // revogacao — feita a cada requisicao autenticada — fica cada vez mais lenta.
+  const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
+  const purgeTimer = setInterval(purgeExpiredTokens, PURGE_INTERVAL_MS);
+  purgeTimer.unref(); // nao segura o processo vivo no shutdown
+
+
   app.listen(PORT, () => {
     console.log(`✅ Server running on http://localhost:${PORT}`);
     console.log(`📊 Database: ${process.env.DB_NAME}`);

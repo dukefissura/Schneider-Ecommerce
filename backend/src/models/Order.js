@@ -24,6 +24,36 @@ const Order = sequelize.define('Order', {
     type: DataTypes.ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled'),
     defaultValue: 'pending',
   },
+  // Valor dos itens antes de desconto e frete (calculado no servidor).
+  subtotal: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  },
+  // Desconto aplicado pelo cupom, se houver.
+  discount: {
+    type: DataTypes.DECIMAL(10, 2),
+    defaultValue: 0,
+  },
+  // Frete cobrado — sempre derivado do ShippingMethod no servidor,
+  // nunca aceito do corpo da requisicao.
+  shippingCost: {
+    type: DataTypes.DECIMAL(10, 2),
+    defaultValue: 0,
+  },
+  // Nome do metodo de entrega escolhido (ou 'pickup' para retirada).
+  shippingMethod: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  shippingMethodId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
+  // Cupom usado — necessario para devolver o uso no cancelamento.
+  couponId: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+  },
   totalPrice: {
     type: DataTypes.DECIMAL(10, 2),
   },

@@ -1,89 +1,52 @@
-const ALLOWED_TAGS = new Set([
-  'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
-  'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote',
-  'a',
-]);
+const sanitizeHtml = require('sanitize-html');
 
-const ALLOWED_ATTRS = {
-  a: new Set(['href', 'target', 'rel']),
-};
-
-function escapeHtml(value) {
-  return String(value)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
-
-function cleanUrl(url) {
-  const trimmed = String(url || '').trim();
-  if (!trimmed) return '';
-
-  // Block scriptable protocols.
-  if (/^(javascript|data|vbscript):/i.test(trimmed)) return '';
-
-  // Allow safe relative URLs.
-  if (/^(\/|#)/.test(trimmed)) return trimmed;
-
-  // Allow explicit safe protocols only.
-  if (/^(https?:|mailto:|tel:)/i.test(trimmed)) return trimmed;
-
-  return '';
-}
-
+/**
+ * Sanitiza o HTML da descricao de produto (preenchido pelo admin via
+ * RichTextEditor e renderizado com dangerouslySetInnerHTML no frontend).
+ *
+ * Usa `sanitize-html`, que trabalha sobre um parser HTML real (htmlparser2)
+ * em vez de expressoes regulares. A implementacao anterior era baseada em
+ * regex: uma abordagem que nao modela a recuperacao de erro dos parsers de
+ * navegador (mXSS, aninhamento em namespace SVG/MathML, tags nao fechadas)
+ * e por isso reconhecidamente fragil para esta finalidade.
+ *
+ * O conjunto de tags/atributos permitidos e o mesmo de antes — a mudanca e
+ * apenas no motor de sanitizacao.
+ *
+ * @param {string} input HTML nao confiavel
+ * @returns {string} HTML seguro para inserir no DOM
+ */
 function sanitizeProductHtml(input) {
   if (typeof input !== 'string') return '';
 
-  let html = input;
-
-  // Remove dangerous blocks entirely.
-  html = html.replace(/<\s*(script|style|iframe|object|embed|form|link|meta)[^>]*>[\s\S]*?<\s*\/\s*\1\s*>/gi, '');
-  html = html.replace(/<\s*(script|style|iframe|object|embed|form|link|meta)[^>]*\/?>/gi, '');
-
-  return html.replace(/<\/?([a-z0-9-]+)([^>]*)>/gi, (raw, rawTag, rawAttrs) => {
-    const tag = String(rawTag || '').toLowerCase();
-    const isClosing = /^<\s*\//.test(raw);
-
-    if (!ALLOWED_TAGS.has(tag)) return '';
-    if (isClosing) return `</${tag}>`;
-
-    const allowedForTag = ALLOWED_ATTRS[tag] || new Set();
-    const attrs = [];
-    let hasTargetBlank = false;
-    let hasRel = false;
-
-    String(rawAttrs || '').replace(/([a-z0-9-:]+)(?:\s*=\s*("[^"]*"|'[^']*'|[^\s"'>`]+))?/gi, (m, attrName, attrValue = '') => {
-      const name = String(attrName || '').toLowerCase();
-      if (!allowedForTag.has(name)) return '';
-
-      const unquoted = String(attrValue || '').replace(/^['"]|['"]$/g, '');
-      let cleaned = unquoted;
-
-      if (name === 'href') {
-        cleaned = cleanUrl(unquoted);
-        if (!cleaned) return '';
-      }
-
-      if (name === 'target') {
-        cleaned = (unquoted === '_blank') ? '_blank' : '_self';
-        hasTargetBlank = cleaned === '_blank';
-      }
-
-      if (name === 'rel') {
-        hasRel = true;
-      }
-
-      attrs.push(`${name}="${escapeHtml(cleaned)}"`);
-      return '';
-    });
-
-    if (tag === 'a' && hasTargetBlank && !hasRel) {
-      attrs.push('rel="noopener noreferrer"');
-    }
-
-    return attrs.length > 0 ? `<${tag} ${attrs.join(' ')}>` : `<${tag}>`;
+  return sanitizeHtml(input, {
+    allowedTags: [
+      'p', 'br', 'strong', 'b', 'em', 'i', 'u', 's',
+      'ul', 'ol', 'li', 'h2', 'h3', 'h4', 'blockquote',
+      'a',
+    ],
+    allowedAttributes: {
+      a: ['href', 'target', 'rel'],
+    },
+    // Protocolos permitidos em href. Qualquer outro (javascript:, data:,
+    // vbscript:) faz o atributo ser descartado.
+    allowedSchemes: ['http', 'https', 'mailto', 'tel'],
+    allowedSchemesAppliedToAttributes: ['href'],
+    // Permite href relativo ("/pagina", "#ancora").
+    allowProtocolRelative: false,
+    // Todo link que abre em nova aba recebe rel=noopener noreferrer,
+    // impedindo que a pagina de destino manipule window.opener.
+    transformTags: {
+      a: (tagName, attribs) => {
+        const out = { ...attribs };
+        if (out.target && out.target !== '_blank') out.target = '_self';
+        if (out.target === '_blank') out.rel = 'noopener noreferrer';
+        return { tagName, attribs: out };
+      },
+    },
+    // Remove o conteudo interno destas tags, nao so a tag em si.
+    nonTextTags: ['script', 'style', 'textarea', 'option', 'noscript', 'iframe'],
+    disallowedTagsMode: 'discard',
   });
 }
 

@@ -1,5 +1,5 @@
 const OrderController = require('../OrderController');
-const { Order, OrderItem, Product, User } = require('../../models');
+const { Order, OrderItem, Product, User, ShippingMethod } = require('../../models');
 
 jest.mock('../../models', () => ({
   Order: {
@@ -13,9 +13,20 @@ jest.mock('../../models', () => ({
   },
   Product: {
     findByPk: jest.fn(),
+    // O controller decrementa o estoque com WHERE stock >= qty enquanto
+    // segura o lock da linha; sem este mock o fluxo feliz nunca chega ao
+    // Order.create.
+    decrement: jest.fn(),
   },
   User: {
     findByPk: jest.fn(),
+  },
+  Coupon: {
+    findByPk: jest.fn(),
+  },
+  // Frete e resolvido no servidor a partir do metodo de entrega.
+  ShippingMethod: {
+    findOne: jest.fn(),
   },
   sequelize: {
     transaction: jest.fn(),
@@ -53,10 +64,13 @@ describe('OrderController', () => {
         name: 'Furadeira',
         price: 299.90,
         stock: 10,
+        active: true,
         save: jest.fn(),
       };
 
       Product.findByPk.mockResolvedValue(mockProduct);
+      // [affectedRows] — 1 linha atualizada = estoque decrementado com sucesso
+      Product.decrement.mockResolvedValue([1]);
 
       const mockOrder = {
         id: 1,
@@ -178,6 +192,7 @@ describe('OrderController', () => {
         name: 'Furadeira',
         price: 299.90,
         stock: 2,
+        active: true,
       };
 
       Product.findByPk.mockResolvedValue(mockProduct);
@@ -200,10 +215,115 @@ describe('OrderController', () => {
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: expect.stringContaining('Insufficient stock'),
+          // A mensagem do controller e em portugues.
+          message: expect.stringContaining('Estoque insuficiente'),
         })
       );
       expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+
+    it('ignora shippingCost enviado pelo cliente e usa o preço do método de entrega', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 100, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingMethod.findOne.mockResolvedValue({ id: 7, name: 'Expresso', price: '35.00' });
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 2 }],
+          shippingAddress: '123 Main St',
+          shippingMethod: '7',
+          shippingCost: -99999, // tentativa de manipulação de preço
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      // 2 x 100 (itens) + 35 (frete real do método), NÃO 200 - 99999.
+      expect(Order.create).toHaveBeenCalledWith(
+        expect.objectContaining({ subtotal: 200, shippingCost: 35, totalPrice: 235 }),
+        expect.anything()
+      );
+      expect(res.status).toHaveBeenCalledWith(201);
+    });
+
+    it('rejeita método de entrega inexistente', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 100, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingMethod.findOne.mockResolvedValue(null); // método inativo/inexistente
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 1 }],
+          shippingAddress: '123 Main St',
+          shippingMethod: '999',
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(Order.create).not.toHaveBeenCalled();
+      expect(mockTransaction.rollback).toHaveBeenCalled();
+    });
+
+    it('aceita retirada na loja sem cobrar frete', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 50, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 1 }],
+          shippingAddress: 'Retirada na loja',
+          shippingMethod: 'pickup',
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      expect(ShippingMethod.findOne).not.toHaveBeenCalled();
+      expect(Order.create).toHaveBeenCalledWith(
+        expect.objectContaining({ shippingCost: 0, shippingMethod: 'pickup', totalPrice: 50 }),
+        expect.anything()
+      );
     });
   });
 

@@ -1,6 +1,54 @@
 const jwt = require('jsonwebtoken');
 require('dotenv').config();
 
+/**
+ * Verifica se um token decodificado ainda e valido alem da assinatura:
+ *  - nao pode estar na blocklist de revogacao (logout);
+ *  - nao pode ter sido emitido antes da ultima troca de senha do usuario.
+ *
+ * @param {object} decoded payload ja verificado do JWT
+ * @returns {Promise<{ok: true} | {ok: false, status: number, message: string, code: string}>}
+ */
+const checkTokenStillValid = async (decoded) => {
+  const { RevokedToken, User } = require('../models');
+
+  // Revogacao individual (logout). O `jti` pode nao existir em tokens
+  // antigos emitidos antes desta funcionalidade — nesse caso a checagem
+  // simplesmente nao encontra nada e o token segue valido ate expirar.
+  if (decoded.jti) {
+    const revoked = await RevokedToken.findByPk(decoded.jti);
+    if (revoked) {
+      return {
+        ok: false,
+        status: 401,
+        message: 'Token revogado. Faça login novamente.',
+        code: 'TOKEN_REVOKED',
+      };
+    }
+  }
+
+  // Invalidacao em massa por troca de senha: qualquer token emitido antes
+  // da troca deixa de valer, em todos os dispositivos.
+  if (decoded.iat && decoded.id) {
+    const user = await User.findByPk(decoded.id, { attributes: ['passwordChangedAt'] });
+    if (user?.passwordChangedAt) {
+      // `iat` esta em segundos; arredonda a data para baixo antes de comparar
+      // para evitar falso positivo pelos milissegundos gravados no banco.
+      const changedAtSeconds = Math.floor(new Date(user.passwordChangedAt).getTime() / 1000);
+      if (decoded.iat < changedAtSeconds) {
+        return {
+          ok: false,
+          status: 401,
+          message: 'Senha alterada. Faça login novamente.',
+          code: 'PASSWORD_CHANGED',
+        };
+      }
+    }
+  }
+
+  return { ok: true };
+};
+
 const authenticateToken = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
@@ -16,20 +64,15 @@ const authenticateToken = async (req, res, next) => {
     return res.status(403).json({ message: 'Invalid or expired token' });
   }
 
-  // Verifica se o token foi revogado (logout) — jti pode nao existir em
-  // tokens antigos emitidos antes desta mudanca; nesse caso a checagem
-  // simplesmente nao encontra nada e o token segue valido ate expirar.
-  if (decoded.jti) {
-    try {
-      const { RevokedToken } = require('../models');
-      const revoked = await RevokedToken.findByPk(decoded.jti);
-      if (revoked) {
-        return res.status(401).json({ message: 'Token revogado. Faça login novamente.', code: 'TOKEN_REVOKED' });
-      }
-    } catch (dbErr) {
-      // Falha ao checar revogacao nao deve travar toda a API; loga e segue.
-      console.error('[auth] Failed to check token revocation:', dbErr.message);
+  try {
+    const check = await checkTokenStillValid(decoded);
+    if (!check.ok) {
+      return res.status(check.status).json({ message: check.message, code: check.code });
     }
+  } catch (dbErr) {
+    // Falha de infraestrutura na checagem nao deve derrubar toda a API;
+    // loga e segue com o token (a assinatura ja foi validada).
+    console.error('[auth] Failed to validate token state:', dbErr.message);
   }
 
   req.user = decoded;
@@ -38,7 +81,7 @@ const authenticateToken = async (req, res, next) => {
 
 const adminOnly = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
-    return res.status(403).json({ 
+    return res.status(403).json({
       message: 'Admin access required',
       code: 'ADMIN_REQUIRED'
     });
@@ -46,18 +89,34 @@ const adminOnly = (req, res, next) => {
   next();
 };
 
-const optionalAuth = (req, res, next) => {
+/**
+ * Autenticacao opcional: popula req.user quando ha um token valido, mas
+ * deixa a requisicao seguir quando nao ha. Aplica as MESMAS checagens de
+ * revogacao e troca de senha do authenticateToken — um token revogado nao
+ * deve ser tratado como sessao valida em lugar nenhum.
+ */
+const optionalAuth = async (req, res, next) => {
   const authHeader = req.headers['authorization'];
   const token = authHeader && authHeader.split(' ')[1];
 
   if (!token) return next();
 
-  jwt.verify(token, process.env.JWT_SECRET, (err, user) => {
-    if (!err && user) {
-      req.user = user;
-    }
-    next();
-  });
+  let decoded;
+  try {
+    decoded = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (_) {
+    return next(); // token invalido/expirado: segue como anonimo
+  }
+
+  try {
+    const check = await checkTokenStillValid(decoded);
+    if (!check.ok) return next(); // revogado ou pos-troca de senha: anonimo
+  } catch (dbErr) {
+    console.error('[auth] Failed to validate optional token state:', dbErr.message);
+  }
+
+  req.user = decoded;
+  next();
 };
 
 module.exports = { authenticateToken, adminOnly, optionalAuth };

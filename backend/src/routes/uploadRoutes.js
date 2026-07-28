@@ -3,7 +3,10 @@ const router = express.Router();
 const UploadController = require('../controllers/UploadController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
 
-// Admin upload — allow up to 10MB for base64 image data URIs (a 5MB image ~6.7MB in base64)
-router.post('/image', authenticateToken, adminOnly, express.json({ limit: '10mb' }), UploadController.uploadImage);
+// Admin upload. O limite de 10MB para data URIs base64 e aplicado em
+// server.js (`app.use('/api/upload', express.json({ limit: '10mb' }))`),
+// montado antes do parser global de 2MB — declarar o limite aqui nao teria
+// efeito, pois o corpo ja teria sido consumido pelo parser anterior.
+router.post('/image', authenticateToken, adminOnly, UploadController.uploadImage);
 
 module.exports = router;

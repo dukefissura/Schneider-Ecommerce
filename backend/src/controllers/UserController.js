@@ -261,12 +261,19 @@ exports.changePassword = async (req, res) => {
       return res.status(401).json({ message: 'Current password is incorrect' });
     }
 
-    // Atualizar senha
+    // Atualizar senha. `passwordChangedAt` invalida todos os JWTs emitidos
+    // antes deste instante — trocar a senha derruba as sessoes abertas em
+    // outros dispositivos (e a de um eventual atacante).
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+    user.passwordChangedAt = new Date();
     await user.save();
 
-    res.json({ message: 'Password changed successfully' });
+    // Emite um token novo para que o proprio usuario nao seja deslogado
+    // pela invalidacao que ele acabou de disparar.
+    const token = generateToken(user);
+
+    res.json({ message: 'Password changed successfully', token });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
@@ -501,6 +508,11 @@ exports.resetPassword = async (req, res) => {
     // sem este hash o password seria salvo em texto puro.
     const salt = await bcrypt.genSalt(10);
     user.password = await bcrypt.hash(newPassword, salt);
+
+    // Derruba todas as sessoes abertas. Este e o caso mais critico: quem
+    // pede reset de senha frequentemente esta reagindo a um comprometimento,
+    // e o token do atacante continuaria valido por ate 2h sem isto.
+    user.passwordChangedAt = new Date();
 
     // Invalidar token imediatamente após uso (prevent token reuse)
     user.resetToken = null;

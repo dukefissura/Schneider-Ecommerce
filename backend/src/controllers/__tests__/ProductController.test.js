@@ -23,9 +23,16 @@ jest.mock('../../models', () => ({
   },
 }));
 
+// O ProductController importa o sequelize de config/database (nao de models),
+// e usa literal/where para as subqueries de nota media — sem esses metodos no
+// mock, getAllProducts estoura TypeError e cai no catch com 500.
 jest.mock('../../config/database', () => ({
   sequelize: {
     transaction: jest.fn(),
+    literal: jest.fn((sql) => ({ __literal: sql })),
+    where: jest.fn((left, right) => ({ __where: [left, right] })),
+    fn: jest.fn(),
+    col: jest.fn(),
   },
 }));
 

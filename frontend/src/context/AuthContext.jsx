@@ -51,9 +51,10 @@ export const AuthProvider = ({ children }) => {
         api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
       }
       return response.data;
-    } catch (error) {
-      throw error;
     } finally {
+      // O erro sobe para quem chamou tratar; o finally garante que o loading
+      // seja desligado nos dois caminhos (antes havia um catch que apenas
+      // relançava o erro, sem efeito algum).
       setLoading(false);
     }
   };
@@ -67,8 +68,6 @@ export const AuthProvider = ({ children }) => {
       setUser(response.data.user);
       api.defaults.headers.Authorization = `Bearer ${response.data.token}`;
       return response.data;
-    } catch (error) {
-      throw error;
     } finally {
       setLoading(false);
     }

@@ -1,4 +1,44 @@
+const crypto = require('crypto');
 const WhatsAppService = require('../services/WhatsAppService');
+
+/**
+ * Verifica a assinatura X-Hub-Signature-256 que a Meta envia no webhook.
+ *
+ * Ativa-se apenas quando WHATSAPP_APP_SECRET esta configurada (mesmo padrao
+ * do webhook do Mercado Pago): sem o segredo, o endpoint segue aceitando as
+ * notificacoes, para nao derrubar uma integracao ja em producao — mas em
+ * ambiente de producao a ausencia do segredo e registrada como erro.
+ *
+ * @param {import('express').Request} req
+ * @returns {boolean} true se a requisicao pode ser processada
+ */
+function verifyWhatsAppSignature(req) {
+  const secret = process.env.WHATSAPP_APP_SECRET;
+  if (!secret) {
+    if (process.env.NODE_ENV === 'production') {
+      console.error('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — assinatura NÃO verificada');
+    }
+    return true;
+  }
+
+  const header = req.headers['x-hub-signature-256'];
+  if (!header || !header.startsWith('sha256=')) {
+    console.warn('[WhatsApp Webhook] Assinatura ausente — requisição rejeitada');
+    return false;
+  }
+
+  // O HMAC e calculado sobre o corpo bruto. `express.json` ja consumiu o
+  // stream, entao reserializamos — funciona porque a Meta envia JSON compacto.
+  const payload = JSON.stringify(req.body);
+  const expected = crypto.createHmac('sha256', secret).update(payload).digest('hex');
+  const received = header.slice('sha256='.length);
+
+  try {
+    return crypto.timingSafeEqual(Buffer.from(expected, 'hex'), Buffer.from(received, 'hex'));
+  } catch (_) {
+    return false;
+  }
+}
 
 class WhatsAppController {
   /**
@@ -161,6 +201,10 @@ Obrigado pela compra!
    * Recebe mensagens e eventos do WhatsApp
    */
   static async handleWebhook(req, res) {
+    if (!verifyWhatsAppSignature(req)) {
+      return res.sendStatus(401);
+    }
+
     try {
       const { entry } = req.body;
 

@@ -1,4 +1,4 @@
-const { Review, Product, User } = require('../models');
+const { Review, ReviewVote, Product, User } = require('../models');
 const { Op, fn, col, literal } = require('sequelize');
 const { sequelize } = require('../config/database');
 const { getPagination, validateRating } = require('../utils/validators');
@@ -12,8 +12,20 @@ exports.createReview = async (req, res) => {
       return res.status(400).json({ message: 'Preencha rating, título e produto' });
     }
 
-    if (rating < 1 || rating > 5) {
+    const parsedRating = parseInt(rating, 10);
+    if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
       return res.status(400).json({ message: 'Rating deve estar entre 1 e 5' });
+    }
+
+    // Mesmos limites aplicados no updateReview — sem eles era possivel
+    // gravar um titulo/comentario arbitrariamente grande na criacao.
+    const safeTitle = String(title).trim().slice(0, 100);
+    const safeComment = comment !== undefined && comment !== null
+      ? String(comment).trim().slice(0, 2000)
+      : null;
+
+    if (!safeTitle) {
+      return res.status(400).json({ message: 'Título não pode ser vazio' });
     }
 
     // Verificar se o produto existe
@@ -41,9 +53,9 @@ exports.createReview = async (req, res) => {
     const review = await Review.create({
       productId,
       userId,
-      rating,
-      title,
-      comment,
+      rating: parsedRating,
+      title: safeTitle,
+      comment: safeComment,
       verified: !!purchaseExists // true apenas se comprou de verdade
     });
 
@@ -198,41 +210,83 @@ exports.deleteReview = async (req, res) => {
   }
 };
 
-// Marcar como útil/não útil
+// Marcar como útil/não útil — um voto por usuário por avaliação
 exports.markHelpful = async (req, res) => {
+  const transaction = await sequelize.transaction();
   try {
     const { id } = req.params;
     const { helpful } = req.body;
 
     // Validar tipo do campo
     if (typeof helpful !== 'boolean') {
+      await transaction.rollback();
       return res.status(400).json({ message: 'helpful deve ser true ou false' });
     }
 
-    const review = await Review.findByPk(id);
+    const review = await Review.findByPk(id, { transaction, lock: transaction.LOCK.UPDATE });
     if (!review) {
+      await transaction.rollback();
       return res.status(404).json({ message: 'Avaliação não encontrada' });
     }
 
     // Impedir que o autor vote na própria avaliação
     if (review.userId === req.user.id) {
+      await transaction.rollback();
       return res.status(403).json({ message: 'Não é possível votar na própria avaliação' });
     }
 
-    if (helpful) {
-      review.helpful = (review.helpful || 0) + 1;
+    const existingVote = await ReviewVote.findOne({
+      where: { reviewId: review.id, userId: req.user.id },
+      transaction,
+    });
+
+    if (existingVote) {
+      // Mesmo voto de novo: nada a fazer (idempotente).
+      if (existingVote.helpful === helpful) {
+        await transaction.rollback();
+        return res.status(409).json({
+          message: 'Você já votou nesta avaliação',
+          helpful: review.helpful,
+          unhelpful: review.unhelpful,
+        });
+      }
+      // Trocou de opiniao: move o voto de um contador para o outro.
+      if (helpful) {
+        review.helpful = (review.helpful || 0) + 1;
+        review.unhelpful = Math.max(0, (review.unhelpful || 0) - 1);
+      } else {
+        review.unhelpful = (review.unhelpful || 0) + 1;
+        review.helpful = Math.max(0, (review.helpful || 0) - 1);
+      }
+      existingVote.helpful = helpful;
+      await existingVote.save({ transaction });
     } else {
-      review.unhelpful = (review.unhelpful || 0) + 1;
+      await ReviewVote.create(
+        { reviewId: review.id, userId: req.user.id, helpful },
+        { transaction }
+      );
+      if (helpful) {
+        review.helpful = (review.helpful || 0) + 1;
+      } else {
+        review.unhelpful = (review.unhelpful || 0) + 1;
+      }
     }
 
-    await review.save();
+    await review.save({ transaction });
+    await transaction.commit();
 
-    res.json({ 
-      message: 'Voto registrado com sucesso', 
+    res.json({
+      message: 'Voto registrado com sucesso',
       helpful: review.helpful,
       unhelpful: review.unhelpful
     });
   } catch (error) {
+    await transaction.rollback();
+    // Corrida entre duas requisicoes simultaneas do mesmo usuario: o indice
+    // unico rejeita a segunda. Nao e erro de servidor.
+    if (error.name === 'SequelizeUniqueConstraintError') {
+      return res.status(409).json({ message: 'Você já votou nesta avaliação' });
+    }
     console.error('Error marking helpful:', error);
     res.status(500).json({ message: 'Erro ao registrar voto' });
   }

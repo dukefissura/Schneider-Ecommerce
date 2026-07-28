@@ -144,8 +144,8 @@ export default function SobreNos() {
           <div className="avaliacoes-cards">
             {avaliacoes.map((av, i) => (
               <div key={i} className={`avaliacao-card avaliacao-card-${i}`}>
-                <span className="avaliacao-quote">"</span>
-                <p>"{av.texto}"</p>
+                <span className="avaliacao-quote">&quot;</span>
+                <p>&quot;{av.texto}&quot;</p>
                 <strong>{av.nome}</strong>
               </div>
             ))}

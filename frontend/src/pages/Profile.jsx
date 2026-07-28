@@ -80,8 +80,15 @@ export default function Profile() {
       return showMessage('As senhas não conferem', 'error');
     setLoading(true);
     try {
-      await api.post('/users/change-password', { currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword });
-      showMessage('Senha alterada com sucesso!');
+      const r = await api.post('/users/change-password', { currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword });
+      // A troca de senha invalida todos os tokens anteriores. O servidor
+      // devolve um token novo para manter ESTA sessao ativa — as demais
+      // (outros dispositivos) caem, que e o comportamento desejado.
+      if (r.data?.token) {
+        localStorage.setItem('token', r.data.token);
+        api.defaults.headers.Authorization = `Bearer ${r.data.token}`;
+      }
+      showMessage('Senha alterada com sucesso! As sessões em outros dispositivos foram encerradas.');
       setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
     } catch (err) { showMessage(err.response?.data?.message || 'Erro ao alterar senha', 'error'); }
     finally { setLoading(false); }

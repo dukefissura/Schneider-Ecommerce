@@ -66,7 +66,7 @@ export default function Header() {
           return ordered.map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
         }
       }
-    } catch (_) {}
+    } catch (_) { /* categorias indisponíveis: usa o fallback abaixo */ }
     return categories.slice(0, 7).map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
   })();
 

@@ -5,6 +5,19 @@ import api from '../services/api';
 import './Auth.css';
 import { FacebookLogo, GoogleLogo } from '@phosphor-icons/react';
 
+/**
+ * Aceita apenas caminhos internos como destino pos-login.
+ * Rejeita URLs absolutas ("https://evil.com"), protocol-relative ("//evil.com")
+ * e variantes com barra invertida ("/\evil.com", "\\evil.com") — todas formas
+ * conhecidas de transformar um redirect interno em open redirect.
+ */
+const safeRedirectPath = (path) => {
+  if (typeof path !== 'string' || !path.startsWith('/')) return '/';
+  const normalized = path.replace(/\\/g, '/');
+  if (normalized.startsWith('//')) return '/';
+  return normalized;
+};
+
 export default function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -12,7 +25,7 @@ export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const from = location.state?.from?.pathname || '/';  
+  const from = safeRedirectPath(location.state?.from?.pathname);
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);

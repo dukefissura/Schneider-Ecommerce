@@ -40,15 +40,28 @@ api.interceptors.response.use(
     const url = error.config?.url;
     const method = error.config?.method;
     
-    // Retry logic for 5xx errors (server errors) — only safe GET requests
+    // Retry apenas para GET (idempotente) que falhou por rede/timeout ou 503.
+    //
+    // Antes, QUALQUER 5xx era repetido 3x: durante uma queda do backend isso
+    // multiplicava o trafego por 4 justamente quando o servidor estava caindo.
+    // Um 500 e um erro deterministico — repetir nao ajuda; 503 (indisponivel
+    // temporariamente) e falha de rede sao os casos em que faz sentido.
     const isGetRequest = error.config?.method?.toLowerCase() === 'get';
-    if (isGetRequest && status >= 500 && config && config.retryCount < maxRetries) {
+    const isNetworkError = !error.response;
+    const isRetryableStatus = status === 503 || status === 504;
+
+    if (isGetRequest && (isNetworkError || isRetryableStatus) && config && config.retryCount < maxRetries) {
       config.retryCount += 1;
-      
+
+      // Backoff exponencial com jitter: evita que todos os clientes voltem
+      // ao mesmo tempo e derrubem o servidor de novo assim que ele sobe.
+      const backoff = retryDelay * Math.pow(2, config.retryCount - 1);
+      const jitter = Math.random() * retryDelay;
+
       return new Promise((resolve) => {
         setTimeout(() => {
           resolve(api.request(config));
-        }, retryDelay * config.retryCount);
+        }, backoff + jitter);
       });
     }
     

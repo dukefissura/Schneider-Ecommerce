@@ -313,7 +313,7 @@ export default function AdminShipping() {
         {loading ? (
           <div className="admin-loading">Carregando...</div>
         ) : zones.length === 0 ? (
-          <div className="admin-empty">Nenhuma zona criada. Clique em "+ Nova Zona" para começar.</div>
+          <div className="admin-empty">Nenhuma zona criada. Clique em &quot;+ Nova Zona&quot; para começar.</div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">

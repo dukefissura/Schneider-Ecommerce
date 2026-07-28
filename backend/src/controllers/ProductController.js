@@ -4,6 +4,20 @@ const { Op } = require('sequelize');
 const { getPagination, escapeLikeString } = require('../utils/validators');
 const { sanitizeProductHtml } = require('../utils/htmlSanitizer');
 
+// Subqueries correlacionadas de avaliacao, declaradas uma unica vez para que
+// o SELECT e o filtro por nota nao possam divergir.
+//
+// NOTA: 'reviews' em minusculas, como no banco de producao (o model declara
+// tableName 'Reviews', mas a tabela existente e minuscula — o MySQL do
+// Railway roda com lower_case_table_names). Mudar a grafia aqui quebraria a
+// query num servidor com nomes de tabela case-sensitive.
+//
+// Custo: dependem do indice `reviews_product_id_idx` em reviews(productId),
+// criado na migracao aditiva do boot — sem ele, cada linha de produto dispara
+// uma varredura completa da tabela de avaliacoes.
+const AVG_RATING_SQL = '(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)';
+const REVIEW_COUNT_SQL = '(SELECT COUNT(*) FROM reviews r WHERE r.productId = `Product`.`id`)';
+
 exports.getAllProducts = async (req, res) => {
   try {
     const {
@@ -62,7 +76,7 @@ exports.getAllProducts = async (req, res) => {
         where[Op.and] = where[Op.and] || [];
         where[Op.and].push(
           sequelize.where(
-            sequelize.literal('(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)'),
+            sequelize.literal(AVG_RATING_SQL),
             { [Op.gte]: parsedMinRating }
           )
         );
@@ -78,21 +92,15 @@ exports.getAllProducts = async (req, res) => {
     } else if (sortBy === 'popular') {
       order = [['stock', 'DESC']];
     } else if (sortBy === 'rating') {
-      order = [[sequelize.literal('(SELECT AVG(rating) FROM reviews WHERE reviews.productId = Product.id)'), 'DESC']];
+      order = [[sequelize.literal(AVG_RATING_SQL), 'DESC']];
     }
 
     let findOptions = {
       where,
       attributes: {
         include: [
-          [
-            sequelize.literal('(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)'),
-            'averageRating'
-          ],
-          [
-            sequelize.literal('(SELECT COUNT(*) FROM reviews r WHERE r.productId = `Product`.`id`)'),
-            'reviewCount'
-          ]
+          [sequelize.literal(AVG_RATING_SQL), 'averageRating'],
+          [sequelize.literal(REVIEW_COUNT_SQL), 'reviewCount'],
         ]
       },
       include: [
@@ -110,11 +118,16 @@ exports.getAllProducts = async (req, res) => {
 
     const products = await Product.findAndCountAll(findOptions);
 
-    const productsWithRating = products.rows.map(product => ({
-      ...product.dataValues,
-      averageRating: parseFloat(product.dataValues.averageRating || 0).toFixed(1),
-      reviewCount: parseInt(product.dataValues.reviewCount || 0),
-    }));
+    const productsWithRating = products.rows.map(product => {
+      // Instancias do Sequelize expoem os campos em `dataValues`; consultas
+      // com raw:true (e os mocks de teste) devolvem o objeto direto.
+      const values = product.dataValues || product;
+      return {
+        ...values,
+        averageRating: parseFloat(values.averageRating || 0).toFixed(1),
+        reviewCount: parseInt(values.reviewCount || 0, 10),
+      };
+    });
 
     res.json({
       total: products.count,

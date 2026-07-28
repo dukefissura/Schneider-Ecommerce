@@ -10,8 +10,22 @@ frontend/.vite/
 # Variáveis de ambiente (NUNCA commitar)
 .env
 backend/.env
+backend/.env.backup-*
 *.env.local
 backend/.env.railway
+
+# Dumps de banco — contêm e-mails de clientes e hashes de senha.
+# Guarde fora do diretório do projeto (cofre / storage cifrado).
+*.sql
+db_dump*.sql
+
+# Relatórios e saídas de ferramentas
+backend/audit-*.json
+backend/outdated-*.json
+backend/test-output.txt
+backend/output.log
+*.bak
+package.json.bak
 
 # Uploads e imagens geradas
 backend/public/uploads/

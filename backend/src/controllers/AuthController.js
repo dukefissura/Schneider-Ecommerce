@@ -158,8 +158,11 @@ exports.googleCallback = async (req, res) => {
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
     // duracao pelo token via POST /api/auth/exchange (corpo, nao URL).
-    const code = await createExchangeCode(user.id);
-    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(code)}&social=google`;
+    // NOME DIFERENTE de `code` (o authorization code do provedor, acima):
+    // reusar o nome aqui criaria uma temporal dead zone que quebra a leitura
+    // de `code` no inicio deste mesmo bloco try.
+    const exchangeCode = await createExchangeCode(user.id);
+    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=google`;
     return res.redirect(redirectUrl);
   } catch (error) {
     console.error('Google OAuth callback failed:', error.response?.data || error.message);
@@ -230,8 +233,9 @@ exports.facebookCallback = async (req, res) => {
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
     // duracao pelo token via POST /api/auth/exchange (corpo, nao URL).
-    const code = await createExchangeCode(user.id);
-    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(code)}&social=facebook`;
+    // Nome diferente de `code` pelo mesmo motivo do callback do Google.
+    const exchangeCode = await createExchangeCode(user.id);
+    const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=facebook`;
     return res.redirect(redirectUrl);
   } catch (error) {
     console.error('Facebook OAuth callback failed:', error.response?.data || error.message);

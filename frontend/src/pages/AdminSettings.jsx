@@ -499,7 +499,7 @@ export default function AdminSettings() {
             <h2 className="admin-section-title">Produtos em Destaque na Home</h2>
           </div>
           <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
-            Selecione os produtos que aparecem nas seções "Promoções" e "Produtos em Destaque" da página inicial. Se nenhum for selecionado, os produtos mais recentes são exibidos automaticamente.
+            Selecione os produtos que aparecem nas seções &quot;Promoções&quot; e &quot;Produtos em Destaque&quot; da página inicial. Se nenhum for selecionado, os produtos mais recentes são exibidos automaticamente.
           </p>
 
           {featuredProductIds.length > 0 && (
