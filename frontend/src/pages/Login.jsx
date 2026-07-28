@@ -3,7 +3,8 @@ import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import './Auth.css';
-import { FacebookLogo, GoogleLogo } from '@phosphor-icons/react';
+import { EnvelopeSimple, Eye, EyeSlash, Lock } from '@phosphor-icons/react';
+import { GoogleIcon, FacebookIcon } from '../components/BrandIcons';
 
 /**
  * Aceita apenas caminhos internos como destino pos-login.
@@ -22,6 +23,7 @@ export default function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -78,55 +80,84 @@ export default function Login() {
         {error && <div className="alert alert-danger">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="email">Email</label>
-            <input
-              type="email"
-              id="email"
-              name="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-            />
+            <label htmlFor="email">E-mail</label>
+            {/* Ícone dentro do campo: o padding à esquerda do input abre o
+                espaço para ele, que é decorativo (aria-hidden) porque o
+                <label> já nomeia o campo. */}
+            <div className="input-with-icon">
+              <EnvelopeSimple className="input-icon" size={18} aria-hidden="true" />
+              <input
+                type="email"
+                id="email"
+                name="email"
+                value={formData.email}
+                onChange={handleChange}
+                placeholder="seu@email.com"
+                autoComplete="email"
+                required
+              />
+            </div>
           </div>
+
           <div className="form-group">
             <label htmlFor="password">Senha</label>
-            <input
-              type="password"
-              id="password"
-              name="password"
-              value={formData.password}
-              onChange={handleChange}
-              required
-            />
+            <div className="input-with-icon">
+              <Lock className="input-icon" size={18} aria-hidden="true" />
+              <input
+                type={showPassword ? 'text' : 'password'}
+                id="password"
+                name="password"
+                value={formData.password}
+                onChange={handleChange}
+                placeholder="Sua senha"
+                autoComplete="current-password"
+                required
+              />
+              <button
+                type="button"
+                className="input-action"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+              >
+                {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
+              </button>
+            </div>
           </div>
+
+          <div className="auth-form-row">
+            <Link to="/forgot-password" className="auth-inline-link">
+              Esqueceu a senha?
+            </Link>
+          </div>
+
           <button type="submit" className="btn-primary btn-block" disabled={loading}>
             {loading ? 'Entrando...' : 'Entrar'}
           </button>
         </form>
 
         <div className="social-login">
-          <p className="social-login-label">Ou entre com</p>
-          <div className="social-buttons">
+          <p className="social-login-label">ou continue com</p>
+          {/* Empilhados e de largura total, como no padrão de referência.
+              Apenas Google e Facebook: são os únicos provedores configurados
+              no backend (AuthController). */}
+          <div className="social-buttons social-buttons--stacked">
             <button
               type="button"
               className="social-button google"
               onClick={() => handleSocialLogin('google')}
             >
-              <GoogleLogo /> Google
+              <GoogleIcon size={20} /> Continuar com Google
             </button>
             <button
               type="button"
               className="social-button facebook"
               onClick={() => handleSocialLogin('facebook')}
             >
-              <FacebookLogo /> Facebook
+              <FacebookIcon size={20} /> Continuar com Facebook
             </button>
           </div>
         </div>
 
-        <p className="auth-link">
-          <Link to="/forgot-password">Esqueceu a senha?</Link>
-        </p>
         <p className="auth-link">
           Não tem conta? <Link to="/register">Cadastre-se</Link>
         </p>

@@ -3,7 +3,8 @@ import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import './Auth.css';
-import { Eye, EyeSlash, FacebookLogo, GoogleLogo } from '@phosphor-icons/react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
+import { GoogleIcon, FacebookIcon } from '../components/BrandIcons';
 
 function PasswordStrength({ password }) {
   const checks = [
@@ -120,10 +121,10 @@ export default function Register() {
         <div className="social-login">
           <div className="social-buttons">
             <button type="button" className="social-button google" onClick={() => handleSocialLogin('google')}>
-              <GoogleLogo /> Continuar com Google
+              <GoogleIcon size={20} /> Continuar com Google
             </button>
             <button type="button" className="social-button facebook" onClick={() => handleSocialLogin('facebook')}>
-              <FacebookLogo /> Continuar com Facebook
+              <FacebookIcon size={20} /> Continuar com Facebook
             </button>
           </div>
         </div>

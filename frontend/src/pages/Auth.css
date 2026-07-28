@@ -397,3 +397,178 @@
 .auth-terms-notice a:hover {
   color: var(--primary, #f07c10);
 }
+
+/* ===========================================================================
+   LOGIN — campos com ícone, ação de senha e provedores empilhados
+   Estrutura no padrão de referência, com a identidade da loja: laranja como
+   acento (não o preto do mockup), raios e sombras dos tokens.
+   =========================================================================== */
+
+.input-with-icon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Largura explícita: sem ela o contêiner pode encolher para o conteúdo em
+     alguns contextos de layout, e o campo aparece colapsado — só com o
+     ícone visível. */
+  width: 100%;
+}
+
+.input-with-icon .input-icon {
+  position: absolute;
+  left: 13px;
+  /* `top` + translate explícitos: sem `top`, o ícone dependia da "posição
+     estática" dentro de um contêiner flex, que é ambígua entre navegadores.
+     E o z-index garante que ele pinte ACIMA do fundo branco do input — o
+     input é item flex e pinta atomicamente, podendo cobrir o ícone.
+     Era exatamente por isso que o olho (um <button> com dimensões próprias)
+     aparecia e estes não. */
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: block;
+  flex-shrink: 0;
+  color: var(--text-tertiary, #a09890);
+  pointer-events: none;
+  transition: color var(--transition-fast, 200ms cubic-bezier(0.16, 1, 0.3, 1));
+}
+
+.input-with-icon:focus-within .input-icon {
+  color: var(--primary, #f07c10);
+}
+
+/* Abre espaço para o ícone à esquerda e, quando houver, para o botão do
+   olho à direita. margin-bottom 0 porque o espaçamento entre campos vem do
+   .form-group — o estilo global de input traz 10px que desalinhariam o
+   ícone posicionado em absoluto. */
+.input-with-icon input {
+  /* flex:1 + min-width:0 garantem que o campo ocupe o espaço restante e
+     possa encolher: como item flex, o mínimo automático é o tamanho do
+     conteúdo, o que estoura o contêiner em telas estreitas. */
+  flex: 1 1 auto;
+  min-width: 0;
+  width: 100%;
+  padding-left: 40px;
+  margin-bottom: 0;
+}
+
+.input-with-icon:has(.input-action) input {
+  padding-right: 44px;
+}
+
+/* Botão de mostrar/ocultar senha */
+.input-action {
+  position: absolute;
+  right: 6px;
+  /* Mesmo tratamento do .input-icon, por consistência e para não depender
+     da posição estática. */
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: none;
+  color: var(--text-tertiary, #a09890);
+  cursor: pointer;
+  transition:
+    color var(--transition-fast, 200ms),
+    background var(--transition-fast, 200ms);
+}
+
+.input-action:hover {
+  color: var(--text-primary, #1a1714);
+  background: var(--bg-secondary, #f7f5f1);
+}
+
+.input-action:focus-visible {
+  outline: 2px solid var(--primary, #f07c10);
+  outline-offset: 1px;
+}
+
+/* Linha do "Esqueceu a senha?" — alinhada à direita, logo acima do botão.
+   No mockup esta linha divide espaço com "Remember me", que não existe aqui:
+   o token tem validade fixa de 2h no backend, então a caixa não teria efeito. */
+.auth-form-row {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  margin: -4px 0 18px;
+}
+
+.auth-inline-link {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--primary, #f07c10);
+  text-decoration: none;
+}
+
+.auth-inline-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* Separador "ou continue com" — a linha atravessa o texto. */
+.social-login-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 14px;
+  font-size: 12.5px;
+  color: var(--text-tertiary, #a09890);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.social-login-label::before,
+.social-login-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border, #e8e2d9);
+}
+
+/* Provedores empilhados e de largura total, como no padrão de referência. */
+.social-buttons--stacked {
+  grid-template-columns: 1fr;
+}
+
+.social-buttons--stacked .social-button {
+  padding: 12px 16px;
+  border: 1px solid var(--border, #e8e2d9);
+  border-radius: var(--radius-md, 10px);
+  background: #fff;
+  color: var(--text-primary, #1a1714);
+  font-weight: 600;
+  font-size: 14px;
+  transition:
+    border-color var(--transition-fast, 200ms),
+    background var(--transition-fast, 200ms),
+    transform var(--transition-fast, 200ms);
+}
+
+.social-buttons--stacked .social-button:hover {
+  border-color: var(--text-tertiary, #a09890);
+  background: var(--bg-secondary, #f7f5f1);
+}
+
+.social-buttons--stacked .social-button:active {
+  transform: scale(0.99);
+}
+
+.social-buttons--stacked .social-button:focus-visible {
+  outline: 2px solid var(--primary, #f07c10);
+  outline-offset: 2px;
+}
+
+/* Os logos são SVGs oficiais com as cores nos próprios paths (ver
+   components/BrandIcons.jsx) — nada de `color` aqui, que não os afetaria.
+   Só garantimos que não encolham quando o texto for longo. */
+.social-buttons--stacked .social-button svg {
+  flex-shrink: 0;
+}
