@@ -366,14 +366,15 @@
 .coupon-apply-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
 .coupon-apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+/* Cupom aplicado: texto, não caixa verde. */
 .coupon-success {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #f0fdf4;
-  border: 1.5px solid #86efac;
-  border-radius: 10px;
-  padding: 12px 16px;
+  background: none;
+  border: none;
+  border-radius: 0;
+  padding: 4px 0 0;
   gap: 12px;
 }
 
@@ -432,12 +433,21 @@
 
 .delivery-option input[type="radio"] { display: none; }
 
-.delivery-option:hover { border-color: var(--primary); background: #fff8f3; }
+.delivery-option:hover { border-color: var(--text-tertiary); }
 
+/* Seleção sem cor: a borda laranja com anel e fundo alaranjado gritava um
+   estado que o texto já comunica. Agora a opção escolhida se distingue por
+   contraste da própria borda e pelo peso do texto — a cor da marca fica
+   reservada para AÇÃO (botões), não para marcar estado. */
 .delivery-option--active {
-  border-color: var(--primary);
-  background: #fff8f3;
-  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.12);
+  border-color: var(--text-primary);
+  background: none;
+  box-shadow: none;
+}
+
+.delivery-option--active strong,
+.delivery-option--active .delivery-option-title {
+  font-weight: 800;
 }
 
 .delivery-option-icon {
@@ -485,8 +495,9 @@
 
 .pickup-address-info svg { color: var(--text-tertiary); flex-shrink: 0; }
 
+/* "Grátis" não precisa de verde — a palavra já diz. */
 .shipping-free {
-  color: #16a34a;
+  color: var(--text-primary, #1a1714);
   font-weight: 700;
 }
 

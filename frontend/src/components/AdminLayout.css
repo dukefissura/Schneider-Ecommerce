@@ -464,11 +464,28 @@
 .btn-admin:active { transform: scale(0.97); }
 .btn-admin.primary  { background: #fe8917; color: #fff; }
 .btn-admin.secondary{ background: #f3f4f6; color: #374151; }
+/* O vermelho FICA aqui, de propósito. Esta classe veste os botões
+   "Excluir" e "Deletar" — ação irreversível. Aqui a cor não destaca um
+   estado: é aviso de perigo antes de um clique que não tem volta, no meio
+   de uma fileira de botões parecidos. Tirá-la seria trocar estética por
+   risco de operação. */
 .btn-admin.danger   { background: #fee2e2; color: #dc2626; }
-.btn-admin.success  { background: #d1fae5; color: #065f46; }
+.btn-admin.success  { background: #f3f4f6; color: #374151; }
 .btn-admin.sm { padding: 5px 10px; font-size: 12px; }
 
 /* Status badge */
+/* Sem pilula colorida por estado — o rotulo ja diz qual e. Eram sete pares
+   cor/fundo (ambar, azul, roxo, verde, vermelho, cinza) na mesma tabela. */
+.status-badge.pending,
+.status-badge.processing,
+.status-badge.shipped,
+.status-badge.delivered,
+.status-badge.cancelled,
+.status-badge.completed,
+.status-badge.failed,
+.status-badge.active,
+.status-badge.inactive { background: none; color: #374151; }
+
 .status-badge {
   display: inline-block;
   padding: 3px 10px;
@@ -478,15 +495,15 @@
   letter-spacing: 0.3px;
   white-space: nowrap;
 }
-.status-badge.pending    { background: #fef3c7; color: #92400e; }
-.status-badge.processing { background: #dbeafe; color: #1d4ed8; }
-.status-badge.shipped    { background: #ede9fe; color: #5b21b6; }
-.status-badge.delivered  { background: #d1fae5; color: #065f46; }
-.status-badge.cancelled  { background: #fee2e2; color: #dc2626; }
-.status-badge.completed  { background: #d1fae5; color: #065f46; }
-.status-badge.failed     { background: #fee2e2; color: #dc2626; }
-.status-badge.active     { background: #d1fae5; color: #065f46; }
-.status-badge.inactive   { background: #f3f4f6; color: #6b7280; }
+
+
+
+
+
+
+
+
+
 
 /* Payment status select in orders table */
 .status-badge-select {

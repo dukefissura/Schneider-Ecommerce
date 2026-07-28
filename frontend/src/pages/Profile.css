@@ -109,14 +109,8 @@
   font-weight: 700;
 }
 
-.pf-nav-item--active::before {
-  content: '';
-  position: absolute;
-  left: 0; top: 0; bottom: 0;
-  width: 3px;
-  background: #fe8917;
-  border-radius: 0 2px 2px 0;
-}
+/* A barra laranja a esquerda do item ativo foi removida. O estado e
+   comunicado pelo peso da fonte e pelo fundo sutil. */
 
 .pf-nav-icon {
   font-size: 15px;
@@ -165,17 +159,22 @@
 /* ── Main ── */
 .pf-main { display: flex; flex-direction: column; gap: 20px; }
 
+/* Mensagens em texto, sem caixa colorida. O ícone (✓ ou ✕) já distingue
+   sucesso de erro sem depender de cor — inclusive para quem não enxerga
+   diferença entre verde e vermelho. */
 .pf-alert {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 13px 18px;
-  border-radius: 12px;
+  padding: 4px 0;
+  border-radius: 0;
+  background: none;
   font-size: 14px;
   font-weight: 600;
+  color: var(--text-primary, #1a1714);
 }
-.pf-alert--success { background: #d1fae5; color: #065f46; }
-.pf-alert--error   { background: #fee2e2; color: #dc2626; }
+.pf-alert--success { background: none; color: var(--text-primary, #1a1714); }
+.pf-alert--error   { background: none; color: var(--text-primary, #1a1714); }
 
 /* ── Card ── */
 .pf-card {
@@ -319,11 +318,17 @@
 .pf-order-num { font-size: 14px; font-weight: 700; color: #1a1a1a; }
 .pf-order-date { font-size: 12px; color: #9ca3af; }
 
+/* Só o texto: sem pílula, sem cor por status.
+   Cada estado tinha o próprio par cor/fundo — cinco tons fora da paleta da
+   loja, e numa lista de pedidos isso fazia cada linha puxar o olho para uma
+   direção diferente. O estado é um dado como qualquer outro da linha. */
 .pf-order-status {
-  font-size: 11px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 50px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-secondary, #5c5650);
+  padding: 0;
+  background: none;
+  border-radius: 0;
   flex-shrink: 0;
 }
 

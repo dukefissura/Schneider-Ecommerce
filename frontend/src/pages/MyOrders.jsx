@@ -4,12 +4,15 @@ import api from '../services/api';
 import './MyOrders.css';
 import { CaretRight, Package, ShoppingBag } from '@phosphor-icons/react';
 
+// Apenas o rotulo. As cores por status (ambar, azul, roxo, verde, vermelho)
+// somaram cinco tons alheios a paleta da loja, cada pedido puxando o olho
+// para uma cor diferente numa lista que deveria ser lida em sequencia.
 const STATUS_MAP = {
-  pending:    { label: 'Pendente',    color: '#f59e0b', bg: '#fef3c7' },
-  processing: { label: 'Processando', color: '#3b82f6', bg: '#dbeafe' },
-  shipped:    { label: 'Enviado',     color: '#8b5cf6', bg: '#ede9fe' },
-  delivered:  { label: 'Entregue',    color: '#10b981', bg: '#d1fae5' },
-  cancelled:  { label: 'Cancelado',   color: '#ef4444', bg: '#fee2e2' },
+  pending:    { label: 'Pendente' },
+  processing: { label: 'Processando' },
+  shipped:    { label: 'Enviado' },
+  delivered:  { label: 'Entregue' },
+  cancelled:  { label: 'Cancelado' },
 };
 
 export default function MyOrders() {
@@ -85,7 +88,7 @@ export default function MyOrders() {
                     {/* Right side */}
                     <div className="mo-right">
                       <span className="mo-price">R$ {Number(order.totalPrice || 0).toFixed(2)}</span>
-                      <span className="mo-status" style={{ color: st.color, background: st.bg }}>{st.label}</span>
+                      <span className="mo-status">{st.label}</span>
                     </div>
 
                     <CaretRight className="mo-arrow" />
