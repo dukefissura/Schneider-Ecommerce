@@ -41,6 +41,14 @@ export default function Footer() {
               <li><Link to="/sobre">Sobre Nós</Link></li>
             </ul>
           </div>
+          <div className="footer-section links">
+            <h4>Legal</h4>
+            <ul>
+              <li><Link to="/politica-de-privacidade">Política de Privacidade</Link></li>
+              <li><Link to="/termos-de-uso">Termos de Uso</Link></li>
+              <li><Link to="/politica-de-cookies">Cookies</Link></li>
+            </ul>
+          </div>
           <div className="footer-section contact">
             <h4>Contato</h4>
             <ul className="company-info">

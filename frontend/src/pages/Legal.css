@@ -1,0 +1,272 @@
+/* ===========================================================================
+   PÁGINAS LEGAIS — Privacidade, Termos de Uso, Cookies
+   Layout de leitura longa: medida de linha curta, hierarquia clara e
+   sumário lateral. Usa os tokens do design system.
+   =========================================================================== */
+
+.legal-page {
+  background: var(--bg-primary, #ffffff);
+  padding: 40px 0 80px;
+  min-height: 60dvh;
+}
+
+.legal-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 56px;
+  align-items: start;
+}
+
+/* ─── Cabeçalho ─────────────────────────────────────────────────────────── */
+.legal-header {
+  grid-column: 1 / -1;
+  padding-bottom: 28px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border, #e8e2d9);
+}
+
+.legal-eyebrow {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--primary, #f07c10);
+  margin-bottom: 10px;
+}
+
+.legal-header h1 {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: clamp(30px, 3.4vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-primary, #1a1714);
+  margin: 0 0 12px;
+  text-wrap: balance;
+}
+
+.legal-meta {
+  font-size: 14px;
+  color: var(--text-tertiary, #a09890);
+  margin: 0;
+}
+
+/* ─── Corpo ─────────────────────────────────────────────────────────────── */
+.legal-content {
+  min-width: 0;
+  color: var(--text-secondary, #5c5650);
+  font-size: 16px;
+  line-height: 1.75;
+}
+
+.legal-content section {
+  scroll-margin-top: 90px;
+  margin-bottom: 40px;
+}
+
+.legal-content h2 {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--text-primary, #1a1714);
+  margin: 0 0 12px;
+}
+
+.legal-content h3 {
+  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-primary, #1a1714);
+  margin: 24px 0 8px;
+}
+
+.legal-content p {
+  /* ~70 caracteres por linha: acima disso o olho perde a linha seguinte. */
+  max-width: 68ch;
+  margin: 0 0 14px;
+  text-wrap: pretty;
+}
+
+.legal-content ul,
+.legal-content ol {
+  max-width: 68ch;
+  margin: 0 0 14px;
+  padding-left: 22px;
+}
+
+.legal-content li {
+  margin-bottom: 8px;
+}
+
+.legal-content li::marker {
+  color: var(--primary, #f07c10);
+}
+
+.legal-content strong {
+  color: var(--text-primary, #1a1714);
+  font-weight: 700;
+}
+
+.legal-content a {
+  color: var(--primary, #f07c10);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+/* ─── Tabela de dados ───────────────────────────────────────────────────── */
+.legal-table-wrap {
+  /* Tabela larga rola dentro do próprio contêiner; a página nunca rola
+     horizontalmente. */
+  overflow-x: auto;
+  margin: 0 0 18px;
+  border: 1px solid var(--border, #e8e2d9);
+  border-radius: var(--radius-md, 10px);
+}
+
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14.5px;
+  min-width: 520px;
+}
+
+.legal-table th,
+.legal-table td {
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border-light, #f0ece5);
+  vertical-align: top;
+}
+
+.legal-table th {
+  background: var(--bg-secondary, #f7f5f1);
+  font-weight: 700;
+  color: var(--text-primary, #1a1714);
+  white-space: nowrap;
+}
+
+.legal-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ─── Destaque ──────────────────────────────────────────────────────────── */
+.legal-callout {
+  background: var(--bg-secondary, #f7f5f1);
+  border-left: 3px solid var(--primary, #f07c10);
+  border-radius: 0 var(--radius-md, 10px) var(--radius-md, 10px) 0;
+  padding: 16px 20px;
+  margin: 0 0 18px;
+  max-width: 68ch;
+}
+
+.legal-callout p:last-child {
+  margin-bottom: 0;
+}
+
+/* ─── Sumário ───────────────────────────────────────────────────────────── */
+.legal-toc {
+  position: sticky;
+  top: 90px;
+  font-size: 14px;
+}
+
+.legal-toc-title {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-tertiary, #a09890);
+  margin: 0 0 12px;
+}
+
+.legal-toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-left: 1px solid var(--border, #e8e2d9);
+}
+
+.legal-toc li {
+  margin: 0;
+}
+
+.legal-toc a {
+  display: block;
+  padding: 6px 0 6px 14px;
+  margin-left: -1px;
+  border-left: 2px solid transparent;
+  color: var(--text-secondary, #5c5650);
+  text-decoration: none;
+  line-height: 1.4;
+  transition:
+    color var(--transition-fast, 200ms),
+    border-color var(--transition-fast, 200ms);
+}
+
+.legal-toc a:hover {
+  color: var(--primary, #f07c10);
+  border-left-color: var(--primary, #f07c10);
+}
+
+/* ─── Contato final ─────────────────────────────────────────────────────── */
+/* Sem caixa: os dados da empresa fecham o documento como texto corrido.
+   A moldura destacava um bloco que é apenas informativo, competindo com o
+   conteúdo. O alinhamento continua vindo do grid do <dl>. */
+.legal-contact {
+  margin-top: 4px;
+  padding: 0;
+  background: none;
+  border: none;
+  border-radius: 0;
+  max-width: 68ch;
+}
+
+.legal-contact dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 16px;
+  font-size: 15px;
+}
+
+.legal-contact dt {
+  font-weight: 700;
+  color: var(--text-primary, #1a1714);
+  white-space: nowrap;
+}
+
+.legal-contact dd {
+  margin: 0;
+}
+
+/* ─── Responsivo ────────────────────────────────────────────────────────── */
+@media (max-width: 900px) {
+  .legal-container {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+  }
+
+  /* O sumário fixo não faz sentido em coluna única: viraria uma lista longa
+     antes do conteúdo. */
+  .legal-toc {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .legal-page {
+    padding: 24px 0 56px;
+  }
+
+  .legal-container {
+    padding: 0 16px;
+  }
+
+  .legal-content {
+    font-size: 15.5px;
+  }
+}

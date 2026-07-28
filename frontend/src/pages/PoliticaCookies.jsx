@@ -1,0 +1,168 @@
+import React from 'react';
+import { Link } from 'react-router-dom';
+import LegalPage from '../components/LegalPage';
+
+/**
+ * Política de Cookies e Armazenamento Local.
+ *
+ * Levantamento feito sobre o código e sobre a resposta do servidor em
+ * produção:
+ *   - `document.cookie`: 0 ocorrências no frontend
+ *   - nenhum cabeçalho Set-Cookie vindo do servidor
+ *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
+ *   - localStorage: apenas `token`, `user` e `cart_<id>`
+ *
+ * Por isso NÃO existe banner de consentimento: os itens usados são
+ * estritamente necessários e não dependem de consentimento prévio. Se um dia
+ * entrar analytics ou pixel de anúncio, este documento e a ausência do banner
+ * precisam ser revistos.
+ */
+
+const SECOES = [
+  { id: 'resumo', label: 'Resumo' },
+  { id: 'cookies', label: 'Usamos cookies?' },
+  { id: 'o-que-guardamos', label: 'O que guardamos' },
+  { id: 'terceiros', label: 'Conteúdo de terceiros' },
+  { id: 'gerenciar', label: 'Como apagar' },
+];
+
+export default function PoliticaCookies() {
+  return (
+    <LegalPage
+      eyebrow="Cookies"
+      title="Política de Cookies e Armazenamento Local"
+      updatedAt="28 de julho de 2026"
+      sections={SECOES}
+    >
+      <section id="resumo">
+        <h2>Resumo</h2>
+        <div className="legal-callout">
+          <p>
+            <strong>Esta loja não usa cookies e não rastreia sua navegação.</strong>{' '}
+            Não há Google Analytics, pixel do Facebook nem qualquer ferramenta
+            de publicidade ou perfilamento.
+          </p>
+          <p>
+            Guardamos apenas três itens no armazenamento local do seu
+            navegador, todos indispensáveis para a loja funcionar — e nenhum
+            deles nos permite acompanhar você em outros sites.
+          </p>
+        </div>
+        <p>
+          É por isso que você não encontra aqui aquele aviso de cookies: como
+          não há rastreamento nem itens dispensáveis, não existe consentimento
+          a pedir. Preferimos não exibir um banner que não corresponderia ao
+          que realmente fazemos.
+        </p>
+      </section>
+
+      <section id="cookies">
+        <h2>Usamos cookies?</h2>
+        <p>
+          Não. Cookies são pequenos arquivos que um site grava no navegador e
+          reenvia ao servidor a cada requisição — é o mecanismo que costuma
+          sustentar o rastreamento entre sites. Nossa loja não grava nenhum.
+        </p>
+        <p>
+          No lugar deles usamos o <strong>armazenamento local</strong>{' '}
+          (<em>localStorage</em>), que tem uma diferença importante: ele{' '}
+          <strong>não é enviado automaticamente</strong> ao servidor a cada
+          acesso e fica restrito a este domínio. Nenhum outro site consegue
+          lê-lo.
+        </p>
+      </section>
+
+      <section id="o-que-guardamos">
+        <h2>O que guardamos</h2>
+        <div className="legal-table-wrap">
+          <table className="legal-table">
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Para quê</th>
+                <th>Até quando</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>token</code></td>
+                <td>Mantém você conectado, sem precisar digitar a senha a cada página. Expira em 2 horas e é invalidado quando você troca a senha.</td>
+                <td>Até você sair da conta</td>
+              </tr>
+              <tr>
+                <td><code>user</code></td>
+                <td>Guarda seu nome e e-mail para exibir na interface sem uma nova consulta ao servidor.</td>
+                <td>Até você sair da conta</td>
+              </tr>
+              <tr>
+                <td><code>cart_&lt;id&gt;</code></td>
+                <td>Preserva os itens do carrinho, para você não perder a seleção ao fechar a aba.</td>
+                <td>Até esvaziar o carrinho ou finalizar a compra</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Todos se enquadram como <strong>estritamente necessários</strong>:
+          sem eles, não é possível manter a sessão nem montar um pedido.
+        </p>
+      </section>
+
+      <section id="terceiros">
+        <h2>Conteúdo de terceiros</h2>
+        <p>
+          Algumas partes da loja carregam recursos de outros serviços. Eles
+          podem registrar o acesso conforme as próprias políticas:
+        </p>
+        <ul>
+          <li>
+            <strong>Mercado Pago</strong> — ao pagar, você interage com o
+            ambiente deles, que possui cookies e políticas próprias.
+          </li>
+          <li>
+            <strong>Google e Meta</strong> — apenas se você escolher entrar com
+            Google ou Facebook. A autenticação acontece no site do provedor.
+          </li>
+          <li>
+            <strong>Google Fonts</strong> — carrega as fontes usadas no site.
+          </li>
+          <li>
+            <strong>Cloudinary</strong> — entrega as imagens dos produtos.
+          </li>
+        </ul>
+        <p>
+          Nenhum deles recebe de nós dados para publicidade, e nenhum é
+          carregado para rastrear seu comportamento.
+        </p>
+      </section>
+
+      <section id="gerenciar">
+        <h2>Como apagar</h2>
+        <p>Você controla esses dados a qualquer momento:</p>
+        <ul>
+          <li>
+            <strong>Sair da conta</strong> remove <code>token</code> e{' '}
+            <code>user</code> imediatamente, e invalida a sessão também no
+            servidor.
+          </li>
+          <li>
+            <strong>Esvaziar o carrinho</strong> apaga o item{' '}
+            <code>cart_&lt;id&gt;</code>.
+          </li>
+          <li>
+            <strong>Limpar os dados do site</strong> pelo navegador remove
+            tudo de uma vez. No Chrome e no Edge: Configurações → Privacidade e
+            segurança → Cookies e dados de sites. No Firefox: Configurações →
+            Privacidade e Segurança → Cookies e dados de sites.
+          </li>
+        </ul>
+        <p>
+          Apagar esses itens não exclui sua conta nem seu histórico de pedidos —
+          apenas encerra a sessão neste aparelho. Para excluir dados da conta,
+          veja a{' '}
+          <Link to="/politica-de-privacidade">Política de Privacidade</Link>.
+        </p>
+      </section>
+    </LegalPage>
+  );
+}

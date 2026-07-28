@@ -25,6 +25,14 @@ export function StoreSettingsProvider({ children }) {
         }
 
         setSettings({
+          // Repassa TODOS os campos vindos da API (store_name, store_cnpj,
+          // store_address, store_email, store_phone, store_whatsapp...).
+          // Antes só os quatro campos abaixo eram expostos, então quem lia
+          // `settings.store_phone` recebia undefined e caía no valor fixo do
+          // código — alterar o telefone no admin não surtia efeito. As páginas
+          // legais também dependem desses dados para não duplicar CNPJ e
+          // endereço em texto solto.
+          ...data,
           pixDiscount: parseFloat(data.pixDiscount || 5),
           installmentDivider: parseFloat(data.installmentDivider || 65),
           trust_strip_items: data.trust_strip_items || null,

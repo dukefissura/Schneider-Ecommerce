@@ -29,6 +29,9 @@ const Profile         = lazy(() => import('./pages/Profile'));
 const MyOrders        = lazy(() => import('./pages/MyOrders'));
 const OrderDetail     = lazy(() => import('./pages/OrderDetail'));
 const SobreNos        = lazy(() => import('./pages/SobreNos'));
+const PoliticaPrivacidade = lazy(() => import('./pages/PoliticaPrivacidade'));
+const TermosDeUso         = lazy(() => import('./pages/TermosDeUso'));
+const PoliticaCookies     = lazy(() => import('./pages/PoliticaCookies'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
 
 // Admin — nunca carregados por usuários comuns
@@ -88,6 +91,11 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/sobre" element={<SobreNos />} />
+
+        {/* Páginas legais */}
+        <Route path="/politica-de-privacidade" element={<PoliticaPrivacidade />} />
+        <Route path="/termos-de-uso" element={<TermosDeUso />} />
+        <Route path="/politica-de-cookies" element={<PoliticaCookies />} />
         <Route path="/order-confirmation/:orderId" element={<OrderConfirmation />} />
         <Route path="/checkout" element={<PrivateRoute><Checkout /></PrivateRoute>} />
         <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
