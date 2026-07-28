@@ -29,33 +29,41 @@
   top: 24px;
 }
 
+/* Identificação do usuário: informação, não banner.
+   Era um bloco com gradiente laranja de 135° ocupando o topo da barra
+   lateral — o padrão mais reconhecível de template genérico. O laranja é o
+   acento de AÇÃO neste site (comprar, finalizar); gastá-lo num cabeçalho
+   decorativo tira força dos botões que realmente importam. */
 .pf-avatar-block {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 24px 20px;
-  background: linear-gradient(135deg, #fe8917, #ff6b35);
+  padding: 22px 20px;
+  background: none;
+  border-bottom: 1px solid var(--border);
 }
 
 .pf-avatar {
   width: 52px;
   height: 52px;
   border-radius: 50%;
-  background: rgba(255,255,255,0.25);
-  color: white;
-  font-size: 24px;
+  /* Sem o fundo laranja atras, o avatar branco sumiria. Vira um disco
+     neutro com a inicial no laranja da marca — presenca sem berrar. */
+  background: var(--bg-secondary, #f7f5f1);
+  color: var(--primary, #f07c10);
+  font-size: 22px;
   font-weight: 800;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 2px solid rgba(255,255,255,0.4);
+  border: 1px solid var(--border, #e8e2d9);
 }
 
 .pf-avatar-name {
   font-size: 15px;
   font-weight: 700;
-  color: white;
+  color: var(--text-primary, #1a1714);
   margin: 0 0 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -64,7 +72,7 @@
 
 .pf-avatar-email {
   font-size: 12px;
-  color: rgba(255,255,255,0.8);
+  color: var(--text-tertiary, #a09890);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -218,12 +226,14 @@
 
 .pf-field { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 
+/* Sentence case: CAIXA-ALTA com letter-spacing fazia o rotulo competir
+   com o proprio valor do campo. */
 .pf-field label {
-  font-size: 12px;
-  font-weight: 700;
-  color: #6b7280;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-secondary, #5c5650);
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .pf-field input {
@@ -244,9 +254,9 @@
 .pf-section-sub {
   font-size: 13px;
   font-weight: 700;
-  color: #9ca3af;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  color: var(--text-secondary, #5c5650);
+  text-transform: none;
+  letter-spacing: 0;
   margin: 0 0 4px;
 }
 
@@ -286,36 +296,8 @@
 }
 .pf-btn-secondary:hover { border-color: #374151; }
 
-/* ── Stats ── */
-.pf-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border-top: 1px solid #f3f4f6;
-}
-
-.pf-stat {
-  padding: 20px;
-  text-align: center;
-  border-right: 1px solid #f3f4f6;
-  transition: background 0.15s;
-}
-.pf-stat:last-child { border-right: none; }
-.pf-stat:hover { background: #fff5ec; }
-
-.pf-stat-num {
-  display: block;
-  font-size: 26px;
-  font-weight: 800;
-  color: #fe8917;
-}
-
-.pf-stat-label {
-  display: block;
-  font-size: 12px;
-  color: #6b7280;
-  font-weight: 500;
-  margin-top: 2px;
-}
+/* O bloco .pf-stats foi removido junto com a faixa de contadores do
+   Profile.jsx — ver o comentario la. */
 
 /* ── Orders list ── */
 .pf-orders { padding: 8px 0; }

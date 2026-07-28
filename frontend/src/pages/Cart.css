@@ -3,9 +3,12 @@
    ============================================================ */
 
 .cart-page {
-  min-height: calc(100vh - 200px);
+  min-height: calc(100dvh - 200px);
   padding: 48px 0 80px;
-  background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+  /* Era um gradiente bege→branco. Além de destoar do fundo branco do resto
+     do site, ele criava uma faixa mais escura no topo que competia com o
+     conteúdo sem comunicar nada. */
+  background: var(--bg-primary);
 }
 
 .cart-page-header {
@@ -61,7 +64,9 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  /* Laranja chapado, não gradiente de 135° — é o mesmo CTA do resto do site
+     (carrinho, checkout, produto) e precisa ser reconhecível como tal. */
+  background: var(--primary);
   color: white;
   padding: 14px 28px;
   border-radius: 12px;
@@ -94,17 +99,22 @@
   box-shadow: var(--shadow-sm);
 }
 
+/* Cabeçalho de colunas: rótulo, não faixa decorativa.
+   Tinha gradiente de 135° entre dois tons de bege e CAIXA-ALTA com
+   letter-spacing — dois enfeites que davam mais peso visual aos rótulos
+   das colunas do que aos próprios produtos. Agora é sentence case, sem
+   fundo, separado apenas por um filete. */
 .cart-header {
   display: grid;
   grid-template-columns: 2.5fr 110px 160px 110px 52px;
   gap: 12px;
-  padding: 18px 24px;
-  background: linear-gradient(135deg, var(--bg-tertiary), var(--bg-secondary));
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--text-secondary);
+  padding: 14px 24px;
+  background: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--text-tertiary);
   border-bottom: 1px solid var(--border);
 }
 
@@ -453,20 +463,27 @@
   color: var(--text-secondary);
 }
 
+/* Endereço da retirada: informação, não status.
+   Era um chip VERDE (#f0fdf4/#bbf7d0/#166534) — uma terceira cor na página,
+   competindo com o laranja da marca e com o verde que já significa "grátis"
+   no resumo. Verde aqui sugeria confirmação de algo, quando é só o endereço
+   da loja. Agora é neutro, um detalhe abaixo da opção escolhida. */
 .pickup-address-info {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 10px 14px;
-  background: #f0fdf4;
-  border: 1px solid #bbf7d0;
-  border-radius: 10px;
+  background: none;
+  border: none;
+  border-left: 2px solid var(--border);
+  border-radius: 0;
+  margin-left: 14px;
   font-size: 13px;
-  color: #166534;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
-.pickup-address-info svg { color: #16a34a; flex-shrink: 0; }
+.pickup-address-info svg { color: var(--text-tertiary); flex-shrink: 0; }
 
 .shipping-free {
   color: #16a34a;
@@ -553,7 +570,11 @@
   gap: 10px;
   margin-top: 20px;
   padding: 16px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  /* Laranja chapado. O gradiente de 135° era o único no site — os demais
+     CTAs (card de produto, adicionar ao carrinho) são cor sólida, e o
+     principal botão da jornada tem que ser reconhecível como os outros.
+     O CAIXA-ALTA fica: é a linguagem dos CTAs de compra aqui. */
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 12px;
@@ -639,4 +660,58 @@
   .cart-summary { padding: 20px 16px; }
   .summary-total-value { font-size: 22px; }
   .btn-checkout { font-size: 15px; padding: 14px 20px; }
+}
+
+/* ===========================================================================
+   AJUSTES DE ACABAMENTO
+   =========================================================================== */
+
+/* Valores monetários com dígitos de largura fixa: sem isto as colunas de
+   preço e subtotal "dançam" ao mudar a quantidade, porque cada algarismo
+   tem largura diferente na fonte proporcional. */
+.col-preco,
+.col-subtotal,
+.summary-line,
+.summary-total,
+.qty-input {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Menos superfície: o cupom e o seletor de entrega eram dois cards brancos
+   iguais ao da lista de produtos, empilhados logo abaixo dela. Três caixas
+   idênticas em sequência não estabelecem hierarquia — viram ruído. Agora
+   são blocos separados por filete, e a elevação fica só onde ela significa
+   algo: a lista de itens e o resumo da compra. */
+.cart-coupon-card,
+.cart-delivery-selector {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  padding: 24px 4px 0;
+  margin-top: 4px;
+}
+
+/* O botão "Aplicar" parecia desabilitado quando o campo estava vazio,
+   porque o disabled some com metade da opacidade do laranja. Fica cinza
+   sólido: legível, claramente inativo, sem parecer um botão quebrado. */
+.coupon-apply-btn:disabled {
+  opacity: 1;
+  background: var(--bg-tertiary);
+  color: var(--text-tertiary);
+  cursor: not-allowed;
+}
+
+.coupon-apply-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.coupon-apply-btn:focus-visible,
+.checkout-btn:focus-visible,
+.continue-btn:focus-visible,
+.qty-btn:focus-visible,
+.remove-btn:focus-visible {
+  outline: 2px solid var(--primary, #f07c10);
+  outline-offset: 2px;
 }

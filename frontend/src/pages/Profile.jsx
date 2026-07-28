@@ -151,8 +151,12 @@ export default function Profile() {
                 <span className="pf-nav-icon">{t.icon}</span>
                 <span className="pf-nav-label">{t.label}</span>
                 {t.id === 'orders'    && orders.length    > 0 && <span className="pf-nav-badge">{orders.length}</span>}
+                {t.id === 'addresses' && addresses.length > 0 && <span className="pf-nav-badge">{addresses.length}</span>}
                 {t.id === 'favorites' && favorites.length > 0 && <span className="pf-nav-badge">{favorites.length}</span>}
-                <CaretRight className="pf-nav-arrow" />
+                {/* Sem chevron: ele aparecia em TODOS os itens, sugerindo ida
+                    para outra página quando isto apenas troca de aba na mesma
+                    tela. O item ativo já se identifica pela barra laranja à
+                    esquerda e pelo peso da fonte. */}
               </button>
             ))}
           </nav>
@@ -209,21 +213,12 @@ export default function Profile() {
                 )}
               </form>
 
-              {/* Stats strip */}
-              <div className="pf-stats">
-                <div className="pf-stat" onClick={() => setActiveTab('orders')} style={{cursor:'pointer'}}>
-                  <span className="pf-stat-num">{orders.length}</span>
-                  <span className="pf-stat-label">Pedidos</span>
-                </div>
-                <div className="pf-stat" onClick={() => setActiveTab('addresses')} style={{cursor:'pointer'}}>
-                  <span className="pf-stat-num">{addresses.length}</span>
-                  <span className="pf-stat-label">Endereços</span>
-                </div>
-                <div className="pf-stat" onClick={() => setActiveTab('favorites')} style={{cursor:'pointer'}}>
-                  <span className="pf-stat-num">{favorites.length}</span>
-                  <span className="pf-stat-label">Favoritos</span>
-                </div>
-              </div>
+              {/* A faixa de contadores (Pedidos / Endereços / Favoritos) foi
+                  removida: repetia exatamente os três itens da barra lateral,
+                  que já mostra as mesmas contagens em badge. Três números
+                  grandes em colunas iguais é o formato de painel genérico — e
+                  aqui ainda exibia "0 Favoritos", um dado morto ocupando um
+                  terço da largura. As contagens vivem num lugar só agora. */}
             </div>
           )}
 

@@ -76,8 +76,8 @@ export default function Cart() {
                 <div className="cart-items-card">
                   <div className="cart-header">
                     <span className="col-produto">Produto</span>
-                    <span className="col-preco">Preço Unit.</span>
-                    <span className="col-qtd">Quantidade</span>
+                    <span className="col-preco">Preço</span>
+                    <span className="col-qtd">Qtd.</span>
                     <span className="col-subtotal">Subtotal</span>
                     <span className="col-acao"></span>
                   </div>
@@ -100,7 +100,11 @@ export default function Cart() {
                           </Link>
                           <div className="cart-item-info">
                             <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
-                            {item.description && <p className="cart-item-desc">{item.description.replace(/<[^>]+>/g, '').substring(0, 60)}...</p>}
+                            {/* A descrição truncada saiu daqui: no carrinho o
+                                cliente já decidiu o que quer, e 60 caracteres
+                                cortados no meio de uma frase só poluíam a
+                                linha. A linha agora tem só o essencial —
+                                imagem, nome, preço, quantidade e subtotal. */}
                             <button className="cart-item-remove-mobile" onClick={() => handleRemove(item.id)}>
                               <Trash /> Remover
                             </button>
