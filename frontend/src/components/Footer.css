@@ -218,7 +218,12 @@
   }
 
   .footer {
-    padding-bottom: 92px;
+    /* Folga para a dock flutuante — acompanha os tokens em vez de repetir
+       um valor fixo que sairia de sincronia se a dock mudar de altura. */
+    padding-bottom: calc(
+      var(--dock-height, 62px) + var(--dock-offset, 14px) + 24px +
+      env(safe-area-inset-bottom, 0px)
+    );
   }
 
   .footer-section h4 {

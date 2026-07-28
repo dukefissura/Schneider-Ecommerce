@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 
 import { useNavigate, Link } from 'react-router-dom';
 import './MobileTopBar.css';
-import { Heart, List, MagnifyingGlass } from '@phosphor-icons/react';
+import { House, List, MagnifyingGlass, X } from '@phosphor-icons/react';
 
 export default function MobileTopBar({ onMenuClick }) {
   const [search, setSearch] = useState('');
@@ -24,6 +24,20 @@ export default function MobileTopBar({ onMenuClick }) {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const searchInputRef = useRef(null);
+
+  const clearSearch = () => {
+    setSearch('');
+    searchInputRef.current?.focus();
+  };
+
+  const handleKeyDown = (e) => {
+    if (e.key === 'Escape' && search) {
+      e.preventDefault();
+      clearSearch();
+    }
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
     if (search.trim()) {
@@ -34,21 +48,34 @@ export default function MobileTopBar({ onMenuClick }) {
 
   return (
     <div className={`mobile-top-bar${hidden ? ' mobile-top-bar--hidden' : ''}`}>
-      <Link to="/profile?tab=favorites" className="mobile-topbar-heart" aria-label="Favoritos">
-        <Heart />
+      <Link to="/" className="mobile-topbar-home" aria-label="Ir para a página inicial">
+        <House />
       </Link>
 
-      <form className="mobile-topbar-search" onSubmit={handleSubmit}>
+      <form className="mobile-topbar-search" onSubmit={handleSubmit} role="search" aria-label="Buscar produtos">
+        {/* Lupa à esquerda como ADORNO, não botão: o envio acontece pela
+            tecla "Buscar" do teclado do celular, que o type="search" ativa. */}
+        <MagnifyingGlass className="mobile-topbar-search-icon" size={18} aria-hidden="true" />
         <input
-          type="text"
-          placeholder=""
+          ref={searchInputRef}
+          type="search"
+          placeholder="Buscar..."
           value={search}
           onChange={e => setSearch(e.target.value)}
+          onKeyDown={handleKeyDown}
           aria-label="Buscar produtos"
+          enterKeyHint="search"
         />
-        <button type="submit" aria-label="Buscar">
-          <MagnifyingGlass />
-        </button>
+        {search && (
+          <button
+            type="button"
+            className="mobile-topbar-clear"
+            onClick={clearSearch}
+            aria-label="Limpar busca"
+          >
+            <X size={14} weight="bold" />
+          </button>
+        )}
       </form>
 
       <button className="mobile-topbar-menu" onClick={onMenuClick} aria-label="Menu">

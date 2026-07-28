@@ -38,16 +38,36 @@
   flex: 1;
   display: flex;
   align-items: center;
+  gap: 8px;
   position: relative;
   height: 40px;
+  padding: 0 12px;
   background: #fff;
-  border: 1.5px solid #555;
+  /* Borda clara do design system. Era #555 — um cinza escuro que pesava
+     demais para um campo e destoava do resto da interface. */
+  border: 1px solid var(--border, #e8e2d9);
   border-radius: 999px;
   min-width: 0;
+  box-sizing: border-box;
+  transition:
+    border-color var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1)),
+    box-shadow var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1));
 }
 
 .mobile-topbar-search:focus-within {
-  border-color: #222;
+  border-color: var(--primary, #f07c10);
+  box-shadow: 0 0 0 3px var(--ring, rgba(240, 124, 16, 0.20));
+}
+
+/* Lupa decorativa à esquerda — o envio é pela tecla "Buscar" do teclado. */
+.mobile-topbar-search-icon {
+  flex-shrink: 0;
+  color: var(--text-tertiary, #a09890);
+  transition: color var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1));
+}
+
+.mobile-topbar-search:focus-within .mobile-topbar-search-icon {
+  color: var(--primary, #f07c10);
 }
 
 .mobile-topbar-search input {
@@ -57,11 +77,16 @@
   outline: none;
   box-shadow: none;
   background: transparent;
-  padding: 0 62px 0 14px;
+  /* Sem padding próprio: o espaçamento vem do padding e do gap do contêiner.
+     O botão de limpar é irmão no flex, então não precisa de reserva. */
+  padding: 0;
   font-size: 14px;
-  color: #222;
+  color: var(--text-primary, #1a1714);
   min-width: 0;
   box-sizing: border-box;
+  /* Zera o `margin-bottom: 10px` do estilo global de input em index.css —
+     sem isto o texto fica deslocado para cima dentro da barra. */
+  margin: 0;
 }
 
 .mobile-topbar-search input:focus {
@@ -70,32 +95,12 @@
   outline: none;
 }
 
-/* Botao lupa - pill achatado laranja */
-.mobile-topbar-search button[type="submit"] {
-  position: absolute;
-  right: 3px;
-  top: 3px;
-  width: 52px;
-  height: 32px;
-  background: #fe8917;
-  color: #fff;
-  border: none;
-  border-radius: 999px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  cursor: pointer;
-  flex-shrink: 0;
-  outline: none;
-}
+/* O botão submit laranja foi removido: a lupa virou adorno à esquerda e o
+   envio acontece pela tecla "Buscar" do teclado (type="search" +
+   enterKeyHint="search"). */
 
-.mobile-topbar-search button[type="submit"]:active {
-  background: #e07810;
-}
-
-/* Botao favoritos */
-.mobile-topbar-heart {
+/* Botao de ir para a home */
+.mobile-topbar-home {
   background: none;
   border: none;
   padding: 0;
@@ -113,8 +118,8 @@
   transition: color 0.15s;
 }
 
-.mobile-topbar-heart:hover,
-.mobile-topbar-heart:active {
+.mobile-topbar-home:hover,
+.mobile-topbar-home:active {
   color: #fe8917;
 }
 
@@ -140,4 +145,42 @@
   .mobile-top-bar {
     display: none;
   }
+}
+
+/* Botão de limpar — só existe no DOM quando há texto digitado.
+   Agora é um irmão normal no flex: sem o submit absoluto, não há mais
+   sobreposição a evitar. */
+.mobile-topbar-clear {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--bg-tertiary, #ede8e0);
+  color: var(--text-secondary, #5c5650);
+  cursor: pointer;
+}
+
+.mobile-topbar-clear:active {
+  transform: scale(0.9);
+}
+
+.mobile-topbar-clear:focus-visible {
+  outline: 2px solid var(--primary, #f07c10);
+  outline-offset: 2px;
+}
+
+/* type="search" faz o WebKit desenhar um "x" nativo que duplicaria o nosso. */
+.mobile-topbar-search input::-webkit-search-cancel-button,
+.mobile-topbar-search input::-webkit-search-decoration {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.mobile-topbar-search input::placeholder {
+  color: var(--text-tertiary, #a09890);
 }

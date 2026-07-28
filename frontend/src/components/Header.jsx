@@ -185,6 +185,23 @@ export default function Header() {
     setMobileDeptSearch('');
   }, []);
 
+  const searchInputRef = useRef(null);
+
+  // Limpa o campo e devolve o foco a ele — sem o foco de volta, quem usa
+  // teclado é jogado para o início da página ao limpar.
+  const clearSearch = useCallback(() => {
+    setSearchQuery('');
+    searchInputRef.current?.focus();
+  }, []);
+
+  // Escape limpa o campo, comportamento esperado em campos de busca.
+  const handleSearchKeyDown = useCallback((e) => {
+    if (e.key === 'Escape' && searchQuery) {
+      e.preventDefault();
+      clearSearch();
+    }
+  }, [searchQuery, clearSearch]);
+
   const handleSearch = useCallback((e) => {
     e.preventDefault();
     if (searchQuery.trim()) {
@@ -286,16 +303,30 @@ export default function Header() {
             {isMenuOpen ? <X /> : <List />}
           </button>
 
-          {/* Search Bar */}
-          <form className="search-bar" onSubmit={handleSearch}>
+          {/* Search Bar — role="search" cria um marco de navegação que
+              leitores de tela listam ("ir para a busca"). */}
+          <form className="search-bar" onSubmit={handleSearch} role="search" aria-label="Buscar produtos">
             <input
-              type="text"
-              placeholder=""
+              ref={searchInputRef}
+              type="search"
+              placeholder="Buscar produtos..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
+              onKeyDown={handleSearchKeyDown}
               className="search-input"
               aria-label="Buscar produtos"
             />
+            {searchQuery && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={clearSearch}
+                aria-label="Limpar busca"
+                title="Limpar busca"
+              >
+                <X size={14} weight="bold" />
+              </button>
+            )}
             <button type="submit" className="search-btn" aria-label="Enviar busca">
               <MagnifyingGlass size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
             </button>

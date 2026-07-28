@@ -371,3 +371,23 @@
 .whatsapp-button:not(.open) {
   animation: pulse 2s ease-in-out infinite;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Folga para a dock de navegação mobile.
+
+   A dock (MobileBottomNav) aparece em telas <= 768px, flutua a
+   --dock-offset do fundo e tem z-index 1000 — acima do 999 deste widget.
+   Sem esta regra o botão do WhatsApp fica ESCONDIDO atrás dela.
+
+   Vem no fim do arquivo de propósito: as media queries de 480px e 360px
+   acima definem `bottom`, e só uma regra posterior de mesma especificidade
+   as sobrescreve nos celulares pequenos.
+   ───────────────────────────────────────────────────────────────────────── */
+@media (max-width: 768px) {
+  .whatsapp-widget {
+    bottom: calc(
+      var(--dock-height, 68px) + var(--dock-offset, 14px) + 12px +
+      env(safe-area-inset-bottom, 0px)
+    );
+  }
+}
