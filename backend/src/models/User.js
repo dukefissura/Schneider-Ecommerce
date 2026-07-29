@@ -1,6 +1,7 @@
 const { DataTypes } = require('sequelize');
 const { sequelize } = require('../config/database');
 const bcrypt = require('bcryptjs');
+const { hashPassword } = require('../utils/passwordHash');
 
 const User = sequelize.define('User', {
   id: {
@@ -78,8 +79,7 @@ const User = sequelize.define('User', {
 // Hash password before saving
 User.beforeCreate(async (user) => {
   try {
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(user.password, salt);
+    user.password = await hashPassword(user.password);
   } catch (error) {
     throw new Error('Password hashing failed: ' + error.message);
   }

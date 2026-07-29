@@ -70,9 +70,19 @@ const authenticateToken = async (req, res, next) => {
       return res.status(check.status).json({ message: check.message, code: check.code });
     }
   } catch (dbErr) {
-    // Falha de infraestrutura na checagem nao deve derrubar toda a API;
-    // loga e segue com o token (a assinatura ja foi validada).
+    /* Falha fechada. Antes esta checagem seguia adiante com o token quando o
+       banco falhava, o que fazia logout e "sair de todos os dispositivos"
+       pararem de valer justamente durante uma instabilidade — uma janela em
+       que token roubado volta a funcionar.
+
+       Deixar passar tambem nao comprava disponibilidade: as rotas protegidas
+       consultam o banco logo em seguida e falhariam do mesmo jeito. O 503 diz
+       "tente de novo" sem derrubar a sessao, que e o que um 401 faria. */
     console.error('[auth] Failed to validate token state:', dbErr.message);
+    return res.status(503).json({
+      message: 'Não foi possível validar sua sessão agora. Tente novamente em instantes.',
+      code: 'AUTH_STATE_UNAVAILABLE',
+    });
   }
 
   req.user = decoded;
@@ -112,7 +122,11 @@ const optionalAuth = async (req, res, next) => {
     const check = await checkTokenStillValid(decoded);
     if (!check.ok) return next(); // revogado ou pos-troca de senha: anonimo
   } catch (dbErr) {
+    /* Aqui falhar fechado e seguir como anonimo, nao devolver erro: a rota
+       funciona sem sessao. Antes o token era aceito sem a checagem de
+       revogacao, que e exatamente o que esta funcao promete aplicar. */
     console.error('[auth] Failed to validate optional token state:', dbErr.message);
+    return next();
   }
 
   req.user = decoded;

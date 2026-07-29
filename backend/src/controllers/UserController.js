@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
+const { hashPassword } = require('../utils/passwordHash');
 const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
@@ -264,8 +265,7 @@ exports.changePassword = async (req, res) => {
     // Atualizar senha. `passwordChangedAt` invalida todos os JWTs emitidos
     // antes deste instante — trocar a senha derruba as sessoes abertas em
     // outros dispositivos (e a de um eventual atacante).
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(newPassword, salt);
+    user.password = await hashPassword(newPassword);
     user.passwordChangedAt = new Date();
     await user.save();
 
@@ -506,8 +506,7 @@ exports.resetPassword = async (req, res) => {
 
     // Hash password explicitamente — User.beforeCreate NÃO dispara em save() (UPDATE);
     // sem este hash o password seria salvo em texto puro.
-    const salt = await bcrypt.genSalt(10);
-    user.password = await bcrypt.hash(newPassword, salt);
+    user.password = await hashPassword(newPassword);
 
     // Derruba todas as sessoes abertas. Este e o caso mais critico: quem
     // pede reset de senha frequentemente esta reagindo a um comprometimento,

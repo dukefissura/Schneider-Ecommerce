@@ -4,10 +4,12 @@ const WhatsAppService = require('../services/WhatsAppService');
 /**
  * Verifica a assinatura X-Hub-Signature-256 que a Meta envia no webhook.
  *
- * Ativa-se apenas quando WHATSAPP_APP_SECRET esta configurada (mesmo padrao
- * do webhook do Mercado Pago): sem o segredo, o endpoint segue aceitando as
- * notificacoes, para nao derrubar uma integracao ja em producao — mas em
- * ambiente de producao a ausencia do segredo e registrada como erro.
+ * Em producao, a ausencia de WHATSAPP_APP_SECRET REJEITA a requisicao. Antes
+ * ela apenas registrava um erro e deixava passar — o endpoint e publico, entao
+ * sem segredo qualquer um podia enviar payload forjado. O comentario dizia
+ * seguir "o mesmo padrao do Mercado Pago", mas aquele webhook faz o oposto:
+ * recusa em producao. Fora de producao segue liberado, para nao exigir a
+ * configuracao da Meta em ambiente local.
  *
  * @param {import('express').Request} req
  * @returns {boolean} true se a requisicao pode ser processada
@@ -16,8 +18,10 @@ function verifyWhatsAppSignature(req) {
   const secret = process.env.WHATSAPP_APP_SECRET;
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
-      console.error('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — assinatura NÃO verificada');
+      console.error('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — requisição rejeitada');
+      return false;
     }
+    console.warn('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — assinatura NÃO verificada (apenas fora de produção)');
     return true;
   }
 
@@ -260,7 +264,14 @@ Obrigado pela compra!
       const token = req.query['hub.verify_token'];
       const challenge = req.query['hub.challenge'];
 
-      const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN || 'seu_verify_token_aqui';
+      /* Sem fallback: o valor antigo ('seu_verify_token_aqui') esta versionado
+         no repositorio, entao qualquer um com acesso ao codigo completaria o
+         handshake. Sem a variavel configurada, o handshake simplesmente falha. */
+      const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN;
+      if (!verifyToken) {
+        console.error('[WhatsApp Webhook] WHATSAPP_VERIFY_TOKEN não configurada — validação recusada');
+        return res.status(503).json({ error: 'Webhook não configurado' });
+      }
 
       if (mode === 'subscribe' && token === verifyToken) {
         console.log('Webhook validado com sucesso');
