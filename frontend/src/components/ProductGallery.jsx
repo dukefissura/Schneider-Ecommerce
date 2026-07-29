@@ -3,6 +3,7 @@ import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
 import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import useSwipe from '../utils/useSwipe';
 import './ProductGallery.css';
 import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
 
@@ -25,6 +26,10 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
   const [fadeOut, setFadeOut] = useState(false);
+  /* No desktop o autoplay ja parava no hover. No celular nao existe hover:
+     sem isto a imagem continuaria trocando sozinha a cada 3s depois de o
+     cliente ter escolhido uma no swipe. */
+  const [autoPlayPaused, setAutoPlayPaused] = useState(false);
 
   useEffect(() => {
     if (Array.isArray(initialImages) && initialImages.length > 0) {
@@ -74,16 +79,27 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   };
 
   const handlePrevious = () => {
+    setAutoPlayPaused(true);
     setSelectedIndex(prev => (prev - 1 + images.length) % images.length);
   };
 
   const handleNext = () => {
+    setAutoPlayPaused(true);
     setSelectedIndex(prev => (prev + 1) % images.length);
   };
 
   const handleThumbnailClick = (index) => {
+    setAutoPlayPaused(true);
     setSelectedIndex(index);
   };
+
+  /* Swipe horizontal na imagem principal. O eixo do gesto e travado no
+     primeiro movimento, entao rolar a pagina na vertical em cima da foto
+     continua rolando a pagina. */
+  const swipeHandlers = useSwipe({
+    onSwipeLeft: handleNext,
+    onSwipeRight: handlePrevious,
+  });
 
   const handleMouseMove = (e) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -168,8 +184,8 @@ export default function ProductGallery({ productId, images: initialImages = [], 
 
   // AutoPlay - Transição automática de imagens
   useEffect(() => {
-    if (images.length <= 1 || isHovered) {
-      return; // Não fazer autoplay se só 1 imagem ou mouse hovering
+    if (images.length <= 1 || isHovered || autoPlayPaused) {
+      return; // Não fazer autoplay se só 1 imagem, mouse hovering ou o cliente já navegou
     }
 
     const autoPlayTimer = setInterval(() => {
@@ -181,11 +197,23 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     }, 3000); // Muda a cada 3 segundos
 
     return () => clearInterval(autoPlayTimer);
-  }, [images.length, isHovered]);
+  }, [images.length, isHovered, autoPlayPaused]);
 
   // Keyboard navigation
   useEffect(() => {
     const handleKeyPress = (e) => {
+      /* O listener e do window: sem esta guarda, a seta usada para andar
+         dentro de um campo de texto da pagina (a busca, o formulario de
+         avaliacao) tambem trocava a foto do produto. */
+      const el = document.activeElement;
+      const typing = el && (
+        el.tagName === 'INPUT' ||
+        el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        el.isContentEditable
+      );
+      if (typing) return;
+
       if (e.key === 'ArrowLeft') handlePrevious();
       if (e.key === 'ArrowRight') handleNext();
     };
@@ -208,11 +236,12 @@ export default function ProductGallery({ productId, images: initialImages = [], 
             <p>Sem imagens disponíveis</p>
           </div>
         ) : (
-          <div 
+          <div
             className="gallery-container"
             onMouseMove={handleMouseMove}
             onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={handleMouseLeave}
+            {...(images.length > 1 ? swipeHandlers : {})}
           >
             {currentImage ? (
               <div className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}>

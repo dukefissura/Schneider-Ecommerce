@@ -138,7 +138,11 @@ function AppShell() {
         isMobile ? (
           <>
             <MobileTopBar onMenuClick={() => setIsDrawerOpen(true)} />
-            <MobileDrawer isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+            <MobileDrawer
+              isOpen={isDrawerOpen}
+              onClose={() => setIsDrawerOpen(false)}
+              onOpen={() => setIsDrawerOpen(true)}
+            />
           </>
         ) : (
           <Header />

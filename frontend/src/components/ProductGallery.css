@@ -24,6 +24,25 @@
   animation: fade-in-up 0.5s ease forwards;
 }
 
+/* `pan-y` entrega a rolagem vertical ao navegador e reserva a horizontal para
+   o swipe entre fotos. Precisa vir do CSS: o React registra onTouchMove como
+   listener passivo, entao preventDefault no handler nao teria efeito. */
+.gallery-container {
+  /* `pinch-zoom` explicito: `pan-y` sozinho tira a pinca de zoom da foto, e
+     numa loja de ferragem o cliente amplia a imagem para conferir rosca,
+     bitola e marcacao da peca. O swipe nao e afetado — o hook descarta o
+     gesto assim que aparece um segundo dedo. */
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Sem isto o toque longo seleciona a imagem e o arrasto vira drag nativo,
+   os dois competindo com o swipe. */
+.gallery-container img {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 /* Image Wrapper with Smooth Transitions */
 .image-wrapper {
   position: relative;
