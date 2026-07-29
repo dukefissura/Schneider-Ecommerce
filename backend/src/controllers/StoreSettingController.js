@@ -60,8 +60,15 @@ exports.getSettings = async (req, res) => {
   try {
     await ensureDefaults();
     const rows = await StoreSetting.findAll();
+
+    /* Filtra pelas mesmas chaves que a escrita aceita. Esta rota e publica e
+       devolvia a tabela inteira: as chaves de hoje sao todas dados publicos
+       da loja, mas qualquer linha que entrasse ali depois (migracao, feature
+       nova guardando um token) passaria a ser servida para anonimos sem
+       ninguem perceber. A escrita ja era allowlisted; a leitura nao era. */
+    const publicKeys = new Set(Object.keys(DEFAULTS));
     const out = {};
-    rows.forEach(r => { out[r.key] = r.value; });
+    rows.forEach(r => { if (publicKeys.has(r.key)) out[r.key] = r.value; });
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Erro ao buscar configurações', error: err.message });

@@ -1,5 +1,6 @@
 const axios = require('axios');
 const crypto = require('crypto');
+const { Op } = require('sequelize');
 const { User, OAuthExchangeCode } = require('../models');
 const generateToken = require('../utils/generateToken');
 
@@ -260,15 +261,24 @@ exports.exchangeCode = async (req, res) => {
       return res.status(400).json({ message: 'Código de troca é obrigatório.' });
     }
 
-    const exchange = await OAuthExchangeCode.findByPk(code);
-    if (!exchange || exchange.used || new Date() > exchange.expiresAt) {
+    /* Consome o codigo em uma unica instrucao. Antes eram quatro passos —
+       buscar, conferir `used`, marcar, salvar — e duas requisicoes simultaneas
+       com o mesmo codigo passavam pela conferencia antes de qualquer uma
+       gravar, entao as duas recebiam token. So explorável se o codigo vazar,
+       mas nesse caso um atacante correndo com a vitima obtinha sessao.
+
+       O UPDATE condicional resolve no banco: quem chega depois encontra
+       used = true e nao afeta nenhuma linha. */
+    const [affectedRows] = await OAuthExchangeCode.update(
+      { used: true },
+      { where: { code, used: false, expiresAt: { [Op.gt]: new Date() } } }
+    );
+
+    if (affectedRows === 0) {
       return res.status(400).json({ message: 'Código de troca inválido ou expirado.' });
     }
 
-    // Marca como usado imediatamente (uso único)
-    exchange.used = true;
-    await exchange.save();
-
+    const exchange = await OAuthExchangeCode.findByPk(code);
     const user = await User.findByPk(exchange.userId);
     if (!user) {
       return res.status(404).json({ message: 'Usuário não encontrado.' });

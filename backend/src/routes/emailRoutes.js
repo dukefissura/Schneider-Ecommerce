@@ -2,7 +2,6 @@ const express = require('express');
 const router = express.Router();
 const EmailService = require('../services/EmailService');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
-const { passwordResetLimiter } = require('../middleware/rateLimiter');
 
 /**
  * POST /api/emails/verify
@@ -58,47 +57,17 @@ router.post('/send-welcome', authenticateToken, adminOnly, async (req, res) => {
   }
 });
 
-/**
- * POST /api/emails/send-password-reset
- * Enviar email de reset de senha
+/* REMOVIDO: POST /api/emails/send-password-reset
+ *
+ * A rota montava o link do e-mail a partir de `resetUrl` e `resetToken`
+ * enviados no CORPO da requisicao. Validava que o destinatario era o proprio
+ * usuario autenticado, entao nao dava para mirar terceiros — mas permitia
+ * fazer o dominio da loja despachar um e-mail com link arbitrario, que e
+ * material pronto para engenharia social ("veio do site deles").
+ *
+ * Era tambem redundante: o fluxo real e POST /api/users/forgot-password, que
+ * gera o token no servidor, guarda so o hash e monta o link a partir de
+ * FRONTEND_URL. Nada no frontend chamava esta rota.
  */
-router.post('/send-password-reset', authenticateToken, passwordResetLimiter, async (req, res) => {
-  try {
-    const { email, name, resetUrl, resetToken } = req.body;
-
-    // Validar que o email pertence ao usuário autenticado
-    if (email !== req.user.email) {
-      return res.status(403).json({
-        success: false,
-        message: 'Você só pode pedir reset de sua própria senha'
-      });
-    }
-
-    if (!email || !name || !resetUrl) {
-      return res.status(400).json({
-        success: false,
-        message: 'Email, nome e resetUrl são obrigatórios'
-      });
-    }
-
-    const resetLink = resetToken
-      ? `${resetUrl}${resetUrl.includes('?') ? '&' : '?'}token=${encodeURIComponent(resetToken)}&email=${encodeURIComponent(email)}`
-      : resetUrl;
-
-    const result = await EmailService.sendPasswordResetEmail({ email, name, resetLink });
-
-    res.status(200).json({
-      success: true,
-      message: 'Email de reset de senha enviado com sucesso',
-      result
-    });
-  } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: 'Erro ao enviar email',
-      error: error.message
-    });
-  }
-});
 
 module.exports = router;
