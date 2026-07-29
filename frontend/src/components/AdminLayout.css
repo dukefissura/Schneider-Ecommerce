@@ -473,10 +473,14 @@
 .btn-admin.danger   { background: #fee2e2; color: #dc2626; }
 .btn-admin.success  { background: var(--border-light); color: var(--text-secondary); }
 .btn-admin.sm { padding: 5px 10px; font-size: 12px; }
+/* :disabled vem depois de :hover e tem a mesma especificidade, entao ja vence
+   a cascata sozinho — nao precisa de :disabled:hover. O :active precisa da
+   regra propria porque :disabled nao declara transform.
+   O foco visivel tambem nao aparece aqui: `button:focus-visible` no index.css
+   ja aplica exatamente este contorno a todo botao, e .btn-admin sempre veste
+   um <button>. */
 .btn-admin:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-admin:disabled:hover { opacity: 0.4; }
 .btn-admin:disabled:active { transform: none; }
-.btn-admin:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
 
 /* Paginação das listagens do admin. Botões e indicador compartilham a mesma
    altura e são centrados pelo flex — antes o texto do meio usava um
@@ -746,29 +750,14 @@
   margin-bottom: 16px;
 }
 
-/* Paginator */
-.admin-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 12px 20px;
-  border-top: 1px solid var(--border-light);
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-.admin-pagination-btns { display: flex; gap: 6px; }
-.admin-pagination-btns button {
-  padding: 5px 10px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  background: #fff;
-  cursor: pointer;
-  font-size: 13px;
-  color: var(--text-secondary);
-}
-.admin-pagination-btns button:hover:not(:disabled) { background: var(--bg-secondary); }
-.admin-pagination-btns button:disabled { opacity: 0.4; cursor: not-allowed; }
-.admin-pagination-btns button.current { background: var(--primary); color: #fff; border-color: var(--primary); }
+/* REMOVIDO: um segundo bloco .admin-pagination vivia aqui, com
+   justify-content: space-between, padding e border-top. Mesma especificidade
+   do bloco de paginacao no topo deste arquivo e declarado depois, entao vencia
+   a cascata e desfazia parte do alinhamento central que aquele bloco define —
+   e o .admin-pagination-btns que o acompanhava nao era usado por nenhum JSX.
+   E o mesmo tipo de colisao de nome que o resto deste trabalho corrigiu em
+   Cart/Checkout/ProductDetail; esta passou porque as duas declaracoes estao
+   no MESMO arquivo. */
 
 /* Responsive */
 @media (max-width: 768px) {
@@ -966,7 +955,6 @@
   }
 
   .admin-pagination {
-    padding: 10px 12px;
     flex-wrap: wrap;
     gap: 8px;
   }

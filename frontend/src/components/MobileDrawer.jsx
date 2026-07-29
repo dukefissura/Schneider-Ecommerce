@@ -4,7 +4,7 @@ import { CaretRight, House, Info, Package, ShieldCheck, SignOut, Storefront, Use
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
-import { DIRECTION_SLOP } from '../utils/useSwipe';
+import { resolveAxis } from '../utils/useSwipe';
 import './MobileDrawer.css';
 
 const NAV_ITEMS = [
@@ -154,8 +154,6 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
     const panel = drawerRef.current;
     if (!panel) return;
 
-    const panelWidth = () => panel.getBoundingClientRect().width || 1;
-
     const wipeInline = () => {
       clearTimeout(settleTimerRef.current);
       panel.style.transform = '';
@@ -174,8 +172,11 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
     wipeInline();
     if (!isOpen) delete panel.dataset.gesture;
 
-    const paint = x => {
-      const w = panelWidth();
+    /* Recebe a largura de quem chama em vez de reler: getBoundingClientRect e
+       leitura de layout, e ela acontecia duas vezes por touchmove — uma aqui e
+       outra no handleMove logo antes. A largura do painel nao muda durante um
+       arrasto, entao e medida uma vez no inicio do gesto. */
+    const paint = (x, w) => {
       /* Cancela a limpeza pendente do gesto anterior: sem isto ela dispararia
          no meio deste arrasto e o painel saltaria para a posicao da classe. */
       clearTimeout(settleTimerRef.current);
@@ -220,9 +221,10 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
       const dy = touch.clientY - drag.startY;
 
       if (drag.axis === null) {
-        if (Math.hypot(dx, dy) < DIRECTION_SLOP) return;
+        const axis = resolveAxis(dx, dy);
+        if (axis === null) return;
         /* Movimento vertical pertence a rolagem da lista: solta o gesto. */
-        if (Math.abs(dy) >= Math.abs(dx)) {
+        if (axis === 'y') {
           stopDrag();
           return;
         }
@@ -243,10 +245,10 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
       /* So bloqueia a rolagem depois que o eixo horizontal ficou decidido. */
       if (e.cancelable) e.preventDefault();
 
-      const w = panelWidth();
+      const w = drag.width;
       paint(drag.mode === 'close'
         ? Math.max(0, Math.min(w, dx))
-        : Math.max(0, Math.min(w, w + dx)));
+        : Math.max(0, Math.min(w, w + dx)), w);
     };
 
     const handleEnd = () => {
@@ -254,7 +256,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
       stopDrag();
       if (!drag || drag.axis !== 'x') return;
 
-      const w = panelWidth();
+      const w = drag.width;
       const sign = drag.mode === 'close' ? 1 : -1;
       const traveled = sign * drag.dx;
       const velocity = (sign * (drag.dx - drag.sampleDx)) / Math.max(1, drag.lastAt - drag.sampleAt);
@@ -275,7 +277,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
       const drag = dragRef.current;
       stopDrag();
       if (!drag || drag.axis !== 'x') return;
-      settle(drag.mode === 'close' ? 0 : panelWidth(), null);
+      settle(drag.mode === 'close' ? 0 : drag.width, null);
     };
 
     function stopDrag() {
@@ -304,6 +306,9 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
         sampleDx: 0,
         sampleAt: now,
         lastAt: now,
+        /* Medida uma vez por gesto: getBoundingClientRect e leitura de layout,
+           e a largura do painel nao muda enquanto o dedo esta na tela. */
+        width: panel.getBoundingClientRect().width || 1,
       };
 
       /* Os listeners de movimento so existem durante o gesto: um touchmove

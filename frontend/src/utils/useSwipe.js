@@ -5,12 +5,26 @@ const DEFAULT_THRESHOLD = 45;
 
 /* Antes de andar isto, o gesto ainda nao tem eixo definido. Depois de passar,
    o eixo fica travado ate o dedo sair: sem isto, uma rolagem vertical com uma
-   leve inclinacao acabaria trocando a imagem no fim do movimento.
+   leve inclinacao acabaria trocando a imagem no fim do movimento. */
+const DIRECTION_SLOP = 10;
 
-   Exportado porque o arrasto do MobileDrawer aplica a mesma regra de eixo com
-   codigo proprio (ele precisa da posicao a cada frame, nao de um callback no
-   fim) — os dois numeros precisam andar juntos. */
-export const DIRECTION_SLOP = 10;
+/**
+ * Decide o eixo de um gesto a partir do deslocamento acumulado.
+ *
+ * Vive aqui, e nao dentro do hook, porque o arrasto do MobileDrawer aplica
+ * exatamente a mesma regra com codigo proprio — ele precisa da posicao a cada
+ * frame, nao de um callback no fim, entao nao consegue usar o hook. Antes a
+ * regra estava escrita nos dois lugares, presa apenas por um comentario
+ * dizendo que os numeros precisavam andar juntos.
+ *
+ * @param {number} dx deslocamento horizontal desde o inicio do gesto
+ * @param {number} dy deslocamento vertical desde o inicio do gesto
+ * @returns {'x' | 'y' | null} null enquanto o gesto for curto demais para decidir
+ */
+export const resolveAxis = (dx, dy) => {
+  if (Math.hypot(dx, dy) < DIRECTION_SLOP) return null;
+  return Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+};
 
 /**
  * Swipe horizontal simples. Devolve os handlers para espalhar no elemento.
@@ -41,9 +55,7 @@ export default function useSwipe({ onSwipeLeft, onSwipeRight, threshold = DEFAUL
     const dx = touch.clientX - g.startX;
     const dy = touch.clientY - g.startY;
 
-    if (g.axis === null && Math.hypot(dx, dy) > DIRECTION_SLOP) {
-      g.axis = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
-    }
+    if (g.axis === null) g.axis = resolveAxis(dx, dy);
     g.dx = dx;
   };
 

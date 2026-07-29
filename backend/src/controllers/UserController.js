@@ -1,5 +1,4 @@
 const crypto = require('crypto');
-const bcrypt = require('bcryptjs');
 const { hashPassword } = require('../utils/passwordHash');
 const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');

@@ -1,12 +1,17 @@
 /* === Overlay ===
    Escurece com o marrom da paleta (nao preto puro) e desfoca de leve o
-   catalogo atras, o que separa os dois planos sem precisar de mais sombra. */
+   catalogo atras, o que separa os dois planos sem precisar de mais sombra.
+
+   O saturate() saiu: cada funcao de filtro e uma passada de composicao a mais,
+   e este elemento cobre a viewport inteira e tem a opacidade animada em toda
+   abertura e fechamento do menu. Num aparelho intermediario isso e caro, e o
+   ganho visual da saturacao era pequeno perto do blur. */
 .mobile-drawer-overlay {
   position: fixed;
   inset: 0;
   background: rgba(28, 16, 6, 0.42);
-  backdrop-filter: blur(3px) saturate(115%);
-  -webkit-backdrop-filter: blur(3px) saturate(115%);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
   z-index: 1099;
   opacity: 0;
   pointer-events: none;

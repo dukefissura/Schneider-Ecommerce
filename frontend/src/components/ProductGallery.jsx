@@ -78,20 +78,18 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     }
   };
 
-  const handlePrevious = () => {
+  /* Toda navegacao manual encerra o autoplay — por isso as tres passam por
+     aqui, em vez de cada uma repetir o setAutoPlayPaused. */
+  const goToIndex = (updater) => {
     setAutoPlayPaused(true);
-    setSelectedIndex(prev => (prev - 1 + images.length) % images.length);
+    setSelectedIndex(updater);
   };
 
-  const handleNext = () => {
-    setAutoPlayPaused(true);
-    setSelectedIndex(prev => (prev + 1) % images.length);
-  };
+  const handlePrevious = () => goToIndex(prev => (prev - 1 + images.length) % images.length);
 
-  const handleThumbnailClick = (index) => {
-    setAutoPlayPaused(true);
-    setSelectedIndex(index);
-  };
+  const handleNext = () => goToIndex(prev => (prev + 1) % images.length);
+
+  const handleThumbnailClick = (index) => goToIndex(index);
 
   /* Swipe horizontal na imagem principal. O eixo do gesto e travado no
      primeiro movimento, entao rolar a pagina na vertical em cima da foto

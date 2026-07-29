@@ -26,11 +26,6 @@ const whatsappConfig = {
   businessAccountId: process.env.WHATSAPP_BUSINESS_ACCOUNT_ID || null,
 };
 
-/**
- * Diz se a integracao tem o minimo para funcionar. Quem chama a API deve
- * checar antes, em vez de disparar uma requisicao fadada a falhar.
- */
-const isConfigured = () => Boolean(whatsappConfig.accessToken && whatsappConfig.phoneNumberId);
 
 /**
  * Retorna o header de autorização para requisições à API
@@ -59,7 +54,6 @@ const getApiUrl = () => {
 
 module.exports = {
   whatsappConfig,
-  isConfigured,
   getAuthHeader,
   getApiUrl,
 };
