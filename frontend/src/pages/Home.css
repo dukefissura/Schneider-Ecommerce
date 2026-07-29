@@ -41,7 +41,7 @@
   transition: color var(--transition-fast, 200ms);
   padding: 3px 8px;
   border-radius: 99px;
-  border: 1px solid rgba(240, 124, 16, 0.3);
+  border: 1px solid rgba(254, 137, 23, 0.3);
   font-size: 11px;
 }
 
@@ -421,7 +421,7 @@
 .medium-banner-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 16px 40px rgba(28, 16, 6, 0.12);
-  border-color: rgba(240, 124, 16, 0.2);
+  border-color: rgba(254, 137, 23, 0.2);
 }
 
 .medium-banner-overlay {

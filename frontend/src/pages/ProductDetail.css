@@ -668,7 +668,7 @@
 }
 
 .quantity-input:focus-within {
-  box-shadow: 0 0 0 3px var(--ring, rgba(240, 124, 16, 0.20));
+  box-shadow: 0 0 0 3px var(--ring, rgba(254, 137, 23, 0.20));
 }
 
 /* Feedback de clique físico nos controles de quantidade. */

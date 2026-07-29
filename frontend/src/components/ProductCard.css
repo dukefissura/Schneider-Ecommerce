@@ -18,9 +18,9 @@
 }
 
 .product-card:hover {
-  box-shadow: 0 12px 32px rgba(240, 124, 16, 0.12), 0 4px 8px rgba(28, 16, 6, 0.06);
+  box-shadow: 0 12px 32px rgba(254, 137, 23, 0.12), 0 4px 8px rgba(28, 16, 6, 0.06);
   transform: translateY(-3px);
-  border-color: rgba(240, 124, 16, 0.3);
+  border-color: rgba(254, 137, 23, 0.3);
 }
 
 .product-image-wrapper {
@@ -252,18 +252,18 @@
   justify-content: center;
   white-space: nowrap;
   gap: 5px;
-  box-shadow: 0 4px 12px rgba(240, 124, 16, 0.24);
+  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.24);
 }
 
 .btn-add-cart:hover {
   background: var(--primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(240, 124, 16, 0.36);
+  box-shadow: 0 8px 20px rgba(254, 137, 23, 0.36);
 }
 
 .btn-add-cart:active {
   transform: scale(0.97) translateY(1px);
-  box-shadow: 0 2px 6px rgba(240, 124, 16, 0.18);
+  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.18);
 }
 
 .btn-cart-text-short { display: inline; }

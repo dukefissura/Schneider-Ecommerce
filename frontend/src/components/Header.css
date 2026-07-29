@@ -24,7 +24,7 @@
 .trust-strip {
   background: var(--bg-dark, #1c1917);
   color: #fff;
-  border-bottom: 1px solid rgba(240, 124, 16, 0.2);
+  border-bottom: 1px solid rgba(254, 137, 23, 0.2);
 }
 
 .trust-strip-content {
@@ -424,7 +424,7 @@
 
 .search-bar:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(240, 124, 16, 0.14);
+  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.14);
   background: #fff;
 }
 
@@ -555,7 +555,7 @@
     background var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1)),
     box-shadow var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1)),
     transform var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1));
-  box-shadow: 0 4px 12px rgba(240, 124, 16, 0.28);
+  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.28);
 }
 
 .search-btn svg {
@@ -568,14 +568,14 @@
 
 .search-btn:hover {
   background: var(--primary-dark);
-  box-shadow: 0 6px 18px rgba(240, 124, 16, 0.4);
+  box-shadow: 0 6px 18px rgba(254, 137, 23, 0.4);
   transform: translateY(-1px);
 }
 
 .search-btn:active {
   background: var(--primary-dark);
   transform: scale(0.95) translateY(1px);
-  box-shadow: 0 2px 6px rgba(240, 124, 16, 0.2);
+  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.2);
 }
 
 /* ===== CONTACT SECTION ===== */
@@ -891,7 +891,7 @@
 
   .search-bar:focus-within {
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(240, 124, 16, 0.14);
+    box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.14);
   }
 
   .search-input {
@@ -920,7 +920,7 @@
     min-width: 36px;
     border-radius: 8px;
     font-size: 14px;
-    box-shadow: 0 3px 10px rgba(240, 124, 16, 0.28);
+    box-shadow: 0 3px 10px rgba(254, 137, 23, 0.28);
     padding: 0;
     display: flex;
     align-items: center;
@@ -934,8 +934,8 @@
   }
 
   .search-btn svg { width: 18px !important; height: 18px !important; min-width: 18px !important; min-height: 18px !important; font-size: 18px !important; }
-  .search-btn:hover { background: var(--primary-dark) !important; box-shadow: 0 4px 14px rgba(240,124,16,0.36) !important; }
-  .search-btn:active { transform: scale(0.94) !important; box-shadow: 0 2px 6px rgba(240,124,16,0.2) !important; }
+  .search-btn:hover { background: var(--primary-dark) !important; box-shadow: 0 4px 14px rgba(254, 137, 23,0.36) !important; }
+  .search-btn:active { transform: scale(0.94) !important; box-shadow: 0 2px 6px rgba(254, 137, 23,0.2) !important; }
 
   /* ── Hambúrguer (direita) ── */
   .menu-toggle {

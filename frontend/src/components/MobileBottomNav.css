@@ -87,7 +87,7 @@
     /* sombra curta: o disco assenta sobre a barra */
     0 1px 3px rgba(28, 16, 6, 0.10),
     /* halo tênue na cor da marca, amarra o disco ao laranja do ícone */
-    0 0 0 5px rgba(240, 124, 16, 0.07);
+    0 0 0 5px rgba(254, 137, 23, 0.07);
 }
 
 /* Ocupa a altura do rótulo para o círculo centralizar no ícone, e não no
@@ -190,7 +190,7 @@
   z-index: 2;
   pointer-events: none;
   border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(240, 124, 16, 0.4);
+  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.4);
 }
 
 /* Texto só para leitores de tela (o badge visual é aria-hidden). */
