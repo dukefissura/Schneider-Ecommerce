@@ -113,13 +113,23 @@ export default function Cart() {
                         <div className="col-preco" data-label="Preço:">{formatCurrency(item.price)}</div>
                         <div className="col-qtd" data-label="Quantidade:">
                           <div className="qty-control">
-                            <button className="qty-btn" onClick={() => updateQuantity(item.id, item.quantity - 1)}><Minus /></button>
+                            {/* Trava em 1: antes o "−" chegava a zero e o item sumia da
+                                lista sem aviso, no meio de um gesto que o cliente faz
+                                para ajustar quantidade. Remover é so pela lixeira. */}
+                            <button
+                              className="qty-btn"
+                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
+                              disabled={item.quantity <= 1}
+                              title={item.quantity <= 1 ? 'Use a lixeira para remover o item' : 'Remover uma unidade'}
+                              aria-label="Diminuir quantidade"
+                            ><Minus /></button>
                             <input
                               type="number"
                               className="qty-input"
                               value={item.quantity}
                               min="1"
                               max={Number.isFinite(stockLimit) ? stockLimit : undefined}
+                              aria-label={`Quantidade de ${item.name}`}
                               onChange={e => {
                                 const qty = parseInt(e.target.value, 10);
                                 if (!isNaN(qty) && qty > 0) {
@@ -132,6 +142,7 @@ export default function Cart() {
                               onClick={() => updateQuantity(item.id, item.quantity + 1)}
                               disabled={reachedStockLimit}
                               title={reachedStockLimit ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
+                              aria-label="Aumentar quantidade"
                             >
                               <Plus />
                             </button>

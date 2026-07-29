@@ -174,6 +174,8 @@ export default function ProductDetail() {
     </div>
   );
 
+  const maxQuantity = product.stock || 100;
+
   return (
     <div className="product-detail-page">
       <div className="container">
@@ -320,25 +322,31 @@ export default function ProductDetail() {
             {/* Quantity & Add to Cart */}
             <div className="purchase-section">
               <div className="quantity-row">
-                <span className="quantity-label">Quantidade:</span>
+                <label className="quantity-label" htmlFor="quantity">Quantidade:</label>
                 <div className="quantity-input">
                   <button
                     type="button"
                     onClick={() => setQuantity(Math.max(1, quantity - 1))}
                     className="qty-btn"
+                    disabled={quantity <= 1}
+                    aria-label="Diminuir quantidade"
                   >−</button>
                   <input
                     id="quantity"
                     type="number"
                     min="1"
-                    max={product.stock || 100}
+                    max={maxQuantity}
                     value={quantity}
-                    onChange={e => setQuantity(Math.min(product.stock || 100, Math.max(1, parseInt(e.target.value, 10) || 1)))}
+                    onChange={e => setQuantity(Math.min(maxQuantity, Math.max(1, parseInt(e.target.value, 10) || 1)))}
+                    aria-label="Quantidade"
                   />
                   <button
                     type="button"
-                    onClick={() => setQuantity(Math.min(product.stock || 100, quantity + 1))}
+                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
                     className="qty-btn"
+                    disabled={quantity >= maxQuantity}
+                    title={quantity >= maxQuantity ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
+                    aria-label="Aumentar quantidade"
                   >+</button>
                 </div>
               </div>
