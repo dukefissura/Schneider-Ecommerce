@@ -282,7 +282,13 @@
   font-weight: 700;
   background: transparent;
   color: var(--text-primary);
+  /* O estilo global de input (index.css) traz padding 11px 12px e
+     margin-bottom 10px. Com align-items:center o flex centraliza a caixa
+     COM a margem, o que empurra o numero para cima dentro do controle. */
   padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: normal;
   -moz-appearance: textfield;
   appearance: textfield;
 }
@@ -352,8 +358,15 @@
 
 .coupon-input-row { display: flex; gap: 10px; }
 
-.coupon-input {
+/* Presa ao .coupon-input-row porque .coupon-input tambem existe no
+   Checkout.css com outra medida — soltas, uma sobrescrevia a outra conforme
+   a ordem em que os chunks de CSS eram carregados. */
+.coupon-input-row .coupon-input {
   flex: 1;
+  /* Sem isto o `margin-bottom: 10px` global de input deixa o campo 10px mais
+     baixo que o botao "Aplicar" ao lado, porque o flex estica a caixa de
+     margem e nao a do campo. */
+  margin: 0;
   padding: 11px 16px;
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -365,7 +378,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.coupon-input:focus {
+.coupon-input-row .coupon-input:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.12);

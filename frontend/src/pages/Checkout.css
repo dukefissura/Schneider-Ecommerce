@@ -435,8 +435,15 @@
   gap: 10px;
 }
 
-.coupon-input {
+/* Presa ao .coupon-field porque .coupon-input tambem existe no Cart.css com
+   outra medida — soltas, uma sobrescrevia a outra conforme a ordem em que os
+   chunks de CSS eram carregados. */
+.coupon-field .coupon-input {
   flex: 1;
+  /* Sem isto o `margin-bottom: 10px` global de input deixa o campo 10px mais
+     baixo que o botao "Aplicar" ao lado, porque o flex estica a caixa de
+     margem e nao a do campo. */
+  margin: 0;
   padding: 13px 16px;
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -448,7 +455,7 @@
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
-.coupon-input:focus {
+.coupon-field .coupon-input:focus {
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.12);

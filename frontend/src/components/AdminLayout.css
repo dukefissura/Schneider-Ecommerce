@@ -687,6 +687,16 @@
   flex-wrap: wrap;
 }
 
+/* O estilo global (index.css) da margin-bottom: 10px a todo input, select e
+   textarea. Nesta barra os controles dividem a linha com botoes, e o
+   align-items:center centraliza a caixa COM a margem — cada campo ficava
+   ~5px acima do botao ao lado. */
+.admin-filter-bar input,
+.admin-filter-bar select,
+.admin-filter-bar textarea {
+  margin: 0;
+}
+
 .admin-search {
   flex: 1;
   min-width: 160px;

@@ -380,6 +380,9 @@
   font-weight: 600;
   color: #555;
   white-space: nowrap;
+  /* Zera o `margin-bottom: 7px` do estilo global de <label> (index.css):
+     no flex-row ele desalinha o texto em relacao ao seletor ao lado. */
+  margin: 0;
 }
 
 /* Seletor de quantidade. Mesma medida do seletor do carrinho (.qty-control):
@@ -432,7 +435,13 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--text-primary);
+  /* O estilo global de input (index.css) traz padding 11px 12px e
+     margin-bottom 10px. Com align-items:center o flex centraliza a caixa
+     COM a margem, o que empurra o numero para cima dentro do controle. */
   padding: 0;
+  margin: 0;
+  box-sizing: border-box;
+  line-height: normal;
   -moz-appearance: textfield;
   appearance: textfield;
 }
