@@ -11,12 +11,7 @@
 /* Aplica-se ao <img> enquanto carrega — background visível antes do decode */
 .img-shimmer {
   background-color: var(--bg-tertiary, #ede8e0);
-  background-image: linear-gradient(
-    90deg,
-    var(--bg-tertiary, #ede8e0) 25%,
-    var(--border, #e8e2d9) 50%,
-    var(--bg-tertiary, #ede8e0) 75%
-  );
+  background-image: var(--bg-tertiary, #ede8e0);
   background-size: 200% 100%;
   animation: img-shimmer 1.4s ease-in-out infinite;
 }
@@ -173,7 +168,7 @@
 
 /* Gradient Card */
 .card-gradient {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: var(--primary);
   color: white;
 }
 
@@ -192,12 +187,12 @@
 
 .card-glass:hover {
   background: rgba(255, 255, 255, 0.95);
-  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 8px 32px rgba(28, 16, 6, 0.1);
 }
 
 /* Floating Card */
 .card-floating {
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+  box-shadow: 0 10px 30px rgba(28, 16, 6, 0.1);
   animation: float 3s ease-in-out infinite;
 }
 
@@ -241,7 +236,7 @@
 
 /* Button Gradient Hover */
 .btn-gradient {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: var(--primary);
   position: relative;
   overflow: hidden;
 }
@@ -253,7 +248,7 @@
   left: -100%;
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, var(--primary-light) 0%, var(--primary) 100%);
+  background: var(--primary-light);
   transition: left var(--transition-base) ease;
   z-index: -1;
 }
@@ -297,7 +292,7 @@
 }
 
 .tag-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: var(--primary);
   color: white;
 }
 
@@ -318,7 +313,7 @@
 
 .progress-bar-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--primary-light));
+  background: var(--primary);
   border-radius: 2px;
   transition: width var(--transition-slow) ease;
   animation: gradient-shift 2s ease-in-out infinite;
@@ -430,13 +425,13 @@
   border-radius: 6px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.05em;
   animation: scale-up var(--transition-base) ease;
 }
 
 .badge-modern.primary {
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  background: var(--primary);
   color: white;
 }
 
@@ -509,7 +504,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(28, 16, 6, 0.5);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -646,7 +641,7 @@
 
 .progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+  background: var(--primary);
   border-radius: 3px;
   transition: width var(--transition-slow) ease;
   animation: shimmer 1.5s infinite;
@@ -727,7 +722,7 @@
    RICH TEXT EDITOR (RichTextEditor.jsx)
    ======================================== */
 .rte-wrapper {
-  border: 1px solid var(--border, #e5e7eb);
+  border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
   background: var(--bg-primary, #fff);
@@ -739,8 +734,8 @@
   align-items: center;
   gap: 2px;
   padding: 8px 10px;
-  border-bottom: 1px solid var(--border, #e5e7eb);
-  background: var(--bg-secondary, #f9fafb);
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-secondary);
 }
 
 .rte-btn {
@@ -753,7 +748,7 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: var(--text-secondary, #374151);
+  color: var(--text-secondary);
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
@@ -768,7 +763,7 @@
 .rte-sep {
   width: 1px;
   height: 24px;
-  background: var(--border, #e5e7eb);
+  background: var(--border);
   margin: 0 4px;
   flex-shrink: 0;
 }
@@ -780,13 +775,13 @@
   padding: 16px;
   font-size: 14px;
   line-height: 1.7;
-  color: var(--text-primary, #111827);
+  color: var(--text-primary);
   outline: none;
 }
 
 .rte-content:empty::before {
   content: attr(data-placeholder);
-  color: var(--text-muted, #9ca3af);
+  color: var(--text-muted, var(--text-tertiary));
   pointer-events: none;
 }
 
@@ -802,18 +797,18 @@
   padding: 6px 14px;
   background: var(--primary-light, #f0f9ff);
   border-radius: 0 6px 6px 0;
-  color: var(--text-secondary, #374151);
+  color: var(--text-secondary);
 }
 .rte-content a { color: var(--primary, #0ea5e9); text-decoration: underline; }
-.rte-content hr { border: none; border-top: 1px solid var(--border, #e5e7eb); margin: 12px 0; }
+.rte-content hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 
 .rte-hint {
   font-size: 11px;
-  color: var(--text-muted, #9ca3af);
+  color: var(--text-muted, var(--text-tertiary));
   padding: 6px 16px 8px;
   margin: 0;
-  border-top: 1px solid var(--border, #e5e7eb);
-  background: var(--bg-secondary, #f9fafb);
+  border-top: 1px solid var(--border);
+  background: var(--bg-secondary);
 }
 
 /* Estilo da descrição na página de produto */
@@ -830,6 +825,6 @@
   border-radius: 0 6px 6px 0;
 }
 .product-description-html a { color: var(--primary, #0ea5e9); }
-.product-description-html hr { border: none; border-top: 1px solid var(--border, #e5e7eb); margin: 14px 0; }
+.product-description-html hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 .product-description-html strong { font-weight: 700; }
 .product-description-html em { font-style: italic; }

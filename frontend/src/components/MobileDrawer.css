@@ -2,7 +2,7 @@
 .mobile-drawer-overlay {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(28, 16, 6, 0.5);
   z-index: 1099;
   opacity: 0;
   pointer-events: none;
@@ -27,7 +27,7 @@
   flex-direction: column;
   transform: translateX(100%);
   transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: -8px 0 40px rgba(0, 0, 0, 0.18);
+  box-shadow: -8px 0 40px rgba(28, 16, 6, 0.18);
   overflow: hidden;
 }
 .mobile-drawer.open {
@@ -68,7 +68,7 @@
 }
 .mobile-drawer-close:hover {
   background: #ffe0c8;
-  color: #fe8917;
+  color: var(--primary);
 }
 
 /* === User block (logged in) === */
@@ -77,14 +77,14 @@
   align-items: center;
   gap: 13px;
   padding: 18px 20px;
-  background: linear-gradient(135deg, #fff8f0 0%, #fff3e6 100%);
+  background: #fff8f0;
   border-bottom: 1px solid #fde9d4;
 }
 .mobile-drawer-avatar {
   width: 46px;
   height: 46px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #fe8917, #ffad3a);
+  background: var(--primary);
   color: #fff;
   display: flex;
   align-items: center;
@@ -103,7 +103,7 @@
 .mobile-drawer-user-name {
   font-size: 15px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -120,13 +120,13 @@
 /* === Guest block === */
 .mobile-drawer-guest {
   padding: 18px 20px;
-  background: linear-gradient(135deg, #fff8f0 0%, #fff3e6 100%);
+  background: #fff8f0;
   border-bottom: 1px solid #fde9d4;
 }
 .mobile-drawer-guest-text span {
   font-size: 16px;
   font-weight: 700;
-  color: #1a1a1a;
+  color: var(--text-primary);
   display: block;
 }
 .mobile-drawer-guest-text p {
@@ -143,7 +143,7 @@
   text-align: center;
   padding: 9px 0;
   border-radius: 10px;
-  background: #fe8917;
+  background: var(--primary);
   color: #fff;
   font-size: 13px;
   font-weight: 700;
@@ -156,11 +156,11 @@
   padding: 9px 0;
   border-radius: 10px;
   background: #fff;
-  color: #fe8917;
+  color: var(--primary);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
-  border: 1.5px solid #fe8917;
+  border: 1.5px solid var(--primary);
 }
 
 /* === Nav === */
@@ -176,7 +176,7 @@
   font-weight: 700;
   color: #bbb;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;
   padding: 14px 8px 6px;
   margin: 0;
 }
@@ -205,15 +205,15 @@
 }
 .mobile-drawer-item.active {
   background: #fff5ec;
-  color: #fe8917;
+  color: var(--primary);
 }
 .mobile-drawer-item.active .mobile-drawer-item-icon {
-  color: #fe8917;
+  color: var(--primary);
 }
 .mobile-drawer-item-icon {
   width: 28px;
   height: 28px;
-  color: #fe8917;
+  color: var(--primary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -228,14 +228,14 @@
   color: #ccc;
 }
 .mobile-drawer-item.active .mobile-drawer-item-arrow {
-  color: #fe8917;
+  color: var(--primary);
 }
 
 /* === Footer === */
 .mobile-drawer-footer {
   padding: 14px 16px;
   border-top: 1px solid #f0f0f0;
-  background: #fafafa;
+  background: var(--bg-secondary);
 }
 .mobile-drawer-logout-btn {
   display: flex;

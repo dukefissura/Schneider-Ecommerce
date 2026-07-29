@@ -67,7 +67,7 @@
 
 .review-item:hover {
   border-color: var(--primary-light);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 16px rgba(28, 16, 6, 0.08);
 }
 
 .review-header {
@@ -125,7 +125,7 @@
 }
 
 .verified-badge {
-  background: linear-gradient(135deg, var(--success), #059669);
+  background: var(--success);
   color: white;
   padding: 4px 8px;
   border-radius: 4px;
@@ -211,7 +211,7 @@
 
 .percentage-fill {
   height: 100%;
-  background: linear-gradient(90deg, var(--success-color), var(--primary-color));
+  background: var(--success-color);
   border-radius: 3px;
   transition: width 0.3s ease;
 }

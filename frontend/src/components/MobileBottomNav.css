@@ -122,7 +122,7 @@
 }
 
 .mobile-bottom-nav-item.active {
-  color: var(--primary, #f07c10);
+  color: var(--primary);
 }
 
 /* Retorno tátil: substitui o `hover:scale-110` do original, que não dispara
@@ -132,7 +132,7 @@
 }
 
 .mobile-bottom-nav-item:focus-visible {
-  outline: 2px solid var(--primary, #f07c10);
+  outline: 2px solid var(--primary);
   outline-offset: -4px;
   border-radius: 16px;
 }
@@ -176,7 +176,7 @@
   position: absolute;
   top: -6px;
   right: -10px;
-  background: var(--primary, #f07c10);
+  background: var(--primary);
   color: #fff;
   border-radius: 10px;
   min-width: 18px;

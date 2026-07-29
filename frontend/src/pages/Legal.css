@@ -34,7 +34,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--primary, #f07c10);
+  color: var(--primary);
   margin-bottom: 10px;
 }
 
@@ -103,7 +103,7 @@
 }
 
 .legal-content li::marker {
-  color: var(--primary, #f07c10);
+  color: var(--primary);
 }
 
 .legal-content strong {
@@ -112,7 +112,7 @@
 }
 
 .legal-content a {
-  color: var(--primary, #f07c10);
+  color: var(--primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -156,7 +156,7 @@
 /* ─── Destaque ──────────────────────────────────────────────────────────── */
 .legal-callout {
   background: var(--bg-secondary, #f7f5f1);
-  border-left: 3px solid var(--primary, #f07c10);
+  border-left: 3px solid var(--primary);
   border-radius: 0 var(--radius-md, 10px) var(--radius-md, 10px) 0;
   padding: 16px 20px;
   margin: 0 0 18px;
@@ -177,7 +177,7 @@
 .legal-toc-title {
   font-size: 12px;
   font-weight: 700;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.06em;
   color: var(--text-tertiary, #a09890);
   margin: 0 0 12px;
@@ -208,8 +208,8 @@
 }
 
 .legal-toc a:hover {
-  color: var(--primary, #f07c10);
-  border-left-color: var(--primary, #f07c10);
+  color: var(--primary);
+  border-left-color: var(--primary);
 }
 
 /* ─── Contato final ─────────────────────────────────────────────────────── */

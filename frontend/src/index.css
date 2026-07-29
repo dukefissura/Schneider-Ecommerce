@@ -3,14 +3,19 @@
 @import './components.css';
 
 :root {
-  /* ── Brand ── */
-  --primary: #f07c10;
-  --primary-dark: #d96c08;
-  --primary-light: #ff9a34;
-  --primary-muted: rgba(240, 124, 16, 0.12);
+  /* ── Brand ──
+     #fe8917 é o laranja da LOGO, e também o que o DESIGN_SYSTEM.css
+     documenta e o que 106 usos no CSS já aplicavam à mão. O token estava em
+     #f07c10 — um laranja mais fechado, usado em apenas 37 lugares. O
+     resultado eram sete laranjas diferentes convivendo no site. Fica o da
+     marca; todo o resto passou a referenciar o token. */
+  --primary: #fe8917;
+  --primary-dark: #e07610;
+  --primary-light: #ffa144;
+  --primary-muted: rgba(254, 137, 23, 0.12);
 
   /* Semantics */
-  --accent: #f07c10;
+  --accent: #fe8917;
   --secondary: #64748b;
   --success: #0d9e6e;
   --danger: #e03131;
@@ -47,12 +52,12 @@
   --shadow-lg: 0 10px 24px -4px rgba(28, 16, 6, 0.10), 0 4px 8px -2px rgba(28, 16, 6, 0.06);
   --shadow-xl: 0 20px 40px -6px rgba(28, 16, 6, 0.12), 0 8px 16px -4px rgba(28, 16, 6, 0.06);
   --shadow-2xl: 0 32px 64px -12px rgba(28, 16, 6, 0.22);
-  --shadow-soft: 0 8px 28px rgba(240, 124, 16, 0.06);
-  --shadow-strong: 0 16px 44px rgba(240, 124, 16, 0.14);
-  --shadow-orange: 0 8px 24px rgba(240, 124, 16, 0.28);
+  --shadow-soft: 0 8px 28px rgba(254, 137, 23, 0.06);
+  --shadow-strong: 0 16px 44px rgba(254, 137, 23, 0.14);
+  --shadow-orange: 0 8px 24px rgba(254, 137, 23, 0.28);
 
   /* ── Ring ── */
-  --ring: rgba(240, 124, 16, 0.20);
+  --ring: rgba(254, 137, 23, 0.20);
   --ring-offset: 0px;
 
   /* ── Radius ── */
@@ -164,7 +169,7 @@ button:active {
 .btn-primary:hover {
   background: var(--primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(240, 124, 16, 0.36);
+  box-shadow: 0 12px 28px rgba(254, 137, 23, 0.36);
 }
 
 .btn-primary:active {
@@ -204,7 +209,7 @@ button:active {
   border-radius: 16px;
   padding: 20px;
   box-shadow: var(--shadow-soft);
-  border: 1px solid rgba(148, 163, 184, 0.2);
+  border: 1px solid var(--border);
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
@@ -235,7 +240,7 @@ button:active {
 input, textarea, select {
   width: 100%;
   padding: 11px 12px;
-  border: 1px solid #f0c7a4;
+  border: 1px solid var(--border);
   border-radius: 10px;
   font-family: inherit;
   font-size: 14px;
@@ -620,7 +625,7 @@ input:focus::placeholder, textarea:focus::placeholder {
 }
 
 .badge-primary {
-  background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+  background: var(--primary);
   color: white;
 }
 
@@ -641,12 +646,7 @@ input:focus::placeholder, textarea:focus::placeholder {
 
 /* Loading States */
 .skeleton {
-  background: linear-gradient(
-    90deg,
-    var(--bg-tertiary) 0%,
-    var(--bg-secondary) 50%,
-    var(--bg-tertiary) 100%
-  );
+  background: var(--bg-tertiary);
   background-size: 1200px 100%;
   animation: shimmer 2s infinite;
   border-radius: 8px;
@@ -698,12 +698,12 @@ html {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d1d5db;
+  background: var(--gray);
   border-radius: 5px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #9ca3af;
+  background: var(--text-tertiary);
 }
 
 /* Focus Visible for Accessibility */
@@ -827,11 +827,11 @@ input:focus-visible {
 @keyframes hover-lift {
   0% {
     transform: translateY(0px);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 4px 12px rgba(28, 16, 6, 0.1);
   }
   100% {
     transform: translateY(-6px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    box-shadow: 0 12px 24px rgba(28, 16, 6, 0.15);
   }
 }
 
@@ -991,12 +991,12 @@ input:focus-visible {
 
 .hover-lift-card {
   transition: all var(--transition-base) ease;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.08);
 }
 
 .hover-lift-card:hover {
   transform: translateY(-8px);
-  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 16px 32px rgba(28, 16, 6, 0.12);
 }
 
 /* Text Animation */
@@ -1010,12 +1010,7 @@ input:focus-visible {
 }
 
 .text-shimmer {
-  background: linear-gradient(
-    90deg,
-    #fe8917,
-    #ff9a18,
-    #fe8917
-  );
+  background: #fe8917;
   background-size: 200% auto;
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;

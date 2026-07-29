@@ -23,7 +23,7 @@
   border: 1px solid var(--border, #e8e2d9);
   background: white;
   border-radius: 20px;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.07);
+  box-shadow: 0 2px 16px rgba(28, 16, 6, 0.07);
   overflow: hidden;
   position: sticky;
   top: 24px;
@@ -50,7 +50,7 @@
   /* Sem o fundo laranja atras, o avatar branco sumiria. Vira um disco
      neutro com a inicial no laranja da marca — presenca sem berrar. */
   background: var(--bg-secondary, #f7f5f1);
-  color: var(--primary, #f07c10);
+  color: var(--primary);
   font-size: 22px;
   font-weight: 800;
   display: flex;
@@ -94,18 +94,18 @@
   border: none;
   cursor: pointer;
   text-align: left;
-  color: #374151;
+  color: var(--text-secondary);
   font-size: 14px;
   font-weight: 500;
   transition: background 0.15s, color 0.15s;
   position: relative;
 }
 
-.pf-nav-item:hover { background: #fff5ec; color: #fe8917; }
+.pf-nav-item:hover { background: #fff5ec; color: var(--primary); }
 
 .pf-nav-item--active {
   background: #fff5ec;
-  color: #fe8917;
+  color: var(--primary);
   font-weight: 700;
 }
 
@@ -123,7 +123,7 @@
 .pf-nav-label { flex: 1; }
 
 .pf-nav-badge {
-  background: #fe8917;
+  background: var(--primary);
   color: white;
   font-size: 10px;
   font-weight: 700;
@@ -133,11 +133,11 @@
 
 .pf-nav-arrow {
   font-size: 11px;
-  color: #d1d5db;
+  color: var(--text-light);
   transition: color 0.15s;
 }
 .pf-nav-item:hover .pf-nav-arrow,
-.pf-nav-item--active .pf-nav-arrow { color: #fe8917; }
+.pf-nav-item--active .pf-nav-arrow { color: var(--primary); }
 
 .pf-logout {
   width: 100%;
@@ -147,7 +147,7 @@
   padding: 14px 20px;
   background: none;
   border: none;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid var(--border-light);
   cursor: pointer;
   color: #ef4444;
   font-size: 14px;
@@ -181,7 +181,7 @@
   border: 1px solid var(--border, #e8e2d9);
   background: white;
   border-radius: 20px;
-  box-shadow: 0 2px 16px rgba(0,0,0,0.06);
+  box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
   overflow: hidden;
 }
 
@@ -190,13 +190,13 @@
   align-items: center;
   justify-content: space-between;
   padding: 22px 28px 18px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--border-light);
 }
 
 .pf-card-head h2 {
   font-size: 18px;
   font-weight: 800;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin: 0;
 }
 
@@ -205,17 +205,17 @@
   align-items: center;
   gap: 6px;
   background: none;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   padding: 7px 16px;
   font-size: 13px;
   font-weight: 600;
-  color: #374151;
+  color: var(--text-secondary);
   cursor: pointer;
   text-decoration: none;
   transition: all 0.2s;
 }
-.pf-btn-ghost:hover { border-color: #fe8917; color: #fe8917; }
+.pf-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
 
 /* ── Form ── */
 .pf-form { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
@@ -237,18 +237,18 @@
 
 .pf-field input {
   padding: 11px 14px;
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   font-size: 14px;
-  color: #1a1a1a;
+  color: var(--text-primary);
   background: white;
   transition: border-color 0.2s;
   outline: none;
 }
-.pf-field input:focus { border-color: #fe8917; }
-.pf-field input:disabled { background: #f9fafb; color: #6b7280; }
+.pf-field input:focus { border-color: var(--primary); }
+.pf-field input:disabled { background: var(--bg-secondary); color: var(--text-secondary); }
 
-.pf-field-hint { font-size: 11px; color: #9ca3af; }
+.pf-field-hint { font-size: 11px; color: var(--text-tertiary); }
 
 .pf-section-sub {
   font-size: 13px;
@@ -265,7 +265,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: #fe8917;
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 10px;
@@ -276,7 +276,7 @@
   transition: background 0.2s, transform 0.15s;
   text-decoration: none;
 }
-.pf-btn-primary:hover:not(:disabled) { background: #e07610; transform: translateY(-1px); }
+.pf-btn-primary:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
 .pf-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
 
 .pf-btn-secondary {
@@ -284,8 +284,8 @@
   align-items: center;
   gap: 8px;
   background: white;
-  color: #374151;
-  border: 1.5px solid #e5e7eb;
+  color: var(--text-secondary);
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   padding: 11px 20px;
   font-size: 14px;
@@ -293,7 +293,7 @@
   cursor: pointer;
   transition: all 0.2s;
 }
-.pf-btn-secondary:hover { border-color: #374151; }
+.pf-btn-secondary:hover { border-color: var(--text-secondary); }
 
 /* O bloco .pf-stats foi removido junto com a faixa de contadores do
    Profile.jsx — ver o comentario la. */
@@ -306,7 +306,7 @@
   align-items: center;
   gap: 14px;
   padding: 16px 28px;
-  border-bottom: 1px solid #f3f4f6;
+  border-bottom: 1px solid var(--border-light);
   text-decoration: none;
   color: inherit;
   transition: background 0.15s;
@@ -315,8 +315,8 @@
 .pf-order-row:hover { background: #fff9f5; }
 
 .pf-order-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
-.pf-order-num { font-size: 14px; font-weight: 700; color: #1a1a1a; }
-.pf-order-date { font-size: 12px; color: #9ca3af; }
+.pf-order-num { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+.pf-order-date { font-size: 12px; color: var(--text-tertiary); }
 
 /* Só o texto: sem pílula, sem cor por status.
    Cada estado tinha o próprio par cor/fundo — cinco tons fora da paleta da
@@ -335,17 +335,17 @@
 .pf-order-price {
   font-size: 15px;
   font-weight: 800;
-  color: #fe8917;
+  color: var(--primary);
   flex-shrink: 0;
   min-width: 80px;
   text-align: right;
 }
 
-.pf-order-arrow { color: #d1d5db; font-size: 12px; }
-.pf-order-row:hover .pf-order-arrow { color: #fe8917; }
+.pf-order-arrow { color: var(--text-light); font-size: 12px; }
+.pf-order-row:hover .pf-order-arrow { color: var(--primary); }
 
 /* ── Addresses ── */
-.pf-addr-form { border-bottom: 1px solid #f3f4f6; background: #fffbf7; }
+.pf-addr-form { border-bottom: 1px solid var(--border-light); background: #fffbf7; }
 
 .pf-addr-grid {
   display: grid;
@@ -355,13 +355,13 @@
 }
 
 .pf-addr-card {
-  border: 1.5px solid #e5e7eb;
+  border: 1.5px solid var(--border);
   border-radius: 14px;
   padding: 18px;
   position: relative;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.pf-addr-card:hover { border-color: #fe8917; box-shadow: 0 4px 16px rgba(254,137,23,0.1); }
+.pf-addr-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(254,137,23,0.1); }
 
 .pf-addr-top {
   display: flex;
@@ -370,12 +370,12 @@
   margin-bottom: 10px;
 }
 
-.pf-addr-pin { color: #fe8917; font-size: 16px; }
+.pf-addr-pin { color: var(--primary); font-size: 16px; }
 
 .pf-addr-del {
   background: none;
   border: none;
-  color: #d1d5db;
+  color: var(--text-light);
   cursor: pointer;
   font-size: 13px;
   padding: 4px;
@@ -383,9 +383,9 @@
 }
 .pf-addr-del:hover { color: #ef4444; }
 
-.pf-addr-street { font-size: 14px; font-weight: 600; color: #1a1a1a; margin: 0 0 4px; }
-.pf-addr-city   { font-size: 13px; color: #6b7280; margin: 0 0 4px; }
-.pf-addr-cep    { font-size: 12px; color: #9ca3af; margin: 0; }
+.pf-addr-street { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0 0 4px; }
+.pf-addr-city   { font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
+.pf-addr-cep    { font-size: 12px; color: var(--text-tertiary); margin: 0; }
 
 /* ── Favorites ── */
 .pf-fav-grid {
@@ -396,13 +396,13 @@
 }
 
 .pf-fav-card {
-  border: 1.5px solid #f3f4f6;
+  border: 1.5px solid var(--border-light);
   border-radius: 14px;
   overflow: hidden;
   position: relative;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
-.pf-fav-card:hover { border-color: #fe8917; box-shadow: 0 4px 16px rgba(254,137,23,0.1); }
+.pf-fav-card:hover { border-color: var(--primary); box-shadow: 0 4px 16px rgba(254,137,23,0.1); }
 .pf-fav-card a { text-decoration: none; color: inherit; display: block; }
 
 .pf-fav-del {
@@ -413,7 +413,7 @@
   border-radius: 50%;
   width: 26px; height: 26px;
   display: flex; align-items: center; justify-content: center;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   cursor: pointer;
   font-size: 11px;
   transition: all 0.2s;
@@ -425,25 +425,25 @@
   width: 100%;
   aspect-ratio: 1;
   object-fit: cover;
-  background: #f3f4f6;
+  background: var(--border-light);
   display: flex;
   align-items: center;
   justify-content: center;
 }
-.pf-fav-img--empty { color: #d1d5db; font-size: 28px; }
+.pf-fav-img--empty { color: var(--text-light); font-size: 28px; }
 
 .pf-fav-info { padding: 10px 12px 14px; }
 .pf-fav-name {
   display: block;
   font-size: 13px;
   font-weight: 600;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin-bottom: 4px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pf-fav-price { font-size: 14px; font-weight: 800; color: #fe8917; }
+.pf-fav-price { font-size: 14px; font-weight: 800; color: var(--primary); }
 
 /* ── Security ── */
 .pf-pwd-wrap { position: relative; }
@@ -454,12 +454,12 @@
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: #9ca3af;
+  color: var(--text-tertiary);
   cursor: pointer;
   font-size: 15px;
   transition: color 0.2s;
 }
-.pf-pwd-eye:hover { color: #fe8917; }
+.pf-pwd-eye:hover { color: var(--primary); }
 
 .pf-security-tips {
   padding: 0 28px 24px;
@@ -473,7 +473,7 @@
 }
 .pf-security-tips li {
   font-size: 13px;
-  color: #6b7280;
+  color: var(--text-secondary);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -489,4 +489,4 @@
   gap: 12px;
 }
 .pf-empty-icon { font-size: 40px; color: #fde8c8; }
-.pf-empty p { font-size: 15px; color: #6b7280; margin: 0; }
+.pf-empty p { font-size: 15px; color: var(--text-secondary); margin: 0; }

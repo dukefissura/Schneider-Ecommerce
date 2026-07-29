@@ -7,7 +7,7 @@
 
 /* Hero */
 .sobre-hero {
-  background: linear-gradient(135deg, #ff8c00 0%, #e67300 100%);
+  background: #ff8c00;
   color: #fff;
   padding: 80px 40px;
   text-align: center;
@@ -63,7 +63,7 @@
   text-align: center;
   padding: 40px 30px;
   border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  box-shadow: 0 4px 20px rgba(28, 16, 6, 0.08);
 }
 
 .diferencial-icon {
@@ -95,7 +95,7 @@
 .sobre-marcas h2 {
   font-size: 26px;
   font-weight: 900;
-  color: #1a1a1a;
+  color: var(--text-primary);
   margin-bottom: 20px;
   line-height: 1.3;
 }
@@ -269,7 +269,7 @@
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.15);
   height: 320px;
   position: relative;
   z-index: 1;
@@ -288,7 +288,7 @@
   right: -60px;
   z-index: 10;
   margin: 0;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 12px 32px rgba(28, 16, 6, 0.25);
   padding: 40px 30px;
   min-width: 200px;
 }
@@ -297,7 +297,7 @@
   width: 100%;
   border-radius: 12px;
   overflow: hidden;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.15);
   height: 420px;
   position: relative;
   z-index: 2;
@@ -314,9 +314,9 @@
 /* Avaliações */
 .sobre-avaliacoes {
   padding: 80px 40px;
-  background: linear-gradient(rgba(0,0,0,0.72), rgba(0,0,0,0.72)),
+  background: rgba(28, 16, 6, 0.72),
     url('https://ferragemschneider.com.br/wp-content/uploads/2024/11/fundo-avaliacoes.jpg') center/cover no-repeat;
-  background-color: #1a1a1a;
+  background-color: var(--text-primary);
   min-height: 420px;
   position: relative;
 }
@@ -378,7 +378,7 @@
   border-radius: 12px;
   padding: 18px 16px;
   border: 1px solid #ececec;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 6px 18px rgba(28, 16, 6, 0.2);
   text-align: left;
   position: relative;
   min-height: 140px;
@@ -408,7 +408,7 @@
 }
 
 .avaliacao-card strong {
-  color: #1a1a1a;
+  color: var(--text-primary);
   font-size: 12px;
   font-weight: 700;
 }

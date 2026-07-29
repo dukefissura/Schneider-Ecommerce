@@ -1,9 +1,9 @@
 .filter-panel {
-  background: linear-gradient(135deg, rgba(255,255,255,0.95) 0%, rgba(248,249,250,0.95) 100%);
+  background: rgba(255,255,255,0.95);
   border: 1px solid var(--border);
   border-radius: 12px;
   padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 12px rgba(28, 16, 6, 0.08);
   position: sticky;
   top: 20px;
   animation: slideInLeft 0.5s ease-out;
@@ -53,8 +53,8 @@
   font-size: 13px;
   font-weight: 600;
   color: var(--text-primary);
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  text-transform: none;
+  letter-spacing: 0;
 }
 
 .filter-input,
@@ -100,7 +100,7 @@
 .btn-apply {
   width: 100%;
   padding: 12px 16px;
-  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  background: var(--primary);
   color: white;
   border: none;
   border-radius: 6px;

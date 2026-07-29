@@ -100,20 +100,29 @@
    ======================================== */
 
 /*
-   Primary Orange:
+   ATENÇÃO: os valores REAIS vivem em src/index.css. Este arquivo é
+   documentação — se divergir, index.css manda.
+
+   Era esta divergência que sustentava a paleta antiga: o código tinha 106
+   usos do laranja e 159 cinzas FRIOS copiados daqui, convivendo com os
+   tokens quentes do index.css. Tudo foi convertido para os tokens.
+
+   Primary Orange (o mesmo da logo):
    --primary: #fe8917
-   --primary-dark: #e67e0f
+   --primary-dark: #e07610
    --primary-light: #ffa144
-   
-   Text Colors:
-   --text-primary: #111827 (Almost black)
-   --text-secondary: #6b7280 (Gray)
-   --text-tertiary: #9ca3af (Light gray)
-   
+
+   Text Colors — família QUENTE, para casar com o laranja.
+   (Os antigos #111827 / #6b7280 / #9ca3af eram cinzas frios.)
+   --text-primary: #1a1714
+   --text-secondary: #5c5650
+   --text-tertiary: #a09890
+   --text-light: #cdc8c0
+
    Backgrounds:
    --bg-primary: #ffffff (White)
-   --bg-secondary: #f9fafb (Very light gray)
-   --bg-tertiary: #f3f4f6 (Light gray)
+   --bg-secondary: #f7f5f1 (Warm off-white)
+   --bg-tertiary: #ede8e0 (Warm light)
    
    Semantic:
    --success: #10b981 (Green)

@@ -1,6 +1,6 @@
 ﻿.oc-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #f8f9fa 0%, #fff3e8 100%);
+  background: #f8f9fa;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -11,7 +11,7 @@
   border: 1px solid var(--border, #e8e2d9);
   background: #fff;
   border-radius: 24px;
-  box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+  box-shadow: 0 8px 40px rgba(28, 16, 6, 0.10);
   padding: 56px 48px 44px;
   max-width: 560px;
   width: 100%;
@@ -37,20 +37,20 @@
 }
 
 .oc-icon--success {
-  background: linear-gradient(135deg, #22c55e, #16a34a);
+  background: #22c55e;
   color: #fff;
   box-shadow: 0 6px 24px rgba(34,197,94,0.30);
   animation: oc-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
 }
 
 .oc-icon--pending {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
+  background: #f59e0b;
   color: #fff;
   box-shadow: 0 6px 24px rgba(245,158,11,0.30);
 }
 
 .oc-icon--fail {
-  background: linear-gradient(135deg, #ef4444, #dc2626);
+  background: #ef4444;
   color: #fff;
   box-shadow: 0 6px 24px rgba(239,68,68,0.30);
 }
@@ -156,7 +156,7 @@
 }
 
 .oc-btn--primary {
-  background: #fe8917;
+  background: var(--primary);
   color: #fff;
   box-shadow: 0 4px 14px rgba(254,137,23,0.35);
 }

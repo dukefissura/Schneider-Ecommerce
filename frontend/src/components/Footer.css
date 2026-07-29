@@ -61,7 +61,7 @@
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .footer-section p {
@@ -106,7 +106,7 @@
 }
 
 .footer-section a:hover {
-  color: var(--primary, #f07c10);
+  color: var(--primary);
 }
 
 .footer-bottom {

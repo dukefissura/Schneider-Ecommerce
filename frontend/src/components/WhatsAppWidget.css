@@ -51,7 +51,7 @@
   width: 380px;
   background: white;
   border-radius: 12px;
-  box-shadow: 0 5px 40px rgba(0, 0, 0, 0.16);
+  box-shadow: 0 5px 40px rgba(28, 16, 6, 0.16);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -238,7 +238,7 @@
 }
 
 .email-btn {
-  background: #ff6b35;
+  background: var(--primary-light);
   color: white;
 }
 
