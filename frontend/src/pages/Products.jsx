@@ -278,20 +278,26 @@ export default function Products() {
 
           {/* Paginação */}
           {!loading && totalPages > 1 && (
-            <div className="pagination">
-              <button onClick={() => setPage(1)} disabled={page === 1} className="btn-page">«</button>
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-page"><span className="btn-page-text">Anterior</span></button>
+            <nav className="pagination" aria-label="Paginação de produtos">
+              <button onClick={() => setPage(1)} disabled={page === 1} className="btn-page" aria-label="Primeira página">«</button>
+              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-page" aria-label="Página anterior"><span className="btn-page-text">Anterior</span></button>
               <div className="page-numbers">
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   const p = Math.max(1, Math.min(page - 2, totalPages - 4)) + i;
                   return (
-                    <button key={p} onClick={() => setPage(p)} className={`btn-page-num ${p === page ? "active" : ""}`}>{p}</button>
+                    <button
+                      key={p}
+                      onClick={() => setPage(p)}
+                      className={`btn-page-num ${p === page ? "active" : ""}`}
+                      aria-label={`Página ${p}`}
+                      aria-current={p === page ? "page" : undefined}
+                    >{p}</button>
                   );
                 })}
               </div>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="btn-page"><span className="btn-page-text">Próxima</span></button>
-              <button onClick={() => setPage(totalPages)} disabled={page === totalPages} className="btn-page">»</button>
-            </div>
+              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="btn-page" aria-label="Próxima página"><span className="btn-page-text">Próxima</span></button>
+              <button onClick={() => setPage(totalPages)} disabled={page === totalPages} className="btn-page" aria-label="Última página">»</button>
+            </nav>
           )}
         </main>
       </div>

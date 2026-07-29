@@ -209,17 +209,26 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 20px;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-top: 32px;
 }
 
+/* Botões e indicador na mesma altura e centrados pelo flex — o texto do meio
+   ficava colado na linha de base dos botões. */
 .mo-page-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   background: white;
   border: 1.5px solid var(--border);
   border-radius: 10px;
-  padding: 9px 20px;
+  padding: 0 20px;
   font-size: 14px;
   font-weight: 600;
+  line-height: 1;
+  font-family: inherit;
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.2s;
@@ -235,14 +244,27 @@
   cursor: not-allowed;
 }
 
+.mo-page-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .mo-page-info {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
   font-size: 14px;
   color: var(--text-secondary);
   font-weight: 500;
+  white-space: nowrap;
 }
 
 @media (max-width: 480px) {
   .mo-card { padding: 14px 14px; gap: 12px; }
   .mo-thumb { width: 50px; height: 50px; }
   .mo-price { font-size: 15px; }
+
+  .mo-pagination { gap: 8px; }
+  .mo-page-btn { height: 36px; padding: 0 14px; font-size: 13px; }
+  .mo-page-info { height: 36px; font-size: 13px; }
 }

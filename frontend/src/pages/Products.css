@@ -403,7 +403,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 20px 0;
 }
 
@@ -612,53 +613,63 @@
 /* ============================================
    PAGINAÇÃO MELHORADA
    ============================================ */
-.btn-page {
+/* Setas, "Anterior/Próxima" e números dividem a mesma caixa: mesma altura,
+   mesma largura mínima e conteúdo centrado pelo flex — sem depender de
+   padding + line-height, que era o que desalinhava os itens entre si. */
+.btn-page,
+.btn-page-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  min-width: 36px;
+  padding: 0 12px;
   background: white;
   color: #333;
   border: 1px solid #ddd;
-  padding: 7px 13px;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
+  line-height: 1;
+  font-family: inherit;
   cursor: pointer;
   transition: all 0.2s;
-  font-family: inherit;
 }
 
-.btn-page:hover:not(:disabled) {
+.btn-page-num {
+  width: 36px;
+  padding: 0;
+}
+
+.btn-page:hover:not(:disabled),
+.btn-page-num:not(.active):hover:not(:disabled) {
   border-color: var(--primary);
   color: var(--primary);
 }
 
-.btn-page:disabled {
+.btn-page:disabled,
+.btn-page-num:disabled {
   opacity: 0.35;
   cursor: not-allowed;
 }
 
+.btn-page:focus-visible,
+.btn-page-num:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
 .page-numbers {
   display: flex;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
 }
 
-.btn-page-num {
-  background: white;
-  color: #333;
-  border: 1px solid #ddd;
-  width: 36px;
-  height: 36px;
-  border-radius: 6px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-
-.btn-page-num:hover { border-color: var(--primary); color: var(--primary); }
 .btn-page-num.active { background: var(--primary); color: white; border-color: var(--primary); }
 
 @media (max-width: 480px) {
-  .pagination {
+  .pagination,
+  .page-numbers {
     gap: 6px;
   }
 
@@ -666,15 +677,19 @@
     display: none;
   }
 
-  .btn-page {
-    padding: 7px 10px;
+  .btn-page,
+  .btn-page-num {
+    height: 32px;
+    min-width: 32px;
     font-size: 12px;
+  }
+
+  .btn-page {
+    padding: 0 10px;
   }
 
   .btn-page-num {
     width: 32px;
-    height: 32px;
-    font-size: 12px;
   }
 }
 

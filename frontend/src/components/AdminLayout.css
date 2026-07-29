@@ -473,6 +473,36 @@
 .btn-admin.danger   { background: #fee2e2; color: #dc2626; }
 .btn-admin.success  { background: var(--border-light); color: var(--text-secondary); }
 .btn-admin.sm { padding: 5px 10px; font-size: 12px; }
+.btn-admin:disabled { opacity: 0.4; cursor: not-allowed; }
+.btn-admin:disabled:hover { opacity: 0.4; }
+.btn-admin:disabled:active { transform: none; }
+.btn-admin:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* Paginação das listagens do admin. Botões e indicador compartilham a mesma
+   altura e são centrados pelo flex — antes o texto do meio usava um
+   line-height fixo de 32px que não batia com a altura real dos botões. */
+.admin-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.admin-pagination .btn-admin,
+.admin-pagination-info {
+  min-height: 34px;
+}
+
+.admin-pagination-info {
+  display: inline-flex;
+  align-items: center;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
 
 /* Status badge */
 /* Sem pilula colorida por estado — o rotulo ja diz qual e. Eram sete pares
@@ -820,6 +850,11 @@
   .btn-admin {
     min-height: 38px;
     padding: 8px 12px;
+  }
+
+  .admin-pagination .btn-admin,
+  .admin-pagination-info {
+    min-height: 38px;
   }
 
   .admin-form-grid,

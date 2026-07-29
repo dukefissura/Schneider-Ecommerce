@@ -109,11 +109,11 @@ export default function AdminReviews() {
                 </tbody>
               </table>
             </div>
-            <div style={{ display: 'flex', justifyContent: 'center', gap: 8, marginTop: 16 }}>
+            <nav className="admin-pagination" aria-label="Paginação das avaliações">
               <button className="btn-admin secondary sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Anterior</button>
-              <span style={{ lineHeight: '32px', color: '#6b7280', fontSize: 13 }}>Pagina {page}</span>
-              <button className="btn-admin secondary sm" disabled={reviews.length < LIMIT} onClick={() => setPage(p => p + 1)}>Proxima</button>
-            </div>
+              <span className="admin-pagination-info">Página {page}</span>
+              <button className="btn-admin secondary sm" disabled={reviews.length < LIMIT} onClick={() => setPage(p => p + 1)}>Próxima</button>
+            </nav>
           </>
         )}
       </div>
