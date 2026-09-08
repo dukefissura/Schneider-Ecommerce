@@ -1,7 +1,8 @@
-const { Order, OrderItem, Product, User, Coupon, ShippingMethod, ShippingSetting } = require('../models');
+const { Order, OrderItem, Product, User, Coupon, ShippingMethod, ShippingSetting, StockMovement } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
+const { restoreOrderInventory } = require('../services/OrderService');
 
 /**
  * Arredonda ao centavo.
@@ -193,6 +194,21 @@ exports.createOrder = async (req, res) => {
     // Create order items (stock already decremented in validation loop above)
     for (const item of orderItems) {
       await OrderItem.create({ orderId: order.id, ...item }, { transaction });
+
+      /* Registra a baixa no livro de movimentacao. Antes so os ajustes manuais
+         do admin apareciam ali: as vendas — que sao a maior parte da saida de
+         estoque — eram invisiveis, e o relatorio de movimentacao nunca fechava
+         com o estoque real.
+
+         'out' e nao um tipo novo: o ENUM do model tem ('in','out','adjustment')
+         e a tela ja renderiza 'out' como "Saida". */
+      await StockMovement.create({
+        productId: item.productId,
+        type: 'out',
+        quantity: item.quantity,
+        reason: `Venda — pedido ${orderNumber}`,
+        userId,
+      }, { transaction });
     }
 
     await transaction.commit();
@@ -404,32 +420,10 @@ exports.cancelOrder = async (req, res) => {
       return res.status(400).json({ message: 'Can only cancel pending orders' });
     }
 
-    // Restore stock atomically within the transaction
-    for (const item of order.OrderItems) {
-      const product = await Product.findByPk(item.productId, {
-        transaction,
-        lock: transaction.LOCK.UPDATE,
-      });
-      if (!product) {
-        console.warn(`[CANCEL_ORDER] Product ${item.productId} not found, skipping stock restore`);
-        continue;
-      }
-      product.stock += item.quantity;
-      await product.save({ transaction });
-    }
-
-    // Devolve o uso do cupom — sem isto, cupons de uso limitado se esgotam
-    // com pedidos cancelados que nunca viraram venda.
-    if (order.couponId) {
-      const coupon = await Coupon.findByPk(order.couponId, {
-        transaction,
-        lock: transaction.LOCK.UPDATE,
-      });
-      if (coupon && coupon.currentUses > 0) {
-        coupon.currentUses -= 1;
-        await coupon.save({ transaction });
-      }
-    }
+    // Devolucao de estoque, cupom e registro no livro de movimentacao — mesmo
+    // caminho usado pelo expurgo de pedidos abandonados (services/OrderService),
+    // para que as duas rotas de cancelamento nao possam divergir.
+    await restoreOrderInventory(order, transaction, 'Cancelamento');
 
     order.status = 'cancelled';
     await order.save({ transaction });

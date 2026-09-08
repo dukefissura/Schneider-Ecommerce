@@ -1,5 +1,5 @@
 const OrderController = require('../OrderController');
-const { Order, OrderItem, Product, User, ShippingMethod, ShippingSetting } = require('../../models');
+const { Order, OrderItem, Product, User, ShippingMethod, ShippingSetting, StockMovement } = require('../../models');
 
 jest.mock('../../models', () => ({
   Order: {
@@ -32,6 +32,10 @@ jest.mock('../../models', () => ({
   // testes que nao se importam com isso resolvem null no beforeEach.
   ShippingSetting: {
     findOne: jest.fn(),
+  },
+  // Toda venda passou a registrar a baixa no livro de movimentacao.
+  StockMovement: {
+    create: jest.fn(),
   },
   sequelize: {
     transaction: jest.fn(),
@@ -379,6 +383,49 @@ describe('OrderController', () => {
       );
       expect(OrderItem.create).toHaveBeenCalledWith(
         expect.objectContaining({ price: 19.99, subtotal: 59.97 }),
+        expect.anything()
+      );
+    });
+
+    it('registra a baixa da venda no livro de movimentação de estoque', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 100, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingSetting.findOne.mockResolvedValue(null);
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 2 }],
+          shippingAddress: '123 Main St',
+          shippingMethod: 'pickup',
+        },
+        user: { id: 42 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      // Antes so os ajustes manuais do admin entravam no livro: as vendas — a
+      // maior parte da saida de estoque — eram invisiveis no relatorio.
+      expect(StockMovement.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          productId: 1,
+          type: 'out',
+          quantity: 2,
+          userId: 42,
+          reason: expect.stringContaining('Venda'),
+        }),
         expect.anything()
       );
     });

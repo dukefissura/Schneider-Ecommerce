@@ -275,13 +275,25 @@ app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/stock', stockRoutes);
 
 // Health check
-app.get('/api/health', (req, res) => {
-  res.json({
-    message: 'Server is running',
+//
+// Verifica o banco, nao so o processo. O healthcheck do Railway aponta para
+// esta rota: respondendo 200 sem tocar no MySQL, um container com o banco
+// fora era considerado saudavel e continuava recebendo trafego — cada
+// requisicao de verdade falhava com 500.
+app.get('/api/health', async (req, res) => {
+  const payload = {
     version: appVersion,
     commit: appCommit,
     service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
-  });
+  };
+
+  try {
+    await sequelize.authenticate();
+    res.json({ ...payload, message: 'Server is running', database: 'up' });
+  } catch (err) {
+    console.error('[health] Banco indisponível:', err.message);
+    res.status(503).json({ ...payload, message: 'Database unavailable', database: 'down' });
+  }
 });
 
 // Import and use standardized error handler
@@ -440,6 +452,22 @@ const corrigirPromessasNaoCumpridas = async () => {
 };
 
 /**
+ * Cancela pedidos abandonados no checkout, devolvendo estoque e uso de cupom.
+ * A regra vive em services/OrderService — aqui so o agendamento e o log.
+ */
+const runExpirePendingOrders = async () => {
+  try {
+    const { expirePendingOrders } = require('./services/OrderService');
+    const cancelados = await expirePendingOrders();
+    if (cancelados > 0) {
+      console.log(`📦 ${cancelados} pedido(s) pendente(s) expirado(s); estoque devolvido`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha ao expirar pedidos pendentes:', err.message);
+  }
+};
+
+/**
  * Remove tokens revogados e codigos de troca OAuth que ja passaram da data
  * de expiracao — eles nao tem mais efeito algum, so ocupam espaco e tornam
  * a checagem de revogacao progressivamente mais lenta.
@@ -519,11 +547,21 @@ sequelize.sync({ alter: false }).then(async () => {
   await addIndexIfMissing('orders',      ['userId'],    'orders_user_id_idx');
   // Conciliacao por ID do Mercado Pago e a checagem de idempotencia do webhook.
   await addIndexIfMissing('orders',      ['mercadoPagoId'], 'orders_mercadopago_id_idx');
+  // Listagem de produtos: TODA consulta publica filtra por active=true, e a
+  // vitrine ordena por preco. Sem estes indices cada pagina varre a tabela.
+  await addIndexIfMissing('products',    ['active', 'categoryId'], 'products_active_category_idx');
+  await addIndexIfMissing('products',    ['price'],     'products_price_idx');
+  // Painel administrativo: filtro por status e o relatorio de vendas por data.
+  await addIndexIfMissing('orders',      ['status'],    'orders_status_idx');
+  await addIndexIfMissing('orders',      ['createdAt'], 'orders_created_at_idx');
+  // Expurgo de pedidos abandonados varre por (status, paymentStatus, createdAt).
+  await addIndexIfMissing('orders',      ['status', 'paymentStatus', 'createdAt'], 'orders_pending_expiry_idx');
   // ────────────────────────────────────────────────────────────────────────
 
   await seedAdmin();
   await corrigirPromessasNaoCumpridas();
   await purgeExpiredTokens();
+  await runExpirePendingOrders();
 
   // Expurgo periodico (a cada 6h) de tokens revogados e codigos OAuth ja
   // expirados. Sem isto as tabelas crescem indefinidamente e a checagem de
@@ -531,6 +569,14 @@ sequelize.sync({ alter: false }).then(async () => {
   const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
   const purgeTimer = setInterval(purgeExpiredTokens, PURGE_INTERVAL_MS);
   purgeTimer.unref(); // nao segura o processo vivo no shutdown
+
+  // Devolve ao catalogo o estoque de pedidos abandonados no checkout. Roda com
+  // mais frequencia que o expurgo de tokens porque cada hora parada e produto
+  // fora do ar: o estoque e reservado na criacao do pedido e, ate agora, so o
+  // cancelamento explicito devolvia.
+  const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
+  const expiryTimer = setInterval(runExpirePendingOrders, EXPIRY_INTERVAL_MS);
+  expiryTimer.unref();
 
 
   app.listen(PORT, () => {
