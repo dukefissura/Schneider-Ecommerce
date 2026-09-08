@@ -25,6 +25,10 @@ router.get('/profile', authenticateToken, UserController.getProfile);
 router.put('/profile', authenticateToken, UserController.updateProfile);
 router.post('/change-password', authenticateToken, UserController.changePassword);
 router.post('/logout', authenticateToken, UserController.logout);
+// Exclusao pelo proprio titular (LGPD art. 18). Precisa vir ANTES de
+// `/:id`, senao o Express casa esta URL com aquela rota, tratando "me" como
+// id — e ela e adminOnly, entao o cliente levaria 403 em vez de excluir.
+router.delete('/me', authenticateToken, UserController.deleteMyAccount);
 
 // Admin routes
 router.get('/', authenticateToken, adminOnly, UserController.getAllUsers);
