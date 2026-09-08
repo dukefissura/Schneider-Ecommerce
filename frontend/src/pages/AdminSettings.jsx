@@ -16,15 +16,21 @@ const DEFAULT_MEDIUM_BANNERS = [
   { image: '/banners/banner-medio-4.png', alt: 'Banner medio 4', link: '/products' },
 ];
 
+// Estes textos sao promessas comerciais: so entram aqui os que o codigo
+// sustenta. "Ate 10x sem juros" saiu porque o parcelamento e fixado em 12 no
+// PaymentController e quem define juros e a configuracao da conta do Mercado
+// Pago — nao ha nada no servidor que garanta a ausencia deles.
 const DEFAULT_TRUST_ITEMS = [
   'Entrega garantida para todo o Brasil',
-  'Até 10x sem juros no cartão',
-  '5% OFF no PIX',
+  'Parcele no cartão em até 12x',
+  'Desconto no PIX',
   'Compra 100% segura',
 ];
 
 const DEFAULT_TRUST_INDICATORS = [
-  { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+  // Sem promessa de frete gratis enquanto o limite nao for definido: o pedido
+  // cobra o preco cheio do metodo escolhido.
+  { icon: 'truck',    text: 'Entrega para todo o Brasil' },
   { icon: 'lock',     text: 'Compra 100% segura' },
   { icon: 'check',    text: 'Garantia do fornecedor' },
   { icon: 'exchange', text: 'Troca fácil em 7 dias' },

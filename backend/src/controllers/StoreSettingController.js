@@ -13,10 +13,14 @@ const DEFAULTS = {
   store_description: 'Sua loja de ferragens e materiais de construção em Uruguaiana.',
   header_logo_url: '/logo-ferragem-schneider.png',
   footer_logo_url: '/logo-ferragem-schneider.png',
+  // Estes textos sao promessas comerciais: so entram aqui os que o codigo
+  // sustenta. 'Ate 10x sem juros' saiu porque o parcelamento e fixado em 12
+  // no PaymentController e quem define juros e a configuracao da conta do
+  // Mercado Pago — nao ha nada no servidor que garanta a ausencia deles.
   trust_strip_items: JSON.stringify([
     'Entrega garantida para todo o Brasil',
-    'Até 10x sem juros no cartão',
-    '5% OFF no PIX',
+    'Parcele no cartão em até 12x',
+    'Desconto no PIX',
     'Compra 100% segura',
   ]),
   home_promo_title: 'PROMOÇÕES',
@@ -37,7 +41,9 @@ const DEFAULTS = {
     { id: 4, image: '/banners/prancheta-4.png', alt: 'Atendimento 100% humanizado', link: '/products' },
   ]),
   trust_indicators: JSON.stringify([
-    { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+    // Sem promessa de frete gratis enquanto o limite nao for definido: o
+    // pedido cobra o preco cheio do metodo escolhido.
+    { icon: 'truck',    text: 'Entrega para todo o Brasil' },
     { icon: 'lock',     text: 'Compra 100% segura' },
     { icon: 'check',    text: 'Garantia do fornecedor' },
     { icon: 'exchange', text: 'Troca fácil em 7 dias' },
@@ -71,7 +77,7 @@ exports.getSettings = async (req, res) => {
     rows.forEach(r => { if (publicKeys.has(r.key)) out[r.key] = r.value; });
     res.json(out);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar configurações', error: err.message });
+    res.status(500).json({ message: 'Erro ao buscar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -85,6 +91,6 @@ exports.updateSettings = async (req, res) => {
     }
     res.json({ message: 'Configurações salvas' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao salvar configurações', error: err.message });
+    res.status(500).json({ message: 'Erro ao salvar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
