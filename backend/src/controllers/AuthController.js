@@ -71,9 +71,24 @@ const verifyOAuthState = (state) => {
   return isValidSig && isRecent;
 };
 
-const createOrUpdateSocialUser = async ({ email, name }) => {
+/**
+ * Cria (ou recupera) o usuario de um login social.
+ *
+ * `emailVerified` NAO e opcional aqui: o vinculo entre a conta social e a
+ * conta local e feito pelo e-mail, entao aceitar um e-mail que o provedor nao
+ * verificou permitiria assumir uma conta de senha ja existente — inclusive a
+ * do admin — apenas cadastrando o mesmo endereco no provedor. O Google devolve
+ * `email_verified` no userinfo justamente para isto.
+ *
+ * @param {{ email: string, name: string, emailVerified: boolean }} perfil
+ */
+const createOrUpdateSocialUser = async ({ email, name, emailVerified }) => {
   if (!email) {
     throw new Error('E-mail é necessário para login social');
+  }
+
+  if (emailVerified !== true) {
+    throw new Error('O provedor não confirmou a titularidade deste e-mail');
   }
 
   const normalizedEmail = email.toLowerCase().trim();
@@ -84,6 +99,9 @@ const createOrUpdateSocialUser = async ({ email, name }) => {
       email: normalizedEmail,
       password: crypto.randomBytes(16).toString('hex'),
       role: 'customer',
+      // O provedor ja confirmou o e-mail; exigir a confirmacao interna de novo
+      // deixaria a conta recem-criada sem conseguir fazer login.
+      emailVerified: true,
     },
   });
 
@@ -155,6 +173,8 @@ exports.googleCallback = async (req, res) => {
     const user = await createOrUpdateSocialUser({
       email: profile.email,
       name: profile.name || profile.email,
+      // O userinfo do Google devolve `email_verified` como booleano.
+      emailVerified: profile.email_verified === true,
     });
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
@@ -230,6 +250,13 @@ exports.facebookCallback = async (req, res) => {
     const user = await createOrUpdateSocialUser({
       email: profile.email,
       name: profile.name || profile.email,
+      /* O Graph API nao expoe um `email_verified`: o campo `email` traz o
+         endereco primario da conta, que o Facebook exige confirmar no
+         cadastro. E o sinal mais forte disponivel neste provedor — mais fraco
+         que o do Google, que declara a verificacao explicitamente. Se um dia
+         o vinculo automatico com conta local existente precisar ser mais
+         estrito, e por aqui que ele deve ser cortado. */
+      emailVerified: true,
     });
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
