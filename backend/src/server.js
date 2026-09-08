@@ -244,7 +244,14 @@ if (fs.existsSync(distPath)) {
 }
 
 // Routes
-app.use('/api', apiLimiter); // Aplicado antes de todas as rotas para cobrir /auth e /users
+// O webhook do Mercado Pago fica FORA do limitador global: ele chega dos IPs
+// do gateway, e um 429 num pico de notificacoes faria a MP desistir da
+// entrega — o pedido ficaria pago no gateway e 'pending' aqui. A rota ja se
+// protege pela verificacao de assinatura HMAC.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/payments/webhook') return next();
+  return apiLimiter(req, res, next);
+}); // Aplicado antes de todas as rotas para cobrir /auth e /users
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
@@ -280,9 +287,6 @@ app.get('/api/health', (req, res) => {
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
-// Error handling middleware (must be last)
-app.use(errorHandler);
-
 // SPA catch-all: redireciona rotas não-API para o React app (client-side routing)
 if (fs.existsSync(distPath)) {
   const indexPath = path.join(distPath, 'index.html');
@@ -304,6 +308,11 @@ if (fs.existsSync(distPath)) {
     res.status(503).send('Frontend not available');
   });
 }
+
+// Error handling middleware — precisa vir DEPOIS de todas as rotas.
+// Estava registrado antes do catch-all da SPA, entao um erro levantado ali
+// escapava para o handler padrao do Express em vez do formato padronizado.
+app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5000;
@@ -361,6 +370,72 @@ const seedAdmin = async () => {
     }
   } catch (err) {
     console.warn('⚠️  Não foi possível verificar admin:', err.message);
+  }
+};
+
+/**
+ * Corrige, uma unica vez, dados ja gravados que prometem o que a loja nao
+ * cumpre.
+ *
+ * Precisa acontecer no boot porque `ensureDefaults()` usa findOrCreate: mudar
+ * a constante DEFAULTS no codigo NAO altera a linha que ja existe no banco de
+ * producao — a correcao ficaria invisivel no site.
+ *
+ * A substituicao e cirurgica: troca apenas os textos exatos conhecidos, para
+ * nao sobrescrever nada que o admin tenha customizado. Depois da primeira
+ * execucao as strings nao existem mais e a funcao vira no-op.
+ */
+const corrigirPromessasNaoCumpridas = async () => {
+  try {
+    const { StoreSetting, ShippingSetting } = require('./models');
+
+    // 1) Textos que anunciam desconto ou frete que o servidor nao aplica.
+    const substituicoes = {
+      trust_indicators: [
+        ['Frete grátis acima de R$ 100', 'Entrega para todo o Brasil'],
+      ],
+      trust_strip_items: [
+        ['Até 10x sem juros no cartão', 'Parcele no cartão em até 12x'],
+        ['5% OFF no PIX', 'Desconto no PIX'],
+      ],
+    };
+
+    for (const [key, pares] of Object.entries(substituicoes)) {
+      const row = await StoreSetting.findOne({ where: { key } });
+      if (!row || !row.value) continue;
+
+      let texto = row.value;
+      let mudou = false;
+      for (const [de, para] of pares) {
+        if (texto.includes(de)) {
+          texto = texto.split(de).join(para);
+          mudou = true;
+        }
+      }
+
+      if (mudou) {
+        await row.update({ value: texto });
+        console.log(`🧾 Texto corrigido em store_settings.${key}`);
+      }
+    }
+
+    /* 2) Limite de frete gratis.
+       O valor 299 nunca foi decisao comercial — era o default semeado pelo
+       proprio codigo, e ate agora nao tinha efeito nenhum (o pedido ignorava
+       o limite, e a rota de preview que o usava nao e chamada por nenhuma
+       tela). Agora que `resolveShipping` honra o limite, deixar a linha como
+       esta ligaria frete gratis acima de R$ 299 sem ninguem ter escolhido.
+       Remove APENAS se ainda estiver no valor semeado; um valor definido de
+       propria vontade fica intacto. */
+    const threshold = await ShippingSetting.findOne({
+      where: { key: 'free_shipping_threshold' },
+    });
+    if (threshold && ['299', '299.0', '299.00'].includes(String(threshold.value).trim())) {
+      await threshold.destroy();
+      console.log('🚚 Limite de frete grátis semeado (R$ 299) removido — defina o valor real no admin para ativar');
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha ao corrigir promessas não cumpridas:', err.message);
   }
 };
 
@@ -428,6 +503,10 @@ sequelize.sync({ alter: false }).then(async () => {
   await addColumnIfMissing('orders',   'shippingMethod',        { type: DataTypes.STRING,         allowNull: true, defaultValue: null });
   await addColumnIfMissing('orders',   'shippingMethodId',      { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
   await addColumnIfMissing('orders',   'couponId',              { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
+  // Rastreabilidade do pagamento e desconto PIX realmente concedido.
+  await addColumnIfMissing('orders',   'mercadoPagoId',         { type: DataTypes.STRING,         allowNull: true, defaultValue: null });
+  await addColumnIfMissing('orders',   'pixDiscount',           { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0    });
+  await addColumnIfMissing('orders',   'amountCharged',         { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
 
   // Invalidacao de sessoes por troca de senha (ver middleware/auth.js).
   await addColumnIfMissing('users',    'passwordChangedAt',     { type: DataTypes.DATE,           allowNull: true, defaultValue: null });
@@ -438,9 +517,12 @@ sequelize.sync({ alter: false }).then(async () => {
   await addIndexIfMissing('order_items', ['orderId'],   'order_items_order_id_idx');
   await addIndexIfMissing('order_items', ['productId'], 'order_items_product_id_idx');
   await addIndexIfMissing('orders',      ['userId'],    'orders_user_id_idx');
+  // Conciliacao por ID do Mercado Pago e a checagem de idempotencia do webhook.
+  await addIndexIfMissing('orders',      ['mercadoPagoId'], 'orders_mercadopago_id_idx');
   // ────────────────────────────────────────────────────────────────────────
 
   await seedAdmin();
+  await corrigirPromessasNaoCumpridas();
   await purgeExpiredTokens();
 
   // Expurgo periodico (a cada 6h) de tokens revogados e codigos OAuth ja
