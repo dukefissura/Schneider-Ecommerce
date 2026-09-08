@@ -4,6 +4,7 @@ const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
 const generateToken = require('../utils/generateToken');
+const { anonymizeUser } = require('../services/PrivacyService');
 
 exports.register = async (req, res) => {
   try {
@@ -299,20 +300,62 @@ exports.getAllUsers = async (req, res) => {
   }
 };
 
+/**
+ * DELETE /api/users/:id — admin remove a conta de um cliente.
+ *
+ * Anonimiza em vez de apagar. O `destroy()` anterior esbarrava em
+ * `orders.userId`: ou falhava na FK, ou deixava o pedido orfao — e nesse caso
+ * `getOrderById` passa a negar acesso a todo mundo menos admin, tornando o
+ * registro fiscal inacessivel. A Politica de Privacidade tambem promete
+ * guardar pedidos e notas pelo prazo legal, o que o art. 16 da LGPD permite.
+ */
 exports.deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const user = await User.findByPk(id);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+    const resultado = await anonymizeUser(id);
+    if (!resultado.ok) {
+      if (resultado.motivo === 'not_found') {
+        return res.status(404).json({ message: 'User not found' });
+      }
+      if (resultado.motivo === 'ultimo_admin') {
+        return res.status(409).json({ message: 'Não é possível remover o único administrador da loja.' });
+      }
     }
 
-    await user.destroy();
-
-    res.json({ message: 'User deleted successfully' });
+    res.json({ message: 'Dados pessoais removidos. Pedidos foram preservados por obrigação legal.' });
   } catch (error) {
     console.error(error);
+    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+/**
+ * DELETE /api/users/me — o titular exclui a propria conta.
+ *
+ * A Politica de Privacidade promete os direitos do art. 18 da LGPD "a
+ * qualquer momento e sem custo", mas nao existia rota nenhuma para isso: so
+ * um DELETE administrativo. O usuario dependia de pedir por e-mail.
+ */
+exports.deleteMyAccount = async (req, res) => {
+  try {
+    const resultado = await anonymizeUser(req.user.id);
+    if (!resultado.ok) {
+      if (resultado.motivo === 'not_found') {
+        return res.status(404).json({ message: 'Usuário não encontrado.' });
+      }
+      if (resultado.motivo === 'ultimo_admin') {
+        return res.status(409).json({
+          message: 'Você é o único administrador da loja. Promova outro administrador antes de excluir sua conta.',
+        });
+      }
+    }
+
+    res.json({
+      message: 'Sua conta foi excluída. Os pedidos já realizados são mantidos pelo prazo exigido pela legislação fiscal, sem seus dados pessoais.',
+    });
+  } catch (error) {
+    console.error('Erro ao excluir a própria conta:', error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };

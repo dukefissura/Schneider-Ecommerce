@@ -491,6 +491,24 @@ const purgeExpiredTokens = async () => {
   }
 };
 
+/**
+ * Aplica a retencao de registros de acesso prometida na Politica de
+ * Privacidade. O ActivityLog guarda IP — dado pessoal — e nao tinha expurgo
+ * nenhum: a retencao real era infinita, contradizendo o documento publicado
+ * no proprio site.
+ */
+const runPurgeActivityLogs = async () => {
+  try {
+    const { purgeOldActivityLogs } = require('./services/PrivacyService');
+    const removidos = await purgeOldActivityLogs();
+    if (removidos > 0) {
+      console.log(`🧹 Retenção: ${removidos} registro(s) de acesso além do prazo removidos`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha no expurgo de registros de acesso:', err.message);
+  }
+};
+
 sequelize.sync({ alter: false }).then(async () => {
   await createDirectories();
 
@@ -569,6 +587,12 @@ sequelize.sync({ alter: false }).then(async () => {
   const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
   const purgeTimer = setInterval(purgeExpiredTokens, PURGE_INTERVAL_MS);
   purgeTimer.unref(); // nao segura o processo vivo no shutdown
+
+  // Retencao dos registros de acesso (LGPD / Marco Civil art. 15). Mesma
+  // cadencia: o volume e baixo e o prazo e de meses, nao de horas.
+  await runPurgeActivityLogs();
+  const activityTimer = setInterval(runPurgeActivityLogs, PURGE_INTERVAL_MS);
+  activityTimer.unref();
 
   // Devolve ao catalogo o estoque de pedidos abandonados no checkout. Roda com
   // mais frequencia que o expurgo de tokens porque cada hora parada e produto
