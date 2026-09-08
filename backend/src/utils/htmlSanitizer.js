@@ -1,3 +1,16 @@
+/* ATENCAO — `sanitize-html` esta pinado em 2.14.0 (versao exata no
+   package.json), NAO em ^2.14.0. Nao suba esta dependencia sem antes subir o
+   Node.
+
+   A 2.17.7 (que corrige tres avisos de mXSS/bypass) depende de
+   htmlparser2 ^12, que e ESM puro. O `require()` abaixo so funciona com ESM a
+   partir do Node 22.12, e producao roda Node 20 (backend/nixpacks.toml). Um
+   `npm audit fix` desavisado troca a versao, passa nos testes de quem estiver
+   em Node 22+ e derruba o boot em producao com ERR_REQUIRE_ESM.
+
+   Enquanto o Node nao subir, a mitigacao e dupla: esta funcao so processa HTML
+   escrito por admin (rotas de produto sao adminOnly) e o frontend sanitiza de
+   novo com DOMPurify antes do dangerouslySetInnerHTML (ProductDetail.jsx). */
 const sanitizeHtml = require('sanitize-html');
 
 /**

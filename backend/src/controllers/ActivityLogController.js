@@ -22,6 +22,6 @@ exports.getLogs = async (req, res) => {
     });
     res.json({ total: count, page: safePage, pages: Math.ceil(count / safeLimit), data: rows });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar logs', error: err.message });
+    res.status(500).json({ message: 'Erro ao buscar logs', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
