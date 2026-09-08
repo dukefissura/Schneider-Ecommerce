@@ -577,6 +577,20 @@ sequelize.sync({ alter: false }).then(async () => {
   // ────────────────────────────────────────────────────────────────────────
 
   await seedAdmin();
+
+  /* Semeadura das configuracoes da loja e do frete.
+     Rodava dentro das rotas: `GET /api/store-settings` disparava ~40
+     findOrCreate por chamada, e o StoreSettingsContext do frontend chama essa
+     rota em todo carregamento de pagina. As duas rotas publicas de frete
+     faziam o mesmo. Aqui roda uma vez por boot. */
+  try {
+    await require('./controllers/StoreSettingController').ensureDefaults();
+    await require('./controllers/ShippingController').seedShippingDefaults();
+    console.log('⚙️  Configurações padrão verificadas');
+  } catch (err) {
+    console.warn('⚠️  Falha ao semear configurações padrão:', err.message);
+  }
+
   await corrigirPromessasNaoCumpridas();
   await purgeExpiredTokens();
   await runExpirePendingOrders();

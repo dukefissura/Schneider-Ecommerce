@@ -66,7 +66,6 @@ async function ensureDefaults() {
 // GET /shipping/settings
 exports.getSettings = async (req, res) => {
   try {
-    await ensureDefaults();
     const rows = await ShippingSetting.findAll();
     const settings = {};
     rows.forEach(r => { settings[r.key] = r.value; });
@@ -144,7 +143,6 @@ exports.deleteZone = async (req, res) => {
 exports.calculate = async (req, res) => {
   try {
     const { cep, items } = req.body;
-    await ensureDefaults();
 
     const settingsRows = await ShippingSetting.findAll();
     const settings = {};
@@ -185,7 +183,6 @@ exports.calculate = async (req, res) => {
 // GET /shipping/methods — public: list active checkout shipping options
 exports.getCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({
       where: { isActive: true },
       order: [['sortOrder', 'ASC'], ['id', 'ASC']],
@@ -199,7 +196,6 @@ exports.getCheckoutMethods = async (req, res) => {
 // GET /shipping/methods/all — admin: list all (including inactive)
 exports.getAllCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
     res.json(methods);
   } catch (err) {
@@ -255,4 +251,12 @@ exports.deleteCheckoutMethod = async (req, res) => {
   } catch (err) {
     return handleServerError(res, 'Erro ao remover método de entrega', err);
   }
+};
+
+// Semeadura no boot (ver server.js). Sai do caminho da requisicao: as duas
+// rotas publicas de frete rodavam o seed a cada chamada — o checkout inteiro
+// pagava por isso em toda visita.
+exports.seedShippingDefaults = async () => {
+  await ensureDefaults();
+  await ensureDefaultMethods();
 };
