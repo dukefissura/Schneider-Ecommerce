@@ -1,7 +1,17 @@
-const { Order, OrderItem, Product, User, Coupon, ShippingMethod } = require('../models');
+const { Order, OrderItem, Product, User, Coupon, ShippingMethod, ShippingSetting } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
+
+/**
+ * Arredonda ao centavo.
+ *
+ * Campos monetarios sao DECIMAL(10,2), mas o Sequelize devolve DECIMAL como
+ * STRING no MySQL — qualquer aritmetica os coage para float. Sem arredondar a
+ * cada passo, o somatorio acumula erro binario e o subtotal gravado no pedido
+ * pode divergir em centavos da soma dos order_items.
+ */
+const round2 = (value) => Math.round((parseFloat(value) || 0) * 100) / 100;
 
 /**
  * Resolve o custo de frete SEMPRE no servidor, a partir do ShippingMethod
@@ -9,10 +19,18 @@ const EmailService = require('../services/EmailService');
  * permitiria enviar um frete negativo e reduzir (ou zerar) o total do pedido,
  * que e exatamente o valor cobrado no Mercado Pago.
  *
+ * O limite de frete gratis tambem e aplicado aqui. Ele existia apenas no
+ * preview publico (POST /api/shipping/calculate) — que, alem disso, nao e
+ * chamado por nenhuma tela. O pedido cobrava o preco cheio do metodo
+ * escolhido enquanto a loja anunciava frete gratis acima de um valor.
+ *
+ * @param {string|number} shippingMethod id do metodo, ou 'pickup'
+ * @param {number} cartSubtotal valor dos itens ANTES do cupom — e ele que
+ *        decide se o pedido passa do limite de frete gratis
  * @returns {{ ok: true, cost: number, label: string, methodId: number|null }}
  *        | {{ ok: false, message: string }}
  */
-async function resolveShipping(shippingMethod, transaction) {
+async function resolveShipping(shippingMethod, cartSubtotal, transaction) {
   // Retirada na loja: sem frete.
   if (!shippingMethod || shippingMethod === 'pickup') {
     return { ok: true, cost: 0, label: 'pickup', methodId: null };
@@ -32,6 +50,20 @@ async function resolveShipping(shippingMethod, transaction) {
   }
 
   const price = parseFloat(method.price);
+
+  /* Frete gratis acima do limite configurado.
+     Sem limite configurado NAO ha frete gratis — nada de default implicito:
+     o antigo `|| '299'` era um numero que ninguem escolheu e que o pedido
+     nunca honrava. Enquanto a linha estiver vazia este bloco fica inerte. */
+  const setting = await ShippingSetting.findOne({
+    where: { key: 'free_shipping_threshold' },
+    transaction,
+  });
+  const threshold = parseFloat(setting && setting.value);
+  if (Number.isFinite(threshold) && threshold > 0 && cartSubtotal >= threshold) {
+    return { ok: true, cost: 0, label: `${method.name} (frete grátis)`, methodId: method.id };
+  }
+
   return {
     ok: true,
     cost: Number.isFinite(price) && price > 0 ? price : 0,
@@ -96,12 +128,14 @@ exports.createOrder = async (req, res) => {
         return res.status(400).json({ message: `Estoque insuficiente para ${product.name}` });
       }
 
-      totalPrice += product.price * qty;
+      const unitPrice = round2(product.price);
+      const lineTotal = round2(unitPrice * qty);
+      totalPrice = round2(totalPrice + lineTotal);
       orderItems.push({
         productId: item.productId,
         quantity: qty,
-        price: product.price,
-        subtotal: product.price * qty,
+        price: unitPrice,
+        subtotal: lineTotal,
       });
     }
 
@@ -114,11 +148,11 @@ exports.createOrder = async (req, res) => {
         const now = new Date();
         const usageOk = !validatedCoupon.maxUses || validatedCoupon.currentUses < validatedCoupon.maxUses;
         const dateOk = now >= validatedCoupon.validFrom && now <= validatedCoupon.validUntil;
-        const minOk = totalPrice >= (validatedCoupon.minOrderValue || 0);
+        const minOk = totalPrice >= round2(validatedCoupon.minOrderValue);
         if (usageOk && dateOk && minOk) {
           couponDiscount = validatedCoupon.discountType === 'percentage'
-            ? (totalPrice * validatedCoupon.discountValue) / 100
-            : validatedCoupon.discountValue;
+            ? round2((totalPrice * parseFloat(validatedCoupon.discountValue)) / 100)
+            : round2(validatedCoupon.discountValue);
           couponDiscount = Math.min(couponDiscount, totalPrice);
           validatedCoupon.currentUses += 1;
           await validatedCoupon.save({ transaction });
@@ -126,16 +160,18 @@ exports.createOrder = async (req, res) => {
       }
     }
 
-    // Frete resolvido no servidor a partir do metodo escolhido.
-    const shippingResult = await resolveShipping(shippingMethod, transaction);
+    // Frete resolvido no servidor a partir do metodo escolhido. O subtotal
+    // vai junto porque e ele que decide o frete gratis (o desconto do cupom
+    // nao conta para atingir o limite).
+    const shippingResult = await resolveShipping(shippingMethod, totalPrice, transaction);
     if (!shippingResult.ok) {
       await transaction.rollback();
       return res.status(400).json({ message: shippingResult.message });
     }
     const shipping = shippingResult.cost;
 
-    const subtotalAfterDiscount = Math.max(0, totalPrice - couponDiscount);
-    const finalTotal = subtotalAfterDiscount + shipping;
+    const subtotalAfterDiscount = Math.max(0, round2(totalPrice - couponDiscount));
+    const finalTotal = round2(subtotalAfterDiscount + round2(shipping));
 
     // Create order
     const orderNumber = `ORD-${Date.now()}`;

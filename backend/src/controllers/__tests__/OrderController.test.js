@@ -1,5 +1,5 @@
 const OrderController = require('../OrderController');
-const { Order, OrderItem, Product, User, ShippingMethod } = require('../../models');
+const { Order, OrderItem, Product, User, ShippingMethod, ShippingSetting } = require('../../models');
 
 jest.mock('../../models', () => ({
   Order: {
@@ -26,6 +26,11 @@ jest.mock('../../models', () => ({
   },
   // Frete e resolvido no servidor a partir do metodo de entrega.
   ShippingMethod: {
+    findOne: jest.fn(),
+  },
+  // Limite de frete gratis. Sem linha configurada nao ha frete gratis — os
+  // testes que nao se importam com isso resolvem null no beforeEach.
+  ShippingSetting: {
     findOne: jest.fn(),
   },
   sequelize: {
@@ -235,6 +240,7 @@ describe('OrderController', () => {
       });
       Product.decrement.mockResolvedValue([1]);
       ShippingMethod.findOne.mockResolvedValue({ id: 7, name: 'Expresso', price: '35.00' });
+      ShippingSetting.findOne.mockResolvedValue(null); // sem limite de frete grátis
       Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
       OrderItem.create.mockResolvedValue({});
       Order.findByPk.mockResolvedValue({ id: 1 });
@@ -258,6 +264,123 @@ describe('OrderController', () => {
         expect.anything()
       );
       expect(res.status).toHaveBeenCalledWith(201);
+    });
+
+    it('zera o frete quando o subtotal atinge o limite de frete grátis', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 100, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingMethod.findOne.mockResolvedValue({ id: 7, name: 'Expresso', price: '35.00' });
+      ShippingSetting.findOne.mockResolvedValue({ key: 'free_shipping_threshold', value: '150.00' });
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 2 }], // subtotal 200 >= 150
+          shippingAddress: '123 Main St',
+          shippingMethod: '7',
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      // O limite existia so no preview publico; o pedido cobrava frete assim
+      // mesmo enquanto a loja anunciava frete gratis.
+      expect(Order.create).toHaveBeenCalledWith(
+        expect.objectContaining({ subtotal: 200, shippingCost: 0, totalPrice: 200 }),
+        expect.anything()
+      );
+      expect(res.status).toHaveBeenCalledWith(201);
+    });
+
+    it('mantém o frete quando não há limite de frete grátis configurado', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Furadeira', price: 1000, stock: 10, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingMethod.findOne.mockResolvedValue({ id: 7, name: 'Expresso', price: '35.00' });
+      // Linha ausente = limite nao definido. NAO pode existir default implicito:
+      // o antigo `|| '299'` ligava uma regra comercial que ninguem escolheu.
+      ShippingSetting.findOne.mockResolvedValue(null);
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 1 }], // 1000, bem acima de qualquer default
+          shippingAddress: '123 Main St',
+          shippingMethod: '7',
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      expect(Order.create).toHaveBeenCalledWith(
+        expect.objectContaining({ shippingCost: 35, totalPrice: 1035 }),
+        expect.anything()
+      );
+    });
+
+    it('arredonda ao centavo em vez de acumular erro de ponto flutuante', async () => {
+      const mockTransaction = {
+        commit: jest.fn(),
+        rollback: jest.fn(),
+        LOCK: { UPDATE: 'FOR UPDATE' },
+      };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(mockTransaction);
+
+      // DECIMAL chega como string do MySQL; 19.99 x 3 em float da 59.96999...
+      Product.findByPk.mockResolvedValue({
+        id: 1, name: 'Parafuso', price: '19.99', stock: 100, active: true, save: jest.fn(),
+      });
+      Product.decrement.mockResolvedValue([1]);
+      ShippingSetting.findOne.mockResolvedValue(null);
+      Order.create.mockResolvedValue({ id: 1, orderNumber: 'ORD-1' });
+      OrderItem.create.mockResolvedValue({});
+      Order.findByPk.mockResolvedValue({ id: 1 });
+
+      const req = {
+        body: {
+          items: [{ productId: 1, quantity: 3 }],
+          shippingAddress: '123 Main St',
+          shippingMethod: 'pickup',
+        },
+        user: { id: 1 },
+      };
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await OrderController.createOrder(req, res);
+
+      expect(Order.create).toHaveBeenCalledWith(
+        expect.objectContaining({ subtotal: 59.97, totalPrice: 59.97 }),
+        expect.anything()
+      );
+      expect(OrderItem.create).toHaveBeenCalledWith(
+        expect.objectContaining({ price: 19.99, subtotal: 59.97 }),
+        expect.anything()
+      );
     });
 
     it('rejeita método de entrega inexistente', async () => {
