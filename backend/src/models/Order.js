@@ -70,6 +70,27 @@ const Order = sequelize.define('Order', {
   stripePaymentId: {
     type: DataTypes.STRING,
   },
+  // ID do pagamento no Mercado Pago.
+  //
+  // O PaymentController ja atribuia `order.mercadoPagoId` em tres pontos, mas
+  // o campo nao existia como atributo do model: o Sequelize descartava a
+  // atribuicao no save() sem erro nenhum. Resultado: nenhum pagamento era
+  // rastreavel para conciliacao de caixa ou estorno.
+  mercadoPagoId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  // Desconto PIX efetivamente concedido, e o valor que de fato foi cobrado.
+  // A loja anunciava desconto no PIX em tres lugares e cobrava totalPrice
+  // cheio — o cliente via um preco e era debitado outro.
+  pixDiscount: {
+    type: DataTypes.DECIMAL(10, 2),
+    defaultValue: 0,
+  },
+  amountCharged: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
+  },
   trackingCode: {
     type: DataTypes.STRING,
     allowNull: true,
