@@ -62,9 +62,27 @@ async function ensureDefaults() {
   }
 }
 
+/* Cache em memoria da leitura publica.
+   `getSettings` chamava `ensureDefaults()` a CADA requisicao: sao ~40
+   findOrCreate, ou seja ~40 SELECTs, numa rota que todo carregamento de
+   pagina do site aciona (o StoreSettingsContext busca no mount). O seed
+   passou para o boot; aqui fica so a leitura, cacheada por um minuto.
+
+   Por processo e proposital: o TTL curto ja cobre a propagacao entre
+   instancias, e `updateSettings` invalida o cache local para o admin ver a
+   propria alteracao imediatamente. */
+const CACHE_TTL_MS = 60 * 1000;
+let cache = null;
+let cacheAt = 0;
+
+const invalidarCache = () => { cache = null; cacheAt = 0; };
+
 exports.getSettings = async (req, res) => {
   try {
-    await ensureDefaults();
+    if (cache && Date.now() - cacheAt < CACHE_TTL_MS) {
+      return res.json(cache);
+    }
+
     const rows = await StoreSetting.findAll();
 
     /* Filtra pelas mesmas chaves que a escrita aceita. Esta rota e publica e
@@ -75,6 +93,9 @@ exports.getSettings = async (req, res) => {
     const publicKeys = new Set(Object.keys(DEFAULTS));
     const out = {};
     rows.forEach(r => { if (publicKeys.has(r.key)) out[r.key] = r.value; });
+
+    cache = out;
+    cacheAt = Date.now();
     res.json(out);
   } catch (err) {
     res.status(500).json({ message: 'Erro ao buscar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
@@ -89,8 +110,13 @@ exports.updateSettings = async (req, res) => {
         await StoreSetting.upsert({ key, value: String(req.body[key]) });
       }
     }
+    invalidarCache(); // o admin precisa ver a própria alteração na hora
     res.json({ message: 'Configurações salvas' });
   } catch (err) {
     res.status(500).json({ message: 'Erro ao salvar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
+
+// Semeadura no boot (ver server.js). Sai do caminho da requisição: eram ~40
+// findOrCreate por page load do site.
+exports.ensureDefaults = ensureDefaults;
