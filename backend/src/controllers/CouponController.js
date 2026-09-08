@@ -29,9 +29,13 @@ exports.validateCoupon = async (req, res) => {
       return res.status(400).json({ message: 'Cupom atingiu o limite de uso' });
     }
 
-    if (orderTotal < coupon.minOrderValue) {
+    // DECIMAL do MySQL chega como string no Sequelize: `.toFixed` nao existe
+    // nela, e a chamada direta derrubava a rota com 500 justamente no caso
+    // que deveria devolver a mensagem util ao cliente.
+    const minOrderValue = parseFloat(coupon.minOrderValue) || 0;
+    if ((parseFloat(orderTotal) || 0) < minOrderValue) {
       return res.status(400).json({ 
-        message: `Pedido mínimo de R$ ${coupon.minOrderValue.toFixed(2)} necessário` 
+        message: `Pedido mínimo de R$ ${minOrderValue.toFixed(2)} necessário` 
       });
     }
 
