@@ -1,0 +1,132 @@
+# Ferragem Schneider — E-commerce
+
+Loja de ferragens e material de construção (Uruguaiana/RS). Monorepo: backend
+Express + frontend React, servidos pelo **mesmo processo Node** em produção — o
+Express serve `frontend/dist` com catch-all para o roteamento da SPA.
+
+## Stack
+
+| | |
+|---|---|
+| Backend | Node 20, Express 4, **CommonJS** (`require`), Sequelize 6 + MySQL |
+| Frontend | React 19, Vite 7, **ESM**, JS puro (sem TypeScript) |
+| Estado | Context API apenas — `AuthContext`, `CartContext`, `StoreSettingsContext` |
+| HTTP | axios com interceptors, JWT no `localStorage` |
+| Pagamento | Mercado Pago SDK v2 (PIX transparente + checkout pro) |
+| Imagens | Multer + Cloudinary, com transformação `f_auto,q_auto,dpr_auto` |
+| Deploy | Railway (Nixpacks), healthcheck em `/api/health` |
+
+## Comandos
+
+```bash
+# backend
+cd backend && npm run dev          # nodemon
+cd backend && npx jest             # 43 testes; nunca comite com suíte vermelha
+
+# frontend
+cd frontend && npm run dev         # porta 3000, proxy /api -> :5000
+cd frontend && npm run build
+cd frontend && npm run lint
+```
+
+## Convenções
+
+- **Comentários e mensagens em português**, explicando o **porquê**, não o quê.
+  O repositório inteiro segue isso — um comentário que só narra a linha
+  abaixo não agrega.
+- **Conventional Commits em português**: `fix(pedido):`, `security:`,
+  `feat(mobile):`, `perf(loja):`.
+- **Backend CommonJS, frontend ESM — nunca misturar.**
+- **CSS sempre com os tokens do `:root`** (`frontend/src/index.css`), nunca hex
+  literal. Há ~618 valores hardcoded herdados que duplicam tokens existentes
+  (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
+  O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
+- Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+
+## Armadilhas que já custaram caro
+
+**Dinheiro só se calcula no servidor.** Preço, frete, desconto e total vêm
+sempre do banco. `createOrder` ignora qualquer valor monetário do corpo da
+requisição — mantenha assim.
+
+**DECIMAL do MySQL chega como *string*.** `parseFloat` antes de qualquer
+aritmética, e arredonde ao centavo a cada passo (`round2` em `OrderController`).
+Já causou 500 em produção (`coupon.minOrderValue.toFixed(2)`) e divergência de
+centavos entre `orders.subtotal` e a soma dos `order_items`.
+
+**Nunca anuncie o que o código não cobra.** A loja já exibiu "5% OFF no PIX" e
+"Frete grátis acima de R$ 100" sem nada disso chegar ao valor cobrado. Regra de
+preço exibida ao cliente vive em `frontend/src/utils/pricing.js` e é espelhada
+por `PaymentController.resolvePixAmount` — se as duas divergirem, quem manda é
+o servidor.
+
+**`sanitize-html` está pinado em `2.14.0` exato. Não suba sem subir o Node.**
+A 2.17.7 depende de `htmlparser2@12`, que é ESM puro; `require()` de ESM só
+funciona a partir do Node 22.12 e produção roda Node 20. Um `npm audit fix`
+desavisado passa nos testes de quem estiver em Node 22+ e derruba o boot com
+`ERR_REQUIRE_ESM`. Detalhes em `backend/src/utils/htmlSanitizer.js`.
+
+**`ensureDefaults()` usa `findOrCreate`.** Mudar uma constante `DEFAULTS` **não**
+altera a linha já gravada em produção. Se a correção precisa aparecer no site,
+corrija também os dados — veja `corrigirPromessasNaoCumpridas` em `server.js`.
+
+**Não há pasta de migrations.** O schema evolui por `addColumnIfMissing` /
+`addIndexIfMissing` no boot do `server.js` (`sync({ alter: false })`). São
+idempotentes mas não registram o que foi aplicado — migrar para umzug está
+planejado. Coluna nova = uma linha lá **e** no model; um atributo que existe só
+no model é descartado em silêncio pelo Sequelize no `save()`.
+
+**Rotas com `/:id` vêm depois das rotas literais.** `DELETE /users/me` precisa
+ser registrada antes de `DELETE /users/:id`, senão o Express casa `"me"` como id.
+
+## Autorização
+
+Toda rota administrativa checa `authenticateToken` + `adminOnly` **no
+servidor**. O `PrivateRoute` do React não protege nada — é só UX. Ao criar rota
+nova sob `/admin/*`, o par de middlewares no backend não é opcional.
+
+Endpoints de recurso do usuário (endereços, favoritos, notificações,
+avaliações, pedidos) filtram por `userId` do token no `where`. Nunca
+`findByPk(req.params.id)` sem checar posse.
+
+## Estrutura
+
+```
+backend/src/
+  controllers/   21 controllers, um por recurso
+  models/        21 models Sequelize; associações em index.js
+  routes/        um arquivo por grupo, montados em server.js
+  services/      EmailService, WhatsAppService, OrderService, PrivacyService
+  middleware/    auth (JWT + revogação), rateLimiter, errorHandler
+frontend/src/
+  components/    Header/Footer (desktop) e MobileTopBar/Drawer/BottomNav
+  pages/         loja + 14 telas de admin
+  context/       os três providers
+  utils/         pricing, imageOptimization, useIsMobile, useSwipe
+```
+
+Mobile e desktop têm shells de navegação separados (`useIsMobile`, breakpoint
+768px), mas **nenhuma regra de negócio duplicada** — ela vive nos Contexts.
+Correção de comportamento acerta os dois; correção visual, não.
+
+## Variáveis de ambiente
+
+Obrigatórias: `DB_HOST/PORT/USER/PASSWORD/NAME`, `JWT_SECRET` (≥32 caracteres —
+o servidor **aborta** em produção com placeholder).
+
+Relevantes: `MERCADOPAGO_ACCESS_TOKEN`, `MERCADOPAGO_WEBHOOK_SECRET` (sem ele
+o webhook é **rejeitado** em produção), `FRONTEND_URL`, `BACKEND_URL`,
+`ADMIN_EMAIL`/`ADMIN_PASSWORD` (só no primeiro seed), `SMTP_*`, `WHATSAPP_*`,
+`GOOGLE_*`, `FACEBOOK_*`, `PENDING_ORDER_TTL_HOURS` (24),
+`ACTIVITY_LOG_RETENTION_MONTHS` (6), `ALLOW_RAILWAY_PREVIEW_ORIGINS`.
+
+No frontend, só `VITE_*` chega ao bundle — nunca prefixe um segredo assim.
+
+## LGPD
+
+As três páginas legais são promessas verificáveis: se o comportamento do código
+mudar, o texto muda junto. Hoje o código sustenta o que elas dizem — sem
+analytics nem pixel (por isso não há banner de consentimento), retenção de
+registros de acesso em 6 meses (`PrivacyService.purgeOldActivityLogs`), e
+exclusão pelo titular via `DELETE /api/users/me`, que **anonimiza** preservando
+os pedidos exigidos pela legislação fiscal.
