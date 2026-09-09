@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
+import { pixPercentFor, pixPriceFor, installmentPlanFor } from '../utils/pricing';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -232,27 +233,19 @@ export default function ProductDetail() {
             <div className="price-section">
               {(() => {
                 const price = parseFloat(product.price) || 0;
-                // Usa valor por produto; se null/undefined cai no padrão da loja
-                const pixDiscountPercent = product.pixDiscountPercent != null
-                  ? parseFloat(product.pixDiscountPercent)
-                  : (settings.pixDiscount || 5);
-                const installments = product.maxInstallments != null
-                  ? parseInt(product.maxInstallments)
-                  : Math.ceil(price / (settings.installmentDivider || price)) || 1;
-                const feePercent = product.installmentFeePercent != null
-                  ? parseFloat(product.installmentFeePercent)
-                  : 0;
-                const compareAt = parseFloat(product.compareAtPrice) > 0 ? parseFloat(product.compareAtPrice) : null;
-                const discountedPrice = price * (1 - pixDiscountPercent / 100);
 
-                // Parcela com juros (fórmula Price of Annuity)
-                let installmentValue;
-                if (feePercent > 0 && installments > 1) {
-                  const r = feePercent / 100;
-                  installmentValue = ((price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1)).toFixed(2);
-                } else {
-                  installmentValue = (price / installments).toFixed(2);
-                }
+                // Regra unica, compartilhada com o card e o checkout
+                // (utils/pricing.js). O servidor aplica a mesma conta ao
+                // valor cobrado no PIX.
+                const pixDiscountPercent = pixPercentFor(product, settings.pixDiscount);
+                const discountedPrice = pixPriceFor(price, pixDiscountPercent);
+                const {
+                  count: installments,
+                  value: installmentValue,
+                  feePercent,
+                } = installmentPlanFor(product, price, settings);
+
+                const compareAt = parseFloat(product.compareAtPrice) > 0 ? parseFloat(product.compareAtPrice) : null;
 
                 // Hierarquia: cada valor aparece UMA vez.
                 // Antes, R$ price saía riscado logo acima do preço PIX e de
@@ -267,16 +260,20 @@ export default function ProductDetail() {
                       <div className="price-promo-badge">{product.promoLabel}</div>
                     )}
 
+                    {/* Sem desconto configurado o preco PIX e o preco cheio:
+                        nao ha vantagem a anunciar. */}
                     <div className="price-current">{formatCurrency(discountedPrice)}</div>
-                    <div className="price-pix-note">
-                      à vista no PIX · {pixDiscountPercent}% de desconto
-                    </div>
+                    {pixDiscountPercent > 0 && (
+                      <div className="price-pix-note">
+                        à vista no PIX · {pixDiscountPercent}% de desconto
+                      </div>
+                    )}
 
                     <div className="price-secondary">
                       <span className="price-full">R$ {price.toFixed(2)}</span> no cartão
                       {temParcelamento && (
                         <>
-                          {' '}em até <strong>{installments}x de R$ {installmentValue}</strong>
+                          {' '}em até <strong>{installments}x de R$ {installmentValue.toFixed(2)}</strong>
                           {feePercent > 0 ? ` (${feePercent}% a.m.)` : ' sem juros'}
                         </>
                       )}
@@ -370,7 +367,10 @@ export default function ProductDetail() {
             {/* Trust Indicators */}
             {(() => {
               const DEFAULT_TRUST = [
-                { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+                // Sem promessa de frete gratis enquanto o limite nao for
+                // definido: o pedido cobra o preco cheio do metodo escolhido,
+                // entao qualquer valor aqui e anuncio que a loja nao cumpre.
+                { icon: 'truck',    text: 'Entrega para todo o Brasil' },
                 { icon: 'lock',     text: 'Compra 100% segura' },
                 { icon: 'check',    text: 'Garantia do fornecedor' },
                 { icon: 'exchange', text: 'Troca fácil em 7 dias' },

@@ -244,7 +244,14 @@ if (fs.existsSync(distPath)) {
 }
 
 // Routes
-app.use('/api', apiLimiter); // Aplicado antes de todas as rotas para cobrir /auth e /users
+// O webhook do Mercado Pago fica FORA do limitador global: ele chega dos IPs
+// do gateway, e um 429 num pico de notificacoes faria a MP desistir da
+// entrega — o pedido ficaria pago no gateway e 'pending' aqui. A rota ja se
+// protege pela verificacao de assinatura HMAC.
+app.use('/api', (req, res, next) => {
+  if (req.path === '/payments/webhook') return next();
+  return apiLimiter(req, res, next);
+}); // Aplicado antes de todas as rotas para cobrir /auth e /users
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/products', productRoutes);
@@ -268,33 +275,113 @@ app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/stock', stockRoutes);
 
 // Health check
-app.get('/api/health', (req, res) => {
-  res.json({
-    message: 'Server is running',
+//
+// Verifica o banco, nao so o processo. O healthcheck do Railway aponta para
+// esta rota: respondendo 200 sem tocar no MySQL, um container com o banco
+// fora era considerado saudavel e continuava recebendo trafego — cada
+// requisicao de verdade falhava com 500.
+app.get('/api/health', async (req, res) => {
+  const payload = {
     version: appVersion,
     commit: appCommit,
     service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
-  });
+  };
+
+  try {
+    await sequelize.authenticate();
+    res.json({ ...payload, message: 'Server is running', database: 'up' });
+  } catch (err) {
+    console.error('[health] Banco indisponível:', err.message);
+    res.status(503).json({ ...payload, message: 'Database unavailable', database: 'down' });
+  }
 });
 
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
-// Error handling middleware (must be last)
-app.use(errorHandler);
+// URL pública usada nas tags canônicas, no Open Graph e no sitemap.
+const publicBaseUrl = () =>
+  (process.env.FRONTEND_URL || process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5000}`)
+    .replace(/\/+$/, '');
+
+// sitemap.xml gerado a partir do banco. Sem ele o Google depende de descobrir
+// os produtos navegando — e a navegação da loja é toda client-side.
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const { gerarSitemap } = require('./services/SeoService');
+    const xml = await gerarSitemap(publicBaseUrl());
+    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
+  } catch (err) {
+    console.error('[sitemap] Falha ao gerar:', err.message);
+    res.status(500).type('text/plain').send('erro ao gerar sitemap');
+  }
+});
+
+app.get('/robots.txt', (req, res) => {
+  // /admin e /checkout não têm o que indexar e consomem orçamento de rastreio.
+  res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /checkout',
+      'Disallow: /profile',
+      'Disallow: /my-orders',
+      'Disallow: /order-confirmation',
+      'Disallow: /api/',
+      '',
+      `Sitemap: ${publicBaseUrl()}/sitemap.xml`,
+      '',
+    ].join('\n')
+  );
+});
 
 // SPA catch-all: redireciona rotas não-API para o React app (client-side routing)
 if (fs.existsSync(distPath)) {
   const indexPath = path.join(distPath, 'index.html');
-  app.get('*', (req, res) => {
+
+  /* HTML base lido uma vez e mantido em memória: o arquivo só muda com um novo
+     deploy, e cada requisição de página passaria a fazer I/O de disco. */
+  let indexHtmlCache = null;
+  const lerIndexHtml = () => {
+    if (indexHtmlCache === null && fs.existsSync(indexPath)) {
+      indexHtmlCache = fs.readFileSync(indexPath, 'utf8');
+    }
+    return indexHtmlCache;
+  };
+
+  app.get('*', async (req, res) => {
     if (req.path.startsWith('/api')) {
       return res.status(404).json({ message: 'Route not found' });
     }
-    if (fs.existsSync(indexPath)) {
-      res.sendFile(indexPath);
-    } else {
-      res.status(404).json({ message: 'Frontend index not found' });
+
+    const html = lerIndexHtml();
+    if (!html) {
+      return res.status(404).json({ message: 'Frontend index not found' });
     }
+
+    /* Injeta título, description, canonical, Open Graph e JSON-LD NO SERVIDOR.
+       A metadata nativa do React 19 cobriria o Google, que executa JS, mas não
+       os crawlers de rede social: WhatsApp e Facebook não rodam JavaScript,
+       então tag renderizada pelo React nunca chega ao preview de link — e o
+       WhatsApp é o principal canal de compartilhamento da loja.
+
+       Falha aqui nunca derruba a página: sem as tags o site continua servindo
+       normalmente, só sem SEO naquela requisição. */
+    try {
+      const { tagsParaRota, injetarNoHead } = require('./services/SeoService');
+      const tags = await tagsParaRota(req.path, publicBaseUrl());
+      if (tags) {
+        return res
+          .type('html')
+          .set('Cache-Control', 'no-cache, no-store, must-revalidate')
+          .send(injetarNoHead(html, tags));
+      }
+    } catch (err) {
+      console.error('[seo] Falha ao montar metadados:', err.message);
+    }
+
+    res.sendFile(indexPath);
   });
 } else {
   app.use((req, res) => {
@@ -304,6 +391,11 @@ if (fs.existsSync(distPath)) {
     res.status(503).send('Frontend not available');
   });
 }
+
+// Error handling middleware — precisa vir DEPOIS de todas as rotas.
+// Estava registrado antes do catch-all da SPA, entao um erro levantado ali
+// escapava para o handler padrao do Express em vez do formato padronizado.
+app.use(errorHandler);
 
 // Start server
 const PORT = process.env.PORT || 5000;
@@ -365,6 +457,88 @@ const seedAdmin = async () => {
 };
 
 /**
+ * Corrige, uma unica vez, dados ja gravados que prometem o que a loja nao
+ * cumpre.
+ *
+ * Precisa acontecer no boot porque `ensureDefaults()` usa findOrCreate: mudar
+ * a constante DEFAULTS no codigo NAO altera a linha que ja existe no banco de
+ * producao — a correcao ficaria invisivel no site.
+ *
+ * A substituicao e cirurgica: troca apenas os textos exatos conhecidos, para
+ * nao sobrescrever nada que o admin tenha customizado. Depois da primeira
+ * execucao as strings nao existem mais e a funcao vira no-op.
+ */
+const corrigirPromessasNaoCumpridas = async () => {
+  try {
+    const { StoreSetting, ShippingSetting } = require('./models');
+
+    // 1) Textos que anunciam desconto ou frete que o servidor nao aplica.
+    const substituicoes = {
+      trust_indicators: [
+        ['Frete grátis acima de R$ 100', 'Entrega para todo o Brasil'],
+      ],
+      trust_strip_items: [
+        ['Até 10x sem juros no cartão', 'Parcele no cartão em até 12x'],
+        ['5% OFF no PIX', 'Desconto no PIX'],
+      ],
+    };
+
+    for (const [key, pares] of Object.entries(substituicoes)) {
+      const row = await StoreSetting.findOne({ where: { key } });
+      if (!row || !row.value) continue;
+
+      let texto = row.value;
+      let mudou = false;
+      for (const [de, para] of pares) {
+        if (texto.includes(de)) {
+          texto = texto.split(de).join(para);
+          mudou = true;
+        }
+      }
+
+      if (mudou) {
+        await row.update({ value: texto });
+        console.log(`🧾 Texto corrigido em store_settings.${key}`);
+      }
+    }
+
+    /* 2) Limite de frete gratis.
+       O valor 299 nunca foi decisao comercial — era o default semeado pelo
+       proprio codigo, e ate agora nao tinha efeito nenhum (o pedido ignorava
+       o limite, e a rota de preview que o usava nao e chamada por nenhuma
+       tela). Agora que `resolveShipping` honra o limite, deixar a linha como
+       esta ligaria frete gratis acima de R$ 299 sem ninguem ter escolhido.
+       Remove APENAS se ainda estiver no valor semeado; um valor definido de
+       propria vontade fica intacto. */
+    const threshold = await ShippingSetting.findOne({
+      where: { key: 'free_shipping_threshold' },
+    });
+    if (threshold && ['299', '299.0', '299.00'].includes(String(threshold.value).trim())) {
+      await threshold.destroy();
+      console.log('🚚 Limite de frete grátis semeado (R$ 299) removido — defina o valor real no admin para ativar');
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha ao corrigir promessas não cumpridas:', err.message);
+  }
+};
+
+/**
+ * Cancela pedidos abandonados no checkout, devolvendo estoque e uso de cupom.
+ * A regra vive em services/OrderService — aqui so o agendamento e o log.
+ */
+const runExpirePendingOrders = async () => {
+  try {
+    const { expirePendingOrders } = require('./services/OrderService');
+    const cancelados = await expirePendingOrders();
+    if (cancelados > 0) {
+      console.log(`📦 ${cancelados} pedido(s) pendente(s) expirado(s); estoque devolvido`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha ao expirar pedidos pendentes:', err.message);
+  }
+};
+
+/**
  * Remove tokens revogados e codigos de troca OAuth que ja passaram da data
  * de expiracao — eles nao tem mais efeito algum, so ocupam espaco e tornam
  * a checagem de revogacao progressivamente mais lenta.
@@ -385,6 +559,24 @@ const purgeExpiredTokens = async () => {
     }
   } catch (err) {
     console.warn('⚠️  Falha no expurgo de tokens expirados:', err.message);
+  }
+};
+
+/**
+ * Aplica a retencao de registros de acesso prometida na Politica de
+ * Privacidade. O ActivityLog guarda IP — dado pessoal — e nao tinha expurgo
+ * nenhum: a retencao real era infinita, contradizendo o documento publicado
+ * no proprio site.
+ */
+const runPurgeActivityLogs = async () => {
+  try {
+    const { purgeOldActivityLogs } = require('./services/PrivacyService');
+    const removidos = await purgeOldActivityLogs();
+    if (removidos > 0) {
+      console.log(`🧹 Retenção: ${removidos} registro(s) de acesso além do prazo removidos`);
+    }
+  } catch (err) {
+    console.warn('⚠️  Falha no expurgo de registros de acesso:', err.message);
   }
 };
 
@@ -428,6 +620,10 @@ sequelize.sync({ alter: false }).then(async () => {
   await addColumnIfMissing('orders',   'shippingMethod',        { type: DataTypes.STRING,         allowNull: true, defaultValue: null });
   await addColumnIfMissing('orders',   'shippingMethodId',      { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
   await addColumnIfMissing('orders',   'couponId',              { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
+  // Rastreabilidade do pagamento e desconto PIX realmente concedido.
+  await addColumnIfMissing('orders',   'mercadoPagoId',         { type: DataTypes.STRING,         allowNull: true, defaultValue: null });
+  await addColumnIfMissing('orders',   'pixDiscount',           { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: 0    });
+  await addColumnIfMissing('orders',   'amountCharged',         { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
 
   // Invalidacao de sessoes por troca de senha (ver middleware/auth.js).
   await addColumnIfMissing('users',    'passwordChangedAt',     { type: DataTypes.DATE,           allowNull: true, defaultValue: null });
@@ -438,10 +634,37 @@ sequelize.sync({ alter: false }).then(async () => {
   await addIndexIfMissing('order_items', ['orderId'],   'order_items_order_id_idx');
   await addIndexIfMissing('order_items', ['productId'], 'order_items_product_id_idx');
   await addIndexIfMissing('orders',      ['userId'],    'orders_user_id_idx');
+  // Conciliacao por ID do Mercado Pago e a checagem de idempotencia do webhook.
+  await addIndexIfMissing('orders',      ['mercadoPagoId'], 'orders_mercadopago_id_idx');
+  // Listagem de produtos: TODA consulta publica filtra por active=true, e a
+  // vitrine ordena por preco. Sem estes indices cada pagina varre a tabela.
+  await addIndexIfMissing('products',    ['active', 'categoryId'], 'products_active_category_idx');
+  await addIndexIfMissing('products',    ['price'],     'products_price_idx');
+  // Painel administrativo: filtro por status e o relatorio de vendas por data.
+  await addIndexIfMissing('orders',      ['status'],    'orders_status_idx');
+  await addIndexIfMissing('orders',      ['createdAt'], 'orders_created_at_idx');
+  // Expurgo de pedidos abandonados varre por (status, paymentStatus, createdAt).
+  await addIndexIfMissing('orders',      ['status', 'paymentStatus', 'createdAt'], 'orders_pending_expiry_idx');
   // ────────────────────────────────────────────────────────────────────────
 
   await seedAdmin();
+
+  /* Semeadura das configuracoes da loja e do frete.
+     Rodava dentro das rotas: `GET /api/store-settings` disparava ~40
+     findOrCreate por chamada, e o StoreSettingsContext do frontend chama essa
+     rota em todo carregamento de pagina. As duas rotas publicas de frete
+     faziam o mesmo. Aqui roda uma vez por boot. */
+  try {
+    await require('./controllers/StoreSettingController').ensureDefaults();
+    await require('./controllers/ShippingController').seedShippingDefaults();
+    console.log('⚙️  Configurações padrão verificadas');
+  } catch (err) {
+    console.warn('⚠️  Falha ao semear configurações padrão:', err.message);
+  }
+
+  await corrigirPromessasNaoCumpridas();
   await purgeExpiredTokens();
+  await runExpirePendingOrders();
 
   // Expurgo periodico (a cada 6h) de tokens revogados e codigos OAuth ja
   // expirados. Sem isto as tabelas crescem indefinidamente e a checagem de
@@ -449,6 +672,20 @@ sequelize.sync({ alter: false }).then(async () => {
   const PURGE_INTERVAL_MS = 6 * 60 * 60 * 1000;
   const purgeTimer = setInterval(purgeExpiredTokens, PURGE_INTERVAL_MS);
   purgeTimer.unref(); // nao segura o processo vivo no shutdown
+
+  // Retencao dos registros de acesso (LGPD / Marco Civil art. 15). Mesma
+  // cadencia: o volume e baixo e o prazo e de meses, nao de horas.
+  await runPurgeActivityLogs();
+  const activityTimer = setInterval(runPurgeActivityLogs, PURGE_INTERVAL_MS);
+  activityTimer.unref();
+
+  // Devolve ao catalogo o estoque de pedidos abandonados no checkout. Roda com
+  // mais frequencia que o expurgo de tokens porque cada hora parada e produto
+  // fora do ar: o estoque e reservado na criacao do pedido e, ate agora, so o
+  // cancelamento explicito devolvia.
+  const EXPIRY_INTERVAL_MS = 60 * 60 * 1000;
+  const expiryTimer = setInterval(runExpirePendingOrders, EXPIRY_INTERVAL_MS);
+  expiryTimer.unref();
 
 
   app.listen(PORT, () => {

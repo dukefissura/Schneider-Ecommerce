@@ -13,10 +13,14 @@ const DEFAULTS = {
   store_description: 'Sua loja de ferragens e materiais de construção em Uruguaiana.',
   header_logo_url: '/logo-ferragem-schneider.png',
   footer_logo_url: '/logo-ferragem-schneider.png',
+  // Estes textos sao promessas comerciais: so entram aqui os que o codigo
+  // sustenta. 'Ate 10x sem juros' saiu porque o parcelamento e fixado em 12
+  // no PaymentController e quem define juros e a configuracao da conta do
+  // Mercado Pago — nao ha nada no servidor que garanta a ausencia deles.
   trust_strip_items: JSON.stringify([
     'Entrega garantida para todo o Brasil',
-    'Até 10x sem juros no cartão',
-    '5% OFF no PIX',
+    'Parcele no cartão em até 12x',
+    'Desconto no PIX',
     'Compra 100% segura',
   ]),
   home_promo_title: 'PROMOÇÕES',
@@ -37,7 +41,9 @@ const DEFAULTS = {
     { id: 4, image: '/banners/prancheta-4.png', alt: 'Atendimento 100% humanizado', link: '/products' },
   ]),
   trust_indicators: JSON.stringify([
-    { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
+    // Sem promessa de frete gratis enquanto o limite nao for definido: o
+    // pedido cobra o preco cheio do metodo escolhido.
+    { icon: 'truck',    text: 'Entrega para todo o Brasil' },
     { icon: 'lock',     text: 'Compra 100% segura' },
     { icon: 'check',    text: 'Garantia do fornecedor' },
     { icon: 'exchange', text: 'Troca fácil em 7 dias' },
@@ -56,9 +62,27 @@ async function ensureDefaults() {
   }
 }
 
+/* Cache em memoria da leitura publica.
+   `getSettings` chamava `ensureDefaults()` a CADA requisicao: sao ~40
+   findOrCreate, ou seja ~40 SELECTs, numa rota que todo carregamento de
+   pagina do site aciona (o StoreSettingsContext busca no mount). O seed
+   passou para o boot; aqui fica so a leitura, cacheada por um minuto.
+
+   Por processo e proposital: o TTL curto ja cobre a propagacao entre
+   instancias, e `updateSettings` invalida o cache local para o admin ver a
+   propria alteracao imediatamente. */
+const CACHE_TTL_MS = 60 * 1000;
+let cache = null;
+let cacheAt = 0;
+
+const invalidarCache = () => { cache = null; cacheAt = 0; };
+
 exports.getSettings = async (req, res) => {
   try {
-    await ensureDefaults();
+    if (cache && Date.now() - cacheAt < CACHE_TTL_MS) {
+      return res.json(cache);
+    }
+
     const rows = await StoreSetting.findAll();
 
     /* Filtra pelas mesmas chaves que a escrita aceita. Esta rota e publica e
@@ -69,9 +93,12 @@ exports.getSettings = async (req, res) => {
     const publicKeys = new Set(Object.keys(DEFAULTS));
     const out = {};
     rows.forEach(r => { if (publicKeys.has(r.key)) out[r.key] = r.value; });
+
+    cache = out;
+    cacheAt = Date.now();
     res.json(out);
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao buscar configurações', error: err.message });
+    res.status(500).json({ message: 'Erro ao buscar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
@@ -83,8 +110,13 @@ exports.updateSettings = async (req, res) => {
         await StoreSetting.upsert({ key, value: String(req.body[key]) });
       }
     }
+    invalidarCache(); // o admin precisa ver a própria alteração na hora
     res.json({ message: 'Configurações salvas' });
   } catch (err) {
-    res.status(500).json({ message: 'Erro ao salvar configurações', error: err.message });
+    res.status(500).json({ message: 'Erro ao salvar configurações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
+
+// Semeadura no boot (ver server.js). Sai do caminho da requisição: eram ~40
+// findOrCreate por page load do site.
+exports.ensureDefaults = ensureDefaults;

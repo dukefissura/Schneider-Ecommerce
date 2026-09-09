@@ -2,6 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { pixDiscountForItems, round2 } from '../utils/pricing';
 
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
@@ -19,6 +21,7 @@ const STEPS = [
 export default function Checkout() {
   const { cartItems, getTotal, clearCart } = useCart();
   const { user } = useAuth();
+  const { settings } = useStoreSettings();
   const navigate = useNavigate();
   const location = useLocation();
   const isPickup = location.state?.pickupInStore === true;
@@ -127,11 +130,19 @@ export default function Checkout() {
     }
   };
 
+  // Desconto PIX previsto para o carrinho atual. Usa a mesma regra que o
+  // servidor aplica ao valor cobrado (utils/pricing.js espelha
+  // PaymentController.resolvePixAmount) — antes o badge anunciava "5% OFF" e
+  // nem o resumo nem a cobranca descontavam nada.
+  const pixDiscount = pixDiscountForItems(cartItems, settings.pixDiscount);
+
   const calculateTotal = () => {
     let t = getTotal();
     if (couponApplied) t -= couponApplied.discount;
     t += shippingCost;
-    return t;
+    // O desconto do PIX incide so sobre os itens, nunca sobre o frete.
+    if (paymentMethod === 'pix') t -= pixDiscount;
+    return round2(Math.max(0, t));
   };
 
   // Ref-based guard prevents duplicate orders from rapid double-clicks,
@@ -572,7 +583,13 @@ export default function Checkout() {
                       <strong>PIX</strong>
                       <span>Aprovação imediata</span>
                     </div>
-                    <span className="pm-badge pix">5% OFF</span>
+                    {/* Valor real do desconto deste carrinho, nao um "5% OFF"
+                        fixo: o percentual varia por produto e a badge antiga
+                        prometia um numero que nem o resumo nem a cobranca
+                        aplicavam. Sem desconto, nao ha badge. */}
+                    {pixDiscount > 0 && (
+                      <span className="pm-badge pix">-{fmt(pixDiscount)}</span>
+                    )}
                   </label>
 
                   <label className={`payment-method-card${paymentMethod === 'credit_card' ? ' payment-method-card--selected' : ''}`}>
@@ -687,6 +704,14 @@ export default function Checkout() {
                 <div className="summary-row">
                   <span>Frete</span>
                   <span>{shippingCost > 0 ? fmt(shippingCost) : 'A calcular'}</span>
+                </div>
+              )}
+              {/* O desconto do PIX so aparece quando o PIX esta selecionado —
+                  e exatamente o valor que o servidor abate na cobranca. */}
+              {paymentMethod === 'pix' && pixDiscount > 0 && (
+                <div className="summary-row summary-row--discount">
+                  <span>Desconto no PIX</span>
+                  <span>-{fmt(pixDiscount)}</span>
                 </div>
               )}
             </div>

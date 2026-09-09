@@ -50,7 +50,9 @@ async function ensureDefaultMethods() {
 
 // Default settings seed
 const DEFAULT_SETTINGS = {
-  free_shipping_threshold: '299.00',
+  // `free_shipping_threshold` NAO tem default de proposito: semear um valor
+  // aqui cria uma promessa comercial que ninguem decidiu. Enquanto a chave
+  // nao existir, nao ha frete gratis — nem no preview, nem no pedido.
   default_rate: '25.00'
 };
 
@@ -64,7 +66,6 @@ async function ensureDefaults() {
 // GET /shipping/settings
 exports.getSettings = async (req, res) => {
   try {
-    await ensureDefaults();
     const rows = await ShippingSetting.findAll();
     const settings = {};
     rows.forEach(r => { settings[r.key] = r.value; });
@@ -142,20 +143,22 @@ exports.deleteZone = async (req, res) => {
 exports.calculate = async (req, res) => {
   try {
     const { cep, items } = req.body;
-    await ensureDefaults();
 
     const settingsRows = await ShippingSetting.findAll();
     const settings = {};
     settingsRows.forEach(r => { settings[r.key] = r.value; });
 
-    const threshold = parseFloat(settings.free_shipping_threshold || '299');
+    // Sem default: limite ausente significa "sem frete gratis". O antigo
+    // fallback para 299 divergia do texto anunciado no site (R$ 100) e do
+    // pedido, que cobrava frete de qualquer jeito.
+    const threshold = parseFloat(settings.free_shipping_threshold);
     const defaultRate = parseFloat(settings.default_rate || '25');
 
     // O total e recalculado a partir dos precos do catalogo. Aceitar o total
     // do cliente permitiria destravar "frete gratis" com um numero inventado.
     const total = await calculateCartTotal(items);
 
-    if (total >= threshold) {
+    if (Number.isFinite(threshold) && threshold > 0 && total >= threshold) {
       return res.json({ price: 0, label: 'Frete grátis', free: true });
     }
 
@@ -180,7 +183,6 @@ exports.calculate = async (req, res) => {
 // GET /shipping/methods — public: list active checkout shipping options
 exports.getCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({
       where: { isActive: true },
       order: [['sortOrder', 'ASC'], ['id', 'ASC']],
@@ -194,7 +196,6 @@ exports.getCheckoutMethods = async (req, res) => {
 // GET /shipping/methods/all — admin: list all (including inactive)
 exports.getAllCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
     res.json(methods);
   } catch (err) {
@@ -250,4 +251,12 @@ exports.deleteCheckoutMethod = async (req, res) => {
   } catch (err) {
     return handleServerError(res, 'Erro ao remover método de entrega', err);
   }
+};
+
+// Semeadura no boot (ver server.js). Sai do caminho da requisicao: as duas
+// rotas publicas de frete rodavam o seed a cada chamada — o checkout inteiro
+// pagava por isso em toda visita.
+exports.seedShippingDefaults = async () => {
+  await ensureDefaults();
+  await ensureDefaultMethods();
 };

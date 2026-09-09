@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import ImageWithFallback from './ImageWithFallback';
 import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { pixPercentFor, pixPriceFor, installmentPlanFor } from '../utils/pricing';
 import './ProductCard.css';
 import { Star } from '@phosphor-icons/react';
 
@@ -18,28 +19,20 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
   const avgRating = parseFloat(product.averageRating) || 0;
   const filledStars = Math.round(avgRating);
   const price = parseFloat(product.price) || 0;
-  const pixDiscountPercent = parseFloat(product.pixDiscountPercent) || settings.pixDiscount || 5;
-  const pixPrice = price * (1 - pixDiscountPercent / 100);
 
-  // Use per-product installment settings if set by admin, otherwise fall back to store divider
-  let installments, installmentValue, installmentHasFee;
-  const productMaxInstallments = product.maxInstallments ? parseInt(product.maxInstallments) : null;
-  const productFeePercent = parseFloat(product.installmentFeePercent) || 0;
-  if (productMaxInstallments && productMaxInstallments > 1) {
-    installments = productMaxInstallments;
-    installmentHasFee = productFeePercent > 0;
-    if (productFeePercent === 0) {
-      installmentValue = (price / installments).toFixed(2);
-    } else {
-      const r = productFeePercent / 100;
-      const pmt = (price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1);
-      installmentValue = pmt.toFixed(2);
-    }
-  } else {
-    installments = Math.ceil(price / settings.installmentDivider) || 1;
-    installmentValue = (price / installments).toFixed(2);
-    installmentHasFee = false;
-  }
+  // Regra unica, compartilhada com a pagina de detalhe e o checkout.
+  // Antes este arquivo usava `parseFloat(x) || settings.pixDiscount`, o que
+  // fazia um produto com 0% de desconto cair no padrao da loja e anunciar
+  // "5% off" que a pagina de detalhe do mesmo produto nao mostrava.
+  const pixDiscountPercent = pixPercentFor(product, settings.pixDiscount);
+  const pixPrice = pixPriceFor(price, pixDiscountPercent);
+
+  const {
+    count: installments,
+    value: installmentValue,
+    feePercent: productFeePercent,
+    hasFee: installmentHasFee,
+  } = installmentPlanFor(product, price, settings);
 
   return (
     <div className="product-card">
@@ -97,11 +90,15 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
             )}
           </div>
           <span className="price-installment">
-            Em até {installments}x de R${installmentValue} {installmentHasFee ? `(com ${productFeePercent}% a.m.)` : 'sem juros'}
+            Em até {installments}x de R${installmentValue.toFixed(2)} {installmentHasFee ? `(com ${productFeePercent}% a.m.)` : 'sem juros'}
           </span>
-          <span className="price-pix">
-            {formatCurrency(pixPrice)} no PIX ({pixDiscountPercent}% off)
-          </span>
+          {/* Sem desconto configurado nao ha o que anunciar — antes saia
+              "no PIX (0% off)" para produtos com desconto zerado. */}
+          {pixDiscountPercent > 0 && (
+            <span className="price-pix">
+              {formatCurrency(pixPrice)} no PIX ({pixDiscountPercent}% off)
+            </span>
+          )}
         </div>
 
         <button
