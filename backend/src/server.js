@@ -299,18 +299,89 @@ app.get('/api/health', async (req, res) => {
 // Import and use standardized error handler
 const { errorHandler } = require('./middleware/errorHandler');
 
+// URL pública usada nas tags canônicas, no Open Graph e no sitemap.
+const publicBaseUrl = () =>
+  (process.env.FRONTEND_URL || process.env.BACKEND_URL || `http://localhost:${process.env.PORT || 5000}`)
+    .replace(/\/+$/, '');
+
+// sitemap.xml gerado a partir do banco. Sem ele o Google depende de descobrir
+// os produtos navegando — e a navegação da loja é toda client-side.
+app.get('/sitemap.xml', async (req, res) => {
+  try {
+    const { gerarSitemap } = require('./services/SeoService');
+    const xml = await gerarSitemap(publicBaseUrl());
+    res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
+  } catch (err) {
+    console.error('[sitemap] Falha ao gerar:', err.message);
+    res.status(500).type('text/plain').send('erro ao gerar sitemap');
+  }
+});
+
+app.get('/robots.txt', (req, res) => {
+  // /admin e /checkout não têm o que indexar e consomem orçamento de rastreio.
+  res.type('text/plain').set('Cache-Control', 'public, max-age=86400').send(
+    [
+      'User-agent: *',
+      'Allow: /',
+      'Disallow: /admin',
+      'Disallow: /checkout',
+      'Disallow: /profile',
+      'Disallow: /my-orders',
+      'Disallow: /order-confirmation',
+      'Disallow: /api/',
+      '',
+      `Sitemap: ${publicBaseUrl()}/sitemap.xml`,
+      '',
+    ].join('\n')
+  );
+});
+
 // SPA catch-all: redireciona rotas não-API para o React app (client-side routing)
 if (fs.existsSync(distPath)) {
   const indexPath = path.join(distPath, 'index.html');
-  app.get('*', (req, res) => {
+
+  /* HTML base lido uma vez e mantido em memória: o arquivo só muda com um novo
+     deploy, e cada requisição de página passaria a fazer I/O de disco. */
+  let indexHtmlCache = null;
+  const lerIndexHtml = () => {
+    if (indexHtmlCache === null && fs.existsSync(indexPath)) {
+      indexHtmlCache = fs.readFileSync(indexPath, 'utf8');
+    }
+    return indexHtmlCache;
+  };
+
+  app.get('*', async (req, res) => {
     if (req.path.startsWith('/api')) {
       return res.status(404).json({ message: 'Route not found' });
     }
-    if (fs.existsSync(indexPath)) {
-      res.sendFile(indexPath);
-    } else {
-      res.status(404).json({ message: 'Frontend index not found' });
+
+    const html = lerIndexHtml();
+    if (!html) {
+      return res.status(404).json({ message: 'Frontend index not found' });
     }
+
+    /* Injeta título, description, canonical, Open Graph e JSON-LD NO SERVIDOR.
+       A metadata nativa do React 19 cobriria o Google, que executa JS, mas não
+       os crawlers de rede social: WhatsApp e Facebook não rodam JavaScript,
+       então tag renderizada pelo React nunca chega ao preview de link — e o
+       WhatsApp é o principal canal de compartilhamento da loja.
+
+       Falha aqui nunca derruba a página: sem as tags o site continua servindo
+       normalmente, só sem SEO naquela requisição. */
+    try {
+      const { tagsParaRota, injetarNoHead } = require('./services/SeoService');
+      const tags = await tagsParaRota(req.path, publicBaseUrl());
+      if (tags) {
+        return res
+          .type('html')
+          .set('Cache-Control', 'no-cache, no-store, must-revalidate')
+          .send(injetarNoHead(html, tags));
+      }
+    } catch (err) {
+      console.error('[seo] Falha ao montar metadados:', err.message);
+    }
+
+    res.sendFile(indexPath);
   });
 } else {
   app.use((req, res) => {
