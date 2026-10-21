@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import PixPayment from '../components/PixPayment';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
@@ -8,7 +9,7 @@ import { pixDiscountForItems, round2 } from '../utils/pricing';
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';
-import { Barcode, CaretRight, Check, CheckCircle, ClipboardText, Copy, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck, WarningCircle } from '@phosphor-icons/react';
+import { Barcode, CaretRight, Check, ClipboardText, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck, WarningCircle } from '@phosphor-icons/react';
 
 const STEPS = [
   { id: 1, label: 'Endereço', icon: MapPin },
@@ -31,7 +32,6 @@ export default function Checkout() {
   const [step, setStep] = useState(1);
   const [paymentMethod, setPaymentMethod] = useState('pix'); // 'pix' | 'credit_card' | 'boleto'
   const [pixData, setPixData] = useState(null);
-  const [pixCopied, setPixCopied] = useState(false);
   const [paymentLoading, setPaymentLoading] = useState(false);
   const [paymentError, setPaymentError] = useState('');
   const [payerCpf, setPayerCpf] = useState('');
@@ -244,14 +244,6 @@ export default function Checkout() {
     } catch (err) {
       setPaymentError(err.response?.data?.message || 'Erro ao iniciar pagamento.');
       setPaymentLoading(false);
-    }
-  };
-
-  const copyPix = () => {
-    if (pixData?.pixCopyPaste) {
-      navigator.clipboard.writeText(pixData.pixCopyPaste);
-      setPixCopied(true);
-      setTimeout(() => setPixCopied(false), 2500);
     }
   };
 
@@ -645,21 +637,7 @@ export default function Checkout() {
 
                 {/* PIX QR Code */}
                 {paymentMethod === 'pix' && pixData && (
-                  <div className="pix-result">
-                    {pixData.pixQrCodeBase64 && (
-                      <img src={`data:image/png;base64,${pixData.pixQrCodeBase64}`} alt="QR Code PIX" className="pix-qrcode" />
-                    )}
-                    <p className="pix-instruction">Escaneie o QR code ou copie o código abaixo no seu app de banco:</p>
-                    <div className="pix-copy-row">
-                      <code className="pix-code">{pixData.pixCopyPaste?.substring(0, 40)}...</code>
-                      <button className="pix-copy-btn" onClick={copyPix}>
-                        {pixCopied ? <><CheckCircle /> Copiado!</> : <><Copy /> Copiar</>}
-                      </button>
-                    </div>
-                    <button className="btn-next" style={{ width: '100%', marginTop: 20 }} onClick={() => navigate(`/order-confirmation/${orderCreatedId}`)}>
-                      <CheckCircle /> Já realizei o pagamento
-                    </button>
-                  </div>
+                  <PixPayment pix={pixData} orderId={orderCreatedId} amount={pixData.amountCharged} />
                 )}
 
                 {/* Cartão / Boleto → redirect to MP */}
