@@ -9,7 +9,9 @@ import LegalPage from '../components/LegalPage';
  *   - `document.cookie`: 0 ocorrências no frontend
  *   - nenhum cabeçalho Set-Cookie vindo do servidor
  *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
- *   - localStorage: apenas `token`, `user` e `cart_<id>`
+ *   - localStorage: `token`, `user`, `cart_guest`, `cart_<id>`,
+ *     `cart_pending_<id>` e `frete_cep`
+ *   - sessionStorage: `login_destino` (so durante o login social)
  *
  * Por isso NÃO existe banner de consentimento: os itens usados são
  * estritamente necessários e não dependem de consentimento prévio. Se um dia
@@ -42,9 +44,9 @@ export default function PoliticaCookies() {
             de publicidade ou perfilamento.
           </p>
           <p>
-            Guardamos apenas três itens no armazenamento local do seu
-            navegador, todos indispensáveis para a loja funcionar — e nenhum
-            deles nos permite acompanhar você em outros sites.
+            Guardamos poucos itens no armazenamento local do seu navegador,
+            todos ligados a funções que você usa na loja — e nenhum deles nos
+            permite acompanhar você em outros sites.
           </p>
         </div>
         <p>
@@ -94,16 +96,37 @@ export default function PoliticaCookies() {
                 <td>Até você sair da conta</td>
               </tr>
               <tr>
+                <td><code>cart_guest</code></td>
+                <td>Carrinho de quem ainda não entrou na conta. Ao entrar, os itens passam para a conta e este item é apagado.</td>
+                <td>Até entrar na conta, esvaziar o carrinho ou finalizar a compra</td>
+              </tr>
+              <tr>
                 <td><code>cart_&lt;id&gt;</code></td>
-                <td>Preserva os itens do carrinho, para você não perder a seleção ao fechar a aba.</td>
+                <td>Cópia do carrinho da sua conta, para a página abrir sem esperar o servidor.</td>
                 <td>Até esvaziar o carrinho ou finalizar a compra</td>
+              </tr>
+              <tr>
+                <td><code>cart_pending_&lt;id&gt;</code></td>
+                <td>Marca que uma alteração no carrinho ainda não chegou ao servidor (por exemplo, sem internet), para enviá-la na próxima visita.</td>
+                <td>Até o servidor confirmar a alteração</td>
+              </tr>
+              <tr>
+                <td><code>frete_cep</code></td>
+                <td>O último CEP que você usou para calcular a entrega, para não precisar digitá-lo de novo. Só é gravado quando você calcula.</td>
+                <td>Até você limpar os dados do site</td>
+              </tr>
+              <tr>
+                <td><code>login_destino</code> <small>(sessão)</small></td>
+                <td>Durante o login com Google ou Facebook, lembra a página de onde você saiu (por exemplo, o checkout) para voltar a ela.</td>
+                <td>Até o login terminar ou a aba ser fechada</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Todos se enquadram como <strong>estritamente necessários</strong>:
-          sem eles, não é possível manter a sessão nem montar um pedido.
+          Todos servem a algo que você pediu — manter a sessão, montar o
+          pedido, lembrar o CEP — e nenhum é usado para publicidade ou
+          perfilamento.
         </p>
       </section>
 
@@ -145,8 +168,8 @@ export default function PoliticaCookies() {
             servidor.
           </li>
           <li>
-            <strong>Esvaziar o carrinho</strong> apaga o item{' '}
-            <code>cart_&lt;id&gt;</code>.
+            <strong>Esvaziar o carrinho</strong> apaga os itens do carrinho,
+            neste aparelho e na sua conta.
           </li>
           <li>
             <strong>Limpar os dados do site</strong> pelo navegador remove

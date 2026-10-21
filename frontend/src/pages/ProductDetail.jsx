@@ -10,6 +10,7 @@ import { useStoreSettings } from '../context/StoreSettingsContext';
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
+import ShippingEstimator from '../components/ShippingEstimator';
 import './ProductDetail.css';
 import {
   ArrowCounterClockwise,
@@ -354,9 +355,13 @@ export default function ProductDetail() {
 
             {/* Feedback */}
             {cartFeedback && (
-              <div className="cart-feedback">
-                ✓ {cartFeedback}
+              <div className="cart-feedback" role="status">
+                {cartFeedback}
               </div>
+            )}
+
+            {product.stock > 0 && (
+              <ShippingEstimator items={[{ productId: product.id, quantity }]} />
             )}
 
             {/* Trust Indicators */}

@@ -1,8 +1,9 @@
-const { Order, OrderItem, Product, User, Coupon, ShippingMethod, ShippingSetting, StockMovement } = require('../models');
+const { Order, OrderItem, Product, User, Coupon, ShippingMethod, StockMovement } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
 const { restoreOrderInventory } = require('../services/OrderService');
+const { custoDoMetodo, lerLimiteFreteGratis } = require('../services/ShippingService');
 
 /**
  * Arredonda ao centavo.
@@ -50,27 +51,13 @@ async function resolveShipping(shippingMethod, cartSubtotal, transaction) {
     return { ok: false, message: 'Método de entrega inválido ou indisponível.' };
   }
 
-  const price = parseFloat(method.price);
-
-  /* Frete gratis acima do limite configurado.
-     Sem limite configurado NAO ha frete gratis — nada de default implicito:
-     o antigo `|| '299'` era um numero que ninguem escolheu e que o pedido
-     nunca honrava. Enquanto a linha estiver vazia este bloco fica inerte. */
-  const setting = await ShippingSetting.findOne({
-    where: { key: 'free_shipping_threshold' },
-    transaction,
-  });
-  const threshold = parseFloat(setting && setting.value);
-  if (Number.isFinite(threshold) && threshold > 0 && cartSubtotal >= threshold) {
-    return { ok: true, cost: 0, label: `${method.name} (frete grátis)`, methodId: method.id };
-  }
-
-  return {
-    ok: true,
-    cost: Number.isFinite(price) && price > 0 ? price : 0,
-    label: method.name,
-    methodId: method.id,
-  };
+  /* Frete gratis acima do limite configurado. Sem limite configurado NAO ha
+     frete gratis — nada de default implicito: o antigo `|| '299'` era um
+     numero que ninguem escolheu. A regra mora no ShippingService porque a
+     estimativa exibida antes do checkout precisa dar o mesmo valor. */
+  const limite = await lerLimiteFreteGratis(transaction);
+  const { cost, label } = custoDoMetodo(method, cartSubtotal, limite);
+  return { ok: true, cost, label, methodId: method.id };
 }
 
 exports.createOrder = async (req, res) => {

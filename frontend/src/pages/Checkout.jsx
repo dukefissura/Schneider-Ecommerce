@@ -49,8 +49,12 @@ export default function Checkout() {
   const [couponLoading, setCouponLoading] = useState(false);
 
   const [shippingMethod, setShippingMethod] = useState('standard');
-  const [shippingCost, setShippingCost] = useState(0);
   const [shippingMethods, setShippingMethods] = useState([]);
+  // Derivado do metodo escolhido, nunca guardado a parte: dois estados que
+  // precisam andar juntos acabam divergindo.
+  const shippingCost = isPickup
+    ? 0
+    : parseFloat(shippingMethods.find((m) => String(m.id) === String(shippingMethod))?.price) || 0;
 
   const [addressForm, setAddressForm] = useState({
     name: '', phone: '', cep: '', street: '', number: '',
@@ -59,27 +63,37 @@ export default function Checkout() {
 
   useEffect(() => {
     if (cartItems.length === 0 && !orderCreatedId) { navigate('/cart'); return; }
-    if (isPickup) {
-      setShippingCost(0);
-    } else {
-      fetchAddresses();
-      fetchShippingMethods();
-    }
+    if (!isPickup) fetchAddresses();
   }, [cartItems.length, navigate, isPickup, orderCreatedId]);
 
-  const fetchShippingMethods = async () => {
-    try {
-      const r = await api.get('/shipping/methods');
-      const data = Array.isArray(r.data) ? r.data : [];
-      setShippingMethods(data);
-      if (data.length > 0) {
-        setShippingMethod(String(data[0].id));
-        setShippingCost(parseFloat(data[0].price));
-      }
-    } catch (e) {
-      console.error('Erro ao carregar métodos de entrega', e);
-    }
-  };
+  // Opcoes de entrega pela cotacao do servidor, que aplica o limite de frete
+  // gratis como o pedido aplica. Antes a tela listava o preco cheio do metodo
+  // (GET /shipping/methods) e o pedido cobrava zero acima do limite: total
+  // exibido diferente do cobrado. Recalcula se os itens mudarem.
+  const chaveItens = cartItems.map((i) => `${i.id}:${i.quantity}`).join(',');
+  useEffect(() => {
+    if (isPickup || !chaveItens) return undefined;
+    let ativo = true;
+    const items = chaveItens.split(',').map((par) => {
+      const [productId, quantity] = par.split(':').map(Number);
+      return { productId, quantity };
+    });
+    api.post('/shipping/quote', { items })
+      .then((r) => {
+        if (!ativo) return;
+        const data = (r.data?.options || [])
+          .filter((o) => o.id !== 'pickup')
+          .map((o) => ({ id: o.id, name: o.label, description: o.estimatedDays, price: o.cost, free: o.free }));
+        setShippingMethods(data);
+        // Mantem a escolha do cliente se ela continua disponivel.
+        setShippingMethod((atual) => {
+          const escolhido = data.find((m) => String(m.id) === String(atual)) || data[0];
+          return escolhido ? String(escolhido.id) : atual;
+        });
+      })
+      .catch((e) => console.error('Erro ao carregar métodos de entrega', e));
+    return () => { ativo = false; };
+  }, [chaveItens, isPickup]);
 
   const fetchAddresses = async () => {
     try {
@@ -424,7 +438,7 @@ export default function Checkout() {
                         name="shipping"
                         value={method.id}
                         checked={String(shippingMethod) === String(method.id)}
-                        onChange={() => { setShippingMethod(String(method.id)); setShippingCost(parseFloat(method.price)); }}
+                        onChange={() => setShippingMethod(String(method.id))}
                       />
                       <div className="shipping-card-check"><Check /></div>
                       <Truck className="shipping-card-icon" />
@@ -432,7 +446,7 @@ export default function Checkout() {
                         <strong>{method.name}</strong>
                         <span>{method.description}</span>
                       </div>
-                      <span className="shipping-card-price">{fmt(parseFloat(method.price))}</span>
+                      <span className="shipping-card-price">{method.free ? 'Grátis' : fmt(parseFloat(method.price))}</span>
                     </label>
                   ))}
                 </div>

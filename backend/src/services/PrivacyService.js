@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const {
   User, Address, Favorite, Notification, Review, ReviewVote,
-  OAuthExchangeCode, ActivityLog,
+  OAuthExchangeCode, ActivityLog, CartItem,
 } = require('../models');
 const { sequelize } = require('../config/database');
 
@@ -61,6 +61,8 @@ async function anonymizeUser(userId) {
       Notification.destroy({ where: { userId }, transaction }),
       ReviewVote.destroy({ where: { userId }, transaction }),
       Review.destroy({ where: { userId }, transaction }),
+      // O carrinho salvo no servidor diz o que a pessoa pretendia comprar.
+      CartItem.destroy({ where: { userId }, transaction }),
       // Encerra as sessoes abertas. `passwordChangedAt` abaixo ja invalida
       // todo JWT emitido antes de agora (ver middleware/auth.js); limpar os
       // codigos OAuth evita que um redirect em voo vire sessao nova.

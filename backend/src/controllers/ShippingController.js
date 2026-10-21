@@ -1,38 +1,13 @@
 const ShippingZone = require('../models/ShippingZone');
 const ShippingSetting = require('../models/ShippingSetting');
 const ShippingMethod = require('../models/ShippingMethod');
-const Product = require('../models/Product');
+const { cotar, subtotalDoCatalogo } = require('../services/ShippingService');
 
 function handleServerError(res, clientMessage, err) {
   console.error(clientMessage, err);
   return res.status(500).json({ message: clientMessage });
 }
 
-/**
- * Soma o valor do carrinho usando os precos do catalogo, nao os enviados
- * pelo cliente. Usado para decidir a faixa de frete gratis.
- *
- * @param {Array<{productId: number, quantity: number}>} items
- * @returns {Promise<number>} total em reais (0 se o carrinho for invalido)
- */
-async function calculateCartTotal(items) {
-  if (!Array.isArray(items) || items.length === 0) return 0;
-
-  const ids = [...new Set(
-    items.map(i => parseInt(i?.productId, 10)).filter(id => Number.isInteger(id) && id > 0)
-  )];
-  if (ids.length === 0) return 0;
-
-  const products = await Product.findAll({ where: { id: ids, active: true } });
-  const priceById = new Map(products.map(p => [p.id, parseFloat(p.price) || 0]));
-
-  return items.reduce((sum, item) => {
-    const id = parseInt(item?.productId, 10);
-    const qty = parseInt(item?.quantity, 10);
-    if (!priceById.has(id) || !Number.isInteger(qty) || qty < 1) return sum;
-    return sum + priceById.get(id) * qty;
-  }, 0);
-}
 
 // Default checkout shipping methods seed
 const DEFAULT_METHODS = [
@@ -156,7 +131,7 @@ exports.calculate = async (req, res) => {
 
     // O total e recalculado a partir dos precos do catalogo. Aceitar o total
     // do cliente permitiria destravar "frete gratis" com um numero inventado.
-    const total = await calculateCartTotal(items);
+    const total = await subtotalDoCatalogo(items);
 
     if (Number.isFinite(threshold) && threshold > 0 && total >= threshold) {
       return res.json({ price: 0, label: 'Frete grátis', free: true });
@@ -175,6 +150,35 @@ exports.calculate = async (req, res) => {
     }
 
     res.json({ price: defaultRate, label: 'Frete padrão', estimatedDays: 7, free: false });
+  } catch (err) {
+    return handleServerError(res, 'Erro ao calcular frete', err);
+  }
+};
+
+/**
+ * POST /shipping/quote — opcoes de entrega com o custo que o pedido cobraria.
+ *
+ * Usada na pagina do produto, no carrinho e no checkout. O CEP so e validado
+ * e devolvido normalizado: o preco hoje depende do metodo, nao da regiao (o
+ * pedido nao consulta as zonas). Se um dia depender, a mudanca e no
+ * ShippingService e vale para os dois lados.
+ */
+exports.quote = async (req, res) => {
+  try {
+    const { cep, items } = req.body || {};
+    let cepNormalizado = null;
+    if (cep !== undefined && cep !== null && cep !== '') {
+      cepNormalizado = String(cep).replace(/\D/g, '');
+      if (cepNormalizado.length !== 8) {
+        return res.status(400).json({ message: 'CEP inválido. Use 8 dígitos.' });
+      }
+    }
+    if (items !== undefined && (!Array.isArray(items) || items.length > 100)) {
+      return res.status(400).json({ message: 'Lista de itens inválida.' });
+    }
+
+    const cotacao = await cotar(items || []);
+    res.json({ cep: cepNormalizado, ...cotacao });
   } catch (err) {
     return handleServerError(res, 'Erro ao calcular frete', err);
   }

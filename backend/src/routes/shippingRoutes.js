@@ -7,6 +7,9 @@ const router = express.Router();
 // Public: calculate shipping for a cart
 router.post('/calculate', ShippingController.calculate);
 
+// Public: opcoes de entrega com o custo real do pedido (produto, carrinho, checkout)
+router.post('/quote', ShippingController.quote);
+
 // Public: list active checkout shipping methods
 router.get('/methods', ShippingController.getCheckoutMethods);
 

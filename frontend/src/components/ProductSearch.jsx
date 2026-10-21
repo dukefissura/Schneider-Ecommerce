@@ -25,11 +25,19 @@ export default function ProductSearch({ variant = 'header', onNavigate }) {
   const { settings } = useStoreSettings();
   const [texto, setTexto] = useState('');
   const [aberta, setAberta] = useState(false);
-  const [ativo, setAtivo] = useState(-1);
+  // Opcao destacada, amarrada ao termo da lista: lista nova comeca sem
+  // destaque sem precisar de um efeito (que rodaria depois da pintura e
+  // engoliria uma seta apertada logo que a lista aparece).
+  const [destaque, setDestaque] = useState({ termo: '', indice: -1 });
   const inputRef = useRef(null);
   const raizRef = useRef(null);
   const listaId = useId();
   const { resultados, total, carregando, erro, termoBuscado } = useProductSearch(texto);
+  const ativo = destaque.termo === termoBuscado ? destaque.indice : -1;
+  const setAtivo = (proximo) => setDestaque({
+    termo: termoBuscado,
+    indice: typeof proximo === 'function' ? proximo(ativo) : proximo,
+  });
 
   const termo = texto.trim();
   const temTermo = termo.length >= 2;
@@ -46,9 +54,6 @@ export default function ProductSearch({ variant = 'header', onNavigate }) {
     document.addEventListener('mousedown', fora);
     return () => document.removeEventListener('mousedown', fora);
   }, [aberta]);
-
-  // Lista nova = nenhuma opcao destacada; o cliente escolhe com as setas.
-  useEffect(() => { setAtivo(-1); }, [termoBuscado]);
 
   const ir = (destino) => {
     navigate(destino);

@@ -4,12 +4,13 @@ import { useCart } from '../context/CartContext';
 
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
+import ShippingEstimator from '../components/ShippingEstimator';
 import api from '../services/api';
 import './Cart.css';
 import { ArrowRight, Lock, MapPin, Minus, Plus, ShoppingCart, Storefront, Tag, Trash, Truck } from '@phosphor-icons/react';
 
 export default function Cart() {
-  const { cartItems, removeFromCart, updateQuantity, getTotal } = useCart();
+  const { cartItems, purchasableItems, removeFromCart, updateQuantity, getTotal } = useCart();
   const navigate = useNavigate();
   const [couponCode, setCouponCode] = useState('');
   const [couponApplied, setCouponApplied] = useState(null);
@@ -198,7 +199,7 @@ export default function Cart() {
                     <Truck className="delivery-option-icon" />
                     <div>
                       <strong>Entrega no endereço</strong>
-                      <span>Calcule o frete no checkout</span>
+                      <span>Você escolhe o método no checkout</span>
                     </div>
                   </label>
                   <label
@@ -219,6 +220,10 @@ export default function Cart() {
                     </div>
                   )}
                 </div>
+
+                {deliveryMethod === 'delivery' && purchasableItems.length > 0 && (
+                  <ShippingEstimator items={purchasableItems.map((i) => ({ productId: i.id, quantity: i.quantity }))} />
+                )}
               </div>
 
               <div className="cart-summary">

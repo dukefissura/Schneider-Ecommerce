@@ -7,7 +7,8 @@ import LegalPage from '../components/LegalPage';
  * O conteúdo descreve o tratamento que o sistema REALMENTE faz, levantado a
  * partir do código: campos dos modelos User/Address/Order/Review/Notification,
  * integrações do backend (Mercado Pago, Resend, Google, Meta, Cloudinary) e
- * armazenamento do navegador (localStorage: token, user, cart_<id>).
+ * armazenamento do navegador (ver PoliticaCookies) e carrinho salvo na conta
+ * (tabela cart_items: so produto e quantidade).
  *
  * Pontos que dependem de decisão do negócio estão listados em
  * docs/PENDENCIAS_LEGAIS.md — não invente valores aqui.
@@ -77,6 +78,14 @@ export default function PoliticaPrivacidade() {
               <tr>
                 <td>Ao cadastrar um endereço</td>
                 <td>Nome do destinatário, telefone, CEP, rua, número, complemento, bairro, cidade e estado</td>
+              </tr>
+              <tr>
+                <td>Ao montar o carrinho com a conta aberta</td>
+                <td>Produtos e quantidades, guardados na sua conta para o carrinho aparecer em outros aparelhos</td>
+              </tr>
+              <tr>
+                <td>Ao calcular a entrega</td>
+                <td>O CEP informado, usado só para a cotação. Não fica salvo em nosso servidor; o navegador o lembra para a próxima vez</td>
               </tr>
               <tr>
                 <td>Ao fazer um pedido</td>
@@ -229,9 +238,9 @@ export default function PoliticaPrivacidade() {
         <div className="legal-callout">
           <p>
             <strong>Esta loja não utiliza cookies.</strong> Usamos apenas o
-            armazenamento local do navegador, e somente para o que é
-            indispensável ao funcionamento: manter você conectado e preservar o
-            carrinho.
+            armazenamento local do navegador, e somente para funções da loja:
+            manter você conectado, preservar o carrinho e lembrar o CEP da
+            última cotação de entrega.
           </p>
         </div>
         <p>
@@ -251,6 +260,10 @@ export default function PoliticaPrivacidade() {
             <strong>Pedidos e notas fiscais:</strong> pelo prazo exigido pela
             legislação fiscal e pelo Código de Defesa do Consumidor, mesmo após
             o encerramento da conta.
+          </li>
+          <li>
+            <strong>Carrinho salvo na conta:</strong> até você esvaziá-lo,
+            finalizar a compra ou excluir a conta.
           </li>
           <li>
             <strong>Registros de acesso:</strong> por 6 meses, conforme o art.
