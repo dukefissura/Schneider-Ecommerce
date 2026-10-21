@@ -9,6 +9,9 @@
     "preview": "vite preview",
     "lint": "eslint ."
   },
+  "engines": {
+    "node": ">=20.19 <21"
+  },
   "dependencies": {
     "@phosphor-icons/react": "^2.1.10",
     "axios": "^1.6.5",

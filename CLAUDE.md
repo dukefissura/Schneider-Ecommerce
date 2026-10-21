@@ -64,7 +64,10 @@ o servidor.
 A 2.17.7 depende de `htmlparser2@12`, que é ESM puro; `require()` de ESM só
 funciona a partir do Node 22.12 e produção roda Node 20. Um `npm audit fix`
 desavisado passa nos testes de quem estiver em Node 22+ e derruba o boot com
-`ERR_REQUIRE_ESM`. Detalhes em `backend/src/utils/htmlSanitizer.js`.
+`ERR_REQUIRE_ESM`. Detalhes em `backend/src/utils/htmlSanitizer.js`. O
+`.nvmrc` e o `engines` (`>=20.19 <21`) dos três `package.json` existem por
+isso: um `EBADENGINE` no `npm install` é o aviso de que você está fora do Node
+de produção — use `nvm use` antes de mexer em dependência.
 
 **`ensureDefaults()` usa `findOrCreate`.** Mudar uma constante `DEFAULTS` **não**
 altera a linha já gravada em produção. Se a correção precisa aparecer no site,

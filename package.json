@@ -1,4 +1,7 @@
 {
   "name": "schneider-ecommerce",
-  "private": true
+  "private": true,
+  "engines": {
+    "node": ">=20.19 <21"
+  }
 }
