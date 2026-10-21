@@ -47,8 +47,14 @@
 .ui-toast--warning .ui-toast-icon { color: var(--warning-border); }
 .ui-toast--info .ui-toast-icon { color: var(--info-border); }
 
+/* Base 180px: em tela estreita as ações descem para a linha de baixo, em vez
+   de espremer a mensagem numa palavra por linha. */
+.ui-toast {
+  flex-wrap: wrap;
+}
+
 .ui-toast-message {
-  flex: 1;
+  flex: 1 1 180px;
   margin: 2px 0 0;
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
@@ -59,6 +65,7 @@
   align-items: center;
   gap: var(--space-1);
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .ui-toast-action {

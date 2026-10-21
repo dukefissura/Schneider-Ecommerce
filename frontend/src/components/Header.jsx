@@ -6,6 +6,7 @@ import { useCart } from '../context/CartContext';
 import useCategories from '../utils/useCategories';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import ProductSearch from './ProductSearch';
+import CartCount from './CartCount';
 import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, GearSix, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
@@ -165,9 +166,15 @@ export default function Header() {
                 <GearSix className="admin-badge" size={18} aria-hidden="true" /> Painel admin
               </Link>
             )}
-            <Link to="/cart" className="cart-link" onClick={closeMenu}>
-              <ShoppingCart />
-              {getItemCount() > 0 && <span className="badge">{getItemCount()}</span>}
+            <Link
+              to="/cart"
+              className="cart-link"
+              onClick={closeMenu}
+              data-cart-target
+              aria-label={getItemCount() > 0 ? `Carrinho, ${getItemCount()} ${getItemCount() === 1 ? 'item' : 'itens'}` : 'Carrinho vazio'}
+            >
+              <ShoppingCart aria-hidden="true" />
+              <CartCount count={getItemCount()} className="badge" />
             </Link>
 
             {user ? (

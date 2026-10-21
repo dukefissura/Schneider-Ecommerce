@@ -3,7 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { pixPercentFor, pixPriceFor, installmentPlanFor } from '../utils/pricing';
 import api from '../services/api';
-import { useCart } from '../context/CartContext';
+import useAddToCart from '../utils/useAddToCart';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 
@@ -61,17 +61,10 @@ export default function ProductDetail() {
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [cartFeedback, setCartFeedback] = useState('');
-  const { addToCart } = useCart();
+  const adicionarAoCarrinho = useAddToCart();
+  const galeriaRef = useRef(null);
   const { user } = useAuth();
   const { settings } = useStoreSettings();
-  const feedbackTimerRef = useRef(null);
-
-  useEffect(() => {
-    return () => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    };
-  }, []);
 
   // As três buscas mudam só com o `id`. Ficam em useCallback porque
   // fetchReviews também é passada aos componentes de avaliação para recarregar
@@ -129,14 +122,10 @@ export default function ProductDetail() {
   }, [fetchProduct, fetchReviews, fetchProductImages]);
 
   const handleAddToCart = () => {
-    // Visitante tambem compra: o login so e pedido no checkout.
-    const adicionados = addToCart(product, quantity);
-    setCartFeedback(adicionados > 0
-      ? `${adicionados}x ${product.name} adicionado ao carrinho`
-      : 'Você já tem todo o estoque deste produto no carrinho');
-    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    feedbackTimerRef.current = setTimeout(() => setCartFeedback(''), 2200);
-    setQuantity(1);
+    // Visitante tambem compra: o login so e pedido no checkout. O aviso e a
+    // animacao ate o carrinho vem do useAddToCart, iguais em toda a loja.
+    const foto = galeriaRef.current?.querySelector('.gallery-main img');
+    if (adicionarAoCarrinho(product, quantity, foto) > 0) setQuantity(1);
   };
 
   const formatCurrency = (value) => {
@@ -184,7 +173,7 @@ export default function ProductDetail() {
         {/* Product Info */}
         <div className="product-detail-layout">
           {/* Image Gallery */}
-          <div className="product-image-section">
+          <div className="product-image-section" ref={galeriaRef}>
             <ProductGallery 
               productId={id} 
               images={Array.isArray(productImages) && productImages.length > 0
@@ -354,13 +343,6 @@ export default function ProductDetail() {
                 </button>
               )}
             </div>
-
-            {/* Feedback */}
-            {cartFeedback && (
-              <div className="cart-feedback" role="status">
-                {cartFeedback}
-              </div>
-            )}
 
             {product.stock > 0 && (
               <ShippingEstimator items={[{ productId: product.id, quantity }]} />

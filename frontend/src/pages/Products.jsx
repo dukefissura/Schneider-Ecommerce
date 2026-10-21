@@ -3,7 +3,7 @@ import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/r
 import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import useCategories from "../utils/useCategories";
-import { useCart } from "../context/CartContext";
+import useAddToCart from "../utils/useAddToCart";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
 
@@ -44,7 +44,7 @@ export default function Products() {
     sortBy: searchParams.get("sortBy") || "newest",
   });
 
-  const { addToCart } = useCart();
+  const adicionarAoCarrinho = useAddToCart();
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -111,9 +111,9 @@ export default function Products() {
     setPage(1);
   }, []);
 
-  const handleAddToCart = useCallback((product) => {
-    addToCart({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, 1);
-  }, [addToCart]);
+  const handleAddToCart = useCallback((product, quantidade, origem) => (
+    adicionarAoCarrinho({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, quantidade, origem)
+  ), [adicionarAoCarrinho]);
 
   // Selos so com base em dado real. "MAIS VENDIDO" ia nos tres primeiros
   // itens de QUALQUER ordenacao (ate "menor preco"), sem olhar venda alguma.

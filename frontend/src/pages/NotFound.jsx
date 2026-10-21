@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { MagnifyingGlass, WhatsappLogo } from '@phosphor-icons/react';
 import api from '../services/api';
 import ProductCard from '../components/ProductCard';
-import { useCart } from '../context/CartContext';
+import useAddToCart from '../utils/useAddToCart';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import useCategories from '../utils/useCategories';
@@ -21,7 +21,7 @@ import './NotFound.css';
 export default function NotFound() {
   useDocumentTitle('Página não encontrada');
   const navigate = useNavigate();
-  const { addToCart } = useCart();
+  const adicionarAoCarrinho = useAddToCart();
   const { settings } = useStoreSettings();
   const [busca, setBusca] = useState('');
   const { categorias: todas } = useCategories();
@@ -105,7 +105,7 @@ export default function NotFound() {
             <h2 id="nf-produtos">{temVendas ? 'Mais vendidos' : 'Chegaram agora'}</h2>
             <div className="not-found-products">
               {produtos.map((p) => (
-                <ProductCard key={p.id} product={p} onAddToCart={(prod) => addToCart(prod, 1)} />
+                <ProductCard key={p.id} product={p} onAddToCart={adicionarAoCarrinho} />
               ))}
             </div>
           </section>

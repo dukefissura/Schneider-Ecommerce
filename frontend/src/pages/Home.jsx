@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
-import { useCart } from '../context/CartContext';
+import useAddToCart from '../utils/useAddToCart';
 import ProductCard from '../components/ProductCard';
 import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
 import './Home.css';
@@ -14,7 +14,7 @@ export default function Home() {
   const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [dbBanners, setDbBanners] = useState([]);
-  const { addToCart } = useCart();
+  const adicionarAoCarrinho = useAddToCart();
 
   const defaultMiniCarousels = [
     {
@@ -220,9 +220,9 @@ export default function Home() {
     setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
   };
 
-  const handleAddToCart = (product) => {
-    addToCart({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, 1);
-  };
+  const handleAddToCart = (product, quantidade, origem) => (
+    adicionarAoCarrinho({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, quantidade, origem)
+  );
 
   // Dividir produtos em seções
   const promoProducts = products.slice(0, 8);

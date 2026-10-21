@@ -5,12 +5,14 @@ import { useCart } from '../context/CartContext';
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
 import ShippingEstimator from '../components/ShippingEstimator';
+import { toast } from '../components/ui/feedback';
+import useAnimatedNumber from '../utils/useAnimatedNumber';
 import api from '../services/api';
 import './Cart.css';
 import { ArrowRight, Lock, MapPin, Minus, Plus, ShoppingCart, Storefront, Tag, Trash, Truck } from '@phosphor-icons/react';
 
 export default function Cart() {
-  const { cartItems, purchasableItems, removeFromCart, updateQuantity, getTotal } = useCart();
+  const { cartItems, purchasableItems, removeFromCart, restoreItem, updateQuantity, getTotal } = useCart();
   const navigate = useNavigate();
   const [couponCode, setCouponCode] = useState('');
   const [couponApplied, setCouponApplied] = useState(null);
@@ -28,9 +30,21 @@ export default function Cart() {
     navigate('/checkout', { state: { pickupInStore: deliveryMethod === 'pickup' } });
   };
 
+  // O item desliza para fora e o aviso oferece "Desfazer", que o devolve na
+  // mesma posicao. Antes a lixeira removia sem volta.
   const handleRemove = (id) => {
+    const posicao = cartItems.findIndex((i) => i.id === id);
+    const item = cartItems[posicao];
     setRemovingId(id);
-    setTimeout(() => { removeFromCart(id); setRemovingId(null); }, 300);
+    setTimeout(() => {
+      removeFromCart(id);
+      setRemovingId(null);
+      if (item) {
+        toast.info(`${item.name} saiu do carrinho.`, {
+          action: { label: 'Desfazer', onClick: () => restoreItem(item, posicao) },
+        });
+      }
+    }, 220);
   };
 
   const handleApplyCoupon = async () => {
@@ -50,6 +64,7 @@ export default function Cart() {
   const discount = couponApplied ? couponApplied.discount : 0;
   const subtotal = getTotal();
   const total = subtotal - discount;
+  const totalAnimado = useAnimatedNumber(total);
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
@@ -253,9 +268,11 @@ export default function Cart() {
                     )}
                   </div>
                   <div className="summary-divider" />
-                  <div className="summary-total">
+                  <div className="summary-total" aria-live="polite">
                     <span>Total</span>
-                    <span>{formatCurrency(total)}</span>
+                    {/* O valor anima; o leitor de tela recebe so o final. */}
+                    <span aria-hidden="true">{formatCurrency(totalAnimado)}</span>
+                    <span className="visually-hidden">{formatCurrency(total)}</span>
                   </div>
                   {discount > 0 && (
                     <p className="summary-savings">Você está economizando {formatCurrency(discount)}!</p>

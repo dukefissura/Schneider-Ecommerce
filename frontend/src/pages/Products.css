@@ -479,25 +479,6 @@
   border-radius: 6px;
 }
 
-/* ============================================
-   PRODUCT BADGE
-   ============================================ */
-.product-badge {
-  position: absolute;
-  top: 8px;
-  left: 8px;
-  font-size: 10px;
-  font-weight: 700;
-  padding: 3px 7px;
-  border-radius: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.3px;
-  z-index: 2;
-}
-
-.badge-new { background: var(--success); color: white; }
-.badge-hot { background: var(--danger); color: white; }
-.badge-low { background: var(--warning); color: white; }
 
 /* ============================================
    FAVORITO

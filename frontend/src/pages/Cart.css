@@ -127,7 +127,7 @@
   padding: 20px 24px;
   border-bottom: 1px solid var(--border-light);
   align-items: center;
-  transition: background var(--transition-base) ease, opacity 0.3s ease, transform 0.3s ease;
+  transition: background-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-in), transform var(--dur-2) var(--ease-in);
   animation: fade-up 0.4s ease backwards;
 }
 
@@ -624,8 +624,8 @@
   border: none;
   border-radius: 12px;
   font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
+  font-weight: 800;
+  cursor: pointer;
   transition: 0.25s ease; transition-property: var(--transition-interactive);
   box-shadow: 0 4px 16px rgba(28, 16, 6, 0.11);
 }
