@@ -51,6 +51,7 @@ const AdminBanners    = lazy(() => import('./pages/AdminBanners'));
 const AdminReviews    = lazy(() => import('./pages/AdminReviews'));
 const AdminActivity   = lazy(() => import('./pages/AdminActivity'));
 const AdminManagers   = lazy(() => import('./pages/AdminManagers'));
+const AdminUI         = lazy(() => import('./pages/AdminUI'));
 
 const PageLoader = () => (
   <div className="loading" style={{ minHeight: '60vh' }}>
@@ -118,6 +119,7 @@ function AppRoutes() {
         <Route path="/admin/settings" element={<PrivateRoute requiredRole="admin"><AdminSettings /></PrivateRoute>} />
         <Route path="/admin/managers" element={<PrivateRoute requiredRole="admin"><AdminManagers /></PrivateRoute>} />
         <Route path="/admin/activity" element={<PrivateRoute requiredRole="admin"><AdminActivity /></PrivateRoute>} />
+        <Route path="/admin/ui" element={<PrivateRoute requiredRole="admin"><AdminUI /></PrivateRoute>} />
         {/* Antes: <Navigate to="/" />. Quem seguia um link quebrado caia na
             home sem entender o que houve, e o Google via soft-404. O servidor
             responde 404 para estes caminhos; a SPA mostra para onde ir. */}

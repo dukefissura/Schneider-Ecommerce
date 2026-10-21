@@ -66,6 +66,10 @@ const navItems = [
     path: '/admin/activity', label: 'Atividade',
     icon: <Icon d={['M12 20h9', 'M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z']} />,
   },
+  {
+    path: '/admin/ui', label: 'Componentes',
+    icon: <Icon d={['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z']} />,
+  },
 ];
 
 export default function AdminLayout({ children, title }) {

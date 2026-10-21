@@ -1,5 +1,9 @@
+/* Fundo próprio: num caminho /admin/... inexistente a página cai sobre o
+   fundo escuro do painel, onde o texto escuro sumia. */
 .not-found {
+  min-height: 100%;
   padding: 48px 0 72px;
+  background: var(--bg-primary);
 }
 
 .not-found-hero {
