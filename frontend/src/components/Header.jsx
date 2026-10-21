@@ -24,8 +24,10 @@ export default function Header() {
   const { user, logout, isAdmin } = useAuth();
   const { getItemCount } = useCart();
   const navigate = useNavigate();
-  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const lastScrollY = useRef(0);
+  // Compacto ao rolar: a faixa do topo sai de cena e o resto (busca,
+  // carrinho, departamentos) continua a mao. Antes o cabecalho sumia inteiro
+  // ao rolar para baixo, levando a busca e o carrinho junto.
+  const [compacto, setCompacto] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
   // Departamentos e configuracoes vem das fontes compartilhadas. Antes o
@@ -89,19 +91,7 @@ export default function Header() {
   }, [isUserDropdownOpen]);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY < 50) {
-        setIsHeaderVisible(true);
-      } else if (currentScrollY > lastScrollY.current) {
-        setIsHeaderVisible(false);
-      } else {
-        setIsHeaderVisible(true);
-      }
-
-      lastScrollY.current = currentScrollY;
-    };
+    const handleScroll = () => setCompacto(window.scrollY > 120);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
@@ -124,7 +114,7 @@ export default function Header() {
 
 
   return (
-    <header className={`header ${!isHeaderVisible ? 'header-hidden' : 'header-visible'}`}>
+    <header className={`header${compacto ? ' is-compact' : ''}`}>
       <div className="trust-strip">
         <div className="container trust-strip-content">
           {trustStripItems.slice(0, 4).map((item, idx) => (

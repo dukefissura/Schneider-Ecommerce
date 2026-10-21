@@ -13,12 +13,15 @@
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
 }
 
-.header.header-visible {
-  transform: translateY(0);
+/* Compacto: sobe exatamente a altura da faixa do topo. Só transform — nada
+   de animar height, que forçaria reflow da página a cada quadro. */
+.header {
+  --trust-strip-h: 38px;
+  transition: transform var(--dur-3) var(--ease-out);
 }
 
-.header.header-hidden {
-  transform: translateY(-100%);
+.header.is-compact {
+  transform: translateY(calc(-1 * var(--trust-strip-h)));
 }
 
 .trust-strip {
@@ -28,7 +31,8 @@
 }
 
 .trust-strip-content {
-  min-height: 38px;
+  height: var(--trust-strip-h);
+  overflow: hidden;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;

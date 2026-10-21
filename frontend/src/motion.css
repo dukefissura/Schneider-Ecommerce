@@ -128,3 +128,42 @@
     animation: none !important;
   }
 }
+
+/* ── Revelação por rolagem (useReveal) ──
+   A seção entra subindo; os filhos de .reveal-stagger entram em sequência
+   (até 8, depois todos juntos). */
+.reveal {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity var(--dur-4) var(--ease-out), transform var(--dur-4) var(--ease-out);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-stagger > * {
+  opacity: 0;
+}
+
+.reveal.is-visible .reveal-stagger > * {
+  animation: fade-up var(--dur-3) var(--ease-out) both;
+}
+
+.reveal.is-visible .reveal-stagger > :nth-child(2) { animation-delay: 60ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(3) { animation-delay: 120ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(4) { animation-delay: 180ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(5) { animation-delay: 240ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(6) { animation-delay: 300ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(7) { animation-delay: 360ms; }
+.reveal.is-visible .reveal-stagger > :nth-child(n+8) { animation-delay: 420ms; }
+
+/* Sem movimento: nada fica escondido esperando a rolagem. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .reveal-stagger > * {
+    opacity: 1;
+    transform: none;
+  }
+}

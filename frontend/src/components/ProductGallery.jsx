@@ -24,12 +24,6 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   const [loading, setLoading] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
-  /* No desktop o autoplay ja parava no hover. No celular nao existe hover:
-     sem isto a imagem continuaria trocando sozinha a cada 3s depois de o
-     cliente ter escolhido uma no swipe. */
-  const [autoPlayPaused, setAutoPlayPaused] = useState(false);
 
   useEffect(() => {
     if (Array.isArray(initialImages) && initialImages.length > 0) {
@@ -81,10 +75,8 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     fetchImages();
   }, [productId, hasInitialImages]);
 
-  /* Toda navegacao manual encerra o autoplay — por isso as tres passam por
-     aqui, em vez de cada uma repetir o setAutoPlayPaused. */
+  // As tres formas de navegar (setas, miniaturas, swipe) passam por aqui.
   const goToIndex = useCallback((updater) => {
-    setAutoPlayPaused(true);
     setSelectedIndex(updater);
   }, []);
 
@@ -120,7 +112,6 @@ export default function ProductGallery({ productId, images: initialImages = [], 
 
   const handleMouseLeave = () => {
     setZoomLevel(1);
-    setIsHovered(false);
   };
 
   const handleDeleteImage = async (imageId) => {
@@ -152,22 +143,9 @@ export default function ProductGallery({ productId, images: initialImages = [], 
 
   const currentImage = images[selectedIndex];
 
-  // AutoPlay - Transição automática de imagens
-  useEffect(() => {
-    if (images.length <= 1 || isHovered || autoPlayPaused) {
-      return; // Não fazer autoplay se só 1 imagem, mouse hovering ou o cliente já navegou
-    }
-
-    const autoPlayTimer = setInterval(() => {
-      setFadeOut(true);
-      setTimeout(() => {
-        setSelectedIndex(prev => (prev + 1) % images.length);
-        setFadeOut(false);
-      }, 300); // Tempo do fade out
-    }, 3000); // Muda a cada 3 segundos
-
-    return () => clearInterval(autoPlayTimer);
-  }, [images.length, isHovered, autoPlayPaused]);
+  /* Sem troca automatica. A galeria trocava de foto a cada 3 s enquanto o
+     cliente lia a descricao — tirava da tela a foto que ele estava olhando,
+     e movimento automatico sem botao de pausa reprova o WCAG 2.2.2. */
 
   // Keyboard navigation
   useEffect(() => {
@@ -209,13 +187,15 @@ export default function ProductGallery({ productId, images: initialImages = [], 
           <div
             className="gallery-container"
             onMouseMove={handleMouseMove}
-            onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={handleMouseLeave}
             {...(images.length > 1 ? swipeHandlers : {})}
           >
             {currentImage ? (
               <div
-                className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}
+                // key: cada foto remonta e o fade de entrada vale tambem na
+                // troca manual (setas, miniaturas, swipe).
+                key={selectedIndex}
+                className="image-wrapper slide-in"
                 // Mesmo nome da foto no card da listagem: a View Transitions
                 // API anima a foto do card ate aqui. So a primeira foto
                 // participa — e a que o card mostra.

@@ -1,0 +1,126 @@
+.hero-carousel {
+  position: relative;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Abaixo de 1025px o carrossel não aparece: os banners são largos, com
+   texto pequeno, e ficariam ilegíveis espremidos. Os mini-banners cobrem o
+   celular. */
+@media (max-width: 1024px) {
+  .hero-carousel {
+    display: none;
+  }
+}
+
+.hero-carousel-viewport {
+  overflow: hidden;
+  /* Swipe horizontal sem rolar a página de lado (ver useSwipe). */
+  touch-action: pan-y;
+}
+
+.hero-carousel-track {
+  display: flex;
+  transition: transform var(--dur-4) var(--ease-out);
+}
+
+.hero-carousel-slide {
+  flex: 0 0 100%;
+}
+
+.hero-carousel-slide a {
+  display: block;
+}
+
+.hero-carousel-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Reserva a altura antes da imagem chegar: sem salto de layout (CLS). */
+  aspect-ratio: 1600 / 350;
+  object-fit: cover;
+}
+
+.hero-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: var(--overlay);
+  color: var(--text-inverse);
+  font-size: 20px;
+  transform: translateY(-50%);
+}
+
+.hero-carousel-arrow:hover {
+  background: var(--bg-dark);
+}
+
+.hero-carousel-arrow:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.hero-carousel-arrow.is-prev { left: var(--space-3); }
+.hero-carousel-arrow.is-next { right: var(--space-3); }
+
+.hero-carousel-controls {
+  position: absolute;
+  left: 50%;
+  bottom: var(--space-3);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-full);
+  background: var(--overlay);
+  transform: translateX(-50%);
+}
+
+.hero-carousel-pause {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: var(--radius-full);
+  background: transparent;
+  color: var(--text-inverse);
+}
+
+.hero-carousel-dots {
+  display: flex;
+  gap: var(--space-1);
+}
+
+/* O alvo de toque é o botão inteiro (24px); o ponto visível é o ::after. */
+.hero-carousel-dot {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border-radius: var(--radius-full);
+}
+
+.hero-carousel-dot::after {
+  content: '';
+  position: absolute;
+  inset: 8px;
+  border-radius: var(--radius-full);
+  background: var(--text-inverse);
+  opacity: 0.5;
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
+}
+
+.hero-carousel-dot.is-active::after {
+  opacity: 1;
+  transform: scale(1.3);
+}

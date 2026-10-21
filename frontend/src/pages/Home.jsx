@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
+import HeroCarousel from '../components/HeroCarousel';
+import Reveal from '../components/Reveal';
 import { SkeletonGrid } from '../components/ui/Skeleton';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import useAddToCart from '../utils/useAddToCart';
 import ProductCard from '../components/ProductCard';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { getOptimizedImageUrl } from '../utils/imageOptimization';
 import './Home.css';
 
 export default function Home() {
@@ -13,7 +14,6 @@ export default function Home() {
   const [categories, setCategories] = useState([]);
   const [siteSettings, setSiteSettings] = useState({});
   const [loading, setLoading] = useState(true);
-  const [currentSlide, setCurrentSlide] = useState(0);
   const [dbBanners, setDbBanners] = useState([]);
   const adicionarAoCarrinho = useAddToCart();
 
@@ -200,27 +200,6 @@ export default function Home() {
 
   }, []);
 
-  useEffect(() => {
-    if (!banners.length) return;
-
-    // Keep current slide index valid when banner list changes.
-    setCurrentSlide((prev) => (prev >= banners.length ? 0 : prev));
-
-    const timer = setInterval(() => {
-      setCurrentSlide((prev) => (prev + 1) % banners.length);
-    }, 5000);
-
-    return () => clearInterval(timer);
-  }, [banners.length]);
-
-  const nextSlide = () => {
-    setCurrentSlide((prev) => (prev + 1) % banners.length);
-  };
-
-  const prevSlide = () => {
-    setCurrentSlide((prev) => (prev - 1 + banners.length) % banners.length);
-  };
-
   const handleAddToCart = (product, quantidade, origem) => (
     adicionarAoCarrinho({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, quantidade, origem)
   );
@@ -233,45 +212,14 @@ export default function Home() {
 
   return (
     <div className="home-page">
-      {/* Main Carousel */}
-      <section className="carousel-section">
-          <div className="carousel-container">
-            <div className="carousel-wrapper">
-              <button className="carousel-btn prev" onClick={prevSlide} aria-label="Banner anterior"><CaretLeft weight="bold" aria-hidden="true" /></button>
-              <div 
-                className="carousel-slides"
-                style={{ transform: `translateX(-${currentSlide * 100}%)` }}
-              >
-                {banners.map((banner, index) => (
-                  <div key={banner.id} className="carousel-slide">
-                    <a href={safeHref(banner.linkUrl || banner.link, '/products')}>
-                      <img
-                        src={getOptimizedImageUrl(banner.imageUrl || banner.image, { width: 1600 })}
-                        alt={banner.title || banner.alt}
-                        className="carousel-banner-img"
-                        sizes={getResponsiveSizes('hero-banner')}
-                        loading={index === 0 ? 'eager' : 'lazy'}
-                        decoding="async"
-                        fetchPriority={index === 0 ? 'high' : 'low'}
-                      />
-                    </a>
-                  </div>
-                ))}
-              </div>
-              <button className="carousel-btn next" onClick={nextSlide} aria-label="Próximo banner"><CaretRight weight="bold" aria-hidden="true" /></button>
-            </div>
-          </div>
-
-          <div className="carousel-indicators">
-            {banners.map((_, idx) => (
-              <button
-                key={idx}
-                className={`indicator ${idx === currentSlide ? 'active' : ''}`}
-                onClick={() => setCurrentSlide(idx)}
-              />
-            ))}
-          </div>
-        </section>
+      <HeroCarousel
+        slides={banners.map((b) => ({
+          id: b.id,
+          image: b.imageUrl || b.image,
+          alt: b.title || b.alt || 'Banner da loja',
+          href: safeHref(b.linkUrl || b.link, '/products'),
+        }))}
+      />
 
       {/* Mini Carrosséis */}
       <section className="mini-carousels-section">
@@ -326,7 +274,7 @@ export default function Home() {
       </section>
 
       {/* Banners Médios */}
-      <section className="medium-banners-section">
+      <Reveal className="medium-banners-section">
         <div className="medium-banners-grid">
           {mediumBanners.map((banner) => (
             <Link key={banner.id} to={safeInternalRoute(banner.link, '/products')} className="medium-banner-card">
@@ -340,10 +288,10 @@ export default function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
 
       {/* Seção de Produtos no Meio */}
-      <section className="middle-products-section">
+      <Reveal className="middle-products-section">
         <div className="section-header middle-products-header">
           <h2>{siteSettings.home_middle_products_title || 'Mais produtos'}</h2>
           <Link to="/products" className="middle-products-link">Ver mais produtos</Link>
@@ -356,26 +304,26 @@ export default function Home() {
             <p>Nenhum produto disponível no momento</p>
           </div>
         ) : (
-          <div className="products-grid middle-products-grid">
+          <div className="products-grid middle-products-grid reveal-stagger">
             {middleProducts.map((product) => (
               <ProductCard key={`middle-${product.id}`} product={product} onAddToCart={handleAddToCart} />
             ))}
           </div>
         )}
-      </section>
+      </Reveal>
 
       {/* CTA Final */}
-      <section className="cta-section">
+      <Reveal className="cta-section">
         <h2>{siteSettings.home_cta_title || 'Não achou o que procura?'}</h2>
         <p>{siteSettings.home_cta_text || 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.'}</p>
         <Link to="/products" className="btn-primary btn-large">
           {siteSettings.home_cta_button_text || 'Ver todos os produtos'}
         </Link>
-      </section>
+      </Reveal>
 
       {/* Seção Mais Produtos */}
       {maisProducts.length > 0 && (
-        <section className="products-section">
+        <Reveal className="products-section">
           <div className="section-header">
             <h2 className="section-title">{siteSettings.home_section3_title || 'Outros produtos'}</h2>
             <Link to="/products" className="section-link">Ver todos →</Link>
@@ -385,15 +333,15 @@ export default function Home() {
               <ProductCard key={`mais-${product.id}`} product={product} onAddToCart={handleAddToCart} />
             ))}
           </div>
-        </section>
+        </Reveal>
       )}
 
       {/* Categorias */}
-      <section className="categories-section">
+      <Reveal className="categories-section">
         <div className="categories-header">
           <h2>{siteSettings.home_departments_title || 'Departamentos'}</h2>
         </div>
-        <div className="categories-grid">
+        <div className="categories-grid reveal-stagger">
           {categories.map((category) => (
             <Link 
               key={category.id} 
@@ -404,7 +352,7 @@ export default function Home() {
             </Link>
           ))}
         </div>
-      </section>
+      </Reveal>
     </div>
   );
 }
