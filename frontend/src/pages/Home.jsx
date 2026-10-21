@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { SkeletonGrid } from '../components/ui/Skeleton';
 import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
@@ -310,10 +311,7 @@ export default function Home() {
         </div>
 
         {loading ? (
-          <div className="loading">
-            <div className="spinner"></div>
-            <p>Carregando produtos...</p>
-          </div>
+          <SkeletonGrid count={4} />
         ) : promoProducts.length === 0 ? (
           <div className="no-products">
             <p>Nenhum produto em promoção no momento</p>
@@ -352,10 +350,7 @@ export default function Home() {
         </div>
 
         {loading ? (
-          <div className="loading">
-            <div className="spinner"></div>
-            <p>Carregando produtos...</p>
-          </div>
+          <SkeletonGrid count={4} />
         ) : middleProducts.length === 0 ? (
           <div className="no-products">
             <p>Nenhum produto disponível no momento</p>

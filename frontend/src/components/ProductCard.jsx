@@ -44,7 +44,15 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
 
   return (
     <article className="product-card">
-      <Link to={link} className="product-image-wrapper" ref={imagemRef} tabIndex={-1} aria-hidden="true">
+      <Link
+        to={link}
+        viewTransition
+        className="product-image-wrapper"
+        ref={imagemRef}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ viewTransitionName: `produto-${product.id}` }}
+      >
         <ImageWithFallback
           src={imageUrl}
           alt=""
@@ -70,7 +78,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
         {/* O nome e o unico link focavel do card: a imagem repete o mesmo
             destino e ficaria como uma parada de Tab a mais. */}
         <h3 className="product-name-heading">
-          <Link to={link} className="product-name">{product.name}</Link>
+          <Link to={link} viewTransition className="product-name">{product.name}</Link>
         </h3>
 
         {/* Sempre ocupa a altura (visibility), para os cards da mesma fileira

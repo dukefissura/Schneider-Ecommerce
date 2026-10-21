@@ -15,6 +15,8 @@ import useIsMobile from './utils/useIsMobile';
 // componentes base (e o CSS deles) para o pacote inicial.
 import Toaster from './components/ui/Toaster';
 import ConfirmHost from './components/ui/ConfirmHost';
+import TopProgress from './components/TopProgress';
+import { RouteSkeleton } from './components/PageSkeletons';
 
 // Página inicial — eager para first-paint imediato
 import Home from './pages/Home';
@@ -56,11 +58,6 @@ const AdminActivity   = lazy(() => import('./pages/AdminActivity'));
 const AdminManagers   = lazy(() => import('./pages/AdminManagers'));
 const AdminUI         = lazy(() => import('./pages/AdminUI'));
 
-const PageLoader = () => (
-  <div className="loading" style={{ minHeight: '60vh' }}>
-    <div className="spinner" />
-  </div>
-);
 
 const PrivateRoute = ({ children, requiredRole = null }) => {
   const { user, loading } = useAuth();
@@ -83,7 +80,7 @@ const PrivateRoute = ({ children, requiredRole = null }) => {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<RouteSkeleton />}>
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Home />} />
@@ -144,6 +141,7 @@ function AppShell() {
 
   return (
     <div className="app-shell">
+      <TopProgress />
       {!isAdmin && (
         isMobile ? (
           <>

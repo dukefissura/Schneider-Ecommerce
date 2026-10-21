@@ -105,3 +105,26 @@
 .motion-fade-up { animation-name: fade-up; }
 .motion-scale-in { animation-name: scale-in; }
 .motion-pop { animation: pop var(--dur-3) var(--ease-spring); }
+
+/* ── Transição entre páginas (View Transitions API) ──
+   A foto do card e a da galeria têm o mesmo view-transition-name; o resto da
+   página faz um fade curto. Navegador sem suporte navega normalmente. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-2);
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--dur-4);
+  animation-timing-function: var(--ease-out);
+}
+
+/* A regra global de "reduzir movimento" (*) não alcança os
+   pseudo-elementos da transição. */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { ListSkeleton } from '../components/PageSkeletons';
 import { useParams, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import './OrderDetail.css';
@@ -40,7 +41,7 @@ export default function OrderDetail() {
     fetchOrder();
   }, [id]);
 
-  if (loading) return <div className="loading"><div className="spinner"></div></div>;
+  if (loading) return <div className="container page-skeleton"><ListSkeleton rows={4} label="Carregando pedidos" /></div>;
   if (!order) return <div className="od-not-found">Pedido não encontrado</div>;
 
   const status   = STATUS_MAP[order.status]  || STATUS_MAP.pending;

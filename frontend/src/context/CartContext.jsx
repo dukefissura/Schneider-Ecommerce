@@ -105,7 +105,7 @@ export const CartProvider = ({ children }) => {
         setDono(CHAVE_VISITANTE);
         if (visitante.length === 0) return;
         try {
-          const { data } = await api.post('/cart/preview', { items: paraServidor(visitante) });
+          const { data } = await api.post('/cart/preview', { items: paraServidor(visitante) }, { semProgresso: true });
           if (cancelado) return;
           substituir(aplicarCatalogo(itensRef.current, data.items || []));
           setRemovidos(data.unavailable || []);
@@ -167,7 +167,7 @@ export const CartProvider = ({ children }) => {
     clearTimeout(timerSincronia.current);
     timerSincronia.current = setTimeout(async () => {
       try {
-        await api.put('/cart', { items: paraServidor(cartItems) });
+        await api.put('/cart', { items: paraServidor(cartItems) }, { semProgresso: true });
         ultimoEnviado.current = payload;
         gravar(chavePendente(userId), null);
         gravar(CHAVE_VISITANTE, null);

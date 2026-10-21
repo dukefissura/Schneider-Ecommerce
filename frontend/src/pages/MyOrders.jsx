@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ListSkeleton } from '../components/PageSkeletons';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import './MyOrders.css';
@@ -38,7 +39,7 @@ export default function MyOrders() {
     fetchOrders();
   }, [page]);
 
-  if (loading) return <div className="loading"><div className="spinner"></div></div>;
+  if (loading) return <div className="container page-skeleton"><ListSkeleton rows={4} label="Carregando pedidos" /></div>;
 
   return (
     <div className="mo-page">

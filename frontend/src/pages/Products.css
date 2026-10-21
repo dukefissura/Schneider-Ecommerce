@@ -447,37 +447,11 @@
 /* ============================================
    SKELETON LOADING
    ============================================ */
-.skeleton {
-  background: var(--bg-secondary);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s infinite;
-  border-radius: 4px;
-}
 
-.skeleton-card {
-  pointer-events: none;
-}
 
-.skeleton-img {
-  width: 100%;
-  height: 180px;
-  border-radius: 0;
-}
 
-.skeleton-text {
-  height: 12px;
-  margin: 6px 0;
-  width: 100%;
-}
 
-.skeleton-text.short { width: 40%; }
-.skeleton-text.medium { width: 70%; }
 
-.skeleton-btn {
-  height: 36px;
-  margin-top: 10px;
-  border-radius: 6px;
-}
 
 
 /* ============================================

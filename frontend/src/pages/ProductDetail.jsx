@@ -11,6 +11,7 @@ import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
 import ShippingEstimator from '../components/ShippingEstimator';
+import { ProductDetailSkeleton } from '../components/PageSkeletons';
 import './ProductDetail.css';
 import {
   ArrowCounterClockwise,
@@ -147,11 +148,7 @@ export default function ProductDetail() {
     return stars;
   };
 
-  if (loading) return (
-    <div className="loading" style={{ height: '400px' }}>
-      <div className="spinner"></div>
-    </div>
-  );
+  if (loading) return <ProductDetailSkeleton />;
 
   if (!product) return (
     <div className="container" style={{ padding: '40px 0', textAlign: 'center' }}>

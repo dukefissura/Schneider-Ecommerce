@@ -214,7 +214,13 @@ export default function ProductGallery({ productId, images: initialImages = [], 
             {...(images.length > 1 ? swipeHandlers : {})}
           >
             {currentImage ? (
-              <div className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}>
+              <div
+                className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}
+                // Mesmo nome da foto no card da listagem: a View Transitions
+                // API anima a foto do card ate aqui. So a primeira foto
+                // participa — e a que o card mostra.
+                style={selectedIndex === 0 && productId ? { viewTransitionName: `produto-${productId}` } : undefined}
+              >
                 <ImageWithFallback
                   src={getOptimizedImageUrl(currentImage.imageUrl, { width: 1000 })}
                   alt={currentImage.altText || 'Product image'}

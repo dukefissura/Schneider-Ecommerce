@@ -36,7 +36,7 @@ export default function useProductSearch(termo) {
     const controle = new AbortController();
     const timer = setTimeout(async () => {
       try {
-        const { data } = await api.get('/products/suggest', { params: { q: limpo }, signal: controle.signal });
+        const { data } = await api.get('/products/suggest', { params: { q: limpo }, signal: controle.signal, semProgresso: true });
         const resultado = { resultados: data?.data || [], total: data?.total || 0 };
         cache.current.set(chave, resultado);
         setEstado({ ...resultado, carregando: false, erro: false, termoBuscado: limpo });

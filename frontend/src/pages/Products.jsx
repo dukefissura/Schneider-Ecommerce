@@ -6,22 +6,9 @@ import useCategories from "../utils/useCategories";
 import useAddToCart from "../utils/useAddToCart";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
+import { SkeletonCard } from "../components/ui/Skeleton";
 
 const fmt = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v || 0));
-
-function SkeletonCard() {
-  return (
-    <div className="product-card skeleton-card">
-      <div className="skeleton skeleton-img" />
-      <div className="product-info">
-        <div className="skeleton skeleton-text short" />
-        <div className="skeleton skeleton-text" />
-        <div className="skeleton skeleton-text medium" />
-        <div className="skeleton skeleton-btn" />
-      </div>
-    </div>
-  );
-}
 
 export default function Products() {
   const [searchParams] = useSearchParams();
