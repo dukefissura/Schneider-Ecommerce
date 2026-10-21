@@ -33,6 +33,7 @@ const PoliticaPrivacidade = lazy(() => import('./pages/PoliticaPrivacidade'));
 const TermosDeUso         = lazy(() => import('./pages/TermosDeUso'));
 const PoliticaCookies     = lazy(() => import('./pages/PoliticaCookies'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const NotFound          = lazy(() => import('./pages/NotFound'));
 
 // Admin — nunca carregados por usuários comuns
 const AdminDashboard  = lazy(() => import('./pages/AdminDashboard'));
@@ -116,7 +117,10 @@ function AppRoutes() {
         <Route path="/admin/settings" element={<PrivateRoute requiredRole="admin"><AdminSettings /></PrivateRoute>} />
         <Route path="/admin/managers" element={<PrivateRoute requiredRole="admin"><AdminManagers /></PrivateRoute>} />
         <Route path="/admin/activity" element={<PrivateRoute requiredRole="admin"><AdminActivity /></PrivateRoute>} />
-        <Route path="*" element={<Navigate to="/" />} />
+        {/* Antes: <Navigate to="/" />. Quem seguia um link quebrado caia na
+            home sem entender o que houve, e o Google via soft-404. O servidor
+            responde 404 para estes caminhos; a SPA mostra para onde ir. */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   );

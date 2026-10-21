@@ -18,6 +18,14 @@ const { sanitizeProductHtml } = require('../utils/htmlSanitizer');
 const AVG_RATING_SQL = '(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)';
 const REVIEW_COUNT_SQL = '(SELECT COUNT(*) FROM reviews r WHERE r.productId = `Product`.`id`)';
 
+// Unidades vendidas em pedidos PAGOS. "Mais vendidos" ordenava por estoque
+// (`stock DESC`): o produto encalhado aparecia como campeao de vendas. Conta
+// so paymentStatus = 'completed' para pedido abandonado nao inflar o numero.
+// Usa os indices order_items(productId) e orders(id).
+const UNITS_SOLD_SQL = "(SELECT COALESCE(SUM(oi.quantity), 0) FROM order_items oi INNER JOIN orders o ON o.id = oi.orderId WHERE oi.productId = `Product`.`id` AND o.paymentStatus = 'completed')";
+
+const SUGGEST_LIMIT = 8;
+
 exports.getAllProducts = async (req, res) => {
   try {
     const {
@@ -89,11 +97,14 @@ exports.getAllProducts = async (req, res) => {
       order = [['price', 'ASC']];
     } else if (sortBy === 'price-desc') {
       order = [['price', 'DESC']];
-    } else if (sortBy === 'popular') {
-      order = [['stock', 'DESC']];
+    } else if (sortBy === 'popular' || sortBy === 'bestsellers') {
+      // Desempate por mais recente: sem vendas ainda, todos empatam em zero.
+      order = [[sequelize.literal(UNITS_SOLD_SQL), 'DESC'], ['createdAt', 'DESC']];
     } else if (sortBy === 'rating') {
       order = [[sequelize.literal(AVG_RATING_SQL), 'DESC']];
     }
+
+    const porVendas = sortBy === 'popular' || sortBy === 'bestsellers';
 
     let findOptions = {
       where,
@@ -101,6 +112,9 @@ exports.getAllProducts = async (req, res) => {
         include: [
           [sequelize.literal(AVG_RATING_SQL), 'averageRating'],
           [sequelize.literal(REVIEW_COUNT_SQL), 'reviewCount'],
+          // So quando ordena por vendas: a tela precisa saber se ha venda de
+          // fato antes de escrever "mais vendidos" acima da lista.
+          ...(porVendas ? [[sequelize.literal(UNITS_SOLD_SQL), 'unitsSold']] : []),
         ]
       },
       include: [
@@ -126,6 +140,7 @@ exports.getAllProducts = async (req, res) => {
         ...values,
         averageRating: parseFloat(values.averageRating || 0).toFixed(1),
         reviewCount: parseInt(values.reviewCount || 0, 10),
+        ...(porVendas ? { unitsSold: parseInt(values.unitsSold || 0, 10) } : {}),
       };
     });
 
@@ -140,6 +155,53 @@ exports.getAllProducts = async (req, res) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+/**
+ * Sugestoes do autocomplete do cabecalho: poucos campos, poucas linhas.
+ *
+ * Separado de getAllProducts porque roda a cada tecla (com debounce no
+ * front) e nao precisa das subqueries de avaliacao nem do join de categoria.
+ * Devolve tambem o total, para o "Ver todos os N resultados".
+ */
+exports.suggestProducts = async (req, res) => {
+  try {
+    const termo = String(req.query.q || '').trim().slice(0, 80);
+    if (termo.length < 2) {
+      return res.json({ total: 0, data: [] });
+    }
+
+    const like = `%${escapeLikeString(termo)}%`;
+    const where = {
+      active: true,
+      [Op.or]: [
+        { name: { [Op.like]: like } },
+        { sku: { [Op.like]: like } },
+      ],
+    };
+
+    const { count, rows } = await Product.findAndCountAll({
+      where,
+      attributes: ['id', 'name', 'price', 'image', 'stock'],
+      // Nome que COMECA com o termo vem antes do que so o contem.
+      order: [
+        [sequelize.literal(`CASE WHEN \`Product\`.\`name\` LIKE ${sequelize.escape(`${escapeLikeString(termo)}%`)} THEN 0 ELSE 1 END`), 'ASC'],
+        ['name', 'ASC'],
+      ],
+      limit: SUGGEST_LIMIT,
+    });
+
+    res.json({
+      total: count,
+      data: rows.map((p) => {
+        const v = p.dataValues || p;
+        return { id: v.id, name: v.name, price: parseFloat(v.price) || 0, image: v.image, stock: v.stock };
+      }),
+    });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: 'Erro ao buscar sugestões' });
   }
 };
 

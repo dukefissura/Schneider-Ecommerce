@@ -212,29 +212,61 @@ async function tagsPadrao(caminho, baseUrl) {
 // sozinho nao impede que uma URL compartilhada apareca na busca.
 const PREFIXOS_PRIVADOS = ['/admin', '/checkout', '/profile', '/my-orders', '/orders', '/order-confirmation', '/reset-password', '/verify-email'];
 
-/** Resolve as tags da rota pedida. */
-async function tagsParaRota(caminho, baseUrl) {
+/* Rotas publicas que a SPA conhece (App.jsx). Qualquer outro caminho cai na
+   pagina NotFound do React — e precisa sair com HTTP 404, nao 200: uma
+   resposta 200 com "pagina nao encontrada" e soft-404 para o Google, que a
+   indexa e conta contra o site. Rota nova na SPA = uma linha aqui. */
+const ROTAS_PUBLICAS = new Set([
+  '/', '/home', '/products', '/cart', '/login', '/register', '/forgot-password',
+  '/sobre', '/politica-de-privacidade', '/termos-de-uso', '/politica-de-cookies',
+]);
+
+const TAG_NOINDEX = '<meta name="robots" content="noindex" />';
+
+/** Normaliza a barra final: "/sobre/" e "/sobre" sao a mesma pagina. */
+const semBarraFinal = (caminho) => (caminho.length > 1 ? caminho.replace(/\/+$/, '') : caminho);
+
+/**
+ * Resolve status HTTP e tags da rota pedida.
+ *
+ * @returns {Promise<{status: number, tags: string[]}>}
+ */
+async function resolverRota(caminhoBruto, baseUrl) {
+  const caminho = semBarraFinal(caminhoBruto);
+
   if (PREFIXOS_PRIVADOS.some((p) => caminho === p || caminho.startsWith(`${p}/`))) {
-    return ['<meta name="robots" content="noindex, nofollow" />'];
+    return { status: 200, tags: ['<meta name="robots" content="noindex, nofollow" />'] };
   }
 
-  const produto = caminho.match(/^\/products\/(\d+)\/?$/);
+  const produto = caminho.match(/^\/products\/(\d+)$/);
   if (produto) {
     const product = await Product.findByPk(produto[1], {
       include: [{ model: Category, attributes: ['id', 'name'] }],
     });
 
-    /* Produto inexistente ou desativado: a SPA responde "produto nao
-       encontrado" com HTTP 200, o que o Google trata como soft-404 e conta
-       contra o site. O noindex evita que essas URLs entrem no indice. */
+    /* Produto inexistente ou desativado: 404 + noindex. Com 200 a URL de um
+       produto apagado continuava no indice apontando para uma pagina vazia. */
     if (!product || !product.active) {
-      return ['<meta name="robots" content="noindex" />'];
+      return { status: 404, tags: [TAG_NOINDEX] };
     }
 
-    return tagsDeProduto(product, baseUrl);
+    return { status: 200, tags: await tagsDeProduto(product, baseUrl) };
   }
 
-  return tagsPadrao(caminho, baseUrl);
+  if (ROTAS_PUBLICAS.has(caminho)) {
+    return { status: 200, tags: await tagsPadrao(caminho, baseUrl) };
+  }
+
+  const loja = await getStoreInfo();
+  return {
+    status: 404,
+    tags: [`<title>Página não encontrada | ${escapeHtml(loja.nome)}</title>`, TAG_NOINDEX],
+  };
+}
+
+/** Compatibilidade: so as tags da rota (usado pelos testes antigos). */
+async function tagsParaRota(caminho, baseUrl) {
+  return (await resolverRota(caminho, baseUrl)).tags;
 }
 
 /**
@@ -291,4 +323,4 @@ ${urls.join('\n')}
 </urlset>`;
 }
 
-module.exports = { tagsParaRota, injetarNoHead, gerarSitemap, toPlainText, escapeHtml };
+module.exports = { resolverRota, tagsParaRota, injetarNoHead, gerarSitemap, toPlainText, escapeHtml };

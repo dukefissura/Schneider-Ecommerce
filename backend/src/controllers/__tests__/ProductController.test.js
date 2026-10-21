@@ -30,6 +30,7 @@ jest.mock('../../config/database', () => ({
   sequelize: {
     transaction: jest.fn(),
     literal: jest.fn((sql) => ({ __literal: sql })),
+    escape: jest.fn((v) => `'${v}'`),
     where: jest.fn((left, right) => ({ __where: [left, right] })),
     fn: jest.fn(),
     col: jest.fn(),
@@ -240,6 +241,55 @@ describe('ProductController', () => {
       expect(res.json).toHaveBeenCalledWith({
         message: 'Product not found',
       });
+    });
+  });
+
+  describe('GET /products/suggest', () => {
+    const mockRes = () => {
+      const res = {};
+      res.status = jest.fn(() => res);
+      res.json = jest.fn(() => res);
+      return res;
+    };
+
+    it('não consulta o banco com menos de 2 caracteres', async () => {
+      const res = mockRes();
+      await ProductController.suggestProducts({ query: { q: 'a' } }, res);
+      expect(Product.findAndCountAll).not.toHaveBeenCalled();
+      expect(res.json).toHaveBeenCalledWith({ total: 0, data: [] });
+    });
+
+    it('devolve poucos campos, preço numérico e o total para "ver todos"', async () => {
+      Product.findAndCountAll.mockResolvedValue({
+        count: 23,
+        rows: [{ dataValues: { id: 5, name: 'Torneira Gourmet', price: '129.90', image: '/x.png', stock: 3, description: 'longa' } }],
+      });
+      const res = mockRes();
+
+      await ProductController.suggestProducts({ query: { q: 'torn' } }, res);
+
+      const args = Product.findAndCountAll.mock.calls[0][0];
+      expect(args.limit).toBe(8);
+      expect(args.where.active).toBe(true);
+      expect(res.json).toHaveBeenCalledWith({
+        total: 23,
+        data: [{ id: 5, name: 'Torneira Gourmet', price: 129.9, image: '/x.png', stock: 3 }],
+      });
+    });
+  });
+
+  describe('ordenação por mais vendidos', () => {
+    it('ordena por unidades vendidas em pedidos pagos, não por estoque', async () => {
+      Product.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
+      const res = { status: jest.fn().mockReturnThis(), json: jest.fn() };
+
+      await ProductController.getAllProducts({ query: { sortBy: 'bestsellers' } }, res);
+
+      const { sequelize } = require('../../config/database');
+      const sqls = sequelize.literal.mock.calls.map(([sql]) => sql);
+      expect(sqls.some((sql) => sql.includes("paymentStatus = 'completed'"))).toBe(true);
+      const { order } = Product.findAndCountAll.mock.calls[0][0];
+      expect(JSON.stringify(order)).not.toContain('"stock"');
     });
   });
 });

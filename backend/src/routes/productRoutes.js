@@ -5,6 +5,8 @@ const { authenticateToken, adminOnly } = require('../middleware/auth');
 
 // Public routes
 router.get('/', ProductController.getAllProducts);
+// Literal antes de /:id, senao o Express casa "suggest" como id.
+router.get('/suggest', ProductController.suggestProducts);
 router.get('/:id', ProductController.getProductById);
 
 // Admin routes

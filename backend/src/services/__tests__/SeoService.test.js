@@ -139,4 +139,30 @@ describe('SeoService', () => {
       expect(lista).toContain(`<link rel="canonical" href="${BASE}/products" />`);
     });
   });
+
+  describe('resolverRota', () => {
+    it('responde 404 para caminho que a SPA não conhece', async () => {
+      // Com 200 a página "não encontrada" vira soft-404 no Google.
+      const { status, tags } = await SeoService.resolverRota('/pagina-que-nao-existe', BASE);
+      expect(status).toBe(404);
+      expect(tags.join('')).toContain('noindex');
+      expect(tags.join('')).toContain('Página não encontrada');
+    });
+
+    it('responde 404 para produto inexistente', async () => {
+      Product.findByPk.mockResolvedValue(null);
+      expect((await SeoService.resolverRota('/products/999', BASE)).status).toBe(404);
+    });
+
+    it('responde 200 para rotas conhecidas, com ou sem barra final', async () => {
+      for (const rota of ['/', '/products', '/sobre/', '/cart', '/login', '/termos-de-uso']) {
+        expect((await SeoService.resolverRota(rota, BASE)).status).toBe(200);
+      }
+    });
+
+    it('não devolve 404 em área logada, que a SPA protege sozinha', async () => {
+      expect((await SeoService.resolverRota('/orders/5', BASE)).status).toBe(200);
+      expect((await SeoService.resolverRota('/admin/products', BASE)).status).toBe(200);
+    });
+  });
 });

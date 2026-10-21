@@ -371,14 +371,15 @@ if (fs.existsSync(distPath)) {
        Falha aqui nunca derruba a página: sem as tags o site continua servindo
        normalmente, só sem SEO naquela requisição. */
     try {
-      const { tagsParaRota, injetarNoHead } = require('./services/SeoService');
-      const tags = await tagsParaRota(req.path, publicBaseUrl());
-      if (tags) {
-        return res
-          .type('html')
-          .set('Cache-Control', 'no-cache, no-store, must-revalidate')
-          .send(injetarNoHead(html, tags));
-      }
+      const { resolverRota, injetarNoHead } = require('./services/SeoService');
+      const { status, tags } = await resolverRota(req.path, publicBaseUrl());
+      // Rota desconhecida sai com 404 e o mesmo index.html: a SPA desenha a
+      // pagina NotFound, e o Google nao indexa a URL como soft-404.
+      return res
+        .status(status)
+        .type('html')
+        .set('Cache-Control', 'no-cache, no-store, must-revalidate')
+        .send(injetarNoHead(html, tags));
     } catch (err) {
       console.error('[seo] Falha ao montar metadados:', err.message);
     }
