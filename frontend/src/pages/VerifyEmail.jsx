@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import './Auth.css';
@@ -7,8 +7,18 @@ export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState('loading'); // loading | success | error
   const [message, setMessage] = useState('');
+  // O token de verificação é de uso único. O StrictMode do dev executa o
+  // efeito duas vezes, e a segunda chamada respondia "link inválido" por cima
+  // do sucesso. A ref sobrevive a essa remontagem simulada.
+  const requestedRef = useRef(false);
+  const redirectTimerRef = useRef(null);
+
+  useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
 
   useEffect(() => {
+    if (requestedRef.current) return;
+    requestedRef.current = true;
+
     const token = searchParams.get('token');
     const email = searchParams.get('email');
 
@@ -27,7 +37,7 @@ export default function VerifyEmail() {
         // do localStorage ao montar, então um navigate('/') levava o cliente
         // para a home deslogado até o próximo F5. Mesmo caminho do login
         // social em Login.jsx.
-        setTimeout(() => window.location.replace('/'), 2500);
+        redirectTimerRef.current = setTimeout(() => window.location.replace('/'), 2500);
       })
       .catch(err => {
         setStatus('error');
