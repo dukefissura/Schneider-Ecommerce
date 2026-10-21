@@ -590,7 +590,7 @@
 .admin-toast {
   position: fixed; top: 20px; right: 24px; z-index: var(--z-toast);
   padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.15); animation: slideIn 0.25s ease;
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.15); animation: slide-in-right 0.25s ease;
 }
 /* Superfície neutra para as duas variantes. O toast é `position: fixed` e
    flutua sobre conteúdo qualquer — sem fundo ele ficaria ilegível, então
@@ -603,8 +603,6 @@
   border: 1px solid var(--border);
   border-left: 1px solid var(--border);
 }
-@keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-
 /* Shipping page */
 .shipping-settings-form { padding: 20px 0 0; }
 .shipping-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
@@ -737,8 +735,6 @@
   border-radius: 50%;
   animation: spin 0.7s linear infinite;
 }
-@keyframes spin { to { transform: rotate(360deg); } }
-
 /* Error */
 .admin-error {
   background: var(--danger-bg);

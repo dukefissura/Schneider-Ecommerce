@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { toast, confirmar } from '../components/ui';
+import { toast, confirmar } from '../components/ui/feedback';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';

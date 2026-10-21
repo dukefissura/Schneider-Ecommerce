@@ -1,4 +1,4 @@
-import { toast } from './ui';
+import { toast } from './ui/feedback';
 export function printInvoice(order) {
   try {
     const fmt = (n) =>

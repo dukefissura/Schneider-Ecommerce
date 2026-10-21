@@ -366,7 +366,7 @@
    FEEDBACK / ALERTS
    ============================================ */
 .cart-feedback {
-  animation: feedback-pop 0.25s ease;
+  animation: pop 0.25s ease;
 }
 
 .alert-success {
@@ -444,22 +444,12 @@
 /* ============================================
    ANIMATIONS
    ============================================ */
-@keyframes feedback-pop {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes shimmer {
-  0% { background-position: -400px 0; }
-  100% { background-position: 400px 0; }
-}
-
 /* ============================================
    SKELETON LOADING
    ============================================ */
 .skeleton {
   background: var(--bg-secondary);
-  background-size: 800px 100%;
+  background-size: 200% 100%;
   animation: shimmer 1.4s infinite;
   border-radius: 4px;
 }

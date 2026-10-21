@@ -20,7 +20,7 @@
   align-items: center;
   justify-content: space-between;
   margin-bottom: 36px;
-  animation: slide-up var(--transition-base) ease;
+  animation: fade-up var(--transition-base) ease;
 }
 
 .checkout-title-row h1 {
@@ -118,7 +118,7 @@
   color: var(--danger);
   font-weight: 600;
   margin-bottom: 24px;
-  animation: slide-up 0.3s ease;
+  animation: fade-up 0.3s ease;
 }
 
 /* ---- Layout ---- */
@@ -131,7 +131,7 @@
 
 /* ---- Step Panel ---- */
 .checkout-steps-panel {
-  animation: slide-left var(--transition-base) ease;
+  animation: slide-in-right var(--transition-base) ease;
 }
 
 .step-panel {
@@ -140,7 +140,7 @@
   border: 1px solid var(--border);
   padding: 28px 32px;
   box-shadow: var(--shadow-sm);
-  animation: scale-up 0.35s ease;
+  animation: scale-in 0.35s ease;
 }
 
 .step-panel-header {
@@ -290,7 +290,7 @@
   border-radius: 14px;
   border: 1px solid var(--border);
   padding: 22px;
-  animation: scale-up 0.25s ease;
+  animation: scale-in 0.25s ease;
 }
 
 .form-row {
@@ -666,7 +666,7 @@
   border: 1px solid var(--border);
   padding: 24px 24px 28px;
   box-shadow: var(--shadow-sm);
-  animation: slide-left var(--transition-base) ease;
+  animation: slide-in-right var(--transition-base) ease;
 }
 
 .summary-heading {

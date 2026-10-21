@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Users } from '@phosphor-icons/react';
-import { toast, confirmar } from '../components/ui';
+import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';

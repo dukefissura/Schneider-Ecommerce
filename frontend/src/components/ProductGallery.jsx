@@ -1,5 +1,5 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
-import { confirmar } from './ui';
+import { confirmar } from './ui/feedback';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';

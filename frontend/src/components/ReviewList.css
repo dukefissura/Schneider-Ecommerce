@@ -1,6 +1,6 @@
 .review-list {
   margin-top: 40px;
-  animation: fadeIn 0.6s ease-out;
+  animation: fade-in 0.6s ease-out;
 }
 
 .reviews-header {
@@ -58,11 +58,11 @@
   border-radius: 8px;
   padding: 20px;
   transition: 0.3s ease; transition-property: var(--transition-interactive);
-  animation: slideUp 0.5s ease-out;
+  animation: fade-up 0.5s ease-out;
 }
 
 .review-item.motion-rise {
-  animation: slideUp 0.5s ease-out;
+  animation: fade-up 0.5s ease-out;
 }
 
 .review-item:hover {
@@ -237,26 +237,6 @@
 }
 
 /* Animações */
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 /* Responsivo */
 @media (max-width: 768px) {
   .reviews-header {

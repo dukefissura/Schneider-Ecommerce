@@ -11,7 +11,10 @@ import MobileTopBar from './components/MobileTopBar';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileDrawer from './components/MobileDrawer';
 import useIsMobile from './utils/useIsMobile';
-import { Toaster, ConfirmHost } from './components/ui';
+// Import direto, nao pelo index de components/ui: o index puxaria todos os
+// componentes base (e o CSS deles) para o pacote inicial.
+import Toaster from './components/ui/Toaster';
+import ConfirmHost from './components/ui/ConfirmHost';
 
 // Página inicial — eager para first-paint imediato
 import Home from './pages/Home';

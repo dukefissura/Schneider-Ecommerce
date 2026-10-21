@@ -1,0 +1,107 @@
+/* ─────────────────────────────────────────────────────────────────────────
+   Biblioteca de movimento — UM keyframe de cada.
+
+   Antes havia 87 @keyframes espalhados (spin ×6, shimmer ×3, slideUp ×3,
+   fadeIn ×3) e uma coleção de brilhos em laço (glow, neon-glow, heartbeat,
+   gradient-shift) que ninguém usava ou que só distraíam. Animação de
+   componente específico pode continuar no CSS dele, com comentário dizendo
+   por que não serve uma daqui.
+
+   Regras (tokens no :root):
+   - microinteração 120–200ms, painel 200–300ms, página até 400ms;
+   - ease-out para entrar, ease-in para sair, spring só em confirmação;
+   - só transform e opacity — nada de animar height/top/box-shadow em laço;
+   - tudo some com "reduzir movimento" (regra global no fim do index.css).
+   ───────────────────────────────────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+
+@keyframes fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-down {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slide-in-left {
+  from { opacity: 0; transform: translateX(-16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slide-in-right {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes slide-in-up {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+
+@keyframes slide-in-down {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.94); }
+  to { opacity: 1; transform: none; }
+}
+
+/* Confirmação: um "pulo" curto, para contador do carrinho e check de
+   sucesso. Usa --ease-spring. */
+@keyframes pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Esqueleto de carregamento: o brilho corre pelo fundo (background-position,
+   não layout). */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+/* Indicador discreto de "algo acontecendo" (ponto de status). */
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+/* ── Utilitárias ──
+   `--motion-delay` escalona itens de uma lista: style={{ '--motion-delay': i }}. */
+.motion-fade-in,
+.motion-fade-up,
+.motion-scale-in {
+  animation-duration: var(--dur-3);
+  animation-timing-function: var(--ease-out);
+  animation-fill-mode: both;
+  animation-delay: calc(var(--motion-delay, 0) * 60ms);
+}
+
+.motion-fade-in { animation-name: fade-in; }
+.motion-fade-up { animation-name: fade-up; }
+.motion-scale-in { animation-name: scale-in; }
+.motion-pop { animation: pop var(--dur-3) var(--ease-spring); }

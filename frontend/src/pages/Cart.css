@@ -16,7 +16,7 @@
   align-items: center;
   gap: 16px;
   margin-bottom: 40px;
-  animation: slide-up var(--transition-base) ease;
+  animation: fade-up var(--transition-base) ease;
 }
 
 .cart-page-header h1 {
@@ -45,7 +45,7 @@
   background: var(--bg-primary);
   border-radius: 24px;
   border: 1px solid var(--border);
-  animation: scale-up var(--transition-base) ease;
+  animation: scale-in var(--transition-base) ease;
 }
 
 .empty-cart-illustration {
@@ -128,7 +128,7 @@
   border-bottom: 1px solid var(--border-light);
   align-items: center;
   transition: background var(--transition-base) ease, opacity 0.3s ease, transform 0.3s ease;
-  animation: slide-up 0.4s ease backwards;
+  animation: fade-up 0.4s ease backwards;
 }
 
 .cart-item:last-child { border-bottom: none; }
@@ -551,7 +551,7 @@
 .shipping-truck-icon { color: var(--primary); font-size: 18px; flex-shrink: 0; }
 
 /* Summary */
-.cart-summary { position: sticky; top: 100px; animation: slide-left var(--transition-base) ease; }
+.cart-summary { position: sticky; top: 100px; animation: slide-in-right var(--transition-base) ease; }
 
 .summary-card {
   background: var(--bg-primary);

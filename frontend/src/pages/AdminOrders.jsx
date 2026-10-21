@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { ClipboardText, Printer, X } from '@phosphor-icons/react';
-import { toast } from '../components/ui';
+import { toast } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';

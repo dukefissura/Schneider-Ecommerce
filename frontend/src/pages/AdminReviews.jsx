@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { confirmar } from '../components/ui';
+import { confirmar } from '../components/ui/feedback';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 

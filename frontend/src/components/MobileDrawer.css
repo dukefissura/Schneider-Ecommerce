@@ -374,13 +374,8 @@
     var(--bg-secondary) 100%
   );
   background-size: 200% 100%;
-  animation: drawer-skeleton 1.4s ease-in-out infinite;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
-@keyframes drawer-skeleton {
-  from { background-position: 200% 0; }
-  to   { background-position: -200% 0; }
-}
-
 .mobile-drawer-nav-error {
   margin: 0;
   padding: 10px;
@@ -469,6 +464,7 @@
   .mobile-drawer.open .mobile-drawer-nav > *:nth-child(8)  { animation-delay: 172ms; }
   .mobile-drawer.open .mobile-drawer-nav > *:nth-child(n + 9) { animation-delay: 188ms; }
 }
+/* Específica: entrada escalonada dos itens do menu, que parte do lado do painel (fade-up sobe na vertical). */
 @keyframes drawer-item-in {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }

@@ -59,13 +59,9 @@
   position: absolute;
   inset: 0;
   margin: auto;
-  animation: ui-btn-fade-in var(--dur-2) var(--ease-out);
+  animation: fade-in var(--dur-2) var(--ease-out);
 }
 
-@keyframes ui-btn-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
 
 .ui-btn-icon {
   display: inline-flex;

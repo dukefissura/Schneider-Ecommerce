@@ -214,11 +214,6 @@
   margin-bottom: 20px;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-
 .loading p {
   color: var(--secondary);
   margin: 10px 0 0 0;

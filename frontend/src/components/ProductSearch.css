@@ -35,7 +35,7 @@
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
-  animation: product-search-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  animation: fade-down 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .product-search-panel--mobile {
@@ -46,10 +46,6 @@
   overflow-y: auto;
 }
 
-@keyframes product-search-in {
-  from { opacity: 0; transform: translateY(-4px); }
-  to { opacity: 1; transform: none; }
-}
 
 .product-search-list {
   list-style: none;

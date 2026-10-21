@@ -6,7 +6,7 @@
   box-shadow: 0 2px 12px rgba(28, 16, 6, 0.08);
   position: sticky;
   top: 20px;
-  animation: slideInLeft 0.5s ease-out;
+  animation: slide-in-left 0.5s ease-out;
 }
 
 .filter-header {
@@ -138,13 +138,3 @@
 }
 
 /* Animação de entrada */
-@keyframes slideInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}

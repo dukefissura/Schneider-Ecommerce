@@ -153,6 +153,7 @@
   color: var(--primary);
 }
 
+/* Específica: a faixa de marcas anda em laço. Pausa no hover e no foco; com "reduzir movimento" a regra global a congela. */
 @keyframes marcas-scroll {
   0%   { transform: translateX(0); }
   100% { transform: translateX(-50%); }

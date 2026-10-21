@@ -3,17 +3,12 @@
    ======================================== */
 
 /* ── Shimmer skeleton para imagens ─────── */
-@keyframes img-shimmer {
-  0%   { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-
 /* Aplica-se ao <img> enquanto carrega — background visível antes do decode */
 .img-shimmer {
   background-color: var(--bg-tertiary);
   background-image: var(--bg-tertiary);
   background-size: 200% 100%;
-  animation: img-shimmer 1.4s ease-in-out infinite;
+  animation: shimmer 1.4s ease-in-out infinite;
 }
 
 /* Card Component */
@@ -193,25 +188,16 @@
 /* Floating Card */
 .card-floating {
   box-shadow: 0 10px 30px rgba(28, 16, 6, 0.1);
-  animation: float 3s ease-in-out infinite;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px);
-  }
-  50% {
-    transform: translateY(-8px);
-  }
+  
 }
 
 /* Badge Styles */
 .badge-glow {
-  animation: neon-glow 2s ease-in-out infinite;
+  
 }
 
 .badge-pulse {
-  animation: heartbeat 1.5s ease-in-out infinite;
+  
 }
 
 /* Input Premium Focus */
@@ -316,7 +302,7 @@
   background: var(--primary);
   border-radius: 2px;
   transition: width var(--transition-slow) ease;
-  animation: gradient-shift 2s ease-in-out infinite;
+  
   background-size: 200% auto;
 }
 
@@ -360,7 +346,7 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  animation: slide-down var(--transition-base) ease;
+  animation: fade-down var(--transition-base) ease;
 }
 
 .alert-modern.danger {
@@ -427,7 +413,7 @@
   font-weight: 600;
   text-transform: none;
   letter-spacing: 0.05em;
-  animation: scale-up var(--transition-base) ease;
+  animation: scale-in var(--transition-base) ease;
 }
 
 .badge-modern.primary {
@@ -480,7 +466,7 @@
   background: var(--bg-secondary);
   border-radius: 6px;
   font-size: 12px;
-  animation: scale-up var(--transition-base) ease;
+  animation: scale-in var(--transition-base) ease;
 }
 
 .tag-remove {
@@ -520,7 +506,7 @@
   max-height: 90vh;
   overflow-y: auto;
   box-shadow: var(--shadow-2xl);
-  animation: scale-up var(--transition-base) ease;
+  animation: scale-in var(--transition-base) ease;
 }
 
 .modal-header {
@@ -613,7 +599,7 @@
   border: 3px solid var(--bg-tertiary);
   border-top-color: var(--primary);
   border-radius: 50%;
-  animation: rotate-slow 0.8s linear infinite;
+  
 }
 
 .loading-overlay {

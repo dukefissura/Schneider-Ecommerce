@@ -518,7 +518,7 @@
   border-radius: 10px;
   font-weight: 600;
   font-size: 13px;
-  animation: slideUp 0.3s ease-out;
+  animation: fade-up 0.3s ease-out;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -597,18 +597,8 @@
 }
 
 /* ─── Animations ─────────────────────────────────── */
-@keyframes fadeIn {
-  from { opacity: 0; }
-  to   { opacity: 1; }
-}
-
-@keyframes slideUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-
 .product-info-section {
-  animation: fadeIn 0.4s ease-out;
+  animation: fade-in 0.4s ease-out;
 }
 
 /* ─── Responsive ─────────────────────────────────── */
