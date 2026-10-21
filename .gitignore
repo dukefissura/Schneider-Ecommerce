@@ -37,9 +37,6 @@ backend/output.log
 /test-*.ps1
 /debug-*.mjs
 /backend/test-*.js
-/backend/create-*.js
-/backend/fix-*.js
-/backend/update-*.js
 package.json.bak
 
 # Uploads e imagens geradas
