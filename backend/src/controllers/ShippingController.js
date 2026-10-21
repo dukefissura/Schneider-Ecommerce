@@ -2,6 +2,7 @@ const ShippingZone = require('../models/ShippingZone');
 const ShippingSetting = require('../models/ShippingSetting');
 const ShippingMethod = require('../models/ShippingMethod');
 const { cotar, subtotalDoCatalogo } = require('../services/ShippingService');
+const { buscarEndereco, normalizarCep } = require('../services/CepService');
 
 function handleServerError(res, clientMessage, err) {
   console.error(clientMessage, err);
@@ -181,6 +182,22 @@ exports.quote = async (req, res) => {
     res.json({ cep: cepNormalizado, ...cotacao });
   } catch (err) {
     return handleServerError(res, 'Erro ao calcular frete', err);
+  }
+};
+
+// GET /shipping/cep/:cep — public: endereco para preencher o formulario
+exports.consultarCep = async (req, res) => {
+  if (!normalizarCep(req.params.cep)) {
+    return res.status(400).json({ message: 'CEP inválido. Use 8 dígitos.' });
+  }
+  try {
+    const endereco = await buscarEndereco(req.params.cep);
+    if (!endereco) return res.status(404).json({ message: 'CEP não encontrado. Confira os números ou preencha o endereço.' });
+    res.json(endereco);
+  } catch (err) {
+    // Servico fora do ar nao impede a compra: o formulario segue manual.
+    console.error('Falha ao consultar CEP:', err.message);
+    res.status(503).json({ message: 'Não conseguimos buscar o CEP agora. Preencha o endereço manualmente.' });
   }
 };
 

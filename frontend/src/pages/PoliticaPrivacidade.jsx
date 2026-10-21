@@ -6,7 +6,8 @@ import LegalPage from '../components/LegalPage';
  *
  * O conteúdo descreve o tratamento que o sistema REALMENTE faz, levantado a
  * partir do código: campos dos modelos User/Address/Order/Review/Notification,
- * integrações do backend (Mercado Pago, Resend, Google, Meta, Cloudinary) e
+ * integrações do backend (Mercado Pago, Resend, Google, Meta, Cloudinary,
+ * ViaCEP via CepService) e
  * armazenamento do navegador (ver PoliticaCookies) e carrinho salvo na conta
  * (tabela cart_items: so produto e quantidade).
  *
@@ -33,7 +34,7 @@ export default function PoliticaPrivacidade() {
     <LegalPage
       eyebrow="Privacidade"
       title="Política de Privacidade"
-      updatedAt="28 de julho de 2026"
+      updatedAt="21 de outubro de 2026"
       sections={SECOES}
     >
       <section id="quem-somos">
@@ -211,6 +212,11 @@ export default function PoliticaPrivacidade() {
                 <td>Cloudinary</td>
                 <td>Hospedagem das imagens dos produtos</td>
                 <td>Não recebe dados pessoais de clientes</td>
+              </tr>
+              <tr>
+                <td>ViaCEP</td>
+                <td>Preencher rua, bairro e cidade a partir do CEP no checkout</td>
+                <td>Só o CEP digitado. A consulta sai do nosso servidor: o ViaCEP não recebe seu nome, IP nem outro dado seu</td>
               </tr>
               <tr>
                 <td>Transportadoras e Correios</td>

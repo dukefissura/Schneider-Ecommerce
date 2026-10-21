@@ -1,6 +1,7 @@
 const express = require('express');
 const ShippingController = require('../controllers/ShippingController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
+const { cepLimiter } = require('../middleware/rateLimiter');
 
 const router = express.Router();
 
@@ -9,6 +10,9 @@ router.post('/calculate', ShippingController.calculate);
 
 // Public: opcoes de entrega com o custo real do pedido (produto, carrinho, checkout)
 router.post('/quote', ShippingController.quote);
+
+// Public: endereco pelo CEP (ViaCEP consultado pelo servidor)
+router.get('/cep/:cep', cepLimiter, ShippingController.consultarCep);
 
 // Public: list active checkout shipping methods
 router.get('/methods', ShippingController.getCheckoutMethods);
