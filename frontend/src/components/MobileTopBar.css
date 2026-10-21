@@ -4,10 +4,10 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 1001;
+  z-index: var(--z-header);
   height: 54px;
-  background: #fff;
-  border-bottom: 1px solid #e5e5e5;
+  background: var(--bg-primary);
+  border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -42,28 +42,28 @@
   position: relative;
   height: 40px;
   padding: 0 12px;
-  background: #fff;
+  background: var(--bg-primary);
   /* Borda clara do design system. Era #555 — um cinza escuro que pesava
      demais para um campo e destoava do resto da interface. */
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   border-radius: 999px;
   min-width: 0;
   box-sizing: border-box;
   transition:
-    border-color var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1)),
-    box-shadow var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1));
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .mobile-topbar-search:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--ring, rgba(254, 137, 23, 0.20));
+  box-shadow: 0 0 0 3px var(--ring);
 }
 
 /* Lupa decorativa à esquerda — o envio é pela tecla "Buscar" do teclado. */
 .mobile-topbar-search-icon {
   flex-shrink: 0;
-  color: var(--text-tertiary, #a09890);
-  transition: color var(--transition-fast, 200ms cubic-bezier(0.16,1,0.3,1));
+  color: var(--text-tertiary);
+  transition: color var(--transition-fast);
 }
 
 .mobile-topbar-search:focus-within .mobile-topbar-search-icon {
@@ -81,7 +81,7 @@
      O botão de limpar é irmão no flex, então não precisa de reserva. */
   padding: 0;
   font-size: 14px;
-  color: var(--text-primary, #1a1714);
+  color: var(--text-primary);
   min-width: 0;
   box-sizing: border-box;
   /* Zera o `margin-bottom: 10px` do estilo global de input em index.css —
@@ -110,7 +110,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  color: #222;
+  color: var(--text-primary);
   cursor: pointer;
   flex-shrink: 0;
   border-radius: 8px;
@@ -160,8 +160,8 @@
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: var(--bg-tertiary, #ede8e0);
-  color: var(--text-secondary, #5c5650);
+  background: var(--bg-tertiary);
+  color: var(--text-secondary);
   cursor: pointer;
 }
 
@@ -182,5 +182,5 @@
 }
 
 .mobile-topbar-search input::placeholder {
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
 }

@@ -97,7 +97,7 @@
 }
 
 .admin-table thead {
-  background-color: #f8fafc;
+  background-color: var(--bg-secondary);
 }
 
 .admin-table th {
@@ -119,7 +119,7 @@
 }
 
 .admin-table tbody tr:hover {
-  background-color: #f9f6f3;
+  background-color: var(--bg-secondary);
 }
 
 .form-actions {
@@ -136,24 +136,24 @@
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
 .btn-success:hover {
-  background-color: #15803d;
+  background-color: var(--success-text);
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
 }
 
 .btn-primary {
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 12px 24px;
   border: none;
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
 .btn-primary:hover {
@@ -170,17 +170,17 @@
   border-radius: 8px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
 .btn-secondary:hover {
-  background-color: #d4c7c0;
+  background-color: var(--border);
 }
 
 .modal {
   display: none;
   position: fixed;
-  z-index: 1000;
+  z-index: var(--z-modal);
   left: 0;
   top: 0;
   width: 100%;
@@ -207,7 +207,7 @@
 .spinner {
   width: 48px;
   height: 48px;
-  border: 4px solid #f3f3f3;
+  border: 4px solid var(--bg-secondary);
   border-top: 4px solid var(--primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -226,13 +226,13 @@
 }
 
 .error-message {
-  background-color: #fee;
-  border: 2px solid #fcc;
+  background-color: var(--danger-bg);
+  border: 2px solid var(--danger-border);
   border-radius: 8px;
   padding: 20px;
   margin: 20px 0;
   text-align: center;
-  color: #c33;
+  color: var(--danger);
 }
 
 .error-message p {
@@ -256,12 +256,12 @@
   font-weight: 500;
   background-color: white;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
 .status-select:hover {
   border-color: var(--primary);
-  background-color: #fef9f6;
+  background-color: var(--primary-subtle);
 }
 
 .status-select:focus {
@@ -281,36 +281,36 @@
 }
 
 .payment-status.completed {
-  background-color: #d4edda;
-  color: #155724;
+  background-color: var(--success-bg);
+  color: var(--success-text);
 }
 
 .payment-status.pending {
-  background-color: #fff3cd;
-  color: #856404;
+  background-color: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 .payment-status.failed {
-  background-color: #f8d7da;
-  color: #721c24;
+  background-color: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .payment-status.cancelled {
-  background-color: #e2e3e5;
-  color: #383d41;
+  background-color: var(--bg-tertiary);
+  color: var(--text-primary);
 }
 
 /* ===== BTN EDIT ===== */
 .btn-edit {
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 8px 12px;
   border: none;
   border-radius: 4px;
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
   white-space: nowrap;
 }
 

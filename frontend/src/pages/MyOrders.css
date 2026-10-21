@@ -1,6 +1,6 @@
 .mo-page {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--bg-primary);
   padding: 40px 20px 60px;
 }
 
@@ -31,7 +31,7 @@
 
 /* Empty state */
 .mo-empty {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
@@ -41,7 +41,7 @@
 
 .mo-empty-icon {
   font-size: 56px;
-  color: #fde8c8;
+  color: var(--primary-border);
   margin-bottom: 20px;
 }
 
@@ -61,7 +61,7 @@
 .mo-empty-btn {
   display: inline-block;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-weight: 700;
   font-size: 15px;
   padding: 12px 32px;
@@ -186,7 +186,7 @@
 .mo-status {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   padding: 0;
   background: none;
   border-radius: 0;
@@ -231,7 +231,7 @@
   font-family: inherit;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
 }
 
 .mo-page-btn:hover:not(:disabled) {

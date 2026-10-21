@@ -4,11 +4,11 @@
   align-items: center;
   min-height: calc(100vh - 200px);
   padding: 40px 20px;
-  background-color: #ffffff;
+  background-color: var(--bg-primary);
 }
 
 .auth-form {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 8px;
   padding: 40px;
@@ -42,7 +42,7 @@
 /* Form Info Text */
 .form-info {
   text-align: center;
-  color: #666;
+  color: var(--text-secondary);
   margin-bottom: 20px;
   font-size: 14px;
 }
@@ -51,10 +51,10 @@
 .success-message {
   text-align: center;
   padding: 20px;
-  background-color: #d4edda;
-  border: 1px solid #c3e6cb;
+  background-color: var(--success-bg);
+  border: 1px solid var(--success-border);
   border-radius: 6px;
-  color: #155724;
+  color: var(--success-text);
 }
 
 .success-message p {
@@ -64,7 +64,7 @@
 .success-message small {
   display: block;
   margin-top: 10px;
-  color: #0c5420;
+  color: var(--success-text);
 }
 
 /* Password Input Wrapper */
@@ -88,7 +88,7 @@
   cursor: pointer;
   font-size: 18px;
   padding: 5px;
-  color: #666;
+  color: var(--text-secondary);
   transition: color 0.2s;
 }
 
@@ -103,7 +103,7 @@
 
 .strength-bar {
   height: 4px;
-  background-color: #e0e0e0;
+  background-color: var(--border);
   border-radius: 2px;
   overflow: hidden;
   margin-bottom: 5px;
@@ -116,7 +116,7 @@
 
 .password-strength small {
   font-size: 12px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 /* Password Requirements */
@@ -124,16 +124,16 @@
   display: block;
   margin-top: 15px;
   padding: 12px;
-  background-color: #f8f9fa;
+  background-color: var(--bg-secondary);
   border-left: 3px solid var(--primary);
   border-radius: 4px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .password-requirements p {
   margin: 0 0 8px 0;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
 }
 
 .password-requirements ul {
@@ -153,17 +153,17 @@
   content: '○';
   position: absolute;
   left: 0;
-  color: #999;
+  color: var(--text-tertiary);
 }
 
 /* Text Utilities */
 .text-success {
-  color: #28a745 !important;
+  color: var(--success) !important;
   font-size: 12px;
 }
 
 .text-danger {
-  color: #dc3545 !important;
+  color: var(--danger) !important;
   font-size: 12px;
 }
 
@@ -177,15 +177,15 @@
 }
 
 .alert-danger {
-  background-color: #f8d7da;
-  border-color: #f5c6cb;
-  color: #721c24;
+  background-color: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
 }
 
 .alert-success {
-  background-color: #d4edda;
-  border-color: #c3e6cb;
-  color: #155724;
+  background-color: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
 }
 
 /* Form Group */
@@ -204,7 +204,7 @@
 .form-group input {
   width: 100%;
   padding: 10px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 14px;
   transition: border-color 0.2s;
@@ -221,7 +221,7 @@
   align-items: center;
   gap: 12px;
   margin: 20px 0;
-  color: #aaa;
+  color: var(--text-tertiary);
   font-size: 13px;
 }
 
@@ -230,7 +230,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: #e5e5e5;
+  background: var(--border);
 }
 
 .form-row {
@@ -241,7 +241,7 @@
 
 .optional {
   font-weight: 400;
-  color: #aaa;
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 
@@ -256,12 +256,12 @@
 
 .strength-checklist li {
   font-size: 12px;
-  color: #aaa;
+  color: var(--text-tertiary);
   padding: 2px 0;
 }
 
 .strength-checklist li.ok {
-  color: #27ae60;
+  color: var(--success);
 }
 
 .verify-icon {
@@ -276,19 +276,19 @@
 }
 
 .verify-icon.success {
-  background: #d4edda;
-  color: #27ae60;
+  background: var(--success-bg);
+  color: var(--success);
 }
 
 .verify-icon.error {
-  background: #f8d7da;
-  color: #e74c3c;
+  background: var(--danger-bg);
+  color: var(--danger);
 }
 
 .verify-spinner {
   width: 48px;
   height: 48px;
-  border: 4px solid #f3f3f3;
+  border: 4px solid var(--bg-secondary);
   border-top: 4px solid var(--primary);
   border-radius: 50%;
   animation: spin 1s linear infinite;
@@ -302,7 +302,7 @@
 /* Buttons */
 .btn-primary {
   background-color: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 12px 20px;
   border: none;
   border-radius: 6px;
@@ -318,7 +318,7 @@
 }
 
 .social-login-label {
-  color: #666;
+  color: var(--text-secondary);
   margin-bottom: 12px;
   font-size: 14px;
 }
@@ -336,12 +336,12 @@
   width: 100%;
   padding: 12px 14px;
   border-radius: 8px;
-  border: 1px solid #e1e1e1;
-  background: #fff;
-  color: #333;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
 .social-button:hover {
@@ -350,7 +350,7 @@
 }
 
 .social-button.google {
-  color: #444;
+  color: var(--text-secondary);
 }
 
 .social-button.facebook {
@@ -364,11 +364,11 @@
 }
 
 .btn-primary:hover:not(:disabled) {
-  background-color: #d97512;
+  background-color: var(--primary-dark);
 }
 
 .btn-primary:disabled {
-  background-color: #ccc;
+  background-color: var(--border);
   cursor: not-allowed;
 }
 
@@ -379,7 +379,7 @@
   margin: 14px 0 0;
   font-size: 12.5px;
   line-height: 1.5;
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   text-align: center;
   max-width: 46ch;
   margin-left: auto;
@@ -388,10 +388,10 @@
 }
 
 .auth-terms-notice a {
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   text-decoration: underline;
   text-underline-offset: 2px;
-  transition: color var(--transition-fast, 200ms);
+  transition: color var(--transition-fast);
 }
 
 .auth-terms-notice a:hover {
@@ -428,9 +428,9 @@
   z-index: 2;
   display: block;
   flex-shrink: 0;
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   pointer-events: none;
-  transition: color var(--transition-fast, 200ms cubic-bezier(0.16, 1, 0.3, 1));
+  transition: color var(--transition-fast);
 }
 
 .input-with-icon:focus-within .input-icon {
@@ -472,18 +472,18 @@
   height: 32px;
   padding: 0;
   border: none;
-  border-radius: var(--radius-sm, 6px);
+  border-radius: var(--radius-sm);
   background: none;
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   cursor: pointer;
   transition:
-    color var(--transition-fast, 200ms),
-    background var(--transition-fast, 200ms);
+    color var(--transition-fast),
+    background var(--transition-fast);
 }
 
 .input-action:hover {
-  color: var(--text-primary, #1a1714);
-  background: var(--bg-secondary, #f7f5f1);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
 }
 
 .input-action:focus-visible {
@@ -520,7 +520,7 @@
   gap: 12px;
   margin: 22px 0 14px;
   font-size: 12.5px;
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   text-align: center;
   white-space: nowrap;
 }
@@ -530,7 +530,7 @@
   content: '';
   flex: 1;
   height: 1px;
-  background: var(--border, #e8e2d9);
+  background: var(--border);
 }
 
 /* Provedores empilhados e de largura total, como no padrão de referência. */
@@ -540,21 +540,21 @@
 
 .social-buttons--stacked .social-button {
   padding: 12px 16px;
-  border: 1px solid var(--border, #e8e2d9);
-  border-radius: var(--radius-md, 10px);
-  background: #fff;
-  color: var(--text-primary, #1a1714);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   font-weight: 600;
   font-size: 14px;
   transition:
-    border-color var(--transition-fast, 200ms),
-    background var(--transition-fast, 200ms),
-    transform var(--transition-fast, 200ms);
+    border-color var(--transition-fast),
+    background var(--transition-fast),
+    transform var(--transition-fast);
 }
 
 .social-buttons--stacked .social-button:hover {
-  border-color: var(--text-tertiary, #a09890);
-  background: var(--bg-secondary, #f7f5f1);
+  border-color: var(--text-tertiary);
+  background: var(--bg-secondary);
 }
 
 .social-buttons--stacked .social-button:active {

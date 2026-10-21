@@ -2,18 +2,18 @@
 
 .home-page {
   width: 100%;
-  background: var(--bg-primary, #ffffff);
+  background: var(--bg-primary);
 }
 
 @media (max-width: 1024px) {
   .home-page {
-    background: var(--bg-primary, #ffffff) !important;
+    background: var(--bg-primary) !important;
   }
 }
 
 /* ===== TOP BANNER ===== */
 .top-banner {
-  background: var(--bg-dark, #1c1917);
+  background: var(--bg-dark);
   color: rgba(255, 255, 255, 0.82);
   padding: 9px 12px;
   display: flex;
@@ -38,7 +38,7 @@
   font-weight: 700;
   white-space: nowrap;
   margin-left: 8px;
-  transition: color var(--transition-fast, 200ms);
+  transition: color var(--transition-fast);
   padding: 3px 8px;
   border-radius: 99px;
   border: 1px solid rgba(254, 137, 23, 0.3);
@@ -46,7 +46,7 @@
 }
 
 .top-banner-link:hover {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--primary);
   border-color: var(--primary);
 }
@@ -144,7 +144,7 @@
   font-weight: 700;
   margin-bottom: 12px;
   text-transform: uppercase;
-  color: #2a2a2a;
+  color: var(--text-primary);
 }
 
 .carousel-content h1 {
@@ -197,7 +197,7 @@
 
 .carousel-btn-action {
   background: var(--primary-light) !important;
-  color: white !important;
+  color: var(--on-primary) !important;
   padding: 10px 20px !important;
   border: none !important;
   border-radius: 4px;
@@ -230,10 +230,10 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: #ddd;
+  background: var(--border);
   border: 2px solid transparent;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transition-property: var(--transition-interactive);
 }
 
 .indicator:hover {
@@ -275,8 +275,8 @@
 }
 
 .mini-carousel {
-  border: 1px solid var(--border, #e8e2d9);
-  background: #fff;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
   border-radius: 12px;
   overflow: hidden;
   box-shadow: 0 2px 10px rgba(28, 16, 6, 0.08);
@@ -311,7 +311,7 @@
 
 .mini-carousel-btn {
   background: rgba(28, 16, 6, 0.35);
-  color: #fff;
+  color: var(--text-inverse);
   border: none;
   padding: 8px 10px;
   cursor: pointer;
@@ -402,7 +402,7 @@
   overflow: hidden;
   border-radius: 16px;
   transition: transform var(--transition-base), box-shadow var(--transition-base);
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
 }
 
 .medium-banner-card img {
@@ -430,7 +430,7 @@
 
 /* ===== MIDDLE PRODUCTS SECTION ===== */
 .middle-products-section {
-  background: var(--bg-secondary, #f7f5f1);
+  background: var(--bg-secondary);
   padding: 28px 12px 32px;
   margin: 0 0 16px;
 }
@@ -540,14 +540,14 @@
 
 .category-card {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   padding: 24px;
   border-radius: 8px;
   text-align: center;
   text-decoration: none;
   font-weight: 700;
   font-size: 16px;
-  transition: all 0.4s ease;
+  transition: 0.4s ease; transition-property: var(--transition-interactive);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -580,7 +580,7 @@
 
 /* ===== PRODUCTS SECTION ===== */
 .products-section {
-  background: var(--bg-primary, #ffffff);
+  background: var(--bg-primary);
   padding: 24px 12px;
   margin: 0 0 4px 0;
 }
@@ -609,16 +609,16 @@
 
 .section-link:hover {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   text-decoration: none;
 }
 
 .section-header h2 {
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-family: var(--font-display);
   font-size: 22px;
   font-weight: 800;
   letter-spacing: -0.03em;
-  color: var(--text-primary, #1a1714);
+  color: var(--text-primary);
   margin: 0;
   position: relative;
   display: inline-flex;
@@ -675,7 +675,7 @@
 }
 
 .spinner {
-  border: 3px solid var(--border, #e8e2d9);
+  border: 3px solid var(--border);
   border-top: 3px solid var(--primary);
   border-radius: 50%;
   width: 36px;
@@ -691,14 +691,14 @@
 
 .loading p,
 .no-products p {
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   font-size: 15px;
 }
 
 /* ===== CTA SECTION ===== */
 .cta-section {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   padding: 72px 20px;
   text-align: center;
   margin: 40px 0 0 0;
@@ -715,7 +715,7 @@
 }
 
 .cta-section h2 {
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-family: var(--font-display);
   font-size: clamp(28px, 5vw, 42px);
   font-weight: 900;
   letter-spacing: -0.04em;
@@ -734,24 +734,24 @@
 
 .btn-primary {
   background: rgba(28, 16, 6, 0.18);
-  color: #fff;
+  color: var(--text-inverse);
   padding: 13px 32px;
   border: 2px solid rgba(255, 255, 255, 0.5);
   border-radius: 10px;
   font-weight: 800;
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-family: var(--font-display);
   font-size: 15px;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
-  transition: all var(--transition-fast, 200ms);
+  transition: var(--transition-fast); transition-property: var(--transition-interactive);
   box-shadow: none;
   text-transform: uppercase;
 }
 
 .btn-primary:hover {
   background: var(--primary-light);
-  color: white;
+  color: var(--on-primary);
   transform: translateY(-2px);
 }
 
@@ -777,7 +777,7 @@
 
 /* Carousel Button Premium Effect */
 .carousel-button {
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transition-property: var(--transition-interactive);
 }
 
 .carousel-button:hover {
@@ -791,7 +791,7 @@
 
 /* Benefit Card Animation */
 .benefit-card {
-  transition: all 0.4s ease;
+  transition: 0.4s ease; transition-property: var(--transition-interactive);
   border-left: 4px solid transparent;
 }
 

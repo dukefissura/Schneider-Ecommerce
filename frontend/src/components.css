@@ -10,8 +10,8 @@
 
 /* Aplica-se ao <img> enquanto carrega — background visível antes do decode */
 .img-shimmer {
-  background-color: var(--bg-tertiary, #ede8e0);
-  background-image: var(--bg-tertiary, #ede8e0);
+  background-color: var(--bg-tertiary);
+  background-image: var(--bg-tertiary);
   background-size: 200% 100%;
   animation: img-shimmer 1.4s ease-in-out infinite;
 }
@@ -22,7 +22,7 @@
   border: 1px solid var(--border);
   border-radius: 16px;
   padding: 24px;
-  transition: all var(--transition-base) ease;
+  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
   box-shadow: var(--shadow-sm);
 }
 
@@ -113,7 +113,7 @@
   border: 1.5px solid var(--border);
   padding: 12px 14px;
   font-size: 16px;
-  transition: all var(--transition-base) ease;
+  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
   background: var(--bg-primary);
   color: var(--text-primary);
 }
@@ -169,7 +169,7 @@
 /* Gradient Card */
 .card-gradient {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 .card-gradient:hover {
@@ -260,7 +260,7 @@
 /* Icon Button Effects */
 .icon-btn {
   position: relative;
-  transition: all var(--transition-base) ease;
+  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
   border-radius: 50%;
 }
 
@@ -280,20 +280,20 @@
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-  transition: all var(--transition-base) ease;
+  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
   background: var(--bg-tertiary);
   color: var(--text-secondary);
 }
 
 .tag:hover {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   transform: translateY(-2px);
 }
 
 .tag-primary {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 /* Divider Styles */
@@ -331,7 +331,7 @@
   bottom: 120%;
   left: 50%;
   transform: translateX(-50%);
-  background: var(--text-primary);
+  background: var(--bg-dark);
   color: white;
   padding: 8px 12px;
   border-radius: 6px;
@@ -340,7 +340,7 @@
   opacity: 0;
   pointer-events: none;
   transition: opacity var(--transition-fast) ease;
-  z-index: 1000;
+  z-index: var(--z-tooltip);
 }
 
 .tooltip:hover::after {
@@ -364,27 +364,27 @@
 }
 
 .alert-modern.danger {
-  background: #fef2f2;
+  background: var(--danger-bg);
   border-left-color: var(--danger);
-  color: #7f1d1d;
+  color: var(--danger-text);
 }
 
 .alert-modern.success {
-  background: #f0fdf4;
+  background: var(--success-bg);
   border-left-color: var(--success);
-  color: #166534;
+  color: var(--success-text);
 }
 
 .alert-modern.warning {
-  background: #fffbeb;
+  background: var(--warning-bg);
   border-left-color: var(--warning);
-  color: #92400e;
+  color: var(--warning-text);
 }
 
 .alert-modern.info {
-  background: #eff6ff;
+  background: var(--info-bg);
   border-left-color: var(--info);
-  color: #0c2340;
+  color: var(--text-primary);
 }
 
 .alert-modern-icon {
@@ -432,7 +432,7 @@
 
 .badge-modern.primary {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 .badge-modern.secondary {
@@ -441,18 +441,18 @@
 }
 
 .badge-modern.success {
-  background: #d1fae5;
-  color: #065f46;
+  background: var(--success-bg);
+  color: var(--success-text);
 }
 
 .badge-modern.danger {
-  background: #fee2e2;
-  color: #991b1b;
+  background: var(--danger-bg);
+  color: var(--danger-text);
 }
 
 .badge-modern.warning {
-  background: #fef3c7;
-  color: #92400e;
+  background: var(--warning-bg);
+  color: var(--warning-text);
 }
 
 /* Tag Input Component */
@@ -464,7 +464,7 @@
   border: 1.5px solid var(--border);
   border-radius: 12px;
   background: var(--bg-primary);
-  transition: all var(--transition-base) ease;
+  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
 }
 
 .tag-input-wrapper:focus-within {
@@ -508,7 +508,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 1000;
+  z-index: var(--z-modal);
   animation: fade-in var(--transition-base) ease;
 }
 
@@ -626,7 +626,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  z-index: 500;
+  z-index: var(--z-modal);
   animation: fade-in var(--transition-base) ease;
 }
 
@@ -725,7 +725,7 @@
   border: 1px solid var(--border);
   border-radius: 10px;
   overflow: hidden;
-  background: var(--bg-primary, #fff);
+  background: var(--bg-primary);
 }
 
 .rte-toolbar {
@@ -756,8 +756,8 @@
 }
 
 .rte-btn:hover {
-  background: var(--primary-light, #e0f2fe);
-  color: var(--primary, #0ea5e9);
+  background: var(--primary-light);
+  color: var(--primary);
 }
 
 .rte-sep {
@@ -792,14 +792,14 @@
 .rte-content ul, .rte-content ol { padding-left: 24px; margin: 6px 0; }
 .rte-content li { margin-bottom: 4px; }
 .rte-content blockquote {
-  border-left: 3px solid var(--primary, #0ea5e9);
+  border-left: 3px solid var(--primary);
   margin: 10px 0;
   padding: 6px 14px;
-  background: var(--primary-light, #f0f9ff);
+  background: var(--primary-light);
   border-radius: 0 6px 6px 0;
   color: var(--text-secondary);
 }
-.rte-content a { color: var(--primary, #0ea5e9); text-decoration: underline; }
+.rte-content a { color: var(--primary); text-decoration: underline; }
 .rte-content hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 
 .rte-hint {
@@ -818,13 +818,13 @@
 .product-description-html ul, .product-description-html ol { padding-left: 22px; margin: 6px 0 10px; }
 .product-description-html li { margin-bottom: 4px; line-height: 1.6; }
 .product-description-html blockquote {
-  border-left: 3px solid var(--primary, #0ea5e9);
+  border-left: 3px solid var(--primary);
   margin: 10px 0;
   padding: 8px 16px;
-  background: var(--primary-light, #f0f9ff);
+  background: var(--primary-light);
   border-radius: 0 6px 6px 0;
 }
-.product-description-html a { color: var(--primary, #0ea5e9); }
+.product-description-html a { color: var(--primary); }
 .product-description-html hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 .product-description-html strong { font-weight: 700; }
 .product-description-html em { font-style: italic; }

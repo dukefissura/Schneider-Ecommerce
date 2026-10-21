@@ -7,13 +7,13 @@
 .mobile-bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: var(--dock-offset, 14px);
+  bottom: var(--dock-offset);
   transform: translateX(-50%);
-  z-index: 1000;
+  z-index: var(--z-header);
 
   width: calc(100% - 28px);
   max-width: 420px;
-  height: var(--dock-height, 62px);
+  height: var(--dock-height);
 
   display: flex;
   align-items: stretch;
@@ -39,7 +39,7 @@
    ficaria semitransparente e ilegível. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mobile-bottom-nav {
-    background: #ffffff;
+    background: var(--bg-primary);
   }
 }
 
@@ -79,7 +79,7 @@
 
   /* Perolado: claro em cima, levemente mais fechado embaixo — sugere uma
      luz vinda de cima, coerente com as sombras do resto do site. */
-  background: linear-gradient(180deg, #ffffff 0%, #f3f0eb 100%);
+  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
   border: 1px solid rgba(28, 16, 6, 0.07);
   box-shadow:
     /* brilho interno no topo, dá o aspecto de vidro */
@@ -112,13 +112,13 @@
   justify-content: center;
   gap: 3px;
 
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   text-decoration: none;
   font-weight: 600;
   position: relative;
   min-width: 0;
 
-  transition: color var(--transition-fast, 200ms cubic-bezier(0.16, 1, 0.3, 1));
+  transition: color var(--transition-fast);
 }
 
 .mobile-bottom-nav-item.active {
@@ -177,7 +177,7 @@
   top: -6px;
   right: -10px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border-radius: 10px;
   min-width: 18px;
   height: 18px;
@@ -189,7 +189,7 @@
   font-weight: 700;
   z-index: 2;
   pointer-events: none;
-  border: 2px solid #fff;
+  border: 2px solid var(--bg-primary);
   box-shadow: 0 2px 6px rgba(254, 137, 23, 0.4);
 }
 

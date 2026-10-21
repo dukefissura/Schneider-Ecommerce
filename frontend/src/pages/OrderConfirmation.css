@@ -1,6 +1,6 @@
 ﻿.oc-page {
   min-height: 100vh;
-  background: #f8f9fa;
+  background: var(--bg-secondary);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -8,8 +8,8 @@
 }
 
 .oc-card {
-  border: 1px solid var(--border, #e8e2d9);
-  background: #fff;
+  border: 1px solid var(--border);
+  background: var(--bg-primary);
   border-radius: 24px;
   box-shadow: 0 8px 40px rgba(28, 16, 6, 0.10);
   padding: 56px 48px 44px;
@@ -37,21 +37,21 @@
 }
 
 .oc-icon--success {
-  background: #22c55e;
-  color: #fff;
+  background: var(--success);
+  color: var(--text-inverse);
   box-shadow: 0 6px 24px rgba(34,197,94,0.30);
   animation: oc-pop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) 0.2s both;
 }
 
 .oc-icon--pending {
-  background: #f59e0b;
-  color: #fff;
+  background: var(--warning);
+  color: var(--text-inverse);
   box-shadow: 0 6px 24px rgba(245,158,11,0.30);
 }
 
 .oc-icon--fail {
-  background: #ef4444;
-  color: #fff;
+  background: var(--danger);
+  color: var(--text-inverse);
   box-shadow: 0 6px 24px rgba(239,68,68,0.30);
 }
 
@@ -63,14 +63,14 @@
 .oc-title {
   font-size: 28px;
   font-weight: 800;
-  color: #111;
+  color: var(--text-primary);
   margin: 0 0 12px;
   line-height: 1.2;
 }
 
 .oc-subtitle {
   font-size: 16px;
-  color: #666;
+  color: var(--text-secondary);
   line-height: 1.6;
   margin: 0 0 36px;
 }
@@ -83,8 +83,8 @@
   gap: 0;
   margin-bottom: 40px;
   padding: 20px 0;
-  border-top: 1px solid #f0f0f0;
-  border-bottom: 1px solid #f0f0f0;
+  border-top: 1px solid var(--bg-secondary);
+  border-bottom: 1px solid var(--bg-secondary);
 }
 
 .oc-step {
@@ -97,7 +97,7 @@
 
 .oc-step span:last-child {
   font-size: 11px;
-  color: #aaa;
+  color: var(--text-tertiary);
   font-weight: 500;
   white-space: nowrap;
 }
@@ -106,30 +106,30 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: #f0f0f0;
-  color: #aaa;
+  background: var(--bg-secondary);
+  color: var(--text-tertiary);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 13px;
   font-weight: 700;
-  transition: all 0.3s;
+  transition: 0.3s; transition-property: var(--transition-interactive);
 }
 
 .oc-step--done .oc-step-dot {
-  background: #22c55e;
-  color: #fff;
+  background: var(--success);
+  color: var(--text-inverse);
 }
 
 .oc-step--done span:last-child {
-  color: #22c55e;
+  color: var(--success);
   font-weight: 600;
 }
 
 .oc-step-line {
   flex: 1;
   height: 2px;
-  background: #f0f0f0;
+  background: var(--bg-secondary);
   min-width: 20px;
   max-width: 40px;
   margin-bottom: 18px;
@@ -152,33 +152,33 @@
   font-size: 15px;
   font-weight: 700;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
 }
 
 .oc-btn--primary {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   box-shadow: 0 4px 14px rgba(254,137,23,0.35);
 }
 
 .oc-btn--primary:hover {
-  background: #e67a0f;
+  background: var(--primary-dark);
   transform: translateY(-1px);
   box-shadow: 0 6px 18px rgba(254,137,23,0.40);
 }
 
 .oc-btn--secondary {
-  background: #f5f5f5;
-  color: #444;
+  background: var(--bg-secondary);
+  color: var(--text-secondary);
 }
 
 .oc-btn--secondary:hover {
-  background: #eee;
+  background: var(--border-light);
 }
 
 .oc-email-note {
   font-size: 13px;
-  color: #aaa;
+  color: var(--text-tertiary);
   margin: 0;
 }
 

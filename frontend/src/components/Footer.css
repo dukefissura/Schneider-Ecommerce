@@ -1,5 +1,5 @@
 .footer {
-  background-color: var(--bg-dark, #1c1917);
+  background-color: var(--bg-dark);
   color: rgba(255, 255, 255, 0.78);
   padding: 32px 0 16px;
   margin-top: 32px;
@@ -14,7 +14,7 @@
   margin-bottom: 12px;
   object-fit: contain;
   object-position: center;
-  background: #ffffff;
+  background: var(--bg-primary);
   border-radius: 8px;
   padding: 3px;
 }
@@ -56,8 +56,8 @@
 
 .footer-section h4 {
   margin-bottom: 12px;
-  color: #fff;
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -102,7 +102,7 @@
 .footer-section a {
   color: rgba(255, 255, 255, 0.58);
   text-decoration: none;
-  transition: color var(--transition-fast, 200ms);
+  transition: color var(--transition-fast);
 }
 
 .footer-section a:hover {
@@ -120,18 +120,18 @@
 .footer-dev-credit {
   margin-top: 8px;
   font-size: 12px;
-  color: #f6e9df;
+  color: var(--primary-border);
 }
 
 .footer-dev-credit a {
   margin-left: 4px;
-  color: #ffd9ba;
+  color: var(--primary-border);
   text-decoration: none;
   font-weight: 600;
 }
 
 .footer-dev-credit a:hover {
-  color: #fff;
+  color: var(--text-inverse);
 }
 
 @media (max-width: 768px) {
@@ -221,7 +221,7 @@
     /* Folga para a dock flutuante — acompanha os tokens em vez de repetir
        um valor fixo que sairia de sincronia se a dock mudar de altura. */
     padding-bottom: calc(
-      var(--dock-height, 62px) + var(--dock-offset, 14px) + 24px +
+      var(--dock-height) + var(--dock-offset) + 24px +
       env(safe-area-inset-bottom, 0px)
     );
   }

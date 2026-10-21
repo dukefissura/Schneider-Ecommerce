@@ -4,12 +4,12 @@
 }
 
 .product-card {
-  background: #fff !important;
-  border: 1.5px solid var(--border, #e8e2d9) !important;
+  background: var(--bg-primary) !important;
+  border: 1.5px solid var(--border) !important;
   outline: none !important;
   border-radius: 14px;
   overflow: hidden;
-  transition: box-shadow var(--transition-base, 300ms cubic-bezier(0.16, 1, 0.3, 1)), transform var(--transition-base, 300ms cubic-bezier(0.16, 1, 0.3, 1)), border-color var(--transition-fast, 200ms cubic-bezier(0.16, 1, 0.3, 1));
+  transition: box-shadow var(--transition-base), transform var(--transition-base), border-color var(--transition-fast);
   display: flex;
   flex-direction: column;
   position: relative;
@@ -25,7 +25,7 @@
 
 .product-image-wrapper {
   position: relative;
-  background: #ffffff !important;
+  background: var(--bg-primary) !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -54,9 +54,9 @@
   justify-content: center;
   cursor: pointer;
   font-size: 16px;
-  color: #555;
+  color: var(--text-secondary);
   box-shadow: 0 2px 6px rgba(28, 16, 6, 0.25);
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
   z-index: 10;
 }
 
@@ -68,7 +68,7 @@
 }
 
 .btn-favorite:hover { color: var(--primary); transform: scale(1.1); }
-.btn-favorite.active { color: #fe4444; }
+.btn-favorite.active { color: var(--danger); }
 
 .product-image-wrapper img,
 .product-image-wrapper .product-image {
@@ -89,11 +89,11 @@
   position: absolute;
   top: 10px;
   left: 10px;
-  background: #d93025;
-  color: #fff;
+  background: var(--danger);
+  color: var(--text-inverse);
   padding: 4px 10px;
   border-radius: 99px;
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-family: var(--font-display);
   font-weight: 800;
   font-size: 11px;
   letter-spacing: -0.01em;
@@ -102,7 +102,7 @@
 }
 
 .new-badge {
-  background: #0d9e6e;
+  background: var(--success);
   box-shadow: 0 2px 8px rgba(13, 158, 110, 0.3);
 }
 
@@ -132,8 +132,8 @@
 .product-name {
   font-size: 15px;
   font-weight: 700;
-  font-family: var(--font-display, 'Outfit', sans-serif);
-  color: var(--text-primary, #1a1714);
+  font-family: var(--font-display);
+  color: var(--text-primary);
   text-decoration: none;
   margin-bottom: 4px;
   display: -webkit-box;
@@ -146,7 +146,7 @@
      para compensar) — garante que todo card tenha a mesma altura total,
      independente de estar sozinho numa fileira do grid. */
   min-height: 2.6em;
-  transition: color var(--transition-fast, 200ms);
+  transition: color var(--transition-fast);
   letter-spacing: -0.01em;
 }
 
@@ -163,12 +163,12 @@
 }
 
 .stars {
-  color: #ffc107;
+  color: var(--warning);
   font-size: 11px;
 }
 
 .rating-text {
-  color: #999;
+  color: var(--text-tertiary);
   font-size: 9px;
 }
 
@@ -188,7 +188,7 @@
 .price-label {
   display: block;
   font-size: 9px;
-  color: #27ae60;
+  color: var(--success);
   font-weight: 700;
   text-transform: uppercase;
   margin-bottom: 2px;
@@ -198,22 +198,22 @@
   display: block;
   font-size: 19px;
   font-weight: 800;
-  font-family: var(--font-display, 'Outfit', sans-serif);
-  color: var(--text-primary, #1a1714);
+  font-family: var(--font-display);
+  color: var(--text-primary);
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 .price-old {
   font-size: 11px;
-  color: #999;
+  color: var(--text-tertiary);
   text-decoration: line-through;
 }
 
 .price-original {
   display: block;
   font-size: 13px;
-  color: #999;
+  color: var(--text-tertiary);
   text-decoration: line-through;
   margin-bottom: 4px;
 }
@@ -221,30 +221,30 @@
 .price-installment {
   display: block;
   font-size: 11px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .price-pix {
   display: block;
   font-size: 11px;
-  color: #16a34a;
+  color: var(--success);
   font-weight: 700;
   margin-top: 2px;
 }
 
 .btn-add-cart {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border: none;
   padding: 11px 14px;
   border-radius: 8px;
   font-weight: 800;
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  font-family: var(--font-display);
   font-size: 12px;
   letter-spacing: 0.02em;
   cursor: pointer;
   text-transform: uppercase;
-  transition: background var(--transition-fast, 200ms), box-shadow var(--transition-fast, 200ms), transform var(--transition-fast, 200ms);
+  transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
   width: 100%;
   min-height: 40px;
   display: flex;

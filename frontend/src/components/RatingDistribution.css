@@ -45,7 +45,7 @@
 }
 
 .mini-star {
-  color: #ddd;
+  color: var(--border);
   font-size: 14px;
 }
 

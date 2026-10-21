@@ -4,7 +4,7 @@
 
 .products-page {
   min-height: calc(100vh - 200px);
-  background: #fff;
+  background: var(--bg-primary);
   padding: 32px 0 60px;
   overflow-x: hidden;
 }
@@ -25,7 +25,7 @@
    SIDEBAR
    ============================================ */
 .products-sidebar {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 8px;
   box-shadow: 0 1px 4px rgba(28, 16, 6, 0.08);
@@ -37,7 +37,7 @@
   max-height: calc(100vh - 100px);
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary) #f5f5f5;
+  scrollbar-color: var(--primary) var(--bg-secondary);
   align-self: flex-start;
 }
 
@@ -57,7 +57,7 @@
 
 .sidebar-section {
   padding: 20px;
-  border-bottom: 1px solid #f0f0f0;
+  border-bottom: 1px solid var(--bg-secondary);
 }
 
 .sidebar-section:last-child {
@@ -67,7 +67,7 @@
 .sidebar-title {
   font-size: 16px;
   font-weight: 700;
-  color: #222;
+  color: var(--text-primary);
   margin: 0 0 14px 0;
   padding-bottom: 10px;
   border-bottom: 2px solid var(--primary);
@@ -89,31 +89,31 @@
   width: 100%;
   padding: 8px 10px;
   font-size: 14px;
-  color: #444;
+  color: var(--text-secondary);
   cursor: pointer;
   border-radius: 4px;
-  transition: all 0.2s ease;
+  transition: 0.2s ease; transition-property: var(--transition-interactive);
   font-family: inherit;
 }
 
 .sidebar-cat-btn:hover {
   color: var(--primary);
-  background: #fff5ec;
+  background: var(--primary-subtle);
 }
 
 .sidebar-cat-btn.active {
   color: var(--primary);
   font-weight: 700;
-  background: #fff5ec;
+  background: var(--primary-subtle);
 }
 
 .sidebar-search {
   width: 100%;
   padding: 9px 12px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 13px;
-  color: #333;
+  color: var(--text-primary);
   background: var(--bg-secondary);
   box-sizing: border-box;
   transition: border-color 0.2s;
@@ -139,14 +139,14 @@
 
 /* TOOLBAR */
 .products-toolbar {
-  background: #fff;
+  background: var(--bg-primary);
   border-radius: 14px;
   padding: 10px 18px;
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   box-shadow: 0 2px 12px rgba(28, 16, 6, 0.07);
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--bg-secondary);
   gap: 12px;
 }
 
@@ -159,8 +159,8 @@
 .toolbar-count {
   font-size: 13px;
   font-weight: 600;
-  color: #555;
-  background: #f5f5f5;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
   border-radius: 20px;
   padding: 5px 14px;
   letter-spacing: 0.01em;
@@ -175,13 +175,13 @@
 
 .toolbar-label {
   font-size: 13px;
-  color: #888;
+  color: var(--text-tertiary);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .toolbar-select {
-  border: 1.5px solid #e8e8e8;
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   height: 36px;
   box-sizing: border-box;
@@ -190,7 +190,7 @@
   width: auto;
   font-size: 13px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   background: var(--bg-secondary) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23999' stroke-width='1.8' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 11px center;
   -webkit-appearance: none;
   appearance: none;
@@ -211,11 +211,11 @@
   height: 36px;
   padding: 0 14px;
   background: var(--bg-secondary);
-  border: 1.5px solid #e8e8e8;
+  border: 1.5px solid var(--border);
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
-  color: #333;
+  color: var(--text-primary);
   cursor: pointer;
   font-family: inherit;
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
@@ -224,17 +224,17 @@
 
 .sort-dropdown-btn:hover {
   border-color: var(--primary);
-  background: #fff;
+  background: var(--bg-primary);
 }
 
 .sort-dropdown.open .sort-dropdown-btn {
   border-color: var(--primary);
-  background: #fff;
+  background: var(--bg-primary);
 }
 
 .sort-dropdown-arrow {
   font-size: 10px;
-  color: #999;
+  color: var(--text-tertiary);
   flex-shrink: 0;
 }
 
@@ -247,14 +247,14 @@
   top: calc(100% + 6px);
   left: 0;
   min-width: 100%;
-  background: #fff;
-  border: 1.5px solid #ebebeb;
+  background: var(--bg-primary);
+  border: 1.5px solid var(--border);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(28, 16, 6, 0.12);
   list-style: none;
   margin: 0;
   padding: 6px;
-  z-index: 100;
+  z-index: var(--z-dropdown);
   visibility: hidden;
   pointer-events: none;
 }
@@ -268,7 +268,7 @@
   padding: 9px 14px;
   font-size: 13px;
   font-weight: 500;
-  color: #444;
+  color: var(--text-secondary);
   border-radius: 8px;
   cursor: pointer;
   transition: background 0.15s, color 0.15s;
@@ -276,13 +276,13 @@
 }
 
 .sort-dropdown-item:hover {
-  background: #fff5ec;
+  background: var(--primary-subtle);
   color: var(--primary);
 }
 
 .sort-dropdown-item.selected {
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   font-weight: 600;
 }
 
@@ -290,13 +290,13 @@
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(254,137,23,0.12);
-  background-color: #fff;
+  background-color: var(--bg-primary);
 }
 
 .toolbar-right {
   display: flex;
   gap: 0;
-  background: #f4f4f4;
+  background: var(--bg-secondary);
   border-radius: 10px;
   padding: 3px;
   justify-content: flex-end;
@@ -308,9 +308,9 @@
   border-radius: 8px;
   padding: 7px 11px;
   cursor: pointer;
-  color: #999;
+  color: var(--text-tertiary);
   font-size: 14px;
-  transition: all 0.18s ease;
+  transition: 0.18s ease; transition-property: var(--transition-interactive);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -323,7 +323,7 @@
 
 .view-btn.active {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   box-shadow: 0 2px 6px rgba(254,137,23,0.35);
 }
 
@@ -370,9 +370,9 @@
 }
 
 .alert-success {
-  background: #dcfce7;
-  color: #15803d;
-  border: 1px solid #bbf7d0;
+  background: var(--success-bg);
+  color: var(--success-text);
+  border: 1px solid var(--success-border);
   padding: 12px 16px;
   border-radius: 8px;
   font-size: 14px;
@@ -391,7 +391,7 @@
 .no-products {
   text-align: center;
   padding: 60px 20px;
-  color: #888;
+  color: var(--text-tertiary);
   background: white;
   border-radius: 8px;
 }
@@ -410,20 +410,20 @@
 
 .page-info {
   font-size: 14px;
-  color: #555;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
 .btn-secondary {
   background: white;
-  color: #333;
-  border: 1px solid #ddd;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
   padding: 8px 18px;
   border-radius: 6px;
   font-size: 13px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
   text-decoration: none;
   display: inline-flex;
   align-items: center;
@@ -458,7 +458,7 @@
    SKELETON LOADING
    ============================================ */
 .skeleton {
-  background: #f0f0f0;
+  background: var(--bg-secondary);
   background-size: 800px 100%;
   animation: shimmer 1.4s infinite;
   border-radius: 4px;
@@ -505,9 +505,9 @@
   z-index: 2;
 }
 
-.badge-new { background: #22c55e; color: white; }
-.badge-hot { background: #ef4444; color: white; }
-.badge-low { background: #f59e0b; color: white; }
+.badge-new { background: var(--success); color: white; }
+.badge-hot { background: var(--danger); color: white; }
+.badge-low { background: var(--warning); color: white; }
 
 /* ============================================
    FAVORITO
@@ -526,14 +526,14 @@
   justify-content: center;
   cursor: pointer;
   font-size: 16px;
-  color: #555;
+  color: var(--text-secondary);
   box-shadow: 0 2px 6px rgba(28, 16, 6, 0.25);
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
   z-index: 10;
 }
 
 .btn-favorite:hover { color: var(--primary); transform: scale(1.1); }
-.btn-favorite.active { color: #fe4444; }
+.btn-favorite.active { color: var(--danger); }
 
 .btn-favorite svg {
   width: 16px !important;
@@ -546,11 +546,11 @@
    BOTÃO ADICIONAR AO CARRINHO - ESTADO ADDED
    ============================================ */
 .btn-add-cart.added {
-  background: #22c55e;
+  background: var(--success);
 }
 
 .btn-add-cart.added:hover {
-  background: #16a34a;
+  background: var(--success);
 }
 
 /* ============================================
@@ -558,7 +558,7 @@
    ============================================ */
 .toolbar-count {
   font-size: 13px;
-  color: #666;
+  color: var(--text-secondary);
 }
 
 .toolbar-center {
@@ -579,7 +579,7 @@
   left: 10px;
   top: 50%;
   transform: translateY(-50%);
-  color: #aaa;
+  color: var(--text-tertiary);
   font-size: 12px;
 }
 
@@ -600,7 +600,7 @@
   display: flex;
   justify-content: space-between;
   font-size: 13px;
-  color: #555;
+  color: var(--text-secondary);
   font-weight: 500;
 }
 
@@ -625,15 +625,15 @@
   min-width: 36px;
   padding: 0 12px;
   background: white;
-  color: #333;
-  border: 1px solid #ddd;
+  color: var(--text-primary);
+  border: 1px solid var(--border);
   border-radius: 6px;
   font-size: 13px;
   font-weight: 500;
   line-height: 1;
   font-family: inherit;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
 }
 
 .btn-page-num {
@@ -665,7 +665,7 @@
   gap: 8px;
 }
 
-.btn-page-num.active { background: var(--primary); color: white; border-color: var(--primary); }
+.btn-page-num.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
 
 @media (max-width: 480px) {
   .pagination,
@@ -730,7 +730,7 @@
   .category-chip {
     flex-shrink: 0;
     background: var(--border-light);
-    color: #444;
+    color: var(--text-secondary);
     border: none;
     border-radius: 999px;
     padding: 6px 14px;
@@ -744,7 +744,7 @@
 
   .category-chip.active {
     background: var(--primary);
-    color: #fff;
+    color: var(--on-primary);
   }
 }
 

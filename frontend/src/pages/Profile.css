@@ -1,7 +1,7 @@
 /* ── Layout ── */
 .pf-page {
   min-height: 100dvh;
-  background: var(--bg-primary, #ffffff);
+  background: var(--bg-primary);
   padding: 40px 20px 60px;
 }
 
@@ -20,7 +20,7 @@
 
 /* ── Sidebar ── */
 .pf-sidebar {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.07);
@@ -49,7 +49,7 @@
   border-radius: 50%;
   /* Sem o fundo laranja atras, o avatar branco sumiria. Vira um disco
      neutro com a inicial no laranja da marca — presenca sem berrar. */
-  background: var(--bg-secondary, #f7f5f1);
+  background: var(--bg-secondary);
   color: var(--primary);
   font-size: 22px;
   font-weight: 800;
@@ -57,13 +57,13 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
 }
 
 .pf-avatar-name {
   font-size: 15px;
   font-weight: 700;
-  color: var(--text-primary, #1a1714);
+  color: var(--text-primary);
   margin: 0 0 2px;
   white-space: nowrap;
   overflow: hidden;
@@ -72,7 +72,7 @@
 
 .pf-avatar-email {
   font-size: 12px;
-  color: var(--text-tertiary, #a09890);
+  color: var(--text-tertiary);
   margin: 0;
   white-space: nowrap;
   overflow: hidden;
@@ -101,10 +101,10 @@
   position: relative;
 }
 
-.pf-nav-item:hover { background: #fff5ec; color: var(--primary); }
+.pf-nav-item:hover { background: var(--primary-subtle); color: var(--primary); }
 
 .pf-nav-item--active {
-  background: #fff5ec;
+  background: var(--primary-subtle);
   color: var(--primary);
   font-weight: 700;
 }
@@ -124,7 +124,7 @@
 
 .pf-nav-badge {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-size: 10px;
   font-weight: 700;
   padding: 2px 7px;
@@ -149,12 +149,12 @@
   border: none;
   border-top: 1px solid var(--border-light);
   cursor: pointer;
-  color: #ef4444;
+  color: var(--danger);
   font-size: 14px;
   font-weight: 600;
   transition: background 0.15s;
 }
-.pf-logout:hover { background: #fef2f2; }
+.pf-logout:hover { background: var(--danger-bg); }
 
 /* ── Main ── */
 .pf-main { display: flex; flex-direction: column; gap: 20px; }
@@ -171,14 +171,14 @@
   background: none;
   font-size: 14px;
   font-weight: 600;
-  color: var(--text-primary, #1a1714);
+  color: var(--text-primary);
 }
-.pf-alert--success { background: none; color: var(--text-primary, #1a1714); }
-.pf-alert--error   { background: none; color: var(--text-primary, #1a1714); }
+.pf-alert--success { background: none; color: var(--text-primary); }
+.pf-alert--error   { background: none; color: var(--text-primary); }
 
 /* ── Card ── */
 .pf-card {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
@@ -213,7 +213,7 @@
   color: var(--text-secondary);
   cursor: pointer;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
 }
 .pf-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
 
@@ -230,7 +230,7 @@
 .pf-field label {
   font-size: 13px;
   font-weight: 600;
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   text-transform: none;
   letter-spacing: 0;
 }
@@ -253,7 +253,7 @@
 .pf-section-sub {
   font-size: 13px;
   font-weight: 700;
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   text-transform: none;
   letter-spacing: 0;
   margin: 0 0 4px;
@@ -266,7 +266,7 @@
   align-items: center;
   gap: 8px;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   border-radius: 10px;
   padding: 11px 24px;
@@ -291,7 +291,7 @@
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
 }
 .pf-btn-secondary:hover { border-color: var(--text-secondary); }
 
@@ -312,7 +312,7 @@
   transition: background 0.15s;
 }
 .pf-order-row:last-child { border-bottom: none; }
-.pf-order-row:hover { background: #fff9f5; }
+.pf-order-row:hover { background: var(--primary-subtle); }
 
 .pf-order-info { flex: 1; display: flex; flex-direction: column; gap: 3px; }
 .pf-order-num { font-size: 14px; font-weight: 700; color: var(--text-primary); }
@@ -325,7 +325,7 @@
 .pf-order-status {
   font-size: 12.5px;
   font-weight: 600;
-  color: var(--text-secondary, #5c5650);
+  color: var(--text-secondary);
   padding: 0;
   background: none;
   border-radius: 0;
@@ -345,7 +345,7 @@
 .pf-order-row:hover .pf-order-arrow { color: var(--primary); }
 
 /* ── Addresses ── */
-.pf-addr-form { border-bottom: 1px solid var(--border-light); background: #fffbf7; }
+.pf-addr-form { border-bottom: 1px solid var(--border-light); background: var(--primary-subtle); }
 
 .pf-addr-grid {
   display: grid;
@@ -381,7 +381,7 @@
   padding: 4px;
   transition: color 0.2s;
 }
-.pf-addr-del:hover { color: #ef4444; }
+.pf-addr-del:hover { color: var(--danger); }
 
 .pf-addr-street { font-size: 14px; font-weight: 600; color: var(--text-primary); margin: 0 0 4px; }
 .pf-addr-city   { font-size: 13px; color: var(--text-secondary); margin: 0 0 4px; }
@@ -416,10 +416,10 @@
   color: var(--text-tertiary);
   cursor: pointer;
   font-size: 11px;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
   z-index: 1;
 }
-.pf-fav-del:hover { background: #fee2e2; color: #ef4444; }
+.pf-fav-del:hover { background: var(--danger-bg); color: var(--danger); }
 
 .pf-fav-img {
   width: 100%;
@@ -488,5 +488,5 @@
   padding: 48px 24px;
   gap: 12px;
 }
-.pf-empty-icon { font-size: 40px; color: #fde8c8; }
+.pf-empty-icon { font-size: 40px; color: var(--primary-border); }
 .pf-empty p { font-size: 15px; color: var(--text-secondary); margin: 0; }

@@ -8,7 +8,7 @@ import { useStoreSettings } from '../context/StoreSettingsContext';
 import ProductSearch from './ProductSearch';
 import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
-import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
 
 /* Faixa do topo quando o admin ainda nao configurou a sua. So fatos que o
    sistema cumpre: o fallback antigo anunciava "Até 10x sem juros" e "5% OFF no
@@ -23,13 +23,10 @@ export default function Header() {
   const { user, logout, isAdmin } = useAuth();
   const { getItemCount } = useCart();
   const navigate = useNavigate();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
-  const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
-  const [mobileDeptSearch, setMobileDeptSearch] = useState('');
   // Departamentos e configuracoes vem das fontes compartilhadas. Antes o
   // cabecalho buscava os dois por conta propria e, sem resposta, inventava
   // departamentos que levavam a buscas por texto (?search=hidraulico) —
@@ -59,9 +56,6 @@ export default function Header() {
   })();
 
 
-  const filteredMobileDepartments = departmentGroups.filter((item) =>
-    item.name.toLowerCase().includes(mobileDeptSearch.trim().toLowerCase())
-  );
 
   const trustStripItems = (() => {
     try {
@@ -119,16 +113,12 @@ export default function Header() {
 
   const handleLogout = useCallback(() => {
     logout();
-    setIsMenuOpen(false);
     navigate('/');
   }, [logout, navigate]);
 
   const closeMenu = useCallback(() => {
-    setIsMenuOpen(false);
     setIsUserDropdownOpen(false);
     setIsDeptMenuOpen(false);
-    setIsMobileDeptOpen(false);
-    setMobileDeptSearch('');
   }, []);
 
 
@@ -154,75 +144,8 @@ export default function Header() {
               />
             </Link>
 
-            {/* Navigation */}
-            <nav className={`nav ${isMenuOpen ? 'open' : ''}`}>
-
-
-
-              <div className={`mobile-departments ${isMobileDeptOpen ? 'open' : ''}`}>
-                <button
-                  type="button"
-                  className="mobile-departments-trigger"
-                  aria-expanded={isMobileDeptOpen}
-                  onClick={() => setIsMobileDeptOpen((open) => !open)}
-                >
-                  <span className="mobile-departments-trigger-text">
-                    <strong>Departamentos</strong>
-                    <small>{departmentGroups.length} categorias</small>
-                  </span>
-                  <CaretDown className="mobile-departments-chevron" />
-                </button>
-
-                <div className={`mobile-departments-list ${isMobileDeptOpen ? 'open' : ''}`}>
-                  <div className="mobile-department-search-wrap">
-                    <MagnifyingGlass className="mobile-department-search-icon" />
-                    <input
-                      type="text"
-                      className="mobile-department-search-input"
-                      placeholder="Buscar departamento"
-                      value={mobileDeptSearch}
-                      onChange={(e) => setMobileDeptSearch(e.target.value)}
-                    />
-                  </div>
-
-                  <Link
-                    to="/products"
-                    onClick={closeMenu}
-                    className="mobile-department-link mobile-department-link-all"
-                  >
-                    <span>Ver todos os produtos</span>
-                    <CaretRight />
-                  </Link>
-
-                  {filteredMobileDepartments.map((item) => (
-                    <Link
-                      key={`m-${item.id}`}
-                      to={`/products?categoryId=${item.id}`}
-                      onClick={closeMenu}
-                      className="mobile-department-link"
-                    >
-                      <span>{item.name}</span>
-                      <CaretRight />
-                    </Link>
-                  ))}
-
-                  {filteredMobileDepartments.length === 0 && (
-                    <div className="mobile-department-empty">Nenhum departamento encontrado</div>
-                  )}
-                </div>
-              </div>
-            </nav>
           </div>
 
-          {/* Menu Toggle (Mobile) */}
-          <button
-            className="menu-toggle"
-            onClick={() => setIsMenuOpen(open => !open)}
-            aria-label="Alternar menu"
-            type="button"
-          >
-            {isMenuOpen ? <X /> : <List />}
-          </button>
 
           {/* Busca com sugestões. A regra (debounce, teclado, destaque) vive
               no ProductSearch, compartilhada com a barra do celular. */}

@@ -1,6 +1,6 @@
 .od-page {
   min-height: 100vh;
-  background: #ffffff;
+  background: var(--bg-primary);
   padding: 40px 20px 60px;
 }
 
@@ -22,7 +22,7 @@
   font-weight: 600;
   color: var(--text-secondary);
   cursor: pointer;
-  transition: all 0.2s;
+  transition: 0.2s; transition-property: var(--transition-interactive);
   margin-bottom: 28px;
 }
 .od-back:hover {
@@ -94,17 +94,17 @@
   justify-content: center;
   font-size: 13px;
   font-weight: 700;
-  transition: all 0.3s;
+  transition: 0.3s; transition-property: var(--transition-interactive);
 }
 
 .od-step--done .od-step-dot {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
 }
 
 .od-step--active .od-step-dot {
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   box-shadow: 0 0 0 4px rgba(254,137,23,0.2);
 }
 
@@ -148,7 +148,7 @@
 
 /* Cards */
 .od-card {
-  border: 1px solid var(--border, #e8e2d9);
+  border: 1px solid var(--border);
   background: white;
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
@@ -209,7 +209,7 @@
 }
 
 .od-tracking {
-  font-family: monospace;
+  font-family: var(--font-mono);
   font-size: 12px;
   background: var(--border-light);
   padding: 4px 10px;
@@ -222,8 +222,8 @@
   align-items: flex-start;
   gap: 10px;
   margin: 0 24px 20px;
-  background: #fff9f0;
-  border: 1px solid #fde8c8;
+  background: var(--primary-subtle);
+  border: 1px solid var(--primary-border);
   border-radius: 12px;
   padding: 14px 16px;
 }

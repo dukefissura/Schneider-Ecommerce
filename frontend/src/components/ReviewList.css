@@ -33,7 +33,7 @@
   background: white;
   color: var(--text-primary);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
 }
 
 .filter-select.small:hover {
@@ -57,7 +57,7 @@
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 20px;
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
   animation: slideUp 0.5s ease-out;
 }
 
@@ -91,7 +91,7 @@
 
 .star {
   color: var(--text-tertiary);
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
 }
 
 .star.filled {
@@ -162,7 +162,7 @@
   border-radius: 6px;
   font-size: 12px;
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
   color: var(--text-secondary);
   white-space: nowrap;
 }
