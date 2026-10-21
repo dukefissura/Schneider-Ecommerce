@@ -11,6 +11,7 @@ import MobileTopBar from './components/MobileTopBar';
 import MobileBottomNav from './components/MobileBottomNav';
 import MobileDrawer from './components/MobileDrawer';
 import useIsMobile from './utils/useIsMobile';
+import { Toaster, ConfirmHost } from './components/ui';
 
 // Página inicial — eager para first-paint imediato
 import Home from './pages/Home';
@@ -160,6 +161,9 @@ function AppShell() {
       {!isAdmin && !isMobile && <Footer />}
       {!isAdmin && isMobile && <MobileBottomNav />}
       {!isAdmin && <WhatsAppWidget />}
+      {/* Avisos e confirmacoes da loja e do painel (components/ui/feedback). */}
+      <Toaster />
+      <ConfirmHost />
     </div>
   );
 }

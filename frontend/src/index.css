@@ -51,6 +51,9 @@
 
   /* Marca de terceiro: só o ícone/fundo do botão de WhatsApp. O verde claro
      não carrega texto branco (1,98:1); o botão usa o tom escuro. */
+  /* Estrelas de avaliação: gráfico, sempre acompanhado da nota em texto. */
+  --rating: #e8a217;
+
   --whatsapp: #25d366;
   --whatsapp-strong: #0f7a5c;
 

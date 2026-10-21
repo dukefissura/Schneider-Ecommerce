@@ -1,0 +1,128 @@
+.ui-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition-property: var(--transition-interactive);
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
+}
+
+.ui-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-btn:active:not(:disabled):not([aria-disabled='true']) {
+  transform: scale(0.97);
+  transition-duration: var(--dur-1);
+}
+
+.ui-btn:disabled,
+.ui-btn[aria-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.ui-btn.is-loading {
+  cursor: progress;
+  opacity: 1;
+}
+
+.ui-btn-content {
+  display: inline-flex;
+  align-items: center;
+  gap: inherit;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+/* O texto fica invisível mas ocupa espaço: o botão não muda de largura. */
+.ui-btn.is-loading .ui-btn-content {
+  opacity: 0;
+}
+
+.ui-btn-spinner {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  animation: ui-btn-fade-in var(--dur-2) var(--ease-out);
+}
+
+@keyframes ui-btn-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ui-btn-icon {
+  display: inline-flex;
+  font-size: 1.15em;
+}
+
+/* Tamanhos */
+.ui-btn--sm { min-height: 36px; padding: 0 var(--space-3); font-size: var(--text-sm); }
+.ui-btn--lg { min-height: 52px; padding: 0 var(--space-6); font-size: var(--text-md); }
+.ui-btn--full { width: 100%; }
+
+/* Variantes */
+.ui-btn--primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  box-shadow: var(--shadow-sm);
+}
+.ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--primary-dark);
+  box-shadow: var(--shadow-orange);
+  transform: translateY(-1px);
+}
+
+.ui-btn--secondary {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  border-color: var(--border);
+}
+.ui-btn--secondary:hover:not(:disabled):not([aria-disabled='true']) {
+  border-color: var(--primary);
+  color: var(--primary-text);
+}
+
+.ui-btn--ghost {
+  background: transparent;
+  color: var(--text-primary);
+}
+.ui-btn--ghost:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--bg-secondary);
+}
+
+.ui-btn--danger {
+  background: var(--danger);
+  color: var(--text-inverse);
+}
+.ui-btn--danger:hover:not(:disabled):not([aria-disabled='true']) {
+  background: var(--danger-text);
+}
+
+.ui-btn--link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  color: var(--primary-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ui-btn--link:active:not(:disabled) {
+  transform: none;
+}

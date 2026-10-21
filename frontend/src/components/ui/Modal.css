@@ -1,0 +1,160 @@
+.ui-modal-root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-4);
+}
+
+.ui-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: var(--overlay);
+  animation: ui-modal-fade var(--dur-3) var(--ease-out);
+}
+
+.ui-modal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: calc(100dvh - 32px);
+  background: var(--surface-raised);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2xl);
+  animation: ui-modal-in var(--dur-3) var(--ease-out);
+}
+
+.ui-modal:focus {
+  outline: none;
+}
+
+.ui-modal--sm { max-width: 420px; }
+.ui-modal--md { max-width: 560px; }
+.ui-modal--lg { max-width: 820px; }
+
+.ui-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-5) var(--space-5) 0;
+}
+
+.ui-modal-title {
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+.ui-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px 0 auto;
+  padding: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  border-radius: var(--radius-full);
+}
+
+.ui-modal-close:hover {
+  background: var(--bg-secondary);
+  color: var(--text-primary);
+}
+
+.ui-modal-close:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.ui-modal-body {
+  padding: var(--space-4) var(--space-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ui-modal-description {
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
+}
+
+.ui-modal-footer {
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  padding: 0 var(--space-5) var(--space-5);
+}
+
+/* Saída: ease-in, mais curta que a entrada. */
+.ui-modal-root.is-leaving .ui-modal-backdrop {
+  animation: ui-modal-fade-out 180ms var(--ease-in) forwards;
+}
+
+.ui-modal-root.is-leaving .ui-modal {
+  animation: ui-modal-out 180ms var(--ease-in) forwards;
+}
+
+@keyframes ui-modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ui-modal-fade-out { to { opacity: 0; } }
+@keyframes ui-modal-in { from { opacity: 0; transform: translateY(8px) scale(0.98); } to { opacity: 1; transform: none; } }
+@keyframes ui-modal-out { to { opacity: 0; transform: translateY(4px) scale(0.98); } }
+
+/* ── Drawers ── */
+.ui-modal-root--drawer-right,
+.ui-modal-root--drawer-left {
+  padding: 0;
+}
+
+.ui-modal-root--drawer-right { justify-content: flex-end; }
+.ui-modal-root--drawer-left { justify-content: flex-start; }
+
+.ui-modal-root--drawer-right .ui-modal,
+.ui-modal-root--drawer-left .ui-modal {
+  height: 100dvh;
+  max-height: none;
+  max-width: min(420px, 92vw);
+  border-radius: 0;
+}
+
+.ui-modal-root--drawer-right .ui-modal { animation-name: ui-drawer-in-right; }
+.ui-modal-root--drawer-left .ui-modal { animation-name: ui-drawer-in-left; }
+.ui-modal-root--drawer-right.is-leaving .ui-modal { animation-name: ui-drawer-out-right; }
+.ui-modal-root--drawer-left.is-leaving .ui-modal { animation-name: ui-drawer-out-left; }
+
+.ui-modal-root--drawer-bottom {
+  align-items: flex-end;
+  padding: 0;
+}
+
+.ui-modal-root--drawer-bottom .ui-modal {
+  max-width: none;
+  max-height: 88dvh;
+  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation-name: ui-drawer-in-bottom;
+}
+
+.ui-modal-root--drawer-bottom.is-leaving .ui-modal { animation-name: ui-drawer-out-bottom; }
+
+@keyframes ui-drawer-in-right { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes ui-drawer-in-left { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes ui-drawer-in-bottom { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes ui-drawer-out-right { to { transform: translateX(100%); } }
+@keyframes ui-drawer-out-left { to { transform: translateX(-100%); } }
+@keyframes ui-drawer-out-bottom { to { transform: translateY(100%); } }
+
+@media (max-width: 480px) {
+  .ui-modal-footer {
+    flex-direction: column-reverse;
+  }
+
+  .ui-modal-footer > * {
+    width: 100%;
+  }
+}

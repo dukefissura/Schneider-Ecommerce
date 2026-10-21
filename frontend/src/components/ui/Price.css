@@ -1,0 +1,38 @@
+.ui-price p {
+  margin: 0;
+}
+
+.ui-price-old {
+  font-size: var(--text-sm);
+  color: var(--text-tertiary);
+}
+
+.ui-price-main {
+  font-family: var(--font-display);
+  font-weight: var(--weight-extrabold);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-tight);
+  color: var(--text-primary);
+}
+
+.ui-price-pix {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--success);
+}
+
+.ui-price-card {
+  margin-top: var(--space-1) !important;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.ui-price-card strong {
+  color: var(--text-primary);
+}
+
+.ui-price--sm .ui-price-main { font-size: var(--text-xl); }
+.ui-price--md .ui-price-main { font-size: var(--text-2xl); }
+.ui-price--lg .ui-price-main { font-size: var(--text-4xl); }
+.ui-price--lg .ui-price-pix,
+.ui-price--lg .ui-price-card { font-size: var(--text-base); }
