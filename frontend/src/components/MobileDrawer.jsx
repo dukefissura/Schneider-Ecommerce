@@ -1,9 +1,9 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CaretRight, House, Info, Package, ShieldCheck, SignOut, Storefront, User, X } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import useCategories from '../utils/useCategories';
 import { resolveAxis } from '../utils/useSwipe';
 import './MobileDrawer.css';
 
@@ -50,9 +50,8 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
-  const [loadingCategories, setLoadingCategories] = useState(true);
-  const [categoriesFailed, setCategoriesFailed] = useState(false);
+  // Erro aparece na tela: antes era engolido e o esqueleto piscava em vao.
+  const { categorias: categories, carregando: loadingCategories, erro: categoriesFailed } = useCategories();
 
   const drawerRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -70,17 +69,6 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
      re-roda o efeito: se o timer morresse no cleanup, o transform inline
      nunca sairia do painel e ele deixaria de abrir na vez seguinte. */
   const settleTimerRef = useRef(null);
-
-  useEffect(() => {
-    api.get('/categories').then(r => {
-      const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
-      setCategories(raw.filter(c => c && c.name));
-    }).catch(() => {
-      /* Antes o erro era engolido em silencio. Com o esqueleto isso ficou pior:
-         seis linhas piscando que resolvem em nada, sem explicacao. */
-      setCategoriesFailed(true);
-    }).finally(() => setLoadingCategories(false));
-  }, []);
 
   useEffect(() => { onClose(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 

@@ -3,35 +3,20 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
-import api from '../services/api';
+import useCategories from '../utils/useCategories';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import ProductSearch from './ProductSearch';
-import { numeroWhatsapp, formatarTelefone } from '../utils/whatsapp';
+import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
 
-const FALLBACK_DEPARTMENTS = [
-  { name: 'Banheiro' },
-  { name: 'Climatização e Ventilação' },
-  { name: 'Cozinha' },
-  { name: 'Organização da Casa' },
-  { name: 'Iluminação' },
-  { name: 'Jardim e Lazer' },
-  { name: 'Segurança e Comunicação' },
-  { name: 'Ferramentas' },
-  { name: 'Tintas e Acessórios' },
-  { name: 'Materiais de Construção' },
-  { name: 'Materiais Elétricos' },
-  { name: 'Materiais Hidráulicos' },
-  { name: 'Ferragens' },
-];
-
-const FALLBACK_QUICK_LINKS = [
-  { label: 'Construção', to: '/products?search=construcao' },
-  { label: 'Hidráulicos', to: '/products?search=hidraulico' },
-  { label: 'Elétricos', to: '/products?search=eletrico' },
-  { label: 'Tintas', to: '/products?search=tinta' },
-  { label: 'Iluminação', to: '/products?search=iluminacao' },
-  { label: 'Ofertas', to: '/products?search=oferta' },
+/* Faixa do topo quando o admin ainda nao configurou a sua. So fatos que o
+   sistema cumpre: o fallback antigo anunciava "Até 10x sem juros" e "5% OFF no
+   PIX", regras que o checkout nao aplicava. */
+const FAIXA_PADRAO = [
+  'Retire grátis na loja em Uruguaiana',
+  'Pague no PIX ou no cartão',
+  'Atendimento pelo WhatsApp',
 ];
 
 export default function Header() {
@@ -45,18 +30,20 @@ export default function Header() {
   const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
   const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
   const [mobileDeptSearch, setMobileDeptSearch] = useState('');
-  const [categories, setCategories] = useState([]);
-  const [settings, setSettings] = useState({});
+  // Departamentos e configuracoes vem das fontes compartilhadas. Antes o
+  // cabecalho buscava os dois por conta propria e, sem resposta, inventava
+  // departamentos que levavam a buscas por texto (?search=hidraulico) —
+  // que dependiam de acertar a grafia do nome do produto.
+  const { categorias: categories } = useCategories();
+  const { settings } = useStoreSettings();
   const userMenuRef = useRef(null);
   const deptMenuRef = useRef(null);
   const userDropdownTimer = useRef(null);
 
-  const departmentGroups = categories.length > 0
-    ? categories.map((c) => ({ id: c.id, name: c.name }))
-    : FALLBACK_DEPARTMENTS;
+  const departmentGroups = categories;
 
   const quickCategoryLinks = (() => {
-    if (categories.length === 0) return FALLBACK_QUICK_LINKS;
+    if (categories.length === 0) return [];
     try {
       const pinnedIds = JSON.parse(settings.quick_category_ids || '[]');
       if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
@@ -71,13 +58,6 @@ export default function Header() {
     return categories.slice(0, 7).map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
   })();
 
-  const featuredCategoryLinks = categories.length > 3
-    ? categories.slice(0, 3).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))
-    : [
-      { label: 'Lançamentos', to: '/products?search=lancamento' },
-      { label: 'Promoções', to: '/products?search=promocao' },
-      { label: 'Linha Profissional', to: '/products?search=profissional' },
-    ];
 
   const filteredMobileDepartments = departmentGroups.filter((item) =>
     item.name.toLowerCase().includes(mobileDeptSearch.trim().toLowerCase())
@@ -93,12 +73,7 @@ export default function Header() {
       // keep fallback when malformed JSON
     }
 
-    return [
-      'Entrega garantida para todo o Brasil',
-      'Até 10x sem juros no cartão',
-      '5% OFF no PIX',
-      'Compra 100% segura',
-    ];
+    return FAIXA_PADRAO;
   })();
 
   // Close dropdown when clicking outside
@@ -135,36 +110,6 @@ export default function Header() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const fetchHeaderData = async () => {
-      try {
-        const [categoriesRes, settingsRes] = await Promise.allSettled([
-          api.get('/categories'),
-          api.get('/store-settings'),
-        ]);
-
-        if (categoriesRes.status === 'fulfilled') {
-          const raw = Array.isArray(categoriesRes.value.data) ? categoriesRes.value.data : (categoriesRes.value.data?.data || []);
-          const normalized = raw
-            .filter((c) => c && c.name)
-            .map((c) => ({ id: c.id, name: c.name }));
-
-          if (normalized.length > 0) {
-            setCategories(normalized);
-          }
-        }
-
-        if (settingsRes.status === 'fulfilled') {
-          setSettings(settingsRes.value.data || {});
-        }
-      } catch {
-        // Keep fallback categories if API fails.
-      }
-    };
-
-    fetchHeaderData();
   }, []);
 
   const handleLogoFallback = useCallback((event) => {
@@ -251,8 +196,8 @@ export default function Header() {
 
                   {filteredMobileDepartments.map((item) => (
                     <Link
-                      key={`m-${item.id || item.name}`}
-                      to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
+                      key={`m-${item.id}`}
+                      to={`/products?categoryId=${item.id}`}
                       onClick={closeMenu}
                       className="mobile-department-link"
                     >
@@ -355,8 +300,8 @@ export default function Header() {
                   <div className="departments-list">
                     {departmentGroups.map((item) => (
                       <Link
-                        key={item.id || item.name}
-                        to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
+                        key={item.id}
+                        to={`/products?categoryId=${item.id}`}
                         className="department-row"
                         onClick={closeMenu}
                       >
@@ -366,13 +311,18 @@ export default function Header() {
                     ))}
                   </div>
 
+                  {/* O painel dizia "Destaques da Semana — itens mais buscados",
+                      mas listava as tres primeiras categorias: nenhuma busca
+                      era medida. Agora aponta para o que existe de fato. */}
                   <div className="departments-highlight">
-                    <h4>Destaques da Semana</h4>
-                    <p>Seleção especial com os itens mais buscados na loja.</p>
+                    <h4>Ver também</h4>
+                    <p>Não achou o que procura? Pergunte no WhatsApp se temos na loja.</p>
                     <div className="departments-highlight-links">
-                      {featuredCategoryLinks.map((item) => (
-                        <Link key={item.label} to={item.to} onClick={closeMenu}>{item.label}</Link>
-                      ))}
+                      <Link to="/products" onClick={closeMenu}>Todos os produtos</Link>
+                      <Link to="/products?sortBy=bestsellers" onClick={closeMenu}>Mais vendidos</Link>
+                      <a href={whatsappLink(settings, 'Olá! Estou procurando um produto e não achei no site.')} target="_blank" rel="noopener noreferrer">
+                        Perguntar no WhatsApp
+                      </a>
                     </div>
                   </div>
                 </div>

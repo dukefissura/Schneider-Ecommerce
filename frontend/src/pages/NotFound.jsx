@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard';
 import { useCart } from '../context/CartContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import useDocumentTitle from '../utils/useDocumentTitle';
+import useCategories from '../utils/useCategories';
 import { whatsappLink } from '../utils/whatsapp';
 import './NotFound.css';
 
@@ -23,22 +24,15 @@ export default function NotFound() {
   const { addToCart } = useCart();
   const { settings } = useStoreSettings();
   const [busca, setBusca] = useState('');
-  const [categorias, setCategorias] = useState([]);
+  const { categorias: todas } = useCategories();
+  const categorias = todas.slice(0, 12);
   const [produtos, setProdutos] = useState([]);
 
   useEffect(() => {
     let ativo = true;
-    Promise.allSettled([
-      api.get('/categories'),
-      api.get('/products', { params: { sortBy: 'bestsellers', limit: 4 } }),
-    ]).then(([cats, prods]) => {
-      if (!ativo) return;
-      if (cats.status === 'fulfilled') {
-        const lista = Array.isArray(cats.value.data) ? cats.value.data : cats.value.data?.data || [];
-        setCategorias(lista.filter((c) => c?.name).slice(0, 12));
-      }
-      if (prods.status === 'fulfilled') setProdutos(prods.value.data?.data || []);
-    });
+    api.get('/products', { params: { sortBy: 'bestsellers', limit: 4 } })
+      .then((r) => ativo && setProdutos(r.data?.data || []))
+      .catch(() => {});
     return () => { ativo = false; };
   }, []);
 

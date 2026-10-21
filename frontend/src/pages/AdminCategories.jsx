@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 
 import api from '../services/api';
+import { invalidarCategorias } from '../utils/useCategories';
 import AdminLayout from '../components/AdminLayout';
 import { X } from '@phosphor-icons/react';
 
@@ -43,6 +44,9 @@ export default function AdminCategories() {
         await api.put(`/categories/${modal.id}`, form);
       }
       closeModal();
+      // A loja guarda as categorias em cache na sessao; sem isto o menu
+      // continuaria mostrando o nome antigo ate recarregar a pagina.
+      invalidarCategorias();
       fetchCategories();
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao salvar categoria');
@@ -57,6 +61,7 @@ export default function AdminCategories() {
       const res = await api.delete(`/categories/${cat.id}`);
       const n = res.data?.deletedProducts;
       alert(`Categoria excluída.${n ? ` ${n} produto(s) também foram excluídos.` : ''}`);
+      invalidarCategorias();
       fetchCategories();
     } catch (err) {
       alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));

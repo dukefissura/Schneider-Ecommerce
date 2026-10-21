@@ -1,17 +1,12 @@
-import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../services/api';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import './Footer.css';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const [settings, setSettings] = useState({});
-
-  useEffect(() => {
-    api.get('/store-settings').then(res => setSettings(res.data || {})).catch(() => {});
-  }, []);
-
-  const s = settings;
+  // Do contexto: antes o rodape fazia a propria requisicao a
+  // /store-settings, repetindo a que o contexto ja faz em toda pagina.
+  const { settings: s } = useStoreSettings();
 
   const handleLogoFallback = (event) => {
     event.currentTarget.onerror = null;

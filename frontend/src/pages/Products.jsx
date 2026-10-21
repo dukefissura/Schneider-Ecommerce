@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/react';
 import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
+import useCategories from "../utils/useCategories";
 import { useCart } from "../context/CartContext";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
@@ -25,7 +26,7 @@ function SkeletonCard() {
 export default function Products() {
   const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+  const { categorias: categories } = useCategories();
   const [loading, setLoading] = useState(true);
   const [totalProducts, setTotalProducts] = useState(0);
   const [totalPages, setTotalPages] = useState(1);
@@ -40,7 +41,7 @@ export default function Products() {
   const [filters, setFilters] = useState({
     search: searchParams.get("search") || "",
     categoryId: searchParams.get("categoryId") || "",
-    sortBy: "newest",
+    sortBy: searchParams.get("sortBy") || "newest",
   });
 
   const { addToCart } = useCart();
@@ -51,10 +52,6 @@ export default function Products() {
     };
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  useEffect(() => {
-    api.get("/categories").then(r => setCategories(r.data)).catch(() => setCategories([]));
   }, []);
 
   // Sync filters when URL params change (e.g. clicking category links in header)
@@ -207,12 +204,13 @@ export default function Products() {
               <span className="toolbar-label">Ordenar por:</span>
               <div className={`sort-dropdown${sortOpen ? " open" : ""}`} ref={sortRef}>
                 <button className="sort-dropdown-btn" onClick={() => setSortOpen(o => !o)}>
-                  {{ newest: "Mais recente", "price-asc": "Menor preço", "price-desc": "Maior preço", rating: "Mais avaliado" }[filters.sortBy]}
+                  {{ newest: "Mais recente", bestsellers: "Mais vendidos", "price-asc": "Menor preço", "price-desc": "Maior preço", rating: "Mais avaliado" }[filters.sortBy]}
                   <CaretDown className="sort-dropdown-arrow" />
                 </button>
                 <ul className="sort-dropdown-menu">
                   {[
                     { value: "newest", label: "Mais recente" },
+                    { value: "bestsellers", label: "Mais vendidos" },
                     { value: "price-asc", label: "Menor preço" },
                     { value: "price-desc", label: "Maior preço" },
                     { value: "rating", label: "Mais avaliado" },
