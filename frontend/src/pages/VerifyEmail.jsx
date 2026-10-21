@@ -1,15 +1,12 @@
-import React, { useEffect, useState } from 'react';
-import { useSearchParams, useNavigate, Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { useSearchParams, Link } from 'react-router-dom';
 import api from '../services/api';
-import { useAuth } from '../context/AuthContext';
 import './Auth.css';
 
 export default function VerifyEmail() {
   const [searchParams] = useSearchParams();
   const [status, setStatus] = useState('loading'); // loading | success | error
   const [message, setMessage] = useState('');
-  const navigate = useNavigate();
-  const { fetchUser } = useAuth();
 
   useEffect(() => {
     const token = searchParams.get('token');
@@ -23,20 +20,20 @@ export default function VerifyEmail() {
 
     api.get(`/users/verify-email?token=${encodeURIComponent(token)}&email=${encodeURIComponent(email)}`)
       .then(res => {
-        const { token: jwt, user } = res.data;
-        if (jwt) {
-          localStorage.setItem('token', jwt);
-          api.defaults.headers.Authorization = `Bearer ${jwt}`;
-        }
+        if (res.data?.token) localStorage.setItem('token', res.data.token);
         setStatus('success');
         setMessage('E-mail verificado com sucesso! Redirecionando...');
-        setTimeout(() => navigate('/'), 2500);
+        // Recarrega em vez de navegar pela SPA: o AuthProvider só lê o token
+        // do localStorage ao montar, então um navigate('/') levava o cliente
+        // para a home deslogado até o próximo F5. Mesmo caminho do login
+        // social em Login.jsx.
+        setTimeout(() => window.location.replace('/'), 2500);
       })
       .catch(err => {
         setStatus('error');
         setMessage(err.response?.data?.message || 'Erro ao verificar e-mail.');
       });
-  }, []);
+  }, [searchParams]);
 
   return (
     <div className="auth-container">
