@@ -82,6 +82,7 @@ const storeSettingRoutes = require('./routes/storeSettingRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const activityLogRoutes = require('./routes/activityLogRoutes');
 const stockRoutes = require('./routes/stockRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 // Middleware imports
 // CSRF protection: Using SameSite cookies + JWT token headers
@@ -273,6 +274,7 @@ app.use('/api/store-settings', storeSettingRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/stock', stockRoutes);
+app.use('/api/cart', cartRoutes);
 
 // Health check
 //

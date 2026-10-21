@@ -20,6 +20,7 @@ const ActivityLog = require('./ActivityLog');
 const StockMovement = require('./StockMovement');
 const RevokedToken = require('./RevokedToken');
 const OAuthExchangeCode = require('./OAuthExchangeCode');
+const CartItem = require('./CartItem');
 
 // Definir relacionamentos
 Product.belongsTo(Category, { foreignKey: 'categoryId' });
@@ -56,6 +57,9 @@ Notification.belongsTo(User, { foreignKey: 'userId' });
 User.hasMany(Notification, { foreignKey: 'userId' });
 
 ActivityLog.belongsTo(User, { foreignKey: 'userId', as: 'admin' });
+CartItem.belongsTo(Product, { foreignKey: 'productId' });
+User.hasMany(CartItem, { foreignKey: 'userId' });
+
 StockMovement.belongsTo(Product, { foreignKey: 'productId' });
 Product.hasMany(StockMovement, { foreignKey: 'productId' });
 
@@ -82,4 +86,5 @@ module.exports = {
   StockMovement,
   RevokedToken,
   OAuthExchangeCode,
+  CartItem,
 };

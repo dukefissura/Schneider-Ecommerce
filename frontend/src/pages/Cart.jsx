@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
@@ -11,7 +10,6 @@ import { ArrowRight, Lock, MapPin, Minus, Plus, ShoppingCart, Storefront, Tag, T
 
 export default function Cart() {
   const { cartItems, removeFromCart, updateQuantity, getTotal } = useCart();
-  const { user } = useAuth();
   const navigate = useNavigate();
   const [couponCode, setCouponCode] = useState('');
   const [couponApplied, setCouponApplied] = useState(null);
@@ -23,9 +21,10 @@ export default function Cart() {
   const formatCurrency = (value) =>
     new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
 
+  // Vai direto para /checkout: sem login, o PrivateRoute manda para o login
+  // guardando o destino, e o cliente volta ao checkout com o carrinho intacto.
   const handleCheckout = () => {
-    if (!user) navigate('/login');
-    else navigate('/checkout', { state: { pickupInStore: deliveryMethod === 'pickup' } });
+    navigate('/checkout', { state: { pickupInStore: deliveryMethod === 'pickup' } });
   };
 
   const handleRemove = (id) => {

@@ -1,8 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
-import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
 import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
 import './Home.css';
@@ -15,8 +14,6 @@ export default function Home() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [dbBanners, setDbBanners] = useState([]);
   const { addToCart } = useCart();
-  const { user } = useAuth();
-  const navigate = useNavigate();
 
   const defaultMiniCarousels = [
     {
@@ -223,15 +220,7 @@ export default function Home() {
   };
 
   const handleAddToCart = (product) => {
-    if (!user) { navigate('/login'); return; }
-    addToCart({
-      id: product.id,
-      name: product.name,
-      price: product.price,
-      stock: product.stock,
-      image: product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image,
-      description: product.description
-    });
+    addToCart({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, 1);
   };
 
   // Dividir produtos em seções

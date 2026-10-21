@@ -19,6 +19,13 @@ export default defineConfig({
       },
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    // Os testes ficam ao lado do codigo, em arquivos *.test.js(x).
+    include: ['src/**/*.test.{js,jsx}'],
+    css: false,
+  },
   server: {
     port: 3000,
     host: '0.0.0.0',

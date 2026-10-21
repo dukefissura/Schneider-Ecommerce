@@ -1,9 +1,8 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/react';
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import api from "../services/api";
 import { useCart } from "../context/CartContext";
-import { useAuth } from "../context/AuthContext";
 import ProductCard from "../components/ProductCard";
 import "./Products.css";
 
@@ -45,8 +44,6 @@ export default function Products() {
   });
 
   const { addToCart } = useCart();
-  const { user } = useAuth();
-  const navigate = useNavigate();
 
   useEffect(() => {
     const handleClickOutside = (e) => {
@@ -118,9 +115,8 @@ export default function Products() {
   }, []);
 
   const handleAddToCart = useCallback((product) => {
-    if (!user) { navigate('/login'); return; }
-    addToCart({ id: product.id, name: product.name, price: parseFloat(product.price) || 0, stock: product.stock, image: product.ProductImages?.[0]?.imageUrl || product.ProductImages?.[0]?.image_url || product.image, quantity: 1 });
-  }, [addToCart, user, navigate]);
+    addToCart({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, 1);
+  }, [addToCart]);
 
   const getBadge = useCallback((product, index) => {
     if (index < 3) return { label: "MAIS VENDIDO", cls: "badge-hot" };

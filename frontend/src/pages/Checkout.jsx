@@ -19,7 +19,9 @@ const STEPS = [
 ];
 
 export default function Checkout() {
-  const { cartItems, getTotal, clearCart } = useCart();
+  // So os itens compraveis vao para o pedido: um produto que esgotou depois
+  // de entrar no carrinho continua la, marcado, mas fica fora da compra.
+  const { purchasableItems: cartItems, getTotal, removeFromCart } = useCart();
   const { user } = useAuth();
   const { settings } = useStoreSettings();
   const navigate = useNavigate();
@@ -182,7 +184,7 @@ export default function Checkout() {
       };
       const r = await api.post('/orders', orderData);
       setOrderCreatedId(r.data.order.id);
-      clearCart();
+      cartItems.forEach((item) => removeFromCart(item.id));
       setStep(5);
     } catch (err) {
       const status = err.response?.status;

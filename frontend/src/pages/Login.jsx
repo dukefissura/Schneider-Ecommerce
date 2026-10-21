@@ -19,6 +19,8 @@ const safeRedirectPath = (path) => {
   return normalized;
 };
 
+const CHAVE_DESTINO_SOCIAL = 'login_destino';
+
 export default function Login() {
   const [formData, setFormData] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
@@ -28,6 +30,9 @@ export default function Login() {
   const navigate = useNavigate();
   const location = useLocation();
   const from = safeRedirectPath(location.state?.from?.pathname);
+  // O estado da rota de origem (ex.: "retirar na loja" escolhido no carrinho)
+  // volta junto com o cliente.
+  const fromState = location.state?.from?.state;
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
@@ -42,7 +47,12 @@ export default function Login() {
         const { data } = await api.post('/auth/exchange', { code });
         if (data?.token) {
           localStorage.setItem('token', data.token);
-          window.location.replace('/');
+          // O login social sai do site e volta: o destino foi guardado antes
+          // de sair (handleSocialLogin), senao o cliente que vinha do
+          // checkout caia na home.
+          const destino = safeRedirectPath(sessionStorage.getItem(CHAVE_DESTINO_SOCIAL));
+          sessionStorage.removeItem(CHAVE_DESTINO_SOCIAL);
+          window.location.replace(destino);
         }
       } catch {
         setError('Não foi possível concluir o login social. Tente novamente.');
@@ -61,7 +71,7 @@ export default function Login() {
 
     try {
       await login(formData.email, formData.password);
-      navigate(from, { replace: true });
+      navigate(from, { replace: true, state: fromState });
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao fazer login');
     } finally {
@@ -70,6 +80,7 @@ export default function Login() {
   };
 
   const handleSocialLogin = (provider) => {
+    sessionStorage.setItem(CHAVE_DESTINO_SOCIAL, from);
     window.location.href = `/api/auth/${provider}`;
   };
 
@@ -77,6 +88,11 @@ export default function Login() {
     <div className="auth-container">
       <div className="auth-form">
         <h1>Entrar</h1>
+        {from === '/checkout' && !error && (
+          <div className="alert alert-info" role="status">
+            Entre na sua conta para finalizar a compra. Seu carrinho continua salvo.
+          </div>
+        )}
         {error && <div className="alert alert-danger">{error}</div>}
         <form onSubmit={handleSubmit}>
           <div className="form-group">

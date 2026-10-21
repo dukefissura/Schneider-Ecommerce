@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { pixPercentFor, pixPriceFor, installmentPlanFor } from '../utils/pricing';
 import api from '../services/api';
@@ -64,7 +64,6 @@ export default function ProductDetail() {
   const { addToCart } = useCart();
   const { user } = useAuth();
   const { settings } = useStoreSettings();
-  const navigate = useNavigate();
   const feedbackTimerRef = useRef(null);
 
   useEffect(() => {
@@ -129,18 +128,11 @@ export default function ProductDetail() {
   }, [fetchProduct, fetchReviews, fetchProductImages]);
 
   const handleAddToCart = () => {
-    if (!user) { navigate('/login'); return; }
-    addToCart({
-      id: product.id,
-      name: product.name,
-      price: parseFloat(product.price) || 0,
-      stock: product.stock,
-      image: product.image,
-      description: product.description,
-      sku: product.sku,
-      quantity
-    });
-    setCartFeedback(`${quantity}x ${product.name} adicionado ao carrinho!`);
+    // Visitante tambem compra: o login so e pedido no checkout.
+    const adicionados = addToCart(product, quantity);
+    setCartFeedback(adicionados > 0
+      ? `${adicionados}x ${product.name} adicionado ao carrinho`
+      : 'Você já tem todo o estoque deste produto no carrinho');
     if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
     feedbackTimerRef.current = setTimeout(() => setCartFeedback(''), 2200);
     setQuantity(1);
