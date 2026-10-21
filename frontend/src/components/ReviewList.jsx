@@ -3,17 +3,8 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import RatingDistribution from './RatingDistribution';
 import './ReviewList.css';
-import { CalendarBlank, Check, Star, ThumbsDown, ThumbsUp, UserCircle } from '@phosphor-icons/react';
-
-const StarRating = ({ rating }) => {
-  const stars = [];
-  for (let i = 1; i <= 5; i++) {
-    stars.push(
-      <Star key={i} size={14} weight={i <= rating ? 'fill' : 'regular'} style={{ color: i <= rating ? '#f59e0b' : '#d1d5db' }} />
-    );
-  }
-  return <div className="star-rating">{stars}</div>;
-};
+import Rating from './ui/Rating';
+import { CalendarBlank, Check, ThumbsDown, ThumbsUp, UserCircle } from '@phosphor-icons/react';
 
 export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest', stats = {} }) {
   const [sortedReviews, setSortedReviews] = useState(reviews);
@@ -91,13 +82,17 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
       )}
 
       <div className="reviews-header">
-        <h3>Avaliações dos Clientes ({reviews.length})</h3>
+        <p className="reviews-total">
+          {sortedReviews.length === reviews.length
+            ? `${reviews.length} ${reviews.length === 1 ? 'avaliação' : 'avaliações'}`
+            : `${sortedReviews.length} de ${reviews.length} avaliações`}
+        </p>
         <div className="reviews-controls">
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
             className="filter-select small"
-            aria-label="Filtrar por rating"
+            aria-label="Filtrar por nota"
           >
             <option value="">Todas as avaliações</option>
             <option value="5">5 estrelas</option>
@@ -121,12 +116,16 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
         </div>
       </div>
 
+      {sortedReviews.length === 0 && (
+        <p className="reviews-empty-filter">Nenhuma avaliação com essa nota.</p>
+      )}
+
       <div className="reviews-container">
         {sortedReviews.map((review, index) => (
           <div key={review.id} className="review-item motion-rise" style={{ '--delay': index + 1 }}>
             <div className="review-header">
               <div className="review-rating-section">
-                <StarRating rating={review.rating} />
+                <Rating value={review.rating} size={14} showValue={false} />
                 <h4 className="review-title">{review.title}</h4>
               </div>
               <div className="review-meta">

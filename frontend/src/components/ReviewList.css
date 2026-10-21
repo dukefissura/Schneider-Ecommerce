@@ -12,11 +12,21 @@
   flex-wrap: wrap;
 }
 
-.reviews-header h3 {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--text-primary);
+.reviews-total {
   margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.reviews-empty-filter {
+  margin: 0;
+  padding: var(--space-6) 0;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+.review-rating-section .ui-rating {
+  margin-bottom: var(--space-2);
 }
 
 .reviews-controls {
@@ -190,7 +200,8 @@
 }
 
 .btn-helpful .count {
-  font-size: 11px;
+  font-size: 11px;
+
 }
 
 .helpful-percentage {
