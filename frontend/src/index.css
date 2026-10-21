@@ -4,8 +4,10 @@
 
 :root {
   /* ── Brand ──
-     #fe8917 é o laranja da LOGO, e também o que o DESIGN_SYSTEM.css
-     documenta e o que 106 usos no CSS já aplicavam à mão. O token estava em
+     #fe8917 é o laranja da LOGO, e também o que o antigo DESIGN_SYSTEM.css
+     documentava e o que 106 usos no CSS já aplicavam à mão. Aquele arquivo
+     nunca foi importado e divergia daqui; foi removido para que este :root
+     seja a única fonte dos tokens. O token estava em
      #f07c10 — um laranja mais fechado, usado em apenas 37 lugares. O
      resultado eram sete laranjas diferentes convivendo no site. Fica o da
      marca; todo o resto passou a referenciar o token. */

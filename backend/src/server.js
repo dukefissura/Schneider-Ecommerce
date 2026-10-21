@@ -421,7 +421,7 @@ const createDirectories = async () => {
  * do admin a cada boot a partir de ADMIN_PASSWORD — o que revertia
  * silenciosamente qualquer troca feita pela interface no proximo deploy, e
  * mantinha a senha de producao viva numa variavel de ambiente indefinidamente.
- * Para redefinir a senha manualmente, use `node reset-admin.js`.
+ * Para redefinir a senha manualmente, use `node scripts/reset-admin.js`.
  */
 const seedAdmin = async () => {
   try {

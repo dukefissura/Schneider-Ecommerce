@@ -10,7 +10,6 @@
     "test": "jest --passWithNoTests",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
-    "test:email": "node test-email.js",
     "test:verbose": "jest --verbose"
   },
   "dependencies": {

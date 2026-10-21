@@ -1,5 +1,5 @@
-const { User } = require('./src/models');
-const { hashPassword } = require('./src/utils/passwordHash');
+const { User } = require('../src/models');
+const { hashPassword } = require('../src/utils/passwordHash');
 
 (async () => {
   const oldAdminEmail = 'admin@ferragem.schneider.com';
