@@ -27,6 +27,7 @@ cd backend && npx jest             # 54 testes; nunca comite com suíte vermelha
 cd frontend && npm run dev         # porta 3000, proxy /api -> :5000
 cd frontend && npm run build
 cd frontend && npm run lint        # --max-warnings 0: aviso também reprova
+cd frontend && npm test            # Vitest + Testing Library (jsdom)
 cd frontend && npm run size        # orçamento de bundle, depois do build
 ```
 
