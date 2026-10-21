@@ -1,295 +1,316 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from "react";
-import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/react';
-import { useSearchParams } from "react-router-dom";
-import api from "../services/api";
-import useCategories from "../utils/useCategories";
-import useAddToCart from "../utils/useAddToCart";
-import ProductCard from "../components/ProductCard";
-import "./Products.css";
-import { SkeletonCard } from "../components/ui/Skeleton";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { Link, useLocation, useNavigationType, useSearchParams } from 'react-router-dom';
+import { FunnelSimple, MagnifyingGlass, Package, WarningCircle, WhatsappLogo } from '@phosphor-icons/react';
+import api from '../services/api';
+import useCategories from '../utils/useCategories';
+import useAddToCart from '../utils/useAddToCart';
+import useDocumentTitle from '../utils/useDocumentTitle';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { whatsappLink } from '../utils/whatsapp';
+import { formatarMoeda, plural } from '../utils/format';
+import ProductCard from '../components/ProductCard';
+import { SkeletonGrid } from '../components/ui/Skeleton';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import { Tag } from '../components/ui/Badge';
+import { Drawer } from '../components/ui/Modal';
+import { Pagination } from '../components/ui/Navigation';
+import './Products.css';
 
-const fmt = (v) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(Number(v || 0));
+const POR_PAGINA = 12;
+
+const ORDENACOES = [
+  { value: 'newest', label: 'Mais recentes' },
+  { value: 'bestsellers', label: 'Mais vendidos' },
+  { value: 'price-asc', label: 'Menor preço' },
+  { value: 'price-desc', label: 'Maior preço' },
+  { value: 'rating', label: 'Mais bem avaliados' },
+];
+
+/* O estado da listagem mora na URL: busca, categoria, ordem, preco e pagina.
+   Antes ele ficava so no React — o link nao reproduzia a busca, o "voltar"
+   do navegador perdia os filtros e a pagina, e a rolagem voltava ao topo. */
+function lerFiltros(params) {
+  return {
+    search: params.get('search') || '',
+    categoryId: params.get('categoryId') || '',
+    sortBy: ORDENACOES.some((o) => o.value === params.get('sortBy')) ? params.get('sortBy') : 'newest',
+    minPrice: params.get('minPrice') || '',
+    maxPrice: params.get('maxPrice') || '',
+    page: Math.max(1, parseInt(params.get('page'), 10) || 1),
+  };
+}
+
+const chaveRolagem = (search) => `rolagem:/products${search}`;
+
+function PainelDeFiltros({ filtros, categorias, aplicar, idPrefixo }) {
+  const [busca, setBusca] = useState(filtros.search);
+  const [min, setMin] = useState(filtros.minPrice);
+  const [max, setMax] = useState(filtros.maxPrice);
+  useEffect(() => { setBusca(filtros.search); }, [filtros.search]);
+  useEffect(() => { setMin(filtros.minPrice); setMax(filtros.maxPrice); }, [filtros.minPrice, filtros.maxPrice]);
+
+  return (
+    <div className="products-filters">
+      <form
+        className="products-filter-section"
+        role="search"
+        onSubmit={(e) => { e.preventDefault(); aplicar({ search: busca.trim() }); }}
+      >
+        <label htmlFor={`${idPrefixo}-busca`} className="products-filter-title">Buscar</label>
+        <div className="products-filter-search">
+          <MagnifyingGlass aria-hidden="true" />
+          <input
+            id={`${idPrefixo}-busca`}
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Nome ou código"
+            enterKeyHint="search"
+          />
+        </div>
+      </form>
+
+      <fieldset className="products-filter-section">
+        <legend className="products-filter-title">Departamento</legend>
+        <ul className="products-cat-list">
+          <li>
+            <button
+              type="button"
+              className={`products-cat-btn${!filtros.categoryId ? ' is-active' : ''}`}
+              aria-pressed={!filtros.categoryId}
+              onClick={() => aplicar({ categoryId: '' })}
+            >Todos</button>
+          </li>
+          {categorias.map((c) => (
+            <li key={c.id}>
+              <button
+                type="button"
+                className={`products-cat-btn${filtros.categoryId === String(c.id) ? ' is-active' : ''}`}
+                aria-pressed={filtros.categoryId === String(c.id)}
+                onClick={() => aplicar({ categoryId: String(c.id) })}
+              >{c.name}</button>
+            </li>
+          ))}
+        </ul>
+      </fieldset>
+
+      <form
+        className="products-filter-section"
+        onSubmit={(e) => { e.preventDefault(); aplicar({ minPrice: min, maxPrice: max }); }}
+      >
+        <fieldset>
+          <legend className="products-filter-title">Preço</legend>
+          <div className="products-price-row">
+            <label>
+              <span>De R$</span>
+              <input type="text" inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value.replace(/[^\d,.]/g, ''))} placeholder="0" />
+            </label>
+            <label>
+              <span>Até R$</span>
+              <input type="text" inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value.replace(/[^\d,.]/g, ''))} placeholder="sem limite" />
+            </label>
+          </div>
+          <Button type="submit" variant="secondary" size="sm" fullWidth>Aplicar preço</Button>
+        </fieldset>
+      </form>
+    </div>
+  );
+}
 
 export default function Products() {
-  const [searchParams] = useSearchParams();
-  const [products, setProducts] = useState([]);
-  const { categorias: categories } = useCategories();
-  const [loading, setLoading] = useState(true);
-  const [totalProducts, setTotalProducts] = useState(0);
-  const [totalPages, setTotalPages] = useState(1);
-  const [page, setPage] = useState(1);
-  const [viewMode, setViewMode] = useState("grid");
-  const [priceRange, setPriceRange] = useState([0, 5000]);
-  const [maxPrice, setMaxPrice] = useState(5000);
-  const [sortOpen, setSortOpen] = useState(false);
-  const sortRef = useRef(null);
-  const searchTimeout = useRef(null);
-
-  const [filters, setFilters] = useState({
-    search: searchParams.get("search") || "",
-    categoryId: searchParams.get("categoryId") || "",
-    sortBy: searchParams.get("sortBy") || "newest",
-  });
-
+  const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const tipoNavegacao = useNavigationType();
+  const filtros = useMemo(() => lerFiltros(searchParams), [searchParams]);
+  const { categorias } = useCategories();
+  const { settings } = useStoreSettings();
   const adicionarAoCarrinho = useAddToCart();
 
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (sortRef.current && !sortRef.current.contains(e.target)) setSortOpen(false);
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+  const [estado, setEstado] = useState({ carregando: true, erro: false, produtos: [], total: 0, paginas: 1 });
+  const [tentativa, setTentativa] = useState(0);
+  const [filtrosAbertos, setFiltrosAbertos] = useState(false);
+  const topoRef = useRef(null);
 
-  // Sync filters when URL params change (e.g. clicking category links in header)
-  useEffect(() => {
-    const newCategoryId = searchParams.get("categoryId") || "";
-    const newSearch = searchParams.get("search") || "";
-    setFilters(f => {
-      if (f.categoryId === newCategoryId && f.search === newSearch) return f;
-      return { ...f, categoryId: newCategoryId, search: newSearch };
-    });
-    setPage(1);
-  }, [searchParams]);
+  const categoriaAtual = categorias.find((c) => String(c.id) === filtros.categoryId);
+  useDocumentTitle(filtros.search ? `Busca: ${filtros.search}` : categoriaAtual ? categoriaAtual.name : 'Produtos');
 
+  // Busca com os filtros da URL.
   useEffect(() => {
-    fetchProducts();
-    // `maxPrice` e `fetchProducts` ficam fora de propósito. maxPrice é
-    // derivado da própria resposta (fetchProducts o ajusta na primeira
-    // busca): com ele nas dependências, toda listagem faria uma segunda
-    // requisição idêntica logo depois da primeira.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [page, filters, priceRange]);
+    let ativo = true;
+    setEstado((e) => ({ ...e, carregando: true, erro: false }));
+    const params = { page: filtros.page, limit: POR_PAGINA, sortBy: filtros.sortBy };
+    if (filtros.search) params.search = filtros.search;
+    if (filtros.categoryId) params.categoryId = filtros.categoryId;
+    const preco = (v) => parseFloat(String(v).replace(',', '.'));
+    if (filtros.minPrice && preco(filtros.minPrice) > 0) params.minPrice = preco(filtros.minPrice);
+    if (filtros.maxPrice && preco(filtros.maxPrice) > 0) params.maxPrice = preco(filtros.maxPrice);
+    api.get('/products', { params })
+      .then((r) => {
+        if (!ativo) return;
+        setEstado({ carregando: false, erro: false, produtos: r.data?.data || [], total: r.data?.total || 0, paginas: r.data?.pages || 1 });
+      })
+      .catch(() => ativo && setEstado((e) => ({ ...e, carregando: false, erro: true })));
+    return () => { ativo = false; };
+  }, [filtros, tentativa]);
 
-  const fetchProducts = async () => {
+  // "Voltar" para a listagem devolve a rolagem de onde o cliente saiu.
+  useLayoutEffect(() => {
+    if (estado.carregando || tipoNavegacao !== 'POP') return;
     try {
-      setLoading(true);
-      const params = { page, limit: 12, ...filters };
-      if (priceRange[0] > 0) params.minPrice = priceRange[0];
-      if (priceRange[1] < maxPrice) params.maxPrice = priceRange[1];
-      Object.keys(params).forEach(k => { if (!params[k] && params[k] !== 0) delete params[k]; });
-      const r = await api.get("/products", { params });
-      if (r?.data?.data) {
-        setProducts(r.data.data);
-        setTotalPages(r.data.pages || 1);
-        setTotalProducts(r.data.total || r.data.data.length);
-        if (maxPrice === 5000 && r.data.data.length > 0) {
-          const prices = r.data.data.map(p => Number(p.price || 0)).filter(p => isFinite(p));
-          if (prices.length > 0) {
-            const max = Math.max(...prices);
-            if (max > 0) setMaxPrice(Math.ceil(max / 100) * 100);
-          }
-        }
-      } else setProducts([]);
-    } catch {
-      setProducts([]);
-    }
-    finally { setLoading(false); }
+      const y = parseInt(sessionStorage.getItem(chaveRolagem(location.search)), 10);
+      if (y > 0) window.scrollTo(0, y);
+    } catch { /* sem sessionStorage: fica no topo */ }
+  }, [estado.carregando, tipoNavegacao, location.search]);
+
+  useEffect(() => {
+    const busca = location.search;
+    const salvar = () => {
+      try { sessionStorage.setItem(chaveRolagem(busca), String(Math.round(window.scrollY))); } catch { /* ignora */ }
+    };
+    window.addEventListener('scroll', salvar, { passive: true });
+    return () => window.removeEventListener('scroll', salvar);
+  }, [location.search]);
+
+  /** Muda filtros na URL. Qualquer filtro novo volta para a pagina 1. */
+  const aplicar = useCallback((mudancas, { manterPagina = false } = {}) => {
+    setSearchParams((atual) => {
+      const novo = new URLSearchParams(atual);
+      Object.entries(mudancas).forEach(([k, v]) => {
+        if (v === '' || v === null || v === undefined) novo.delete(k);
+        else novo.set(k, String(v));
+      });
+      if (!manterPagina) novo.delete('page');
+      if (novo.get('sortBy') === 'newest') novo.delete('sortBy');
+      return novo;
+    });
+  }, [setSearchParams]);
+
+  const limparTudo = () => setSearchParams({});
+
+  const hrefPagina = (p) => {
+    const novo = new URLSearchParams(searchParams);
+    if (p <= 1) novo.delete('page'); else novo.set('page', String(p));
+    const qs = novo.toString();
+    return `/products${qs ? `?${qs}` : ''}`;
   };
-
-  const handleSearchChange = useCallback((val) => {
-    clearTimeout(searchTimeout.current);
-    setFilters(f => ({ ...f, search: val }));
-    searchTimeout.current = setTimeout(() => setPage(1), 400);
-  }, []);
-
-  const handleCategoryClick = useCallback((id) => {
-    setFilters(f => ({ ...f, categoryId: f.categoryId === id ? "" : id }));
-    setPage(1);
-  }, []);
 
   const handleAddToCart = useCallback((product, quantidade, origem) => (
     adicionarAoCarrinho({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, quantidade, origem)
   ), [adicionarAoCarrinho]);
 
-  // Selos so com base em dado real. "MAIS VENDIDO" ia nos tres primeiros
-  // itens de QUALQUER ordenacao (ate "menor preco"), sem olhar venda alguma.
-  const getBadge = useCallback((product) => {
-    if (product.createdAt && new Date(product.createdAt) > new Date(Date.now() - 30 * 86400000))
-      return { label: "Novo", cls: "badge-new" };
-    if (product.stock > 0 && product.stock <= 5) return { label: `Últimas ${product.stock} unidades`, cls: "badge-low" };
+  // Selos so com dado real (data de cadastro e estoque).
+  const selo = (p) => {
+    if (p.stock > 0 && p.stock <= 5) return { label: `Últimas ${p.stock} unidades`, cls: 'badge-low' };
+    if (p.createdAt && new Date(p.createdAt) > new Date(Date.now() - 30 * 86400000)) return { label: 'Novo', cls: 'badge-new' };
     return null;
-  }, []);
+  };
 
-  const { startItem, endItem } = useMemo(() => ({
-    startItem: (page - 1) * 12 + 1,
-    endItem: Math.min(page * 12, totalProducts),
-  }), [page, totalProducts]);
+  const chips = [
+    filtros.search && { k: 'search', rotulo: `“${filtros.search}”` },
+    categoriaAtual && { k: 'categoryId', rotulo: categoriaAtual.name },
+    filtros.minPrice && { k: 'minPrice', rotulo: `A partir de ${formatarMoeda(String(filtros.minPrice).replace(',', '.'))}` },
+    filtros.maxPrice && { k: 'maxPrice', rotulo: `Até ${formatarMoeda(String(filtros.maxPrice).replace(',', '.'))}` },
+  ].filter(Boolean);
+
+  const titulo = filtros.search ? `Resultados para “${filtros.search}”` : categoriaAtual ? categoriaAtual.name : 'Todos os produtos';
 
   return (
-    <div className="products-page">
+    <div className="products-page" ref={topoRef}>
       <div className="products-layout">
-
-        {/* SIDEBAR */}
-        <aside className="products-sidebar">
-          {/* Busca */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Buscar</h3>
-            <div className="sidebar-search-wrap">
-              <MagnifyingGlass className="sidebar-search-icon" />
-              <input
-                type="text"
-                className="sidebar-search"
-                placeholder="Buscar produtos..."
-                value={filters.search}
-                onChange={e => handleSearchChange(e.target.value)}
-              />
-            </div>
-          </div>
-
-          {/* Categorias */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Categorias</h3>
-            <ul className="sidebar-cat-list">
-              <li>
-                <button
-                  className={`sidebar-cat-btn ${!filters.categoryId ? "active" : ""}`}
-                  onClick={() => handleCategoryClick("")}
-                >Todos os produtos</button>
-              </li>
-              {categories.map(cat => (
-                <li key={cat.id}>
-                  <button
-                    className={`sidebar-cat-btn ${filters.categoryId === String(cat.id) ? "active" : ""}`}
-                    onClick={() => handleCategoryClick(String(cat.id))}
-                  >{cat.name}</button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Faixa de Preço */}
-          <div className="sidebar-section">
-            <h3 className="sidebar-title">Preço</h3>
-            <div className="price-range">
-              <div className="price-range-labels">
-                <span>{fmt(priceRange[0])}</span>
-                <span>{fmt(priceRange[1])}</span>
-              </div>
-              <input
-                type="range"
-                min={0}
-                max={maxPrice}
-                step={50}
-                value={priceRange[1]}
-                onChange={e => { setPriceRange([priceRange[0], Number(e.target.value)]); setPage(1); }}
-                className="price-slider"
-                aria-label="Preço máximo"
-                aria-valuetext={`até ${fmt(priceRange[1])}`}
-              />
-            </div>
-          </div>
+        <aside className="products-sidebar" aria-label="Filtros">
+          <PainelDeFiltros filtros={filtros} categorias={categorias} aplicar={aplicar} idPrefixo="lateral" />
         </aside>
 
-        {/* MAIN */}
-        <main className="products-main">
-          {/* Toolbar */}
+        <section className="products-main" aria-labelledby="products-titulo">
+          <header className="products-head">
+            <h1 id="products-titulo">{titulo}</h1>
+            <p className="products-count" aria-live="polite">
+              {estado.carregando ? 'Carregando…' : plural(estado.total, 'produto')}
+            </p>
+          </header>
+
           <div className="products-toolbar">
-            <div className="toolbar-left">
-              <span className="toolbar-count">
-                {totalProducts > 0 ? `Exibindo ${startItem}–${endItem} de ${totalProducts} produtos` : "Produtos"}
-              </span>
-            </div>
-            <div className="toolbar-center">
-              <span className="toolbar-label">Ordenar por:</span>
-              <div className={`sort-dropdown${sortOpen ? " open" : ""}`} ref={sortRef}>
-                <button className="sort-dropdown-btn" onClick={() => setSortOpen(o => !o)}>
-                  {{ newest: "Mais recente", bestsellers: "Mais vendidos", "price-asc": "Menor preço", "price-desc": "Maior preço", rating: "Mais avaliado" }[filters.sortBy]}
-                  <CaretDown className="sort-dropdown-arrow" />
-                </button>
-                <ul className="sort-dropdown-menu">
-                  {[
-                    { value: "newest", label: "Mais recente" },
-                    { value: "bestsellers", label: "Mais vendidos" },
-                    { value: "price-asc", label: "Menor preço" },
-                    { value: "price-desc", label: "Maior preço" },
-                    { value: "rating", label: "Mais avaliado" },
-                  ].map(opt => (
-                    <li key={opt.value}
-                      className={`sort-dropdown-item${filters.sortBy === opt.value ? " selected" : ""}`}
-                      onClick={() => { setFilters(f => ({ ...f, sortBy: opt.value })); setPage(1); setSortOpen(false); }}>
-                      {opt.label}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-            <div className="toolbar-right">
-              <button type="button" className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")} aria-label="Ver em grade" aria-pressed={viewMode === "grid"}><SquaresFour aria-hidden="true" /></button>
-              <button type="button" className={`view-btn ${viewMode === "list" ? "active" : ""}`} onClick={() => setViewMode("list")} aria-label="Ver em lista" aria-pressed={viewMode === "list"}><List aria-hidden="true" /></button>
-            </div>
+            <button type="button" className="products-filter-toggle" onClick={() => setFiltrosAbertos(true)}>
+              <FunnelSimple aria-hidden="true" /> Filtrar{chips.length > 0 && <span className="products-filter-count">{chips.length}</span>}
+            </button>
+            <label className="products-sort">
+              <span>Ordenar por</span>
+              <select value={filtros.sortBy} onChange={(e) => aplicar({ sortBy: e.target.value })}>
+                {ORDENACOES.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+              </select>
+            </label>
           </div>
 
-          {/* Category chips — mobile only */}
-          {categories.length > 0 && (
-            <div className="mobile-category-chips">
-              <button
-                className={`category-chip${!filters.categoryId ? " active" : ""}`}
-                onClick={() => handleCategoryClick("")}
-              >Todos</button>
-              {categories.map(cat => (
-                <button
-                  key={cat.id}
-                  className={`category-chip${filters.categoryId === String(cat.id) ? " active" : ""}`}
-                  onClick={() => handleCategoryClick(String(cat.id))}
-                >{cat.name}</button>
+          {chips.length > 0 && (
+            <div className="products-chips" aria-label="Filtros ativos">
+              {chips.map((c) => (
+                <Tag key={c.k} onRemove={() => aplicar({ [c.k]: '' })} removeLabel={`Remover filtro ${c.rotulo}`}>{c.rotulo}</Tag>
+              ))}
+              <button type="button" className="products-clear" onClick={limparTudo}>Limpar tudo</button>
+            </div>
+          )}
+
+          {estado.carregando ? (
+            <SkeletonGrid count={8} />
+          ) : estado.erro ? (
+            <EmptyState
+              tone="error"
+              icon={<WarningCircle />}
+              title="Não foi possível carregar os produtos"
+              action={<Button onClick={() => setTentativa((t) => t + 1)}>Tentar de novo</Button>}
+            >
+              Confira sua conexão. Se continuar, tente de novo em alguns minutos.
+            </EmptyState>
+          ) : estado.produtos.length === 0 ? (
+            <EmptyState
+              icon={<Package />}
+              title={filtros.search ? `Nenhum produto para “${filtros.search}”` : 'Nenhum produto com esses filtros'}
+              action={(
+                <>
+                  {chips.length > 0 && <Button variant="secondary" onClick={limparTudo}>Limpar filtros</Button>}
+                  <Button as="a" href={whatsappLink(settings, `Olá! Procuro ${filtros.search || 'um produto'} — vocês têm?`)} target="_blank" rel="noopener noreferrer" iconLeft={<WhatsappLogo />}>
+                    Perguntar no WhatsApp
+                  </Button>
+                </>
+              )}
+            >
+              Tente uma palavra mais curta ou outro departamento. Se não achar, pergunte se temos na loja.
+            </EmptyState>
+          ) : (
+            <div className="products-grid">
+              {estado.produtos.map((p) => (
+                <ProductCard key={p.id} product={p} badge={selo(p)} onAddToCart={handleAddToCart} />
               ))}
             </div>
           )}
 
-          {/* Grid */}
-          {loading ? (
-            <div className={`products-grid ${viewMode === "list" ? "list-view" : ""}`}>
-              {Array.from({ length: 12 }).map((_, i) => <SkeletonCard key={i} />)}
-            </div>
-          ) : products.length === 0 ? (
-            <div className="no-products">
-              <p>Nenhum produto encontrado</p>
-              <button className="btn-secondary" onClick={() => { setFilters({ search: "", categoryId: "", sortBy: "newest" }); setPriceRange([0, maxPrice]); setPage(1); }}>
-                Limpar filtros
-              </button>
-            </div>
-          ) : (
-            <div className={`products-grid ${viewMode === "list" ? "list-view" : ""}`}>
-              {products.map((product) => {
-                const badge = getBadge(product);
-                return (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    badge={badge ? { label: badge.label, className: `product-badge ${badge.cls}` } : null}
-                    onAddToCart={handleAddToCart}
-                  />
-                );
-              })}
-            </div>
+          {!estado.carregando && !estado.erro && (
+            <Pagination
+              page={filtros.page}
+              totalPages={estado.paginas}
+              hrefFor={hrefPagina}
+              onChange={() => topoRef.current?.scrollIntoView({ block: 'start' })}
+            />
           )}
 
-          {/* Paginação */}
-          {!loading && totalPages > 1 && (
-            <nav className="pagination" aria-label="Paginação de produtos">
-              <button onClick={() => setPage(1)} disabled={page === 1} className="btn-page" aria-label="Primeira página">«</button>
-              <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-page" aria-label="Página anterior"><span className="btn-page-text">Anterior</span></button>
-              <div className="page-numbers">
-                {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
-                  const p = Math.max(1, Math.min(page - 2, totalPages - 4)) + i;
-                  return (
-                    <button
-                      key={p}
-                      onClick={() => setPage(p)}
-                      className={`btn-page-num ${p === page ? "active" : ""}`}
-                      aria-label={`Página ${p}`}
-                      aria-current={p === page ? "page" : undefined}
-                    >{p}</button>
-                  );
-                })}
-              </div>
-              <button onClick={() => setPage(p => Math.min(totalPages, p + 1))} disabled={page === totalPages} className="btn-page" aria-label="Próxima página"><span className="btn-page-text">Próxima</span></button>
-              <button onClick={() => setPage(totalPages)} disabled={page === totalPages} className="btn-page" aria-label="Última página">»</button>
-            </nav>
+          {categoriaAtual && !estado.carregando && (
+            <p className="products-back">
+              <Link to="/products">Ver todos os departamentos</Link>
+            </p>
           )}
-        </main>
+        </section>
       </div>
+
+      <Drawer open={filtrosAbertos} onClose={() => setFiltrosAbertos(false)} side="bottom" title="Filtrar produtos"
+        footer={(
+          <Button fullWidth onClick={() => setFiltrosAbertos(false)}>
+            {estado.carregando ? 'Atualizando…' : `Ver ${plural(estado.total, 'produto')}`}
+          </Button>
+        )}
+      >
+        <PainelDeFiltros filtros={filtros} categorias={categorias} aplicar={aplicar} idPrefixo="painel" />
+      </Drawer>
     </div>
   );
 }
