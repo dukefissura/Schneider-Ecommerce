@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
 import api from '../services/api';
+import ProductSearch from './ProductSearch';
 import { numeroWhatsapp, formatarTelefone } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
@@ -40,7 +41,6 @@ export default function Header() {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const lastScrollY = useRef(0);
-  const [searchQuery, setSearchQuery] = useState('');
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
   const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
@@ -186,31 +186,6 @@ export default function Header() {
     setMobileDeptSearch('');
   }, []);
 
-  const searchInputRef = useRef(null);
-
-  // Limpa o campo e devolve o foco a ele — sem o foco de volta, quem usa
-  // teclado é jogado para o início da página ao limpar.
-  const clearSearch = useCallback(() => {
-    setSearchQuery('');
-    searchInputRef.current?.focus();
-  }, []);
-
-  // Escape limpa o campo, comportamento esperado em campos de busca.
-  const handleSearchKeyDown = useCallback((e) => {
-    if (e.key === 'Escape' && searchQuery) {
-      e.preventDefault();
-      clearSearch();
-    }
-  }, [searchQuery, clearSearch]);
-
-  const handleSearch = useCallback((e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
-      setSearchQuery('');
-      closeMenu();
-    }
-  }, [searchQuery, navigate, closeMenu]);
 
   return (
     <header className={`header ${!isHeaderVisible ? 'header-hidden' : 'header-visible'}`}>
@@ -304,34 +279,9 @@ export default function Header() {
             {isMenuOpen ? <X /> : <List />}
           </button>
 
-          {/* Search Bar — role="search" cria um marco de navegação que
-              leitores de tela listam ("ir para a busca"). */}
-          <form className="search-bar" onSubmit={handleSearch} role="search" aria-label="Buscar produtos">
-            <input
-              ref={searchInputRef}
-              type="search"
-              placeholder="Buscar produtos..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              className="search-input"
-              aria-label="Buscar produtos"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={clearSearch}
-                aria-label="Limpar busca"
-                title="Limpar busca"
-              >
-                <X size={14} weight="bold" />
-              </button>
-            )}
-            <button type="submit" className="search-btn" aria-label="Enviar busca">
-              <MagnifyingGlass size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
-            </button>
-          </form>
+          {/* Busca com sugestões. A regra (debounce, teclado, destaque) vive
+              no ProductSearch, compartilhada com a barra do celular. */}
+          <ProductSearch variant="header" onNavigate={closeMenu} />
 
           {/* Contact Section */}
           <div className="contact-section">
