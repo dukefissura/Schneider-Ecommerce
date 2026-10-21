@@ -33,7 +33,7 @@
 }
 
 .top-banner-link {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   font-weight: 700;
   white-space: nowrap;
@@ -54,7 +54,7 @@
 /* ===== MOBILE FIXES ===== */
 @media (max-width: 768px) {
   .home-page {
-    background: white !important;
+    background: var(--bg-primary) !important;
   }
 }
 
@@ -248,7 +248,7 @@
 }
 
 .middle-products-link {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   font-weight: 700;
   font-size: 14px;
@@ -286,7 +286,7 @@
 
 /* ===== CATEGORIES SECTION ===== */
 .categories-section {
-  background: white;
+  background: var(--bg-primary);
   padding: 40px 20px;
   margin: 20px 0;
 }
@@ -380,7 +380,7 @@
 .category-card:hover {
   transform: translateY(-4px);
   box-shadow: 0 12px 28px rgba(28, 16, 6, 0.25);
-  color: white;
+  color: var(--text-inverse);
 }
 
 /* ===== PRODUCTS SECTION ===== */
@@ -402,7 +402,7 @@
 .section-link {
   font-size: 13px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   white-space: nowrap;
   padding: 5px 14px;
@@ -627,3 +627,8 @@
 /* Slide Fade In Animation */
 /* Subtle Zoom Animation for Banner Images */
 
+.middle-products-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}

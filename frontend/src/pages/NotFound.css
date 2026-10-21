@@ -18,7 +18,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--primary-dark);
+  color: var(--primary-text);
   margin-bottom: 8px;
 }
 
@@ -89,7 +89,7 @@
 }
 
 .not-found-link:hover {
-  color: var(--primary-dark);
+  color: var(--primary-text);
 }
 
 .not-found-section {
@@ -124,7 +124,7 @@
 
 .not-found-departments a:hover {
   border-color: var(--primary);
-  color: var(--primary-dark);
+  color: var(--primary-text);
 }
 
 .not-found-products {

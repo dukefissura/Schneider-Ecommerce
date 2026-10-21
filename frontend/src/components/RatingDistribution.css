@@ -21,7 +21,7 @@
   align-items: center;
   gap: 8px;
   padding: 20px;
-  background: white;
+  background: var(--bg-primary);
   border-radius: 8px;
   border: 1px solid var(--border);
   min-width: 120px;
@@ -30,7 +30,7 @@
 .rating-value {
   font-size: 48px;
   font-weight: 700;
-  color: var(--primary);
+  color: var(--primary-text);
   line-height: 1;
 }
 
@@ -50,7 +50,7 @@
 }
 
 .mini-star.filled {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .rating-count {

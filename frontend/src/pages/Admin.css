@@ -30,7 +30,7 @@
 }
 
 .admin-form-container {
-  background: white;
+  background: var(--bg-primary);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 30px;
@@ -77,7 +77,7 @@
 }
 
 .admin-section {
-  background: white;
+  background: var(--bg-primary);
   border-radius: 12px;
   padding: 30px;
   margin-bottom: 30px;
@@ -130,7 +130,7 @@
 
 .btn-success {
   background-color: var(--success);
-  color: white;
+  color: var(--text-inverse);
   padding: 12px 24px;
   border: none;
   border-radius: 8px;
@@ -249,7 +249,7 @@
   border-radius: 4px;
   font-size: 13px;
   font-weight: 500;
-  background-color: white;
+  background-color: var(--bg-primary);
   cursor: pointer;
   transition: 0.2s ease; transition-property: var(--transition-interactive);
 }

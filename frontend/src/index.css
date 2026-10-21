@@ -23,10 +23,11 @@
      para texto. Por isso:
      - texto SOBRE o laranja (botão primário) é escuro: 7,48:1;
      - texto LARANJA sobre fundo claro (links, preços em destaque) usa o tom
-       queimado abaixo, 4,67:1. O #fe8917 continua sendo a cor da marca em
-       fundos, ícones e bordas. */
+       queimado abaixo: 5,42:1 no branco e ainda acima de 4,5:1 nos fundos
+       creme (--primary-subtle, --bg-secondary). O #fe8917 continua sendo a
+       cor da marca em fundos, ícones e bordas. */
   --on-primary: #1a1714;
-  --primary-text: #b85a00;
+  --primary-text: #a85200;
 
   /* Semantics — cada tom de texto passa AA sobre branco e sobre o seu -bg.
      O verde (#0d9e6e, 3,42:1) e o âmbar (#e8a217, 2,18:1) anteriores
@@ -525,6 +526,34 @@ textarea::placeholder {
   body {
     padding-top: 0;
   }
+}
+
+/* "Pular para o conteúdo": primeiro item do Tab, invisível até receber
+   foco. Quem navega por teclado não precisa atravessar o cabeçalho inteiro
+   em toda página. */
+.skip-link {
+  position: fixed;
+  top: var(--space-2);
+  left: var(--space-2);
+  z-index: var(--z-tooltip);
+  padding: var(--space-3) var(--space-4);
+  background: var(--bg-dark);
+  color: var(--text-inverse);
+  font-weight: var(--weight-bold);
+  border-radius: var(--radius-md);
+  transform: translateY(-200%);
+}
+
+.skip-link:focus {
+  transform: none;
+  color: var(--text-inverse);
+}
+
+/* O <main> recebe foco por programa a cada troca de rota; é um ponto de
+   chegada, não um controle, então não leva anel. */
+#conteudo:focus {
+  outline: none;
+  box-shadow: none;
 }
 
 /* Texto só para leitores de tela: rótulos de campos cujo sentido já está

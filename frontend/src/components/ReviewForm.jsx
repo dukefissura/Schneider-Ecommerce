@@ -1,177 +1,114 @@
-import { useState } from 'react';
-
+import { useId, useState } from 'react';
+import { Star } from '@phosphor-icons/react';
 import api from '../services/api';
+import Modal from './ui/Modal';
+import Button from './ui/Button';
+import { Input, Textarea } from './ui/Field';
+import { toast } from './ui/feedback';
+import { mensagemDeErro } from '../utils/apiError';
 import './ReviewForm.css';
-import { Check, X } from '@phosphor-icons/react';
 
-const StarSelector = ({ rating, onRatingChange }) => {
-  const [hoverRating, setHoverRating] = useState(0);
+const ROTULOS = { 1: 'Ruim', 2: 'Fraco', 3: 'Bom', 4: 'Muito bom', 5: 'Excelente' };
 
+/**
+ * Nota de 1 a 5 como grupo de radios: setas do teclado trocam a nota, o
+ * leitor de tela anuncia "4 estrelas, Muito bom" e a pergunta (legend). As
+ * estrelas antigas eram cinco botoes soltos sem relacao entre si.
+ */
+function SeletorDeNota({ value, onChange }) {
+  const nome = useId();
+  const [sobre, setSobre] = useState(0);
+  const mostrado = sobre || value;
   return (
-    <div className="star-selector">
-      <div className="stars-container">
-        {[1, 2, 3, 4, 5].map(star => (
-          <button
-            key={star}
-            type="button"
-            className={`star-btn ${star <= (hoverRating || rating) ? 'filled' : ''}`}
-            onMouseEnter={() => setHoverRating(star)}
-            onMouseLeave={() => setHoverRating(0)}
-            onClick={() => onRatingChange(star)}
-            aria-label={`Avaliação de ${star} estrelas`}
-          >
-            ★
-          </button>
+    <fieldset className="star-selector">
+      <legend className="ui-field-label">Sua nota</legend>
+      <div className="stars-container" onMouseLeave={() => setSobre(0)}>
+        {[1, 2, 3, 4, 5].map((n) => (
+          <label key={n} className="star-option" onMouseEnter={() => setSobre(n)}>
+            <input
+              type="radio"
+              name={nome}
+              value={n}
+              checked={value === n}
+              onChange={() => onChange(n)}
+              className="visually-hidden"
+            />
+            <Star size={32} weight={n <= mostrado ? 'fill' : 'regular'} className={n <= mostrado ? 'is-on' : ''} aria-hidden="true" />
+            <span className="visually-hidden">{n} {n === 1 ? 'estrela' : 'estrelas'}, {ROTULOS[n]}</span>
+          </label>
         ))}
       </div>
-      <span className="rating-text">{rating} {rating === 1 ? 'estrela' : 'estrelas'}</span>
-    </div>
+      <span className="rating-text" aria-hidden="true">{ROTULOS[mostrado]}</span>
+    </fieldset>
   );
-};
+}
 
 export default function ReviewForm({ onSubmitSuccess, isOpen, onClose, productId }) {
-  const [formData, setFormData] = useState({
-    rating: 5,
-    title: '',
-    comment: ''
-  });
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
-  const [success, setSuccess] = useState(false);
+  const [form, setForm] = useState({ rating: 5, title: '', comment: '' });
+  const [erros, setErros] = useState({});
+  const [enviando, setEnviando] = useState(false);
 
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
+  const mudar = (campo) => (e) => {
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
+    setErros((x) => ({ ...x, [campo]: undefined }));
   };
 
-  const handleSubmit = async (e) => {
+  const enviar = async (e) => {
     e.preventDefault();
-    setError('');
-    setLoading(true);
-
+    if (!form.title.trim()) {
+      setErros({ title: 'Escreva um título curto para a sua avaliação.' });
+      document.getElementById('avaliacao-titulo')?.focus();
+      return;
+    }
+    setEnviando(true);
     try {
-      const finalProductId = productId || window.location.pathname.split('/').pop();
-      const parsedProductId = parseInt(finalProductId);
-      
-      // Validar que productId é válido
-      if (isNaN(parsedProductId) || parsedProductId < 1) {
-        setError('ID do produto inválido');
-        setLoading(false);
-        return;
-      }
-
-      // Validar rating (deve estar entre 1-5)
-      const parsedRating = parseInt(formData.rating);
-      if (isNaN(parsedRating) || parsedRating < 1 || parsedRating > 5) {
-        setError('Avaliação deve ser entre 1 e 5 estrelas');
-        setLoading(false);
-        return;
-      }
-
-      // Validar título e comentário
-      if (!formData.title || formData.title.trim().length === 0) {
-        setError('Título da avaliação é obrigatório');
-        setLoading(false);
-        return;
-      }
-
-      await api.post('/reviews', {
-        productId: parsedProductId,
-        ...formData,
-        rating: parsedRating
-      });
-
-      setSuccess(true);
-      setFormData({ rating: 5, title: '', comment: '' });
-      
-      setTimeout(() => {
-        setSuccess(false);
-        onSubmitSuccess?.();
-        onClose?.();
-      }, 2000);
+      await api.post('/reviews', { productId: Number(productId), ...form, title: form.title.trim() });
+      toast.success('Avaliação publicada. Obrigado por contar como foi.');
+      setForm({ rating: 5, title: '', comment: '' });
+      onSubmitSuccess?.();
+      onClose?.();
     } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao enviar avaliação');
+      setErros({ geral: mensagemDeErro(err, 'Não foi possível enviar a avaliação. Tente de novo.') });
     } finally {
-      setLoading(false);
+      setEnviando(false);
     }
   };
 
-  if (!isOpen) return null;
-
   return (
-    <div className="review-form-overlay" onClick={onClose}>
-      <div className="review-form-modal" onClick={e => e.stopPropagation()}>
-        <div className="form-header">
-          <h2>Deixe sua Avaliação</h2>
-          <button className="close-btn" onClick={onClose} type="button"><X size={18} /></button>
-        </div>
-
-        {success ? (
-          <div className="success-message">
-            <div className="success-icon"><Check size={32} /></div>
-            <p>Avaliação publicada. Obrigado por contar como foi.</p>
-          </div>
-        ) : (
-          <form onSubmit={handleSubmit} className="review-form">
-            <div className="form-group">
-              <label>Sua avaliação</label>
-              <StarSelector 
-                rating={formData.rating}
-                onRatingChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
-              />
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="title">Título da avaliação</label>
-              <input
-                id="title"
-                type="text"
-                name="title"
-                placeholder="ex: Produto excelente!"
-                value={formData.title}
-                onChange={handleInputChange}
-                required
-                maxLength="100"
-              />
-              <small className="char-count">{formData.title.length}/100</small>
-            </div>
-
-            <div className="form-group">
-              <label htmlFor="comment">Sua Avaliação (opcional)</label>
-              <textarea
-                id="comment"
-                name="comment"
-                placeholder="Conte sua experiência com este produto..."
-                value={formData.comment}
-                onChange={handleInputChange}
-                rows="5"
-                maxLength="1000"
-              />
-              <small className="char-count">{formData.comment.length}/1000</small>
-            </div>
-
-            {error && <div className="error-message">{error}</div>}
-
-            <div className="form-actions">
-              <button 
-                type="button" 
-                className="btn-secondary"
-                onClick={onClose}
-                disabled={loading}
-              >
-                Cancelar
-              </button>
-              <button 
-                type="submit" 
-                className="btn-primary"
-                disabled={loading || !formData.title}
-              >
-                {loading ? 'Enviando...' : 'Enviar Avaliação'}
-              </button>
-            </div>
-          </form>
-        )}
-      </div>
-    </div>
+    <Modal
+      open={isOpen}
+      onClose={onClose}
+      title="Avaliar este produto"
+      footer={(
+        <>
+          <Button variant="secondary" onClick={onClose} disabled={enviando}>Cancelar</Button>
+          <Button type="submit" form="form-avaliacao" loading={enviando}>Publicar avaliação</Button>
+        </>
+      )}
+    >
+      <form id="form-avaliacao" onSubmit={enviar} className="review-form" noValidate>
+        <SeletorDeNota value={form.rating} onChange={(n) => setForm((f) => ({ ...f, rating: n }))} />
+        <Input
+          id="avaliacao-titulo"
+          label="Título"
+          value={form.title}
+          onChange={mudar('title')}
+          maxLength={100}
+          required
+          error={erros.title}
+          hint={`${form.title.length}/100 — por exemplo: “Fácil de instalar”`}
+        />
+        <Textarea
+          label="Comentário"
+          optional
+          value={form.comment}
+          onChange={mudar('comment')}
+          maxLength={1000}
+          rows={5}
+          hint={`${form.comment.length}/1000 — como foi usar o produto?`}
+        />
+        {erros.geral && <p className="ui-field-error" role="alert">{erros.geral}</p>}
+      </form>
+    </Modal>
   );
 }

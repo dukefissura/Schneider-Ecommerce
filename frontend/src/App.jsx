@@ -1,4 +1,4 @@
-import { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -134,13 +134,25 @@ function AppShell() {
   const isAdmin = location.pathname.startsWith('/admin');
   const isMobile = useIsMobile();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const mainRef = useRef(null);
+  const primeiraRota = useRef(true);
 
+  // Troca de pagina na SPA: volta ao topo e leva o foco ao conteudo novo.
+  // Sem isso o foco ficava no link clicado (que ja nem existe na pagina
+  // nova) e o leitor de tela nao percebia que a pagina mudou. Na primeira
+  // carga o foco fica onde o navegador poe.
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (primeiraRota.current) {
+      primeiraRota.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
   return (
     <div className="app-shell">
+      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
       <TopProgress />
       {!isAdmin && (
         isMobile ? (
@@ -156,7 +168,7 @@ function AppShell() {
           <Header />
         )
       )}
-      <main className={`main-content${isAdmin ? ' main-content--admin' : ''}${(!isAdmin && isMobile) ? ' main-content--mobile' : ''}`}>
+      <main id="conteudo" ref={mainRef} tabIndex={-1} className={`main-content${isAdmin ? ' main-content--admin' : ''}${(!isAdmin && isMobile) ? ' main-content--mobile' : ''}`}>
         <ErrorBoundary>
           <AppRoutes />
         </ErrorBoundary>

@@ -9,7 +9,7 @@
 
 .auth-form {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--bg-primary);
   border-radius: 8px;
   padding: 40px;
   box-shadow: 0 1px 3px rgba(28, 16, 6, 0.1);
@@ -35,7 +35,7 @@
 }
 
 .auth-link a {
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
 }
 
@@ -93,7 +93,7 @@
 }
 
 .toggle-password:hover {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Password Strength Indicator */
@@ -349,8 +349,10 @@
   color: var(--text-secondary);
 }
 
+/* Azul do Facebook um tom abaixo do oficial (#1877f2, 4,23:1) para o
+   texto passar AA sobre branco. */
 .social-button.facebook {
-  color: #1877f2;
+  color: #0f5fd1;
   border-color: rgba(24, 119, 242, 0.2);
 }
 
@@ -391,7 +393,7 @@
 }
 
 .auth-terms-notice a:hover {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* ===========================================================================
@@ -430,7 +432,7 @@
 }
 
 .input-with-icon:focus-within .input-icon {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Abre espaço para o ícone à esquerda e, quando houver, para o botão do
@@ -500,7 +502,7 @@
 .auth-inline-link {
   font-size: 13px;
   font-weight: 600;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
 }
 

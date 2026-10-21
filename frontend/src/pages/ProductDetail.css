@@ -22,7 +22,7 @@
   gap: 6px;
   margin-bottom: 24px;
   padding: 7px 14px;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   border-radius: 20px;
   border: 1.5px solid rgba(254,137,23,0.3);
@@ -113,7 +113,7 @@
   background: none;
   border: none;
   border-radius: 0;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
@@ -184,7 +184,7 @@
 .rating-write-link {
   margin-left: auto;
   font-size: 12px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
   cursor: pointer;
   text-decoration: underline;
@@ -229,7 +229,7 @@
   font-family: var(--font-display);
   font-size: clamp(40px, 4vw, 52px);
   font-weight: 900;
-  color: var(--primary);
+  color: var(--primary-text);
   line-height: 0.95;
   margin-bottom: 6px;
   letter-spacing: -0.035em;
@@ -417,7 +417,7 @@
 
 .quantity-input .qty-btn:hover:not(:disabled) {
   background: var(--bg-secondary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .quantity-input .qty-btn:disabled {
@@ -547,7 +547,7 @@
 .trust-item .trust-icon {
   font-size: 18px;
   flex-shrink: 0;
-  color: var(--primary);
+  color: var(--primary-text);
   /* Ajuste ótico: o ícone alinhado pela matemática fica ~1px alto
      em relação à altura-x do texto ao lado. */
   transform: translateY(0.5px);
@@ -586,7 +586,7 @@
 }
 
 .reviews-header-action a {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
@@ -727,4 +727,19 @@
   .purchase-section {
     padding: 18px;
   }
+}
+
+.reviews-login-hint {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+/* Alvos de toque de 44px no seletor de quantidade e no "voltar". */
+.quantity-input .qty-btn {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.breadcrumb-back {
+  min-height: 44px;
 }

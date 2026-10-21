@@ -30,7 +30,7 @@
   font-size: 13px;
   border: 1px solid var(--border);
   border-radius: 6px;
-  background: white;
+  background: var(--bg-primary);
   color: var(--text-primary);
   cursor: pointer;
   transition: 0.3s ease; transition-property: var(--transition-interactive);
@@ -53,7 +53,7 @@
 }
 
 .review-item {
-  background: white;
+  background: var(--bg-primary);
   border: 1px solid var(--border);
   border-radius: 8px;
   padding: 20px;
@@ -126,7 +126,7 @@
 
 .verified-badge {
   background: var(--success);
-  color: white;
+  color: var(--text-inverse);
   padding: 4px 8px;
   border-radius: 4px;
   font-size: 11px;
@@ -168,9 +168,9 @@
 }
 
 .btn-helpful:hover:not(:disabled) {
-  background: white;
+  background: var(--bg-primary);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
   transform: translateY(-2px);
 }
 
@@ -186,12 +186,11 @@
 .btn-helpful.voted {
   background: var(--primary-light);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .btn-helpful .count {
-  font-size: 11px;
-  opacity: 0.8;
+  font-size: 11px;
 }
 
 .helpful-percentage {
@@ -260,4 +259,8 @@
     flex-direction: column;
     align-items: flex-start;
   }
+}
+
+.btn-helpful {
+  min-height: 40px;
 }

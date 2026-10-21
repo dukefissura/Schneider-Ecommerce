@@ -27,7 +27,7 @@
 }
 .od-back:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Header */
@@ -67,7 +67,7 @@
 .od-progress {
   display: flex;
   align-items: center;
-  background: white;
+  background: var(--bg-primary);
   border-radius: 16px;
   padding: 24px 32px;
   box-shadow: 0 2px 12px rgba(28, 16, 6, 0.06);
@@ -149,7 +149,7 @@
 /* Cards */
 .od-card {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--bg-primary);
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
   overflow: hidden;
@@ -171,7 +171,7 @@
 }
 
 .od-card-icon {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 17px;
 }
 
@@ -229,7 +229,7 @@
 }
 
 .od-address-icon {
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 15px;
   margin-top: 2px;
   flex-shrink: 0;
@@ -318,7 +318,7 @@
 .od-total-row--final {
   font-size: 20px;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--primary-text);
   padding-top: 10px;
   border-top: 2px solid var(--border-light);
 }

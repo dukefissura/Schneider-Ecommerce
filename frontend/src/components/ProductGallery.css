@@ -112,7 +112,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: rgba(28, 16, 6, 0.5);
-  color: white;
+  color: var(--text-inverse);
   border: none;
   width: 48px;
   height: 48px;
@@ -154,7 +154,7 @@
   bottom: 16px;
   right: 16px;
   background: rgba(28, 16, 6, 0.7);
-  color: white;
+  color: var(--text-inverse);
   padding: 8px 16px;
   border-radius: 24px;
   font-size: 13px;
@@ -190,13 +190,13 @@
 }
 
 .dot:hover {
-  border-color: white;
+  border-color: var(--bg-primary);
   transform: scale(1.2);
 }
 
 .dot.active {
-  background: white;
-  border-color: white;
+  background: var(--bg-primary);
+  border-color: var(--bg-primary);
   width: 12px;
   height: 12px;
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.4);
@@ -262,7 +262,7 @@
   border-radius: 10px;
   cursor: pointer;
   overflow: hidden;
-  background: white;
+  background: var(--bg-primary);
   transition: 0.4s ease; transition-property: var(--transition-interactive);
   padding: 0;
   box-shadow: 0 2px 8px rgba(28, 16, 6, 0.08);
@@ -319,7 +319,7 @@
   top: -8px;
   right: -8px;
   background: var(--danger);
-  color: white;
+  color: var(--text-inverse);
   border: 2px solid white;
   width: 28px;
   height: 28px;
@@ -392,7 +392,7 @@
 }
 
 .uploading-text {
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
   margin-top: 8px;
   font-size: 13px;
@@ -586,4 +586,20 @@
     width: 100%;
     justify-content: center;
   }
+}
+
+/* Os pontos têm 7–10px visíveis, mas a área de toque é o botão inteiro:
+   24px no mínimo (WCAG 2.5.8). O ponto em si é o desenho do meio. */
+.gallery-dots .dot,
+.dot {
+  min-width: 24px;
+  min-height: 24px;
+  background-clip: content-box;
+  padding: 7px;
+  box-sizing: border-box;
+}
+
+.gallery-nav {
+  min-width: 44px;
+  min-height: 44px;
 }

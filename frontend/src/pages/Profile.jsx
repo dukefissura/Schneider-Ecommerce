@@ -315,7 +315,7 @@ export default function Profile() {
                     <div key={addr.id} className="pf-addr-card">
                       <div className="pf-addr-top">
                         <MapPin className="pf-addr-pin" />
-                        <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><Trash /></button>
+                        <button type="button" className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} aria-label="Excluir endereço" title="Excluir endereço"><Trash aria-hidden="true" /></button>
                       </div>
                       <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
                       <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} – {addr.state}</p>
@@ -342,7 +342,7 @@ export default function Profile() {
                     const prod = fav.Product ?? fav;
                     return (
                       <div key={prod.id} className="pf-fav-card">
-                        <button className="pf-fav-del" onClick={() => handleRemoveFavorite(prod.id)} title="Remover"><X /></button>
+                        <button type="button" className="pf-fav-del" onClick={() => handleRemoveFavorite(prod.id)} aria-label={`Remover ${prod.name} dos favoritos`} title="Remover dos favoritos"><X aria-hidden="true" /></button>
                         <Link to={`/products/${prod.id}`}>
                           {prod.images?.[0]
                             ? <img src={prod.images[0]} alt={prod.name} className="pf-fav-img" />

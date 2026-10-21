@@ -153,7 +153,7 @@ export default function Register() {
                 required
                 autoComplete="new-password"
               />
-              <button type="button" className="toggle-password" onClick={() => setShowPassword(v => !v)}>
+              <button type="button" className="toggle-password" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword}>
                 {showPassword ? <EyeSlash /> : <Eye />}
               </button>
             </div>
@@ -173,7 +173,7 @@ export default function Register() {
                 required
                 autoComplete="new-password"
               />
-              <button type="button" className="toggle-password" onClick={() => setShowConfirm(v => !v)}>
+              <button type="button" className="toggle-password" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Ocultar confirmação da senha' : 'Mostrar confirmação da senha'} aria-pressed={showConfirm}>
                 {showConfirm ? <EyeSlash /> : <Eye />}
               </button>
             </div>

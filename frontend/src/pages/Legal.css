@@ -34,7 +34,7 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: var(--primary);
+  color: var(--primary-text);
   margin-bottom: 10px;
 }
 
@@ -103,7 +103,7 @@
 }
 
 .legal-content li::marker {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .legal-content strong {
@@ -112,7 +112,7 @@
 }
 
 .legal-content a {
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
@@ -208,7 +208,7 @@
 }
 
 .legal-toc a:hover {
-  color: var(--primary);
+  color: var(--primary-text);
   border-left-color: var(--primary);
 }
 

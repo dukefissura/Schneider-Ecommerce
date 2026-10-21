@@ -67,7 +67,7 @@
 }
 
 .mobile-topbar-search:focus-within .mobile-topbar-search-icon {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .mobile-topbar-search input {
@@ -120,7 +120,7 @@
 
 .mobile-topbar-home:hover,
 .mobile-topbar-home:active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Botao hamburger */
@@ -183,4 +183,12 @@
 
 .mobile-topbar-search input::placeholder {
   color: var(--text-tertiary);
+}
+
+/* Alvos de toque de 44px (eram 38px): casa e menu ficam no canto da tela,
+   onde o polegar erra mais. */
+.mobile-topbar-home,
+.mobile-topbar-menu {
+  min-width: 44px;
+  min-height: 44px;
 }

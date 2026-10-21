@@ -174,6 +174,8 @@ export default function Products() {
                 value={priceRange[1]}
                 onChange={e => { setPriceRange([priceRange[0], Number(e.target.value)]); setPage(1); }}
                 className="price-slider"
+                aria-label="Preço máximo"
+                aria-valuetext={`até ${fmt(priceRange[1])}`}
               />
             </div>
           </div>
@@ -213,8 +215,8 @@ export default function Products() {
               </div>
             </div>
             <div className="toolbar-right">
-              <button className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")}><SquaresFour /></button>
-              <button className={`view-btn ${viewMode === "list" ? "active" : ""}`} onClick={() => setViewMode("list")}><List /></button>
+              <button type="button" className={`view-btn ${viewMode === "grid" ? "active" : ""}`} onClick={() => setViewMode("grid")} aria-label="Ver em grade" aria-pressed={viewMode === "grid"}><SquaresFour aria-hidden="true" /></button>
+              <button type="button" className={`view-btn ${viewMode === "list" ? "active" : ""}`} onClick={() => setViewMode("list")} aria-label="Ver em lista" aria-pressed={viewMode === "list"}><List aria-hidden="true" /></button>
             </div>
           </div>
 

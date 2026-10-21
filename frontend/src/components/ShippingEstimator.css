@@ -108,3 +108,10 @@
   font-size: 0.875rem;
   color: var(--text-secondary);
 }
+
+/* Link curto no meio de um formulário: altura mínima para o dedo. */
+.shipping-estimator-help {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+}

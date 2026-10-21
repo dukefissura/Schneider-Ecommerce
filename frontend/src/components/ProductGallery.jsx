@@ -15,7 +15,7 @@ function prefetchImage(url) {
   img.src = url;
 }
 
-export default function ProductGallery({ productId, images: initialImages = [], onImagesChange }) {
+export default function ProductGallery({ productId, productName = 'Produto', images: initialImages = [], onImagesChange }) {
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
   
@@ -203,7 +203,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
               >
                 <ImageWithFallback
                   src={getOptimizedImageUrl(currentImage.imageUrl, { width: 1000 })}
-                  alt={currentImage.altText || 'Product image'}
+                  alt={currentImage.altText || (images.length > 1 ? `${productName}, foto ${selectedIndex + 1} de ${images.length}` : productName)}
                   width={500}
                   height={500}
                   className="main-image"
@@ -278,11 +278,12 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                 <button
                   className="thumbnail"
                   onClick={() => handleThumbnailClick(index)}
-                  aria-label={`Selecionar imagem ${index + 1}`}
+                  aria-label={`Ver foto ${index + 1} de ${images.length}`}
+                  aria-current={index === selectedIndex ? 'true' : undefined}
                 >
                   <ImageWithFallback
                     src={getOptimizedImageUrl(image.imageUrl, { width: 120 })}
-                    alt={`Thumbnail ${index + 1}`}
+                    alt=""
                     width={80}
                     height={80}
                     loading="lazy"

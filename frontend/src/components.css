@@ -318,7 +318,7 @@
   left: 50%;
   transform: translateX(-50%);
   background: var(--bg-dark);
-  color: white;
+  color: var(--text-inverse);
   padding: 8px 12px;
   border-radius: 6px;
   font-size: 12px;
@@ -654,7 +654,7 @@
   visibility: hidden;
   width: 200px;
   background: var(--bg-dark);
-  color: white;
+  color: var(--text-inverse);
   text-align: center;
   border-radius: 8px;
   padding: 8px 12px;
@@ -743,7 +743,7 @@
 
 .rte-btn:hover {
   background: var(--primary-light);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .rte-sep {
@@ -789,7 +789,7 @@
   border-radius: 0 6px 6px 0;
   color: var(--text-secondary);
 }
-.rte-content a { color: var(--primary); text-decoration: underline; }
+.rte-content a { color: var(--primary-text); text-decoration: underline; }
 .rte-content hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
 
 .rte-hint {
@@ -814,7 +814,7 @@
   background: var(--primary-light);
   border-radius: 0 6px 6px 0;
 }
-.product-description-html a { color: var(--primary); }
+.product-description-html a { color: var(--primary-text); }
 .product-description-html hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
 .product-description-html strong { font-weight: 700; }
 .product-description-html em { font-style: italic; }

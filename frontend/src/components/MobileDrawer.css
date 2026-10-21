@@ -88,7 +88,7 @@
 }
 .mobile-drawer-close:hover {
   background: var(--primary-muted);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .mobile-drawer-close:active {
   transform: scale(0.92);
@@ -214,7 +214,7 @@
 }
 .mobile-drawer-btn-register:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .mobile-drawer-btn-login:active,
 .mobile-drawer-btn-register:active {
@@ -295,7 +295,7 @@
 
 .mobile-drawer-item.active {
   background: var(--primary-muted);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .mobile-drawer-item-icon {
@@ -312,7 +312,7 @@
   transition: background var(--transition-fast), color var(--transition-fast);
 }
 .mobile-drawer-item:hover .mobile-drawer-item-icon {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 .mobile-drawer-item.active .mobile-drawer-item-icon {
   background: var(--primary);
@@ -343,7 +343,7 @@
   transform: translateX(0);
 }
 .mobile-drawer-item.active .mobile-drawer-item-arrow {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Departamento nao leva icone: eram quinze quadradinhos iguais empilhados,
@@ -357,7 +357,7 @@
 }
 .mobile-drawer-item--department:hover,
 .mobile-drawer-item--department.active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* === Esqueleto dos departamentos ===
@@ -478,4 +478,16 @@
   .mobile-drawer-skeleton {
     animation: none;
   }
+}
+
+/* Alvos de toque de 44px (fechar tinha 36px; entrar/criar conta, 40px). */
+.mobile-drawer-close {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.mobile-drawer-btn-login,
+.mobile-drawer-btn-register,
+.mobile-drawer-item {
+  min-height: 44px;
 }

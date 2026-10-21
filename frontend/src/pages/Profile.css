@@ -21,7 +21,7 @@
 /* ── Sidebar ── */
 .pf-sidebar {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--bg-primary);
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.07);
   overflow: hidden;
@@ -50,7 +50,7 @@
   /* Sem o fundo laranja atras, o avatar branco sumiria. Vira um disco
      neutro com a inicial no laranja da marca — presenca sem berrar. */
   background: var(--bg-secondary);
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 22px;
   font-weight: 800;
   display: flex;
@@ -101,11 +101,11 @@
   position: relative;
 }
 
-.pf-nav-item:hover { background: var(--primary-subtle); color: var(--primary); }
+.pf-nav-item:hover { background: var(--primary-subtle); color: var(--primary-text); }
 
 .pf-nav-item--active {
   background: var(--primary-subtle);
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 700;
 }
 
@@ -137,7 +137,7 @@
   transition: color 0.15s;
 }
 .pf-nav-item:hover .pf-nav-arrow,
-.pf-nav-item--active .pf-nav-arrow { color: var(--primary); }
+.pf-nav-item--active .pf-nav-arrow { color: var(--primary-text); }
 
 .pf-logout {
   width: 100%;
@@ -179,7 +179,7 @@
 /* ── Card ── */
 .pf-card {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--bg-primary);
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
   overflow: hidden;
@@ -215,7 +215,7 @@
   text-decoration: none;
   transition: 0.2s; transition-property: var(--transition-interactive);
 }
-.pf-btn-ghost:hover { border-color: var(--primary); color: var(--primary); }
+.pf-btn-ghost:hover { border-color: var(--primary); color: var(--primary-text); }
 
 /* ── Form ── */
 .pf-form { padding: 24px 28px; display: flex; flex-direction: column; gap: 18px; }
@@ -241,7 +241,7 @@
   border-radius: 10px;
   font-size: 14px;
   color: var(--text-primary);
-  background: white;
+  background: var(--bg-primary);
   transition: border-color 0.2s;
   outline: none;
 }
@@ -283,7 +283,7 @@
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: white;
+  background: var(--bg-primary);
   color: var(--text-secondary);
   border: 1.5px solid var(--border);
   border-radius: 10px;
@@ -335,14 +335,14 @@
 .pf-order-price {
   font-size: 15px;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--primary-text);
   flex-shrink: 0;
   min-width: 80px;
   text-align: right;
 }
 
 .pf-order-arrow { color: var(--text-light); font-size: 12px; }
-.pf-order-row:hover .pf-order-arrow { color: var(--primary); }
+.pf-order-row:hover .pf-order-arrow { color: var(--primary-text); }
 
 /* ── Addresses ── */
 .pf-addr-form { border-bottom: 1px solid var(--border-light); background: var(--primary-subtle); }
@@ -370,7 +370,7 @@
   margin-bottom: 10px;
 }
 
-.pf-addr-pin { color: var(--primary); font-size: 16px; }
+.pf-addr-pin { color: var(--primary-text); font-size: 16px; }
 
 .pf-addr-del {
   background: none;
@@ -443,7 +443,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.pf-fav-price { font-size: 14px; font-weight: 800; color: var(--primary); }
+.pf-fav-price { font-size: 14px; font-weight: 800; color: var(--primary-text); }
 
 /* ── Security ── */
 .pf-pwd-wrap { position: relative; }
@@ -459,7 +459,7 @@
   font-size: 15px;
   transition: color 0.2s;
 }
-.pf-pwd-eye:hover { color: var(--primary); }
+.pf-pwd-eye:hover { color: var(--primary-text); }
 
 .pf-security-tips {
   padding: 0 28px 24px;

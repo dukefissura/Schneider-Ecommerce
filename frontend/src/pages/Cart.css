@@ -28,7 +28,7 @@
   margin: 0;
 }
 
-.cart-title-icon { color: var(--primary); font-size: 0.85em; }
+.cart-title-icon { color: var(--primary-text); font-size: 0.85em; }
 
 .cart-item-count {
   background: var(--primary);
@@ -50,7 +50,7 @@
 
 .empty-cart-illustration {
   font-size: 80px;
-  color: var(--primary);
+  color: var(--primary-text);
   opacity: 0.25;
   margin-bottom: 24px;
   display: flex;
@@ -182,7 +182,7 @@
   transition: color var(--transition-base);
 }
 
-.cart-item-name:hover { color: var(--primary); }
+.cart-item-name:hover { color: var(--primary-text); }
 
 .cart-item-desc {
   font-size: 12px;
@@ -213,7 +213,7 @@
   color: var(--text-primary);
 }
 
-.col-subtotal strong { color: var(--primary); font-size: 16px; }
+.col-subtotal strong { color: var(--primary-text); font-size: 16px; }
 
 .col-qtd { display: flex; align-items: center; }
 
@@ -254,7 +254,7 @@
 
 .qty-control .qty-btn:hover:not(:disabled) {
   background: var(--bg-secondary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .qty-control .qty-btn:active:not(:disabled) {
@@ -354,7 +354,7 @@
   margin-bottom: 14px;
 }
 
-.coupon-icon { color: var(--primary); font-size: 16px; }
+.coupon-icon { color: var(--primary-text); font-size: 16px; }
 
 .coupon-input-row { display: flex; gap: 10px; }
 
@@ -486,7 +486,7 @@
 
 .delivery-option-icon {
   font-size: 22px;
-  color: var(--primary);
+  color: var(--primary-text);
   flex-shrink: 0;
 }
 
@@ -548,7 +548,7 @@
   font-weight: 500;
 }
 
-.shipping-truck-icon { color: var(--primary); font-size: 18px; flex-shrink: 0; }
+.shipping-truck-icon { color: var(--primary-text); font-size: 18px; flex-shrink: 0; }
 
 /* Summary */
 .cart-summary { position: sticky; top: 100px; animation: slide-in-right var(--transition-base) ease; }
@@ -581,7 +581,8 @@
 }
 
 .summary-line--discount { color: var(--success-text); font-weight: 600; }
-.shipping-tbd { font-style: italic; opacity: 0.7; }
+/* Sem opacity: o cinza a 70% caía para 3,47:1. */
+.shipping-tbd { font-style: italic; color: var(--text-secondary); }
 .summary-divider { height: 1px; background: var(--border); margin: 20px 0; }
 
 .summary-total {
@@ -594,7 +595,7 @@
   margin-bottom: 6px;
 }
 
-.summary-total span:last-child { color: var(--primary); }
+.summary-total span:last-child { color: var(--primary-text); }
 
 .summary-savings {
   font-size: 13px;
@@ -620,7 +621,7 @@
      principal botão da jornada tem que ser reconhecível como os outros.
      O CAIXA-ALTA fica: é a linguagem dos CTAs de compra aqui. */
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   border-radius: 12px;
   font-size: 15px;
@@ -649,7 +650,7 @@
   transition: 0.2s ease; transition-property: var(--transition-interactive);
 }
 
-.continue-btn:hover { border-color: var(--primary); color: var(--primary); background: rgba(254, 137, 23, 0.04); }
+.continue-btn:hover { border-color: var(--primary); color: var(--primary-text); background: rgba(254, 137, 23, 0.04); }
 
 .security-badge {
   display: flex;
@@ -659,10 +660,9 @@
   margin-top: 18px;
   font-size: 12px;
   color: var(--text-secondary);
-  opacity: 0.7;
 }
 
-.security-badge svg { color: var(--primary); }
+.security-badge svg { color: var(--primary-text); }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -763,4 +763,17 @@
 .qty-control .qty-btn:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: -2px;
+}
+
+/* Alvos de toque: "Remover" no celular tinha 17px de altura e os botões de
+   quantidade 38px. */
+.cart-item-remove-mobile {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+
+.qty-control .qty-btn {
+  min-width: 44px;
+  min-height: 44px;
 }

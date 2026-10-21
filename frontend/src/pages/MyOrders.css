@@ -32,7 +32,7 @@
 /* Empty state */
 .mo-empty {
   border: 1px solid var(--border);
-  background: white;
+  background: var(--bg-primary);
   border-radius: 20px;
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06);
   text-align: center;
@@ -86,7 +86,7 @@
   display: flex;
   align-items: center;
   gap: 18px;
-  background: white;
+  background: var(--bg-primary);
   border-radius: 18px;
   padding: 18px 20px;
   text-decoration: none;
@@ -132,7 +132,7 @@
   bottom: 4px;
   right: 4px;
   background: rgba(28, 16, 6, 0.55);
-  color: white;
+  color: var(--text-inverse);
   font-size: 10px;
   font-weight: 700;
   padding: 2px 5px;
@@ -179,7 +179,7 @@
 .mo-price {
   font-size: 17px;
   font-weight: 800;
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Só o texto: sem pílula, sem cor por status — igual ao perfil. */
@@ -201,7 +201,7 @@
 }
 
 .mo-card:hover .mo-arrow {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Pagination */
@@ -221,7 +221,7 @@
   align-items: center;
   justify-content: center;
   height: 40px;
-  background: white;
+  background: var(--bg-primary);
   border: 1.5px solid var(--border);
   border-radius: 10px;
   padding: 0 20px;
@@ -236,7 +236,7 @@
 
 .mo-page-btn:hover:not(:disabled) {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .mo-page-btn:disabled {

@@ -104,7 +104,7 @@
 .category-item-link:hover,
 .category-departments-trigger:hover,
 .category-item-departments.active .category-departments-trigger {
-  color: var(--primary);
+  color: var(--primary-text);
   border-bottom-color: var(--primary);
 }
 
@@ -193,7 +193,7 @@
 
 .department-row:hover {
   background: var(--primary-subtle);
-  color: var(--primary);
+  color: var(--primary-text);
   padding-left: 28px;
 }
 
@@ -235,7 +235,7 @@
 
 .departments-highlight-links a:hover {
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
   transform: translateX(2px);
 }
 
@@ -250,7 +250,7 @@
   font-family: var(--font-display);
   font-size: 24px;
   font-weight: 900;
-  color: var(--primary);
+  color: var(--primary-text);
   display: flex;
   align-items: center;
   gap: 8px;
@@ -263,7 +263,7 @@
 
 .logo:hover {
   transform: scale(1.02);
-  color: var(--primary-dark);
+  color: var(--primary-text);
 }
 
 .logo-image {
@@ -456,7 +456,7 @@
 }
 
 .category-select:hover {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .search-btn {
@@ -513,7 +513,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--primary);
+  color: var(--primary-text);
   text-decoration: none;
   font-weight: 700;
   font-size: 15px;
@@ -522,7 +522,7 @@
 }
 
 .contact-phone:hover {
-  color: var(--primary-dark);
+  color: var(--primary-text);
   transform: none;
 }
 
@@ -546,7 +546,7 @@
   width: 40px;
   height: 40px;
   border-radius: 10px;
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 18px;
   transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
   cursor: pointer;
@@ -568,7 +568,7 @@
   height: 40px;
   border-radius: 10px;
   background: var(--bg-primary);
-  color: var(--primary);
+  color: var(--primary-text);
   font-size: 18px;
   text-decoration: none;
   transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
@@ -611,7 +611,7 @@
   top: -8px;
   right: -8px;
   background-color: var(--danger);
-  color: white;
+  color: var(--text-inverse);
   border-radius: 50%;
   min-width: 20px;
   height: 20px;
@@ -665,7 +665,7 @@
   position: absolute;
   top: calc(100% + 2px);
   right: 0;
-  background: white;
+  background: var(--bg-primary);
   border: 1px solid var(--primary-border);
   border-radius: 12px;
   box-shadow: 0 8px 24px rgba(42, 42, 42, 0.15);
@@ -726,10 +726,11 @@
 }
 
 .dropdown a:hover,
-.logout-btn:hover {
+.logout-btn:hover,
+.dropdown a:focus-visible,
+.logout-btn:focus-visible {
   background-color: var(--bg-secondary);
-  color: var(--primary);
-  padding-left: 20px;
+  color: var(--primary-text);
 }
 
 .dropdown a:hover::before {

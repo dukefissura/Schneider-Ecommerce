@@ -39,7 +39,7 @@
 .btn-reset:hover {
   background: var(--bg-secondary);
   border-color: var(--primary);
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 .filter-group {
@@ -63,7 +63,7 @@
   border: 1px solid var(--border-color);
   border-radius: 6px;
   font-size: 13px;
-  background: white;
+  background: var(--bg-primary);
   color: var(--text-primary);
   transition: 0.3s ease; transition-property: var(--transition-interactive);
   font-family: inherit;
@@ -74,7 +74,7 @@
   outline: none;
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.1);
-  background: white;
+  background: var(--bg-primary);
 }
 
 .filter-input::placeholder {

@@ -113,7 +113,8 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 16px;
   text-align: center;
-  color: rgba(255, 255, 255, 0.38);
+  /* Branco a 38% dava 3,54:1 sobre o fundo escuro. */
+  color: var(--text-light);
   font-size: 12px;
 }
 

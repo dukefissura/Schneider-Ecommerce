@@ -122,7 +122,7 @@
 }
 
 .mobile-bottom-nav-item.active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Retorno tátil: substitui o `hover:scale-110` do original, que não dispara

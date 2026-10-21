@@ -173,6 +173,7 @@ export default function ProductDetail() {
           <div className="product-image-section" ref={galeriaRef}>
             <ProductGallery 
               productId={id} 
+              productName={product.name}
               images={Array.isArray(productImages) && productImages.length > 0
                 ? productImages
                 : (product?.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
@@ -395,7 +396,7 @@ export default function ProductDetail() {
                 Deixe uma Avaliação
               </button>
             ) : (
-              <p style={{ color: '#888', fontSize: 14 }}>
+              <p className="reviews-login-hint">
                 <Link to="/login">Faça login</Link> para avaliar
               </p>
             )}
@@ -416,6 +417,7 @@ export default function ProductDetail() {
 
         {/* Review Form Modal */}
         <ReviewForm 
+          productId={product.id}
           isOpen={showReviewForm}
           onClose={() => setShowReviewForm(false)}
           onSubmitSuccess={fetchReviews}

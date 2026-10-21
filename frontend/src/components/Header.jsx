@@ -7,6 +7,7 @@ import useCategories from '../utils/useCategories';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import ProductSearch from './ProductSearch';
 import CartCount from './CartCount';
+import useMenuKeyboard from '../utils/useMenuKeyboard';
 import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, GearSix, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
@@ -84,11 +85,32 @@ export default function Header() {
       }
     };
 
-    if (isUserDropdownOpen) {
+    // Antes so escutava com o menu da conta aberto: o de departamentos,
+    // aberto por clique, nao fechava ao clicar fora.
+    if (isUserDropdownOpen || isDeptMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [isUserDropdownOpen]);
+  }, [isUserDropdownOpen, isDeptMenuOpen]);
+
+  const userTriggerRef = useRef(null);
+  const userListRef = useRef(null);
+  const deptTriggerRef = useRef(null);
+  const deptListRef = useRef(null);
+  const teclasConta = useMenuKeyboard({
+    aberto: isUserDropdownOpen,
+    abrir: () => setIsUserDropdownOpen(true),
+    fechar: () => setIsUserDropdownOpen(false),
+    gatilhoRef: userTriggerRef,
+    menuRef: userListRef,
+  });
+  const teclasDepartamentos = useMenuKeyboard({
+    aberto: isDeptMenuOpen,
+    abrir: () => setIsDeptMenuOpen(true),
+    fechar: () => setIsDeptMenuOpen(false),
+    gatilhoRef: deptTriggerRef,
+    menuRef: deptListRef,
+  });
 
   useEffect(() => {
     const handleScroll = () => setCompacto(window.scrollY > 120);
@@ -173,16 +195,20 @@ export default function Header() {
                 className={`user-menu ${isUserDropdownOpen ? 'active' : ''}`}
                 onMouseEnter={() => { clearTimeout(userDropdownTimer.current); setIsUserDropdownOpen(true); }}
                 onMouseLeave={() => { userDropdownTimer.current = setTimeout(() => setIsUserDropdownOpen(false), 200); }}
+                onKeyDown={teclasConta}
               >
                 <button
+                  ref={userTriggerRef}
                   type="button"
                   className="user-trigger"
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                  aria-label="Abrir menu do usuário"
+                  aria-label={`Minha conta${user?.name ? ` (${user.name.split(' ')[0]})` : ''}`}
+                  aria-expanded={isUserDropdownOpen}
+                  aria-controls="menu-conta"
                 >
-                  <User />
+                  <User aria-hidden="true" />
                 </button>
-                <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
+                <div id="menu-conta" ref={userListRef} className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
                   <Link to="/profile" onClick={closeMenu}>Perfil</Link>
                   <Link to="/my-orders" onClick={closeMenu}>Meus pedidos</Link>
                   <button onClick={handleLogout} className="logout-btn">
@@ -205,17 +231,21 @@ export default function Header() {
               className={`category-item-departments ${isDeptMenuOpen ? 'active' : ''}`}
               onMouseEnter={() => setIsDeptMenuOpen(true)}
               onMouseLeave={() => setIsDeptMenuOpen(false)}
+              onKeyDown={teclasDepartamentos}
             >
               <button
+                ref={deptTriggerRef}
                 type="button"
                 className="category-departments-trigger"
                 onClick={() => setIsDeptMenuOpen((open) => !open)}
+                aria-expanded={isDeptMenuOpen}
+                aria-controls="menu-departamentos"
               >
                 Departamentos
-                <CaretDown className="category-chevron" />
+                <CaretDown className="category-chevron" aria-hidden="true" />
               </button>
 
-              <div className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
+              <div id="menu-departamentos" ref={deptListRef} className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
                 <div className="departments-grid">
                   <div className="departments-list">
                     {departmentGroups.map((item) => (

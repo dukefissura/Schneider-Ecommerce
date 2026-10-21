@@ -165,7 +165,7 @@ export default function Cart() {
                         </div>
                         <div className="col-subtotal" data-label="Subtotal:"><strong>{formatCurrency(item.price * item.quantity)}</strong></div>
                         <div className="col-acao">
-                          <button className="remove-btn" onClick={() => handleRemove(item.id)}><Trash /></button>
+                          <button type="button" className="remove-btn" onClick={() => handleRemove(item.id)} aria-label={`Remover ${item.name} do carrinho`}><Trash aria-hidden="true" /></button>
                         </div>
                       </div>
                       );
