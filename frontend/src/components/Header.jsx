@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
 import api from '../services/api';
+import { numeroWhatsapp, formatarTelefone } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
 
@@ -334,8 +335,8 @@ export default function Header() {
 
           {/* Contact Section */}
           <div className="contact-section">
-            <a href={`tel:+${(settings.store_phone_link || settings.store_whatsapp || '55999668178').replace(/\D/g, '')}`} className="contact-phone">
-              <Phone /> {settings.store_phone || '(55) 99966-8178'}
+            <a href={`tel:+${numeroWhatsapp(settings.store_phone_link || settings.store_whatsapp)}`} className="contact-phone">
+              <Phone /> {settings.store_phone || formatarTelefone(settings.store_whatsapp)}
             </a>
           </div>
 

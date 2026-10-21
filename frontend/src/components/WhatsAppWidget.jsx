@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import './WhatsAppWidget.css';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { formatarTelefone, numeroWhatsapp, whatsappLink } from '../utils/whatsapp';
 import { Clock, Envelope, Phone, WhatsappLogo, X } from '@phosphor-icons/react';
 
 export default function WhatsAppWidget() {
   const [isOpen, setIsOpen] = useState(false);
   const [activeTab, setActiveTab] = useState('contact');
 
-  const whatsappNumber = '55999668178'; // Formato internacional
+  const { settings } = useStoreSettings();
+  const whatsappNumber = numeroWhatsapp(settings.store_whatsapp);
   const companyName = 'Ferragem Schneider';
   const businessHours = 'Seg-Sex: 08h às 18h | Sáb: 08h às 13h';
 
@@ -14,12 +17,11 @@ export default function WhatsAppWidget() {
    * Abre WhatsApp com o número da ferragem e mensagem pré-preenchida
    */
   const handleWhatsAppClick = () => {
-    const message = encodeURIComponent('Olá! Gostaria de mais informações sobre os produtos da Ferragem Schneider.');
-    window.open(`https://wa.me/${whatsappNumber}?text=${message}`, '_blank');
+    window.open(whatsappLink(settings, 'Olá! Gostaria de mais informações sobre os produtos da Ferragem Schneider.'), '_blank', 'noopener');
   };
 
   const handleCall = () => {
-    window.location.href = `tel:${whatsappNumber}`;
+    window.location.href = `tel:+${whatsappNumber}`;
   };
 
   const handleEmail = () => {
@@ -79,7 +81,7 @@ export default function WhatsAppWidget() {
                       <WhatsappLogo /> Enviar Mensagem
                     </button>
                     <button className="contact-btn call-btn" onClick={handleCall}>
-                      <Phone /> (55) 99966-8178
+                      <Phone /> {formatarTelefone(settings.store_whatsapp)}
                     </button>
                     <button className="contact-btn email-btn" onClick={handleEmail}>
                       <Envelope /> contato@ferragem.com

@@ -1,7 +1,11 @@
 import './SobreNos.css';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { whatsappLink } from '../utils/whatsapp';
 import { Envelope, MapPin, Phone } from '@phosphor-icons/react';
 
 export default function SobreNos() {
+  const { settings } = useStoreSettings();
+  const whatsapp = whatsappLink(settings);
   const avaliacoes = [
     { nome: 'Leandro Rodrigues', texto: 'Excelente atendimento, Parabéns a toda equipe.' },
     { nome: 'Marina Martinelli', texto: 'Estabelecimento nota 10. Ambiente limpo. Gostei.' },
@@ -42,7 +46,7 @@ export default function SobreNos() {
             somos o parceiro ideal para sua obra, seja ela grande ou pequena.
             Localizados em Uruguaiana, estamos prontos para ajudar você a construir com confiança e praticidade, do início ao fim!
           </p>
-          <a href="https://wa.me/555599668178" target="_blank" rel="noreferrer" className="sobre-hero-btn">
+          <a href={whatsapp} target="_blank" rel="noreferrer" className="sobre-hero-btn">
             ENTRE EM CONTATO!
           </a>
         </div>
@@ -175,7 +179,7 @@ export default function SobreNos() {
         <div className="contato-social">
           <a href="https://www.facebook.com/ferragemschneider" target="_blank" rel="noreferrer">Facebook</a>
           <a href="https://www.instagram.com/ferragemschneider/" target="_blank" rel="noreferrer">Instagram</a>
-          <a href="https://wa.me/555599668178" target="_blank" rel="noreferrer">WhatsApp</a>
+          <a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
           <a href="https://maps.app.goo.gl/TJdA3ykbUNfq1rKN6" target="_blank" rel="noreferrer">Ver no Maps</a>
         </div>
       </section>
