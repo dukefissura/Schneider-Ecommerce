@@ -12,9 +12,12 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Separa vendor (react, react-dom, etc.) em chunk próprio para melhor cache
+        // Os icones NAO vao num chunk proprio: cada icone do Phosphor traz os
+        // seis pesos (thin a duotone), e o chunk unico com todos os icones
+        // usados no site chegou a 193 kB, baixado em toda pagina. Sem a
+        // regra, cada icone vai junto da pagina que o usa.
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          icons: ['@phosphor-icons/react'],
         },
       },
     },

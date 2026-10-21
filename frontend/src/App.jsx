@@ -9,14 +9,19 @@ import Footer from './components/Footer';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import MobileTopBar from './components/MobileTopBar';
 import MobileBottomNav from './components/MobileBottomNav';
-import MobileDrawer from './components/MobileDrawer';
 import useIsMobile from './utils/useIsMobile';
 // Import direto, nao pelo index de components/ui: o index puxaria todos os
 // componentes base (e o CSS deles) para o pacote inicial.
 import Toaster from './components/ui/Toaster';
-import ConfirmHost from './components/ui/ConfirmHost';
 import TopProgress from './components/TopProgress';
 import { RouteSkeleton } from './components/PageSkeletons';
+
+// Fora do pacote inicial: o menu lateral so existe no celular, e a janela de
+// confirmacao (com Modal e Button) so aparece quando alguem confirma algo.
+// Os dois montam logo depois, num chunk proprio, sem atrasar a primeira
+// pintura.
+const MobileDrawer = lazy(() => import('./components/MobileDrawer'));
+const ConfirmHost = lazy(() => import('./components/ui/ConfirmHost'));
 
 // Página inicial — eager para first-paint imediato
 import Home from './pages/Home';
@@ -158,11 +163,13 @@ function AppShell() {
         isMobile ? (
           <>
             <MobileTopBar onMenuClick={() => setIsDrawerOpen(true)} />
-            <MobileDrawer
-              isOpen={isDrawerOpen}
-              onClose={() => setIsDrawerOpen(false)}
-              onOpen={() => setIsDrawerOpen(true)}
-            />
+            <Suspense fallback={null}>
+              <MobileDrawer
+                isOpen={isDrawerOpen}
+                onClose={() => setIsDrawerOpen(false)}
+                onOpen={() => setIsDrawerOpen(true)}
+              />
+            </Suspense>
           </>
         ) : (
           <Header />
@@ -178,7 +185,7 @@ function AppShell() {
       {!isAdmin && <WhatsAppWidget />}
       {/* Avisos e confirmacoes da loja e do painel (components/ui/feedback). */}
       <Toaster />
-      <ConfirmHost />
+      <Suspense fallback={null}><ConfirmHost /></Suspense>
     </div>
   );
 }

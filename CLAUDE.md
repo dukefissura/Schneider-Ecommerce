@@ -31,9 +31,10 @@ cd frontend && npm test            # Vitest + Testing Library (jsdom)
 cd frontend && npm run size        # orçamento de bundle, depois do build
 ```
 
-O CI (`.github/workflows/ci.yml`) roda tudo isso em Node 20 em todo PR. Os
-tetos do `size` são o tamanho atual com folga — servem para o bundle não
-piorar; baixe-os quando ele encolher.
+O CI (`.github/workflows/ci.yml`) roda tudo isso em Node 20 em todo PR. O
+`size` mede o JS que o `index.html` carrega de cara (entrada + modulepreload),
+o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
+— servem para o bundle não piorar; baixe-os quando ele encolher.
 
 ## Convenções
 
