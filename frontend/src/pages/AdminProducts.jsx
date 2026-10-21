@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
+import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import RichTextEditor from '../components/RichTextEditor';
@@ -62,7 +64,7 @@ export default function AdminProducts() {
     try {
       await api.put('/store-settings', { home_featured_product_ids: JSON.stringify(next) });
     } catch (err) {
-      alert('Erro ao salvar: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível salvar.'));
       setFeaturedIds(featuredIds); // reverte
     } finally {
       setSavingFeatured(false);
@@ -104,7 +106,7 @@ export default function AdminProducts() {
       setProducts(prev => prev.map(p => p.id === inlineEdit.id ? { ...p, ...payload } : p));
       setInlineEdit(null);
     } catch (err) {
-      alert('Erro ao salvar: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível salvar.'));
     } finally {
       setInlineSaving(false);
     }
@@ -130,7 +132,7 @@ export default function AdminProducts() {
     const slotsAvailable = MAX_IMAGES - totalExisting;
 
     if (slotsAvailable <= 0) {
-      alert(`Limite de ${MAX_IMAGES} imagens por produto atingido.`);
+      toast.warning(`Cada produto aceita até ${MAX_IMAGES} imagens.`);
       e.target.value = '';
       return;
     }
@@ -145,7 +147,7 @@ export default function AdminProducts() {
       errors.push(`Apenas ${slotsAvailable} imagem(ns) adicionada(s) (limite de ${MAX_IMAGES} por produto).`);
     }
 
-    if (errors.length) { alert(errors.join('\n')); }
+    if (errors.length) { toast.warning(errors.join(' ')); }
     if (validFiles.length === 0) { e.target.value = ''; return; }
 
     Promise.all(validFiles.map(file => new Promise((resolve, reject) => {
@@ -167,19 +169,19 @@ export default function AdminProducts() {
   };
 
   const removeExistingImage = async (imageId) => {
-    if (!window.confirm('Remover esta imagem?')) return;
+    if (!(await confirmar({ title: 'Remover esta imagem?', message: 'Não dá para desfazer.', confirmLabel: 'Remover', danger: true }))) return;
     try {
       await api.delete(`/products/${editingId}/images/${imageId}`);
       setExistingImages(prev => prev.filter(img => img.id !== imageId));
     } catch (error) {
-      alert('Erro ao remover imagem: ' + (error.response?.data?.message || error.message));
+      toast.error(mensagemDeErro(error, 'Não foi possível remover a imagem.'));
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.price || !formData.categoryId) {
-      alert('Preencha os campos obrigatórios: Nome, Preço e Categoria');
+      toast.warning('Preencha os campos obrigatórios: nome, preço e categoria.');
       return;
     }
     try {
@@ -200,7 +202,7 @@ export default function AdminProducts() {
       }
 
       if (!productId) {
-        alert('Erro: ID do produto não retornado pelo servidor');
+        toast.error('O servidor não confirmou o produto criado. Recarregue a lista antes de tentar de novo.');
         return;
       }
 
@@ -223,12 +225,12 @@ export default function AdminProducts() {
         });
       }
 
-      alert(editingId ? 'Produto atualizado com sucesso!' : 'Produto criado com sucesso!');
+      toast.success(editingId ? 'Produto atualizado.' : 'Produto criado.');
       resetForm();
       fetchData();
     } catch (error) {
       console.error('Erro ao salvar:', error);
-      alert('Erro ao salvar produto: ' + (error.response?.data?.message || error.message));
+      toast.error(mensagemDeErro(error, 'Não foi possível salvar o produto.'));
     }
   };
 
@@ -257,15 +259,20 @@ export default function AdminProducts() {
     });
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Tem certeza que deseja deletar este produto?')) return;
+  const handleDelete = async (product) => {
+    if (!(await confirmar({
+      title: `Excluir o produto “${product.name}”?`,
+      message: 'Ele sai da loja na hora. Não dá para desfazer — para tirar do ar só por um tempo, desative em vez de excluir.',
+      confirmLabel: 'Excluir produto',
+      danger: true,
+    }))) return;
     try {
-      await api.delete(`/products/${id}`);
-      alert('Produto deletado com sucesso!');
+      await api.delete(`/products/${product.id}`);
+      toast.success(`“${product.name}” excluído.`);
       fetchData();
     } catch (error) {
       console.error('Erro ao deletar:', error);
-      alert('Erro ao deletar produto');
+      toast.error(mensagemDeErro(error, 'Não foi possível excluir o produto.'));
     }
   };
 
@@ -667,7 +674,7 @@ export default function AdminProducts() {
                         <button onClick={() => handleEdit(product)} className="btn-admin secondary sm">
                           <PencilSimple /> Editar
                         </button>
-                        <button onClick={() => handleDelete(product.id)} className="btn-admin danger sm">
+                        <button onClick={() => handleDelete(product)} className="btn-admin danger sm">
                           <Trash /> Deletar
                         </button>
                       </div>

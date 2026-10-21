@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import { confirmar } from '../components/ui';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -101,8 +102,9 @@ export default function AdminBanners() {
     } finally { setSaving(false); }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Excluir este banner?')) return;
+  const handleDelete = async (banner) => {
+    const id = banner.id;
+    if (!(await confirmar({ title: `Excluir o banner${banner.title ? ` “${banner.title}”` : ''}?`, message: 'Ele sai da página inicial na hora. Não dá para desfazer.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/banners/${id}`);
       setSuccess('Banner excluido!'); setTimeout(() => setSuccess(''), 3000);
@@ -161,7 +163,7 @@ export default function AdminBanners() {
                     </td>
                     <td style={{ display: 'flex', gap: 6 }}>
                       <button className="btn-admin secondary sm" onClick={() => openEdit(b)}>Editar</button>
-                      <button className="btn-admin danger sm" onClick={() => handleDelete(b.id)}>Excluir</button>
+                      <button className="btn-admin danger sm" onClick={() => handleDelete(b)}>Excluir</button>
                     </td>
                   </tr>
                 ))}

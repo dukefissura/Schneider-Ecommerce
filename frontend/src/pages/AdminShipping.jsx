@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -114,13 +115,13 @@ export default function AdminShipping() {
   };
 
   const handleDelete = async (zone) => {
-    if (!window.confirm(`Remover a zona "${zone.name}"?`)) return;
+    if (!(await confirmar({ title: `Remover a zona ${zone.name}?`, message: 'Não dá para desfazer.', confirmLabel: 'Remover', danger: true }))) return;
     try {
       await api.delete(`/shipping/zones/${zone.id}`);
       fetchAll();
       flashSuccess('Zona removida!');
     } catch {
-      alert('Erro ao remover zona');
+      toast.error('Não foi possível remover a zona.');
     }
   };
 
@@ -129,7 +130,7 @@ export default function AdminShipping() {
       await api.put(`/shipping/zones/${zone.id}`, { isActive: !zone.isActive });
       fetchAll();
     } catch {
-      alert('Erro ao alterar status');
+      toast.error('Não foi possível alterar o status.');
     }
   };
 
@@ -176,13 +177,13 @@ export default function AdminShipping() {
   };
 
   const handleDeleteMethod = async (m) => {
-    if (!window.confirm(`Remover a opção "${m.name}"?`)) return;
+    if (!(await confirmar({ title: `Remover a opção de entrega ${m.name}?`, message: 'Ela some do checkout na hora. Pedidos antigos não mudam.', confirmLabel: 'Remover', danger: true }))) return;
     try {
       await api.delete(`/shipping/methods/${m.id}`);
       fetchAll();
       flashSuccess('Opção removida!');
     } catch {
-      alert('Erro ao remover opção');
+      toast.error('Não foi possível remover a opção de entrega.');
     }
   };
 
@@ -191,7 +192,7 @@ export default function AdminShipping() {
       await api.put(`/shipping/methods/${m.id}`, { isActive: !m.isActive });
       fetchAll();
     } catch {
-      alert('Erro ao alterar status');
+      toast.error('Não foi possível alterar o status.');
     }
   };
 

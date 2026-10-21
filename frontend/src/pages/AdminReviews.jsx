@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+import { confirmar } from '../components/ui';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -38,8 +39,9 @@ export default function AdminReviews() {
     } catch (err) { console.error(err); }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Excluir esta avaliacao?')) return;
+  const handleDelete = async (review) => {
+    const id = review.id;
+    if (!(await confirmar({ title: `Excluir a avaliação de ${review.user?.name || 'cliente'}?`, message: 'Ela some da página do produto e da nota média. Não dá para desfazer.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/reviews/${id}`);
       setSuccess('Avaliacao excluida!'); setTimeout(() => setSuccess(''), 3000);
@@ -102,7 +104,7 @@ export default function AdminReviews() {
                           ? <button className="btn-admin primary sm" onClick={() => setApproval(r.id, true)}>Aprovar</button>
                           : <button className="btn-admin secondary sm" onClick={() => setApproval(r.id, false)}>Reprovar</button>
                         }
-                        <button className="btn-admin danger sm" onClick={() => handleDelete(r.id)}>X</button>
+                        <button className="btn-admin danger sm" onClick={() => handleDelete(r)}>X</button>
                       </td>
                     </tr>
                   ))}

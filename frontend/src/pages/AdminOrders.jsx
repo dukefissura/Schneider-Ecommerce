@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { toast } from '../components/ui';
+import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import { printInvoice } from '../components/PrintInvoice';
@@ -47,7 +49,7 @@ export default function AdminOrders() {
       const updated = { ...detailOrder, ...trackingEdit };
       setDetail(updated);
       setOrders(os => os.map(o => o.id === detailOrder.id ? updated : o));
-    } catch (err) { alert('Erro ao salvar: ' + (err.response?.data?.message || err.message)); }
+    } catch (err) { toast.error(mensagemDeErro(err, 'Não foi possível salvar.')); }
     finally { setTrackingSaving(false); }
   };
 
@@ -79,7 +81,7 @@ export default function AdminOrders() {
       setStatusModal(null);
       fetchOrders();
     } catch (err) {
-      alert('Erro: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível alterar o pedido.'));
     } finally {
       setSaving(false);
     }
@@ -90,7 +92,7 @@ export default function AdminOrders() {
       await api.put(`/orders/${order.id}/payment-status`, { paymentStatus });
       setOrders(prev => prev.map(o => o.id === order.id ? { ...o, paymentStatus } : o));
     } catch (err) {
-      alert('Erro: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível alterar o pedido.'));
     }
   };
 

@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
+import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -23,12 +25,17 @@ export default function AdminCustomers() {
   };
 
   const handleDelete = async (customer) => {
-    if (!window.confirm(`Deletar o usuário "${customer.name}" (${customer.email})?`)) return;
+    if (!(await confirmar({
+      title: `Excluir a conta de ${customer.name}?`,
+      message: `${customer.email} perde o acesso. Os dados pessoais são anonimizados; os pedidos ficam guardados por obrigação fiscal. Não dá para desfazer.`,
+      confirmLabel: 'Excluir conta',
+      danger: true,
+    }))) return;
     try {
       await api.delete(`/users/${customer.id}`);
       fetchCustomers();
     } catch (err) {
-      alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir a conta.'));
     }
   };
 

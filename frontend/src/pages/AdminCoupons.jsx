@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
+import { mensagemDeErro } from '../utils/apiError';
 
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
@@ -71,12 +73,12 @@ export default function AdminCoupons() {
   };
 
   const handleDelete = async (coupon) => {
-    if (!window.confirm(`Deletar o cupom "${coupon.code}"?`)) return;
+    if (!(await confirmar({ title: `Excluir o cupom ${coupon.code}?`, message: 'Quem ainda não usou não vai conseguir mais. Não dá para desfazer.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/coupons/${coupon.id}`);
       fetchCoupons();
     } catch (err) {
-      alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir o cupom.'));
     }
   };
 
@@ -85,7 +87,7 @@ export default function AdminCoupons() {
       await api.put(`/coupons/${coupon.id}`, { isActive: !coupon.isActive });
       fetchCoupons();
     } catch (err) {
-      alert('Erro: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível alterar o cupom.'));
     }
   };
 

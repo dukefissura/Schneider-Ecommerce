@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
+import { mensagemDeErro } from '../utils/apiError';
 
 import api from '../services/api';
 import { invalidarCategorias } from '../utils/useCategories';
@@ -56,15 +58,20 @@ export default function AdminCategories() {
   };
 
   const handleDelete = async (cat) => {
-    if (!window.confirm(`Excluir a categoria "${cat.name}"?\n\nATENÇÃO: todos os produtos desta categoria serão excluídos permanentemente.`)) return;
+    if (!(await confirmar({
+      title: `Excluir a categoria “${cat.name}”?`,
+      message: 'Os produtos desta categoria ficam sem categoria. Não dá para desfazer.',
+      confirmLabel: 'Excluir categoria',
+      danger: true,
+    }))) return;
     try {
       const res = await api.delete(`/categories/${cat.id}`);
-      const n = res.data?.deletedProducts;
-      alert(`Categoria excluída.${n ? ` ${n} produto(s) também foram excluídos.` : ''}`);
+      const n = res.data?.uncategorizedProducts;
+      toast.success(`Categoria “${cat.name}” excluída.${n ? ` ${n} produto(s) ficaram sem categoria.` : ''}`);
       invalidarCategorias();
       fetchCategories();
     } catch (err) {
-      alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir a categoria.'));
     }
   };
 

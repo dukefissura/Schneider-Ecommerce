@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { toast, confirmar } from '../components/ui';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -98,11 +99,11 @@ export default function Profile() {
   };
 
   const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Deseja excluir este endereço?')) return;
+    if (!(await confirmar({ title: 'Excluir este endereço?', message: 'Pedidos já feitos para ele não mudam.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/addresses/${id}`);
       setAddresses(prev => prev.filter(a => a.id !== id));
-    } catch { alert('Erro ao excluir endereço.'); }
+    } catch { toast.error('Não foi possível excluir o endereço.'); }
   };
 
   const handleAddAddress = async (e) => {
@@ -121,7 +122,7 @@ export default function Profile() {
     try {
       await api.delete(`/favorites/${productId}`);
       setFavorites(prev => prev.filter(f => (f.Product?.id ?? f.productId) !== productId));
-    } catch { alert('Erro ao remover favorito.'); }
+    } catch { toast.error('Não foi possível remover dos favoritos.'); }
   };
 
   const handleLogout = () => { logout(); navigate('/'); };

@@ -1,4 +1,5 @@
 import { useState, useEffect, useContext, useCallback } from 'react';
+import { confirmar } from './ui';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
@@ -123,7 +124,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   };
 
   const handleDeleteImage = async (imageId) => {
-    if (!window.confirm('Tem certeza que deseja remover esta imagem?')) return;
+    if (!(await confirmar({ title: 'Remover esta imagem do produto?', message: 'Ela sai da galeria na hora. Não dá para desfazer.', confirmLabel: 'Remover', danger: true }))) return;
 
     try {
       await api.delete(`/products/${productId}/images/${imageId}`);
