@@ -61,7 +61,7 @@ export default [
 
   // Arquivos de configuração rodam em Node, não no navegador.
   {
-    files: ['vite.config.js', 'eslint.config.js'],
+    files: ['vite.config.js', 'eslint.config.js', 'scripts/**/*.js'],
     languageOptions: {
       globals: { ...globals.node },
     },

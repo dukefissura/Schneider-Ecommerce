@@ -21,13 +21,18 @@ Express serve `frontend/dist` com catch-all para o roteamento da SPA.
 ```bash
 # backend
 cd backend && npm run dev          # nodemon
-cd backend && npx jest             # 43 testes; nunca comite com suíte vermelha
+cd backend && npx jest             # 54 testes; nunca comite com suíte vermelha
 
 # frontend
 cd frontend && npm run dev         # porta 3000, proxy /api -> :5000
 cd frontend && npm run build
 cd frontend && npm run lint
+cd frontend && npm run size        # orçamento de bundle, depois do build
 ```
+
+O CI (`.github/workflows/ci.yml`) roda tudo isso em Node 20 em todo PR. Os
+tetos do `size` são o tamanho atual com folga — servem para o bundle não
+piorar; baixe-os quando ele encolher.
 
 ## Convenções
 

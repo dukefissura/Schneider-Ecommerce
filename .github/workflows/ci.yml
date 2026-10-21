@@ -1,0 +1,58 @@
+# Rede de segurança de todo PR: os mesmos comandos que o CLAUDE.md exige
+# antes de um commit, só que sem depender de alguém lembrar de rodá-los.
+#
+# O Node vem do .nvmrc, o mesmo de produção. Rodar em Node 22+ esconderia a
+# armadilha do sanitize-html (require de ESM), que só quebra no Node 20.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Um push novo no mesmo PR torna a rodada anterior inútil.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (jest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - run: npm ci
+      # Prova que o boot em Node 20 consegue carregar o sanitizador — é o que
+      # derruba produção com ERR_REQUIRE_ESM, e os testes sozinhos podem não
+      # passar por esse require.
+      - run: node -e "require('./src/utils/htmlSanitizer')"
+      - run: npx jest --ci
+
+  frontend:
+    name: Frontend (lint, build, orçamento)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      - run: npm run size
