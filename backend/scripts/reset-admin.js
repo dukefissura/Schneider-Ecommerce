@@ -4,7 +4,13 @@ const { hashPassword } = require('../src/utils/passwordHash');
 (async () => {
   const oldAdminEmail = 'admin@ferragem.schneider.com';
   const adminEmail = process.env.ADMIN_EMAIL || 'admin@ferragem.com';
-  const adminPassword = process.env.ADMIN_PASSWORD || 'admin12345';
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  // Sem fallback: rodar o script sem a variavel trocaria a senha do admin de
+  // producao por um valor conhecido e publicado no repositorio.
+  if (!adminPassword) {
+    console.error('Defina ADMIN_PASSWORD antes de rodar este script.');
+    process.exit(1);
+  }
   // Hash uma unica vez para updates. Usa o helper compartilhado para nao
   // ficar preso ao custo 10 enquanto o resto do sistema ja grava com 12.
   const hash = await hashPassword(adminPassword);
@@ -34,6 +40,5 @@ const { hashPassword } = require('../src/utils/passwordHash');
 
   console.log('✅ Admin criado/atualizado com sucesso!');
   console.log('   Email:', adminEmail);
-  console.log('   Senha:', adminPassword);
   process.exit(0);
 })().catch(e => { console.error('Erro:', e.message); process.exit(1); });
