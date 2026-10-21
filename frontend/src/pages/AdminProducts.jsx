@@ -4,7 +4,7 @@ import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import RichTextEditor from '../components/RichTextEditor';
-import { Check, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react';
+import { Check, Package, PencilSimple, Plus, Star, Trash, X } from '@phosphor-icons/react';
 
 export default function AdminProducts() {
   const [products, setProducts] = useState([]);
@@ -462,7 +462,7 @@ export default function AdminProducts() {
                   )}
                   {formData.pixDiscountPercent && parseFloat(formData.pixDiscountPercent) > 0 && formData.price && (
                     <div style={{ color: '#16a34a', fontSize: 12 }}>
-                      ✦ {formData.pixDiscountPercent}% desc. no PIX → R$ {(parseFloat(formData.price) * (1 - parseFloat(formData.pixDiscountPercent) / 100)).toFixed(2)}
+                      {formData.pixDiscountPercent}% de desconto no PIX → R$ {(parseFloat(formData.price) * (1 - parseFloat(formData.pixDiscountPercent) / 100)).toFixed(2)}
                     </div>
                   )}
                   {formData.maxInstallments && parseInt(formData.maxInstallments) > 1 && formData.price && (
@@ -575,7 +575,7 @@ export default function AdminProducts() {
 
         {products.length === 0 ? (
           <div className="admin-empty">
-            <div className="admin-empty-icon">📦</div>
+            <div className="admin-empty-icon"><Package aria-hidden="true" /></div>
             <p>Nenhum produto cadastrado ainda</p>
             <button onClick={() => setShowForm(true)} className="btn-admin primary" style={{ marginTop: 12 }}>
               Adicionar primeiro produto

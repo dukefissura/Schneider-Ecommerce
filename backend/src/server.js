@@ -478,13 +478,34 @@ const corrigirPromessasNaoCumpridas = async () => {
     // 1) Textos que anunciam desconto ou frete que o servidor nao aplica.
     const substituicoes = {
       trust_indicators: [
-        ['Frete grátis acima de R$ 100', 'Entrega para todo o Brasil'],
+        ['Frete grátis acima de R$ 100', 'Entrega ou retirada na loja'],
+        ['Entrega para todo o Brasil', 'Entrega ou retirada na loja'],
+        ['Compra 100% segura', 'Pagamento pelo Mercado Pago'],
+        ['Garantia do fornecedor', 'Garantia legal de 90 dias'],
+        ['Troca fácil em 7 dias', 'Desistência em até 7 dias na compra online'],
       ],
       trust_strip_items: [
         ['Até 10x sem juros no cartão', 'Parcele no cartão em até 12x'],
         ['5% OFF no PIX', 'Desconto no PIX'],
+        ['Entrega garantida para todo o Brasil', 'Retire grátis na loja em Uruguaiana'],
+        ['Compra 100% segura', 'Pagamento pelo Mercado Pago'],
       ],
     };
+
+    // Valores inteiros: so troca se a linha for EXATAMENTE o padrao antigo.
+    // Uma substituicao por trecho estragaria um titulo customizado ("PROMOÇÕES
+    // DE MAIO" viraria "Chegaram agora DE MAIO").
+    const exatas = {
+      home_promo_title: ['PROMOÇÕES', 'Chegaram agora'],
+      home_departments_title: ['DEPARTAMENTOS', 'Departamentos'],
+    };
+    for (const [key, [de, para]] of Object.entries(exatas)) {
+      const row = await StoreSetting.findOne({ where: { key } });
+      if (row && row.value === de) {
+        await row.update({ value: para });
+        console.log(`🧾 Texto corrigido em store_settings.${key}`);
+      }
+    }
 
     for (const [key, pares] of Object.entries(substituicoes)) {
       const row = await StoreSetting.findOne({ where: { key } });

@@ -48,7 +48,7 @@ export default function AdminStock() {
     setSaving(true); setError('');
     try {
       await api.post('/stock/adjust', { productId: modal.id, type: form.type, quantity: parseInt(form.quantity), reason: form.reason });
-      setSuccess('Estoque ajustado!'); setTimeout(() => setSuccess(''), 3000);
+      setSuccess('Estoque ajustado.'); setTimeout(() => setSuccess(''), 3000);
       closeModal(); fetchStock();
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao ajustar estoque');

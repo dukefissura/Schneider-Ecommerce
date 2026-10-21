@@ -57,7 +57,7 @@ export default function Cart() {
       <div className="cart-page">
         <div className="container">
           <div className="cart-page-header">
-            <h1><ShoppingCart className="cart-title-icon" />Carrinho de Compras</h1>
+            <h1><ShoppingCart className="cart-title-icon" />Carrinho</h1>
             {cartItems.length > 0 && (
               <span className="cart-item-count">{itemCount} {itemCount === 1 ? 'item' : 'itens'}</span>
             )}
@@ -68,7 +68,7 @@ export default function Cart() {
               <div className="empty-cart-illustration"><ShoppingCart /></div>
               <h2>Seu carrinho está vazio</h2>
               <p>Adicione produtos ao carrinho para continuar comprando.</p>
-              <Link to="/products" className="empty-cart-btn">Explorar Produtos <ArrowRight /></Link>
+              <Link to="/products" className="empty-cart-btn">Ver produtos <ArrowRight /></Link>
             </div>
           ) : (
             <div className="cart-content">
@@ -159,7 +159,7 @@ export default function Cart() {
                 </div>
 
                 <div className="cart-coupon-card">
-                  <div className="coupon-header"><Tag className="coupon-icon" /><span>Cupom de Desconto</span></div>
+                  <div className="coupon-header"><Tag className="coupon-icon" /><span>Cupom de desconto</span></div>
                   {couponApplied ? (
                     <div className="coupon-success">
                       <div className="coupon-success-info">
@@ -228,7 +228,7 @@ export default function Cart() {
 
               <div className="cart-summary">
                 <div className="summary-card">
-                  <h3 className="summary-title">Resumo da Compra</h3>
+                  <h3 className="summary-title">Resumo da compra</h3>
                   <div className="summary-lines">
                     <div className="summary-line">
                       <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'itens'})</span>
@@ -261,10 +261,10 @@ export default function Cart() {
                     <p className="summary-savings">Você está economizando {formatCurrency(discount)}!</p>
                   )}
                   <button className="checkout-btn" onClick={handleCheckout}>
-                    <Lock />Prosseguir para Checkout
+                    <Lock />Ir para o pagamento
                   </button>
-                  <Link to="/products" className="continue-btn">Continuar Comprando</Link>
-                  <div className="security-badge"><Lock />Compra 100% segura e protegida</div>
+                  <Link to="/products" className="continue-btn">Continuar comprando</Link>
+                  <div className="security-badge"><Lock />Pagamento processado pelo Mercado Pago</div>
                 </div>
               </div>
             </div>

@@ -240,10 +240,8 @@
   border-radius: 8px;
   font-weight: 800;
   font-family: var(--font-display);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  text-transform: uppercase;
+  font-size: 12px;
+  cursor: pointer;
   transition: background var(--transition-fast), box-shadow var(--transition-fast), transform var(--transition-fast);
   width: 100%;
   min-height: 40px;
@@ -252,13 +250,13 @@
   justify-content: center;
   white-space: nowrap;
   gap: 5px;
-  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.24);
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.11);
 }
 
 .btn-add-cart:hover {
   background: var(--primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 8px 20px rgba(254, 137, 23, 0.36);
+  box-shadow: 0 8px 20px rgba(28, 16, 6, 0.16);
 }
 
 .btn-add-cart:active {

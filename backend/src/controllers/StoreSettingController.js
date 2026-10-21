@@ -17,17 +17,23 @@ const DEFAULTS = {
   // sustenta. 'Ate 10x sem juros' saiu porque o parcelamento e fixado em 12
   // no PaymentController e quem define juros e a configuracao da conta do
   // Mercado Pago — nao ha nada no servidor que garanta a ausencia deles.
+  //
+  // "Entrega garantida para todo o Brasil" e "Compra 100% segura" sairam
+  // pelo mesmo motivo: nada no sistema garante entrega em todo o pais nem
+  // seguranca "100%". Ficam fatos que o codigo cumpre.
   trust_strip_items: JSON.stringify([
-    'Entrega garantida para todo o Brasil',
+    'Retire grátis na loja em Uruguaiana',
     'Parcele no cartão em até 12x',
     'Desconto no PIX',
-    'Compra 100% segura',
+    'Pagamento pelo Mercado Pago',
   ]),
-  home_promo_title: 'PROMOÇÕES',
-  home_departments_title: 'DEPARTAMENTOS',
-  home_cta_title: 'Procurando algo especial?',
-  home_cta_text: 'Navegue por nossas categorias ou use a busca para encontrar exatamente o que você precisa',
-  home_cta_button_text: 'Ver Todos os Produtos',
+  // A secao da home mostra os produtos mais novos (ordem padrao da API), nao
+  // promocoes — "PROMOÇÕES" anunciava desconto que nao existia.
+  home_promo_title: 'Chegaram agora',
+  home_departments_title: 'Departamentos',
+  home_cta_title: 'Não achou o que procura?',
+  home_cta_text: 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.',
+  home_cta_button_text: 'Ver todos os produtos',
   home_mini_banners: JSON.stringify([
     { title: 'Torneiras & Duchas', link: '/products', slides: [{ image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' }] },
     { title: 'Tomadas & Interruptores', link: '/products', slides: [{ image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' }] },
@@ -43,15 +49,18 @@ const DEFAULTS = {
   trust_indicators: JSON.stringify([
     // Sem promessa de frete gratis enquanto o limite nao for definido: o
     // pedido cobra o preco cheio do metodo escolhido.
-    { icon: 'truck',    text: 'Entrega para todo o Brasil' },
-    { icon: 'lock',     text: 'Compra 100% segura' },
-    { icon: 'check',    text: 'Garantia do fornecedor' },
-    { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+    // Garantia e arrependimento citam o que a lei ja assegura (CDC arts. 26
+    // e 49), em vez de "garantia do fornecedor" e "troca facil", que
+    // dependem de cada fabricante e de politica que a loja nao publicou.
+    { icon: 'truck',    text: 'Entrega ou retirada na loja' },
+    { icon: 'lock',     text: 'Pagamento pelo Mercado Pago' },
+    { icon: 'check',    text: 'Garantia legal de 90 dias' },
+    { icon: 'exchange', text: 'Desistência em até 7 dias na compra online' },
   ]),
   pixDiscount: '5',
   installmentDivider: '65',
   maintenance_mode: 'false',
-  maintenance_message: 'Estamos em manutenção. Voltamos em breve!',
+  maintenance_message: 'Estamos em manutenção. Voltamos em breve.',
   quick_category_ids: JSON.stringify([]),
   home_featured_product_ids: JSON.stringify([]),
 };

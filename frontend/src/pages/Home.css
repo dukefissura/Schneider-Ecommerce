@@ -245,7 +245,7 @@
   background: var(--primary);
   width: 32px;
   border-radius: 6px;
-  box-shadow: 0 0 12px rgba(254, 137, 23, 0.4);
+  box-shadow: 0 0 12px rgba(28, 16, 6, 0.16);
 }
 
 /* ===== MOBILE FIXES ===== */
@@ -745,8 +745,7 @@
   text-decoration: none;
   display: inline-block;
   transition: var(--transition-fast); transition-property: var(--transition-interactive);
-  box-shadow: none;
-  text-transform: uppercase;
+  box-shadow: none;
 }
 
 .btn-primary:hover {
@@ -782,7 +781,7 @@
 
 .carousel-button:hover {
   transform: scale(1.1) rotate(5deg);
-  box-shadow: 0 12px 28px rgba(254, 137, 23, 0.35);
+  box-shadow: 0 12px 28px rgba(28, 16, 6, 0.16);
 }
 
 .carousel-button:active {

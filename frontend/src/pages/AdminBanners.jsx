@@ -94,7 +94,7 @@ export default function AdminBanners() {
       } else {
         await api.put(`/banners/${modal.id}`, form);
       }
-      setSuccess(modal === 'create' ? 'Banner criado!' : 'Banner atualizado!');
+      setSuccess(modal === 'create' ? 'Banner criado.' : 'Banner atualizado.');
       setTimeout(() => setSuccess(''), 3000);
       closeModal(); fetchBanners();
     } catch (err) {
@@ -107,7 +107,7 @@ export default function AdminBanners() {
     if (!(await confirmar({ title: `Excluir o banner${banner.title ? ` “${banner.title}”` : ''}?`, message: 'Ele sai da página inicial na hora. Não dá para desfazer.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/banners/${id}`);
-      setSuccess('Banner excluido!'); setTimeout(() => setSuccess(''), 3000);
+      setSuccess('Banner excluído.'); setTimeout(() => setSuccess(''), 3000);
       fetchBanners();
     } catch (err) { console.error(err); }
   };

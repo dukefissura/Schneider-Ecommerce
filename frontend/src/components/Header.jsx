@@ -8,7 +8,7 @@ import { useStoreSettings } from '../context/StoreSettingsContext';
 import ProductSearch from './ProductSearch';
 import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
-import { CaretDown, CaretRight, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, GearSix, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
 
 /* Faixa do topo quando o admin ainda nao configurou a sua. So fatos que o
    sistema cumpre: o fallback antigo anunciava "Até 10x sem juros" e "5% OFF no
@@ -162,7 +162,7 @@ export default function Header() {
           <div className="header-actions">
             {user && isAdmin() && (
               <Link to="/admin" className="admin-panel-btn" onClick={closeMenu}>
-                <span className="admin-badge">⚙️</span> Painel Admin
+                <GearSix className="admin-badge" size={18} aria-hidden="true" /> Painel admin
               </Link>
             )}
             <Link to="/cart" className="cart-link" onClick={closeMenu}>
@@ -187,7 +187,7 @@ export default function Header() {
                 </button>
                 <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
                   <Link to="/profile" onClick={closeMenu}>Perfil</Link>
-                  <Link to="/my-orders" onClick={closeMenu}>Meus Pedidos</Link>
+                  <Link to="/my-orders" onClick={closeMenu}>Meus pedidos</Link>
                   <button onClick={handleLogout} className="logout-btn">
                     <SignOut /> Sair
                   </button>

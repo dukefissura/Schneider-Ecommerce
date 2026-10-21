@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Eye, EyeSlash } from '@phosphor-icons/react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import api from '../services/api';
 import { getPasswordStrength } from '../utils/passwordValidator';
@@ -157,7 +158,7 @@ export default function ResetPassword() {
     return (
       <div className="auth-container">
         <div className="auth-form">
-          <h1>Link Inválido</h1>
+          <h1>Link inválido</h1>
           <div className="alert alert-danger">
             Este link de recuperação é inválido ou expirou. Por favor, solicite um novo link.
           </div>
@@ -172,14 +173,14 @@ export default function ResetPassword() {
   return (
     <div className="auth-container">
       <div className="auth-form">
-        <h1>Redefinir Senha</h1>
+        <h1>Redefinir senha</h1>
 
         {error && <div className="alert alert-danger">{error}</div>}
         {success && <div className="alert alert-success">{success}</div>}
 
         <form onSubmit={handleSubmit}>
           <div className="form-group">
-            <label htmlFor="newPassword">Nova Senha</label>
+            <label htmlFor="newPassword">Nova senha</label>
             <div className="password-input-wrapper">
               <input
                 type={showPasswords.newPassword ? 'text' : 'password'}
@@ -194,8 +195,9 @@ export default function ResetPassword() {
                 type="button"
                 className="toggle-password"
                 onClick={() => toggleShowPassword('newPassword')}
+                aria-label={showPasswords.newPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
-                {showPasswords.newPassword ? '🙈' : '👁️'}
+                {showPasswords.newPassword ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}
               </button>
             </div>
             {formData.newPassword && (
@@ -229,7 +231,7 @@ export default function ResetPassword() {
           </div>
 
           <div className="form-group">
-            <label htmlFor="confirmPassword">Confirmar Senha</label>
+            <label htmlFor="confirmPassword">Confirmar senha</label>
             <div className="password-input-wrapper">
               <input
                 type={showPasswords.confirmPassword ? 'text' : 'password'}
@@ -244,8 +246,9 @@ export default function ResetPassword() {
                 type="button"
                 className="toggle-password"
                 onClick={() => toggleShowPassword('confirmPassword')}
+                aria-label={showPasswords.confirmPassword ? 'Ocultar senha' : 'Mostrar senha'}
               >
-                {showPasswords.confirmPassword ? '🙈' : '👁️'}
+                {showPasswords.confirmPassword ? <EyeSlash aria-hidden="true" /> : <Eye aria-hidden="true" />}
               </button>
             </div>
             {formData.confirmPassword && (
@@ -256,7 +259,7 @@ export default function ResetPassword() {
           </div>
 
           <button type="submit" className="btn-primary btn-block" disabled={loading}>
-            {loading ? 'Redefinindo...' : 'Redefinir Senha'}
+            {loading ? 'Redefinindo...' : 'Redefinir senha'}
           </button>
         </form>
 

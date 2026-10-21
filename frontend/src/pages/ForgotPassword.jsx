@@ -42,7 +42,7 @@ export default function ForgotPassword() {
   return (
     <div className="auth-container">
       <div className="auth-form">
-        <h1>Recuperar Senha</h1>
+        <h1>Recuperar senha</h1>
         
         {error && <div className="alert alert-danger">{error}</div>}
         {message && <div className="alert alert-success">{message}</div>}
@@ -78,7 +78,7 @@ export default function ForgotPassword() {
           </>
         ) : (
           <div className="success-message">
-            <p>✓ Email enviado com sucesso!</p>
+            <p>Se houver uma conta com esse e-mail, enviamos o link para criar uma nova senha.</p>
             <p>Verifique sua caixa de entrada para o link de recuperação de senha.</p>
             <small>Redirecionando para login em alguns segundos...</small>
           </div>

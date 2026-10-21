@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { List } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './AdminLayout.css';
@@ -174,7 +175,7 @@ export default function AdminLayout({ children, title }) {
       <div className="admin-main">
         <header className="admin-topbar">
           {/* Mobile toggle */}
-          <button className="admin-menu-toggle" onClick={() => setMobileOpen(true)}>☰</button>
+          <button className="admin-menu-toggle" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><List size={22} aria-hidden="true" /></button>
           <h1 className="admin-page-title">{title}</h1>
           <div className="admin-topbar-right">
             <span className="admin-badge-admin">Admin</span>

@@ -475,19 +475,19 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 4px 16px rgba(254,137,23,0.35);
+  box-shadow: 0 4px 16px rgba(28, 16, 6, 0.16);
   letter-spacing: 0.3px;
 }
 
 .purchase-section .btn-add-cart:hover:not(:disabled) {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(254,137,23,0.45);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.16);
   background: var(--primary-light);
 }
 
 .purchase-section .btn-add-cart:active:not(:disabled) {
   transform: translateY(0);
-  box-shadow: 0 2px 8px rgba(254,137,23,0.3);
+  box-shadow: 0 2px 8px rgba(28, 16, 6, 0.14);
 }
 
 .purchase-section .btn-add-cart:disabled {

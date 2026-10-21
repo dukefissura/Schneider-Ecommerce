@@ -105,7 +105,7 @@
 .od-step--active .od-step-dot {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 0 0 4px rgba(254,137,23,0.2);
+  box-shadow: 0 0 0 4px rgba(28, 16, 6, 0.09);
 }
 
 .od-step-label {

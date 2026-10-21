@@ -115,11 +115,12 @@ export default function Products() {
     addToCart({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, 1);
   }, [addToCart]);
 
-  const getBadge = useCallback((product, index) => {
-    if (index < 3) return { label: "MAIS VENDIDO", cls: "badge-hot" };
+  // Selos so com base em dado real. "MAIS VENDIDO" ia nos tres primeiros
+  // itens de QUALQUER ordenacao (ate "menor preco"), sem olhar venda alguma.
+  const getBadge = useCallback((product) => {
     if (product.createdAt && new Date(product.createdAt) > new Date(Date.now() - 30 * 86400000))
-      return { label: "NOVO", cls: "badge-new" };
-    if (product.stock > 0 && product.stock <= 5) return { label: "ÚLTIMAS UNIDADES", cls: "badge-low" };
+      return { label: "Novo", cls: "badge-new" };
+    if (product.stock > 0 && product.stock <= 5) return { label: `Últimas ${product.stock} unidades`, cls: "badge-low" };
     return null;
   }, []);
 
@@ -261,8 +262,8 @@ export default function Products() {
             </div>
           ) : (
             <div className={`products-grid ${viewMode === "list" ? "list-view" : ""}`}>
-              {products.map((product, index) => {
-                const badge = getBadge(product, index);
+              {products.map((product) => {
+                const badge = getBadge(product);
                 return (
                   <ProductCard
                     key={product.id}

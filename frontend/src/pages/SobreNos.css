@@ -188,48 +188,11 @@
   font-size: 15px;
 }
 
-.sobre-stats {
-  margin-top: 30px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
 
-.stat-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
 
-.stat-label {
-  width: 160px;
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-primary);
-  flex-shrink: 0;
-}
 
-.stat-bar {
-  flex: 1;
-  background: var(--border-light);
-  border-radius: 4px;
-  height: 8px;
-  overflow: hidden;
-}
 
-.stat-fill {
-  height: 100%;
-  background: var(--primary);
-  border-radius: 4px;
-}
 
-.stat-pct {
-  width: 40px;
-  font-size: 13px;
-  font-weight: 700;
-  color: var(--primary);
-  text-align: right;
-}
 
 .sobre-quem-since {
   text-align: center;
@@ -672,14 +635,7 @@
     font-size: 13px;
   }
   
-  .sobre-stats {
-    margin-top: 24px;
-  }
   
-  .stat-label {
-    font-size: 12px;
-    width: 120px;
-  }
 }
 /* Extra small screens */
 @media (max-width: 480px) {
@@ -749,10 +705,6 @@
     letter-spacing: 1.5px;
   }
   
-  .stat-label {
-    font-size: 11px;
-    width: 100px;
-  }
   
   .contato-cards {
     gap: 12px;

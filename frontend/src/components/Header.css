@@ -312,7 +312,7 @@
 
 .admin-panel-btn:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(254, 137, 23, 0.3);
+  box-shadow: 0 8px 16px rgba(28, 16, 6, 0.14);
   border-color: rgba(255, 255, 255, 0.3);
 }
 
@@ -477,7 +477,7 @@
     background var(--transition-fast),
     box-shadow var(--transition-fast),
     transform var(--transition-fast);
-  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.28);
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.13);
 }
 
 .search-btn svg {
@@ -490,14 +490,14 @@
 
 .search-btn:hover {
   background: var(--primary-dark);
-  box-shadow: 0 6px 18px rgba(254, 137, 23, 0.4);
+  box-shadow: 0 6px 18px rgba(28, 16, 6, 0.16);
   transform: translateY(-1px);
 }
 
 .search-btn:active {
   background: var(--primary-dark);
   transform: scale(0.95) translateY(1px);
-  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.2);
+  box-shadow: 0 2px 6px rgba(28, 16, 6, 0.09);
 }
 
 /* ===== CONTACT SECTION ===== */
@@ -599,7 +599,7 @@
 
 .btn-primary:hover {
   transform: none;
-  box-shadow: 0 8px 24px rgba(254, 137, 23, 0.35);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.16);
   animation: subtle-lift 0.4s ease forwards;
 }
 
@@ -804,10 +804,10 @@
 /* Glow Pulse for Interactive Elements */
 @keyframes glow-pulse {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(254, 137, 23, 0.4);
+    box-shadow: 0 0 20px rgba(28, 16, 6, 0.16);
   }
   50% {
-    box-shadow: 0 0 30px rgba(254, 137, 23, 0.6);
+    box-shadow: 0 0 30px rgba(28, 16, 6, 0.16);
   }
 }
 

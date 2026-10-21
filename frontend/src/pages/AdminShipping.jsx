@@ -64,7 +64,7 @@ export default function AdminShipping() {
         free_shipping_threshold: parseFloat(settings.free_shipping_threshold) || 0,
         default_rate: parseFloat(settings.default_rate) || 0,
       });
-      flashSuccess('Configurações salvas!');
+      flashSuccess('Configurações salvas.');
     } catch {
       setError('Erro ao salvar configurações');
     } finally {
@@ -106,7 +106,7 @@ export default function AdminShipping() {
       }
       closeModal();
       fetchAll();
-      flashSuccess(modal === 'new' ? 'Zona criada!' : 'Zona atualizada!');
+      flashSuccess(modal === 'new' ? 'Zona criada.' : 'Zona atualizada.');
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao salvar zona');
     } finally {
@@ -119,7 +119,7 @@ export default function AdminShipping() {
     try {
       await api.delete(`/shipping/zones/${zone.id}`);
       fetchAll();
-      flashSuccess('Zona removida!');
+      flashSuccess('Zona removida.');
     } catch {
       toast.error('Não foi possível remover a zona.');
     }
@@ -168,7 +168,7 @@ export default function AdminShipping() {
       }
       closeMethodModal();
       fetchAll();
-      flashSuccess(methodModal === 'new' ? 'Opção de entrega criada!' : 'Opção de entrega atualizada!');
+      flashSuccess(methodModal === 'new' ? 'Opção de entrega criada.' : 'Opção de entrega atualizada.');
     } catch (err) {
       setMethodError(err.response?.data?.message || 'Erro ao salvar');
     } finally {
@@ -181,7 +181,7 @@ export default function AdminShipping() {
     try {
       await api.delete(`/shipping/methods/${m.id}`);
       fetchAll();
-      flashSuccess('Opção removida!');
+      flashSuccess('Opção removida.');
     } catch {
       toast.error('Não foi possível remover a opção de entrega.');
     }

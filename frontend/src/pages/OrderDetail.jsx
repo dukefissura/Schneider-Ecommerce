@@ -129,7 +129,7 @@ export default function OrderDetail() {
           <div className="od-card">
             <div className="od-card-header">
               <Package className="od-card-icon" />
-              <h2>Itens do Pedido</h2>
+              <h2>Itens do pedido</h2>
             </div>
             <div className="od-items">
               {order.OrderItems?.map(item => (

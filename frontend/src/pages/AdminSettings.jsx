@@ -20,31 +20,32 @@ const DEFAULT_MEDIUM_BANNERS = [
 // sustenta. "Ate 10x sem juros" saiu porque o parcelamento e fixado em 12 no
 // PaymentController e quem define juros e a configuracao da conta do Mercado
 // Pago — nao ha nada no servidor que garanta a ausencia deles.
+// Espelha os DEFAULTS do StoreSettingController — ver la o porque de cada um.
 const DEFAULT_TRUST_ITEMS = [
-  'Entrega garantida para todo o Brasil',
+  'Retire grátis na loja em Uruguaiana',
   'Parcele no cartão em até 12x',
   'Desconto no PIX',
-  'Compra 100% segura',
+  'Pagamento pelo Mercado Pago',
 ];
 
 const DEFAULT_TRUST_INDICATORS = [
   // Sem promessa de frete gratis enquanto o limite nao for definido: o pedido
   // cobra o preco cheio do metodo escolhido.
-  { icon: 'truck',    text: 'Entrega para todo o Brasil' },
-  { icon: 'lock',     text: 'Compra 100% segura' },
-  { icon: 'check',    text: 'Garantia do fornecedor' },
-  { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+  { icon: 'truck',    text: 'Entrega ou retirada na loja' },
+  { icon: 'lock',     text: 'Pagamento pelo Mercado Pago' },
+  { icon: 'check',    text: 'Garantia legal de 90 dias' },
+  { icon: 'exchange', text: 'Desistência em até 7 dias na compra online' },
 ];
 
 const TRUST_ICON_OPTIONS = [
-  { value: 'truck',    label: '🚚 Caminhão (frete)' },
-  { value: 'lock',     label: '🔒 Cadeado (segurança)' },
-  { value: 'check',    label: '✔️ Check (garantia)' },
-  { value: 'exchange', label: '🔁 Setas (troca)' },
-  { value: 'star',     label: '⭐ Estrela' },
-  { value: 'tag',      label: '🏷️ Tag (desconto)' },
-  { value: 'shield',   label: '🛡️ Escudo' },
-  { value: 'undo',     label: '↩️ Retorno' },
+  { value: 'truck',    label: 'Caminhão (entrega)' },
+  { value: 'lock',     label: 'Cadeado (pagamento)' },
+  { value: 'check',    label: 'Visto (garantia)' },
+  { value: 'exchange', label: 'Setas (troca)' },
+  { value: 'star',     label: 'Estrela' },
+  { value: 'tag',      label: 'Etiqueta (desconto)' },
+  { value: 'shield',   label: 'Escudo' },
+  { value: 'undo',     label: 'Seta de retorno' },
 ];
 
 function parseJsonArray(raw, fallback) {
@@ -221,7 +222,7 @@ export default function AdminSettings() {
       };
 
       await api.put('/store-settings', payload);
-      setSuccess('Configurações salvas com sucesso!');
+      setSuccess('Configurações salvas.');
       setTimeout(() => setSuccess(''), 3000);
     } catch (err) {
       setError(err.response?.data?.message || 'Erro ao salvar');

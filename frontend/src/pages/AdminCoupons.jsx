@@ -4,7 +4,7 @@ import { mensagemDeErro } from '../utils/apiError';
 
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
-import { X } from '@phosphor-icons/react';
+import { Tag, X } from '@phosphor-icons/react';
 
 const EMPTY_FORM = {
   code: '', discountType: 'percentage', discountValue: '', minOrderAmount: '',
@@ -107,7 +107,7 @@ export default function AdminCoupons() {
         {loading ? (
           <div className="admin-loading"><div className="admin-spinner"></div></div>
         ) : coupons.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon">🏷</div><p>Nenhum cupom cadastrado</p></div>
+          <div className="admin-empty"><div className="admin-empty-icon"><Tag aria-hidden="true" /></div><p>Nenhum cupom cadastrado</p></div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">

@@ -105,8 +105,8 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
           className="btn-add-cart"
           onClick={() => onAddToCart(product)}
         >
-          <span className="btn-cart-text-full">Adicionar ao Carrinho</span>
-          <span className="btn-cart-text-short">+ Carrinho</span>
+          <span className="btn-cart-text-full">Adicionar ao carrinho</span>
+          <span className="btn-cart-text-short">Adicionar</span>
         </button>
       </div>
     </div>

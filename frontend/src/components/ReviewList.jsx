@@ -78,7 +78,7 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
   if (reviews.length === 0) {
     return (
       <div className="reviews-empty">
-        <p>Nenhuma avaliação ainda. Seja o primeiro a avaliar este produto!</p>
+        <p>Este produto ainda não tem avaliações.</p>
       </div>
     );
   }
@@ -100,11 +100,11 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
             aria-label="Filtrar por rating"
           >
             <option value="">Todas as avaliações</option>
-            <option value="5">⭐⭐⭐⭐⭐ 5 estrelas</option>
-            <option value="4">⭐⭐⭐⭐ 4+ estrelas</option>
-            <option value="3">⭐⭐⭐ 3+ estrelas</option>
-            <option value="2">⭐⭐ 2+ estrelas</option>
-            <option value="1">⭐ 1+ estrela</option>
+            <option value="5">5 estrelas</option>
+            <option value="4">4 estrelas ou mais</option>
+            <option value="3">3 estrelas ou mais</option>
+            <option value="2">2 estrelas ou mais</option>
+            <option value="1">1 estrela ou mais</option>
           </select>
 
           <select
@@ -113,10 +113,10 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
             className="filter-select small"
             aria-label="Ordenar avaliações"
           >
-            <option value="newest">Mais Recente</option>
-            <option value="helpful">Mais Útil</option>
-            <option value="rating-high">Maior Avaliação</option>
-            <option value="rating-low">Menor Avaliação</option>
+            <option value="newest">Mais recentes</option>
+            <option value="helpful">Mais úteis</option>
+            <option value="rating-high">Maior nota</option>
+            <option value="rating-low">Menor nota</option>
           </select>
         </div>
       </div>
@@ -137,7 +137,7 @@ export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest',
                   <CalendarBlank size={14} /> {new Date(review.createdAt).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
                 {review.verified && (
-                  <span className="verified-badge"><Check size={12} /> Compra Verificada</span>
+                  <span className="verified-badge"><Check size={12} /> Compra verificada</span>
                 )}
               </div>
             </div>

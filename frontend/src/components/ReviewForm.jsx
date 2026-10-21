@@ -109,12 +109,12 @@ export default function ReviewForm({ onSubmitSuccess, isOpen, onClose, productId
         {success ? (
           <div className="success-message">
             <div className="success-icon"><Check size={32} /></div>
-            <p>Avaliação enviada com sucesso!</p>
+            <p>Avaliação publicada. Obrigado por contar como foi.</p>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="review-form">
             <div className="form-group">
-              <label>Sua Avaliação</label>
+              <label>Sua avaliação</label>
               <StarSelector 
                 rating={formData.rating}
                 onRatingChange={(rating) => setFormData(prev => ({ ...prev, rating }))}
@@ -122,7 +122,7 @@ export default function ReviewForm({ onSubmitSuccess, isOpen, onClose, productId
             </div>
 
             <div className="form-group">
-              <label htmlFor="title">Título da Avaliação</label>
+              <label htmlFor="title">Título da avaliação</label>
               <input
                 id="title"
                 type="text"

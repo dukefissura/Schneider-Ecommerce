@@ -80,7 +80,7 @@ export default function FilterPanel({ onFiltersChange, categories = [] }) {
 
       {/* Preço */}
       <div className="filter-group">
-        <label>Faixa de Preço</label>
+        <label>Faixa de preço</label>
         <div className="price-range">
           <input
             type="number"
@@ -106,7 +106,7 @@ export default function FilterPanel({ onFiltersChange, categories = [] }) {
 
       {/* Rating */}
       <div className="filter-group">
-        <label>Avaliação Mínima</label>
+        <label>Avaliação mínima</label>
         <select
           name="minRating"
           value={filters.minRating}
@@ -114,11 +114,11 @@ export default function FilterPanel({ onFiltersChange, categories = [] }) {
           className="filter-select"
         >
           <option value="">Qualquer avaliação</option>
-          <option value="1">⭐ 1+ estrela</option>
-          <option value="2">⭐⭐ 2+ estrelas</option>
-          <option value="3">⭐⭐⭐ 3+ estrelas</option>
-          <option value="4">⭐⭐⭐⭐ 4+ estrelas</option>
-          <option value="5">⭐⭐⭐⭐⭐ 5 estrelas</option>
+          <option value="1">1 estrela ou mais</option>
+          <option value="2">2 estrelas ou mais</option>
+          <option value="3">3 estrelas ou mais</option>
+          <option value="4">4 estrelas ou mais</option>
+          <option value="5">5 estrelas</option>
         </select>
       </div>
 

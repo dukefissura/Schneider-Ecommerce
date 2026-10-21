@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
@@ -235,7 +236,7 @@ export default function Home() {
       <section className="carousel-section">
           <div className="carousel-container">
             <div className="carousel-wrapper">
-              <button className="carousel-btn prev" onClick={prevSlide}>❮</button>
+              <button className="carousel-btn prev" onClick={prevSlide} aria-label="Banner anterior"><CaretLeft weight="bold" aria-hidden="true" /></button>
               <div 
                 className="carousel-slides"
                 style={{ transform: `translateX(-${currentSlide * 100}%)` }}
@@ -256,7 +257,7 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <button className="carousel-btn next" onClick={nextSlide}>❯</button>
+              <button className="carousel-btn next" onClick={nextSlide} aria-label="Próximo banner"><CaretRight weight="bold" aria-hidden="true" /></button>
             </div>
           </div>
 
@@ -305,7 +306,7 @@ export default function Home() {
       {/* Seção de Promoções */}
       <section className="products-section">
         <div className="section-header">
-          <h2>{siteSettings.home_promo_title || 'PROMOÇÕES'}</h2>
+          <h2>{siteSettings.home_promo_title || 'Chegaram agora'}</h2>
         </div>
 
         {loading ? (
@@ -346,7 +347,7 @@ export default function Home() {
       {/* Seção de Produtos no Meio */}
       <section className="middle-products-section">
         <div className="section-header middle-products-header">
-          <h2>{siteSettings.home_middle_products_title || 'PRODUTOS EM DESTAQUE'}</h2>
+          <h2>{siteSettings.home_middle_products_title || 'Mais produtos'}</h2>
           <Link to="/products" className="middle-products-link">Ver mais produtos</Link>
         </div>
 
@@ -370,10 +371,10 @@ export default function Home() {
 
       {/* CTA Final */}
       <section className="cta-section">
-        <h2>{siteSettings.home_cta_title || 'Procurando algo especial?'}</h2>
-        <p>{siteSettings.home_cta_text || 'Navegue por nossas categorias ou use a busca para encontrar exatamente o que você precisa'}</p>
+        <h2>{siteSettings.home_cta_title || 'Não achou o que procura?'}</h2>
+        <p>{siteSettings.home_cta_text || 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.'}</p>
         <Link to="/products" className="btn-primary btn-large">
-          {siteSettings.home_cta_button_text || 'Ver Todos os Produtos'}
+          {siteSettings.home_cta_button_text || 'Ver todos os produtos'}
         </Link>
       </section>
 
@@ -381,7 +382,7 @@ export default function Home() {
       {maisProducts.length > 0 && (
         <section className="products-section">
           <div className="section-header">
-            <h2 className="section-title">{siteSettings.home_section3_title || 'Mais Produtos'}</h2>
+            <h2 className="section-title">{siteSettings.home_section3_title || 'Outros produtos'}</h2>
             <Link to="/products" className="section-link">Ver todos →</Link>
           </div>
           <div className="products-grid">
@@ -395,7 +396,7 @@ export default function Home() {
       {/* Categorias */}
       <section className="categories-section">
         <div className="categories-header">
-          <h2>{siteSettings.home_departments_title || 'DEPARTAMENTOS'}</h2>
+          <h2>{siteSettings.home_departments_title || 'Departamentos'}</h2>
         </div>
         <div className="categories-grid">
           {categories.map((category) => (

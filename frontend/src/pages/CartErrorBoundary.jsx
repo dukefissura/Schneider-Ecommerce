@@ -25,7 +25,7 @@ export class CartErrorBoundary extends React.Component {
           borderRadius: '8px',
           border: '1px solid #fecaca'
         }}>
-          <h2>❌ Erro ao carregar o carrinho</h2>
+          <h2>Não foi possível abrir o carrinho</h2>
           <p><strong>Detalhes:</strong> {this.state.error?.message}</p>
           <pre style={{ 
             backgroundColor: '#f5f5f5', 

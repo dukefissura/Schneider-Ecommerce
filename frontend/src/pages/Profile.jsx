@@ -72,7 +72,7 @@ export default function Profile() {
     e.preventDefault(); setLoading(true);
     try {
       await api.put('/users/profile', formData);
-      showMessage('Perfil atualizado com sucesso!');
+      showMessage('Perfil atualizado.');
       setEditMode(false);
     } catch { showMessage('Erro ao atualizar perfil', 'error'); }
     finally { setLoading(false); }
@@ -113,7 +113,7 @@ export default function Profile() {
       setAddresses(prev => [...prev, r.data]);
       setAddingAddress(false);
       setNewAddress({ street: '', number: '', complement: '', neighborhood: '', city: '', state: '', cep: '' });
-      showMessage('Endereço adicionado!');
+      showMessage('Endereço adicionado.');
     } catch { showMessage('Erro ao adicionar endereço', 'error'); }
     finally { setLoading(false); }
   };
@@ -182,7 +182,7 @@ export default function Profile() {
           {activeTab === 'info' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Informações Pessoais</h2>
+                <h2>Informações pessoais</h2>
                 {!editMode && (
                   <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><PencilSimple /> Editar</button>
                 )}
@@ -195,7 +195,7 @@ export default function Profile() {
                 </div>
                 <div className="pf-row">
                   <div className="pf-field">
-                    <label>Nome Completo</label>
+                    <label>Nome completo</label>
                     <input type="text" name="name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} disabled={!editMode} />
                   </div>
                 </div>
@@ -230,7 +230,7 @@ export default function Profile() {
           {activeTab === 'orders' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Meus Pedidos</h2>
+                <h2>Meus pedidos</h2>
                 <Link to="/my-orders" className="pf-btn-ghost">Ver todos <CaretRight /></Link>
               </div>
               {orders.length === 0 ? (
@@ -260,7 +260,7 @@ export default function Profile() {
           {activeTab === 'addresses' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Meus Endereços</h2>
+                <h2>Meus endereços</h2>
                 <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><Plus /> Adicionar</button>
               </div>
 
@@ -331,7 +331,7 @@ export default function Profile() {
           {activeTab === 'favorites' && (
             <div className="pf-card">
               <div className="pf-card-head">
-                <h2>Meus Favoritos</h2>
+                <h2>Meus favoritos</h2>
                 <Link to="/products" className="pf-btn-ghost">Ver produtos <CaretRight /></Link>
               </div>
               {favorites.length === 0 ? (
@@ -397,10 +397,11 @@ export default function Profile() {
               <div className="pf-security-tips">
                 <p className="pf-section-sub">Dicas de segurança</p>
                 <ul>
-                  <li>✓ Mínimo de 8 caracteres</li>
-                  <li>✓ Combine maiúsculas, minúsculas e números</li>
-                  <li>✓ Não compartilhe sua senha</li>
-                  <li>✓ Altere periodicamente</li>
+                  {/* Sem "altere periodicamente": troca forçada leva a senhas
+                      mais fracas e previsíveis, e deixou de ser recomendação. */}
+                  <li>Use pelo menos 8 caracteres; uma frase longa é mais forte que uma palavra curta.</li>
+                  <li>Não use a mesma senha de outro site.</li>
+                  <li>Não compartilhe sua senha — a loja nunca vai pedi-la por WhatsApp ou e-mail.</li>
                 </ul>
               </div>
             </div>

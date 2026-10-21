@@ -48,6 +48,29 @@ piorar; baixe-os quando ele encolher.
   (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
   O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
 - Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+- **Componentes base em `frontend/src/components/ui`** (Button, Input, Modal,
+  `toast`, `confirmar`, Price…), vitrine em `/admin/ui`. Nada de `alert()` ou
+  `window.confirm()` — a confirmação nomeia o que vai sair ("Excluir o produto
+  “X”?") e diz se dá para desfazer.
+
+## Texto e visual da loja
+
+A auditoria de outubro/2026 tirou do site o "jeito de template": promessas
+que ninguém mede, entusiasmo genérico e enfeite. Ao escrever tela nova:
+
+- **Só fatos que o sistema cumpre.** Nada de "100% seguro", "entrega
+  garantida", "mais vendido" sem venda contada, "resposta em 2 horas",
+  métricas inventadas ("Atendimento 100%"). Sem dado, sem selo.
+- **Português de balcão, não de folheto.** Nada de "transformar seu projeto
+  em realidade", "parceiro ideal", "experiência incrível". Diga o que a
+  pessoa faz ali e o que acontece depois.
+- **Caixa de frase** ("Meus pedidos", "Adicionar ao carrinho"), não Title
+  Case nem CAIXA ALTA em texto corrido. Sem exclamação em mensagem de sistema
+  ("Perfil atualizado.").
+- **Emoji não é ícone.** Use `@phosphor-icons/react` com `aria-hidden` e dê
+  nome acessível ao botão.
+- **O laranja é destaque, não brilho.** Sem sombra laranja em hover nem
+  animação em laço chamando atenção (o pulso do botão de WhatsApp saiu).
 
 ## Armadilhas que já custaram caro
 

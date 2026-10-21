@@ -44,7 +44,7 @@ export default function MyOrders() {
     <div className="mo-page">
       <div className="mo-container">
         <div className="mo-header">
-          <h1 className="mo-title">Meus Pedidos</h1>
+          <h1 className="mo-title">Meus pedidos</h1>
           <span className="mo-count">{orders.length} pedido{orders.length !== 1 ? 's' : ''}</span>
         </div>
 
@@ -52,7 +52,7 @@ export default function MyOrders() {
           <div className="mo-empty">
             <ShoppingBag className="mo-empty-icon" />
             <h2>Nenhum pedido ainda</h2>
-            <p>Explore nossos produtos e faça seu primeiro pedido!</p>
+            <p>Quando você comprar, seus pedidos aparecem aqui.</p>
             <Link to="/products" className="mo-empty-btn">Ver produtos</Link>
           </div>
         ) : (

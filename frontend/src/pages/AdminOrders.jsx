@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { ClipboardText, Printer, X } from '@phosphor-icons/react';
 import { toast } from '../components/ui';
 import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
@@ -120,7 +121,7 @@ export default function AdminOrders() {
         {loading ? (
           <div className="admin-loading"><div className="admin-spinner"></div></div>
         ) : filtered.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon">📋</div><p>Nenhum pedido encontrado</p></div>
+          <div className="admin-empty"><div className="admin-empty-icon"><ClipboardText aria-hidden="true" /></div><p>Nenhum pedido encontrado</p></div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">
@@ -167,7 +168,7 @@ export default function AdminOrders() {
                     <td>
                       <div style={{ display: 'flex', gap: '6px' }}>
                         <button className="btn-admin secondary sm" onClick={() => openDetail(order)}>Ver detalhes</button>
-                        <button className="btn-admin primary sm" onClick={() => printInvoice(order)} title="Imprimir nota fiscal">🖨</button>
+                        <button className="btn-admin primary sm" onClick={() => printInvoice(order)} title="Imprimir comprovante" aria-label="Imprimir comprovante"><Printer aria-hidden="true" /></button>
                       </div>
                     </td>
                   </tr>
@@ -185,7 +186,7 @@ export default function AdminOrders() {
           <div className="admin-modal" onClick={e => e.stopPropagation()}>
             <div className="admin-modal-header">
               <h3 className="admin-modal-title">Pedido #{detailOrder.orderNumber || detailOrder.id}</h3>
-              <button className="admin-modal-close" onClick={() => setDetail(null)}>✕</button>
+              <button className="admin-modal-close" onClick={() => setDetail(null)} aria-label="Fechar"><X aria-hidden="true" /></button>
             </div>
             <div style={{ padding: '16px 20px' }}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
@@ -238,7 +239,7 @@ export default function AdminOrders() {
             </div>
             <div className="admin-modal-footer">
               <button className="btn-admin secondary" onClick={() => setDetail(null)}>Fechar</button>
-              <button className="btn-admin primary" onClick={() => printInvoice(detailOrder)}>🖨 Imprimir / Salvar PDF</button>
+              <button className="btn-admin primary" onClick={() => printInvoice(detailOrder)}><Printer aria-hidden="true" /> Imprimir ou salvar PDF</button>
             </div>
           </div>
         </div>
@@ -250,7 +251,7 @@ export default function AdminOrders() {
           <div className="admin-modal" style={{ maxWidth: 440 }}>
             <div className="admin-modal-header">
               <h3 className="admin-modal-title">Alterar status do pedido</h3>
-              <button className="admin-modal-close" onClick={() => setStatusModal(null)}>✕</button>
+              <button className="admin-modal-close" onClick={() => setStatusModal(null)} aria-label="Fechar"><X aria-hidden="true" /></button>
             </div>
             <div style={{ padding: '16px 20px' }}>
               <p style={{ margin: '0 0 12px', color: '#374151' }}>

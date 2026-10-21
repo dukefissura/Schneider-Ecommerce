@@ -8,7 +8,7 @@ import { pixDiscountForItems, round2 } from '../utils/pricing';
 import api from '../services/api';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';
-import { Barcode, CaretRight, Check, CheckCircle, ClipboardText, Copy, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck } from '@phosphor-icons/react';
+import { Barcode, CaretRight, Check, CheckCircle, ClipboardText, Copy, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck, WarningCircle } from '@phosphor-icons/react';
 
 const STEPS = [
   { id: 1, label: 'Endereço', icon: MapPin },
@@ -277,7 +277,7 @@ export default function Checkout() {
 
         {/* Page Title */}
         <div className="checkout-title-row">
-          <h1>Finalizar Compra</h1>
+          <h1>Finalizar compra</h1>
           <Link to="/cart" className="back-to-cart">← Voltar ao carrinho</Link>
         </div>
 
@@ -309,7 +309,7 @@ export default function Checkout() {
 
         {error && (
           <div className="checkout-alert">
-            <span>⚠️</span> {error}
+            <WarningCircle size={18} aria-hidden="true" /> {error}
           </div>
         )}
 
@@ -322,7 +322,7 @@ export default function Checkout() {
               <div className="step-panel">
                 <div className="step-panel-header">
                   <MapPin className="step-panel-icon" />
-                  <h2>Endereço de Entrega</h2>
+                  <h2>Endereço de entrega</h2>
                 </div>
 
                 {addresses.length > 0 && !showNewAddress && (
@@ -348,7 +348,7 @@ export default function Checkout() {
                   className={`btn-add-address${showNewAddress ? ' btn-add-address--cancel' : ''}`}
                   onClick={() => setShowNewAddress(!showNewAddress)}
                 >
-                  {showNewAddress ? '✕ Cancelar' : <><Plus /> Novo Endereço</>}
+                  {showNewAddress ? 'Cancelar' : <><Plus aria-hidden="true" /> Novo endereço</>}
                 </button>
 
                 {showNewAddress && (
@@ -425,7 +425,7 @@ export default function Checkout() {
               <div className="step-panel">
                 <div className="step-panel-header">
                   <Truck className="step-panel-icon" />
-                  <h2>Opção de Entrega</h2>
+                  <h2>Opção de entrega</h2>
                 </div>
                 <div className="shipping-options">
                   {shippingMethods.map(method => (
@@ -462,7 +462,7 @@ export default function Checkout() {
               <div className="step-panel">
                 <div className="step-panel-header">
                   <Tag className="step-panel-icon" />
-                  <h2>Cupom de Desconto</h2>
+                  <h2>Cupom de desconto</h2>
                 </div>
                 <p className="step-subtitle">Tem um cupom? Aplique abaixo para obter desconto.</p>
                 {couponApplied ? (
@@ -508,7 +508,7 @@ export default function Checkout() {
               <div className="step-panel">
                 <div className="step-panel-header">
                   <ClipboardText className="step-panel-icon" />
-                  <h2>Revisão do Pedido</h2>
+                  <h2>Revisão do pedido</h2>
                 </div>
 
                 {/* Review: Address */}
@@ -553,7 +553,7 @@ export default function Checkout() {
                 {/* Review: Items */}
                 <div className="review-section">
                   <div className="review-section-header">
-                    <span>📦 Produtos ({itemCount})</span>
+                    <span>Produtos ({itemCount})</span>
                   </div>
                   <div className="review-items">
                     {cartItems.map(item => (
@@ -575,7 +575,7 @@ export default function Checkout() {
                     {loading ? (
                       <span className="btn-spinner">Processando...</span>
                     ) : (
-                      <><Lock /> Finalizar Pedido</>
+                      <><Lock /> Finalizar pedido</>
                     )}
                   </button>
                 </div>
@@ -612,7 +612,7 @@ export default function Checkout() {
                     <input type="radio" name="pm" value="credit_card" checked={paymentMethod === 'credit_card'} onChange={() => { setPaymentMethod('credit_card'); setPixData(null); setPaymentError(''); }} />
                     <CreditCard className="pm-icon pm-icon--card" />
                     <div className="pm-body">
-                      <strong>Cartão de Crédito</strong>
+                      <strong>Cartão de crédito</strong>
                       <span>Até 12x sem juros</span>
                     </div>
                   </label>
@@ -621,7 +621,7 @@ export default function Checkout() {
                     <input type="radio" name="pm" value="boleto" checked={paymentMethod === 'boleto'} onChange={() => { setPaymentMethod('boleto'); setPixData(null); setPaymentError(''); }} />
                     <Barcode className="pm-icon pm-icon--boleto" />
                     <div className="pm-body">
-                      <strong>Boleto Bancário</strong>
+                      <strong>Boleto bancário</strong>
                       <span>Vencimento em 1 dia útil</span>
                     </div>
                   </label>
@@ -684,7 +684,7 @@ export default function Checkout() {
 
           {/* RIGHT: Order Summary */}
           <aside className="checkout-summary">
-            <h3 className="summary-heading">Resumo do Pedido</h3>
+            <h3 className="summary-heading">Resumo do pedido</h3>
 
             <div className="summary-items">
               {cartItems.map(item => (
@@ -741,7 +741,7 @@ export default function Checkout() {
 
             <div className="summary-security">
               <Lock />
-              <span>Compra 100% segura e protegida</span>
+              <span>Pagamento processado pelo Mercado Pago</span>
             </div>
           </aside>
         </div>

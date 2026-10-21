@@ -304,7 +304,7 @@
 .thumbnail:hover {
   border-color: var(--primary);
   transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(254, 137, 23, 0.25);
+  box-shadow: 0 8px 20px rgba(28, 16, 6, 0.11);
 }
 
 .thumbnail:hover img {
@@ -313,7 +313,7 @@
 
 .thumbnail.active {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.2), 0 8px 20px rgba(254, 137, 23, 0.25);
+  box-shadow: 0 0 0 3px rgba(28, 16, 6, 0.09), 0 8px 20px rgba(28, 16, 6, 0.11);
   background: var(--danger-bg);
 }
 
@@ -333,7 +333,7 @@
   border-radius: 4px;
   font-weight: 700;
   z-index: 5;
-  box-shadow: 0 2px 8px rgba(254, 137, 23, 0.3);
+  box-shadow: 0 2px 8px rgba(28, 16, 6, 0.14);
 }
 
 /* Delete Button */
@@ -402,12 +402,12 @@
   font-size: 14px;
   cursor: pointer;
   transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transition-property: var(--transition-interactive);
-  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.3);
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.14);
 }
 
 .upload-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(254, 137, 23, 0.4);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.16);
 }
 
 .upload-button:active {

@@ -33,7 +33,7 @@ export default function AdminReviews() {
   const setApproval = async (id, approved) => {
     try {
       await api.patch(`/reviews/${id}/approval`, { approved });
-      setSuccess(approved ? 'Avaliacao aprovada!' : 'Avaliacao reprovada!');
+      setSuccess(approved ? 'Avaliação aprovada.' : 'Avaliação reprovada.');
       setTimeout(() => setSuccess(''), 3000);
       fetchReviews();
     } catch (err) { console.error(err); }
@@ -44,7 +44,7 @@ export default function AdminReviews() {
     if (!(await confirmar({ title: `Excluir a avaliação de ${review.user?.name || 'cliente'}?`, message: 'Ela some da página do produto e da nota média. Não dá para desfazer.', confirmLabel: 'Excluir', danger: true }))) return;
     try {
       await api.delete(`/reviews/${id}`);
-      setSuccess('Avaliacao excluida!'); setTimeout(() => setSuccess(''), 3000);
+      setSuccess('Avaliação excluída.'); setTimeout(() => setSuccess(''), 3000);
       fetchReviews();
     } catch (err) { console.error(err); }
   };

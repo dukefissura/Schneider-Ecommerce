@@ -115,7 +115,7 @@ export default function OrderConfirmation() {
           <Link to="/products" className="oc-btn oc-btn--secondary"><ShoppingBag style={{marginRight:8}}/>Continuar comprando</Link>
         </div>
 
-        <p className="oc-email-note">✉️ Um e-mail de confirmação será enviado para você</p>
+        <p className="oc-email-note">Enviamos a confirmação para o seu e-mail.</p>
       </div>
     </div>
   );

@@ -92,9 +92,12 @@
   --shadow-lg: 0 10px 24px -4px rgba(28, 16, 6, 0.10), 0 4px 8px -2px rgba(28, 16, 6, 0.06);
   --shadow-xl: 0 20px 40px -6px rgba(28, 16, 6, 0.12), 0 8px 16px -4px rgba(28, 16, 6, 0.06);
   --shadow-2xl: 0 32px 64px -12px rgba(28, 16, 6, 0.22);
-  --shadow-soft: 0 8px 28px rgba(254, 137, 23, 0.06);
-  --shadow-strong: 0 16px 44px rgba(254, 137, 23, 0.14);
-  --shadow-orange: 0 8px 24px rgba(254, 137, 23, 0.28);
+  --shadow-soft: 0 8px 28px rgba(28, 16, 6, 0.05);
+  --shadow-strong: 0 16px 44px rgba(28, 16, 6, 0.10);
+  /* Era um brilho laranja (rgba da marca a 28%) usado em hover de botões e
+     cards: cada elemento "acendia", e o laranja perdia o papel de destaque.
+     Fica uma sombra neutra; o nome se mantém para não quebrar os usos. */
+  --shadow-orange: 0 6px 16px rgba(28, 16, 6, 0.12);
 
   /* ── Ring ── */
   --ring: rgba(254, 137, 23, 0.20);
@@ -295,7 +298,7 @@ button:active {
 .btn-primary:hover {
   background: var(--primary-dark);
   transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(254, 137, 23, 0.36);
+  box-shadow: 0 12px 28px rgba(28, 16, 6, 0.16);
 }
 
 .btn-primary:active {
@@ -592,10 +595,10 @@ body:has(.main-content--admin) {
 
 @keyframes glow {
   0%, 100% {
-    box-shadow: 0 0 20px rgba(254, 137, 23, 0.4);
+    box-shadow: 0 0 20px rgba(28, 16, 6, 0.16);
   }
   50% {
-    box-shadow: 0 0 35px rgba(254, 137, 23, 0.6);
+    box-shadow: 0 0 35px rgba(28, 16, 6, 0.16);
   }
 }
 
@@ -1054,10 +1057,10 @@ input:focus-visible {
 /* Neon Glow Animation */
 @keyframes neon-glow {
   0%, 100% {
-    box-shadow: 0 0 8px rgba(254, 137, 23, 0.4), 0 0 16px rgba(254, 137, 23, 0.2);
+    box-shadow: 0 0 8px rgba(28, 16, 6, 0.16), 0 0 16px rgba(28, 16, 6, 0.09);
   }
   50% {
-    box-shadow: 0 0 16px rgba(254, 137, 23, 0.6), 0 0 32px rgba(254, 137, 23, 0.4);
+    box-shadow: 0 0 16px rgba(28, 16, 6, 0.16), 0 0 32px rgba(28, 16, 6, 0.16);
   }
 }
 

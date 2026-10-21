@@ -10,12 +10,12 @@ import './MobileDrawer.css';
 const NAV_ITEMS = [
   { to: '/', icon: <House />, label: 'Início' },
   { to: '/products', icon: <Storefront />, label: 'Produtos' },
-  { to: '/sobre', icon: <Info />, label: 'Sobre Nós' },
+  { to: '/sobre', icon: <Info />, label: 'Sobre nós' },
 ];
 
 const USER_ITEMS = [
-  { to: '/profile', icon: <User />, label: 'Minha Conta' },
-  { to: '/my-orders', icon: <Package />, label: 'Meus Pedidos' },
+  { to: '/profile', icon: <User />, label: 'Minha conta' },
+  { to: '/my-orders', icon: <Package />, label: 'Meus pedidos' },
 ];
 
 const SKELETON_ROWS = 6;
@@ -427,7 +427,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
 
           {user && (
             <>
-              <p className="mobile-drawer-section-label">Minha Conta</p>
+              <p className="mobile-drawer-section-label">Minha conta</p>
               {USER_ITEMS.map(item => {
                 const isActive = location.pathname === item.to;
                 return (
@@ -454,7 +454,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
                   <span className="mobile-drawer-item-icon">
                     <ShieldCheck />
                   </span>
-                  <span className="mobile-drawer-item-label">Painel Admin</span>
+                  <span className="mobile-drawer-item-label">Painel admin</span>
                   <CaretRight className="mobile-drawer-item-arrow" aria-hidden="true" />
                 </Link>
               )}

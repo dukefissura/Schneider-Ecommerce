@@ -5,7 +5,7 @@ import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
 import { invalidarCategorias } from '../utils/useCategories';
 import AdminLayout from '../components/AdminLayout';
-import { X } from '@phosphor-icons/react';
+import { FolderSimple, X } from '@phosphor-icons/react';
 
 const EMPTY_FORM = { name: '', description: '', slug: '' };
 
@@ -87,7 +87,7 @@ export default function AdminCategories() {
           <div className="admin-loading"><div className="admin-spinner"></div></div>
         ) : categories.length === 0 ? (
           <div className="admin-empty">
-            <div className="admin-empty-icon">🗂</div>
+            <div className="admin-empty-icon"><FolderSimple aria-hidden="true" /></div>
             <p>Nenhuma categoria cadastrada</p>
           </div>
         ) : (

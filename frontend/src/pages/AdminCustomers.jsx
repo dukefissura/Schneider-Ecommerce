@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Users } from '@phosphor-icons/react';
 import { toast, confirmar } from '../components/ui';
 import { mensagemDeErro } from '../utils/apiError';
 import api from '../services/api';
@@ -72,7 +73,7 @@ export default function AdminCustomers() {
         {loading ? (
           <div className="admin-loading"><div className="admin-spinner"></div></div>
         ) : filtered.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon">👥</div><p>Nenhum cliente encontrado</p></div>
+          <div className="admin-empty"><div className="admin-empty-icon"><Users aria-hidden="true" /></div><p>Nenhum cliente encontrado</p></div>
         ) : (
           <div className="admin-table-wrap">
             <table className="admin-table">

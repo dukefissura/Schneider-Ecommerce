@@ -190,7 +190,7 @@
   z-index: 2;
   pointer-events: none;
   border: 2px solid var(--bg-primary);
-  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.4);
+  box-shadow: 0 2px 6px rgba(28, 16, 6, 0.16);
 }
 
 /* Texto só para leitores de tela (o badge visual é aria-hidden). */

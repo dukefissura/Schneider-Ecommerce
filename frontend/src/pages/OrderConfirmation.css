@@ -158,13 +158,13 @@
 .oc-btn--primary {
   background: var(--primary);
   color: var(--on-primary);
-  box-shadow: 0 4px 14px rgba(254,137,23,0.35);
+  box-shadow: 0 4px 14px rgba(28, 16, 6, 0.16);
 }
 
 .oc-btn--primary:hover {
   background: var(--primary-dark);
   transform: translateY(-1px);
-  box-shadow: 0 6px 18px rgba(254,137,23,0.40);
+  box-shadow: 0 6px 18px rgba(28, 16, 6, 0.16);
 }
 
 .oc-btn--secondary {

@@ -94,7 +94,7 @@ export default function Register() {
       <div className="auth-container">
         <div className="auth-form" style={{ textAlign: 'center' }}>
           <div className="verify-icon success">✉</div>
-          <h2>Verifique seu e-mail!</h2>
+          <h2>Confirme seu e-mail</h2>
           <p style={{ color: '#555', lineHeight: 1.6 }}>
             Enviamos um link de confirmação para <strong>{formData.email}</strong>.<br />
             Clique no link para ativar sua conta.
@@ -111,7 +111,7 @@ export default function Register() {
   return (
     <div className="auth-container">
       <div className="auth-form">
-        <h1>Criar Conta</h1>
+        <h1>Criar conta</h1>
         <p className="form-info">Preencha os dados abaixo para se cadastrar</p>
 
         {error && <div className="alert alert-danger">{error}</div>}

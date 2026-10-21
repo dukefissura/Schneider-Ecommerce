@@ -167,7 +167,7 @@ export default function ProductDetail() {
   if (!product) return (
     <div className="container" style={{ padding: '40px 0', textAlign: 'center' }}>
       <h2>Produto não encontrado</h2>
-      <Link to="/products" className="btn-primary">Voltar ao Catálogo</Link>
+      <Link to="/products" className="btn-primary">Voltar ao catálogo</Link>
     </div>
   );
 
@@ -178,7 +178,7 @@ export default function ProductDetail() {
       <div className="container">
         {/* Breadcrumb */}
         <Link to="/products" className="breadcrumb-back">
-          <ArrowLeft /> Voltar ao Catálogo
+          <ArrowLeft /> Voltar ao catálogo
         </Link>
 
         {/* Product Info */}
@@ -288,13 +288,15 @@ export default function ProductDetail() {
             {/* Description */}
             <div className="description-section">
               <h3>Descrição</h3>
+              {/* Sem descricao, nada de texto generico ("Produto de alta
+                  qualidade...") que a loja nao escreveu nem pode garantir. */}
               {product.description && /<[a-z][\s\S]*>/i.test(product.description) ? (
                 <div
                   className="product-description-html"
                   dangerouslySetInnerHTML={{ __html: sanitizeDescriptionHtml(product.description) }}
                 />
               ) : (
-                <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>
+                <p>{product.description || 'A descrição deste produto ainda não foi cadastrada. Tire dúvidas pelo WhatsApp.'}</p>
               )}
             </div>
 
@@ -345,10 +347,10 @@ export default function ProductDetail() {
               </div>
 
               {product.stock === 0 ? (
-                <div className="btn-out-of-stock">⚠ Produto fora de estoque</div>
+                <div className="btn-out-of-stock">Esgotado</div>
               ) : (
                 <button onClick={handleAddToCart} className="btn-add-cart">
-                  <ShoppingCart /> Adicionar ao Carrinho
+                  <ShoppingCart aria-hidden="true" /> Adicionar ao carrinho
                 </button>
               )}
             </div>
@@ -370,10 +372,10 @@ export default function ProductDetail() {
                 // Sem promessa de frete gratis enquanto o limite nao for
                 // definido: o pedido cobra o preco cheio do metodo escolhido,
                 // entao qualquer valor aqui e anuncio que a loja nao cumpre.
-                { icon: 'truck',    text: 'Entrega para todo o Brasil' },
-                { icon: 'lock',     text: 'Compra 100% segura' },
-                { icon: 'check',    text: 'Garantia do fornecedor' },
-                { icon: 'exchange', text: 'Troca fácil em 7 dias' },
+                { icon: 'truck',    text: 'Entrega ou retirada na loja' },
+                { icon: 'lock',     text: 'Pagamento pelo Mercado Pago' },
+                { icon: 'check',    text: 'Garantia legal de 90 dias' },
+                { icon: 'exchange', text: 'Desistência em até 7 dias na compra online' },
               ];
               const ICON_MAP = {
                 truck:    Truck,
