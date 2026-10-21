@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -16,26 +16,28 @@ export default function AdminStock() {
   const [error, setError]     = useState('');
   const [tab, setTab]         = useState('stock'); // 'stock' | 'movements'
 
-  useEffect(() => { fetchStock(); }, [filter]);
-  useEffect(() => { if (tab === 'movements') fetchMovements(); }, [tab]);
-
-  const fetchStock = async () => {
+  // useCallback porque as duas também são chamadas fora do efeito (depois de
+  // um ajuste e no botão Atualizar) e o efeito precisa delas como dependência.
+  const fetchStock = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get('/stock' + (filter ? `?filter=${filter}` : ''));
       setProducts(Array.isArray(res.data) ? res.data : []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
-  };
+  }, [filter]);
 
-  const fetchMovements = async () => {
+  const fetchMovements = useCallback(async () => {
     setLoading(true);
     try {
       const res = await api.get('/stock/movements?limit=50');
       setMovements(Array.isArray(res.data) ? res.data : []);
     } catch (err) { console.error(err); }
     finally { setLoading(false); }
-  };
+  }, []);
+
+  useEffect(() => { fetchStock(); }, [fetchStock]);
+  useEffect(() => { if (tab === 'movements') fetchMovements(); }, [tab, fetchMovements]);
 
   const openAdjust = (p) => { setModal(p); setForm({ type: 'in', quantity: '', reason: '' }); setError(''); };
   const closeModal = () => setModal(null);

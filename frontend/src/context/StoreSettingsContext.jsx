@@ -20,7 +20,7 @@ export function StoreSettingsProvider({ children }) {
         try {
           const parsed = JSON.parse(data.trust_indicators || '[]');
           trustIndicators = Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
-        } catch (_) {
+        } catch {
           trustIndicators = null;
         }
 

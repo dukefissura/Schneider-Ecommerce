@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '../services/api';
 import { useCart } from '../context/CartContext';
@@ -49,11 +49,6 @@ export default function Home() {
     },
   ];
 
-  const staticBanners = [
-    { id: 2, imageUrl: '/banners/banner-tramontina.png', title: 'Tramontina', linkUrl: '/products' },
-    { id: 4, imageUrl: '/banners/banner-grande-3.png', title: 'Banner Grande 3', linkUrl: '/products' },
-  ];
-
   const banners = dbBanners;
 
   const defaultMediumBanners = [
@@ -88,7 +83,7 @@ export default function Home() {
     try {
       const parsed = JSON.parse(raw);
       return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
-    } catch (_) {
+    } catch {
       return fallback;
     }
   };
@@ -104,7 +99,7 @@ export default function Home() {
         return trimmed;
       }
       return fallback;
-    } catch (_) {
+    } catch {
       return fallback;
     }
   };
@@ -189,7 +184,7 @@ export default function Home() {
             const productsResponse = await api.get('/products?limit=24');
             allProducts = productsResponse.data?.data || [];
           }
-        } catch (_) {
+        } catch {
           const productsResponse = await api.get('/products?limit=24');
           allProducts = productsResponse.data?.data || [];
         }

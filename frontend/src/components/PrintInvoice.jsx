@@ -164,7 +164,7 @@
       win.document.close();
       win.onload = function() { win.print(); };
       // Fallback se onload não disparar
-      setTimeout(function() { try { win.print(); } catch (_) { /* janela fechada antes do print */ } }, 600);
+      setTimeout(function() { try { win.print(); } catch { /* janela fechada antes do print */ } }, 600);
     } else {
       alert('Permita pop-ups para este site e tente novamente.');
     }

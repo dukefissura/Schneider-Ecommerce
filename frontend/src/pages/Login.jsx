@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
@@ -44,7 +44,7 @@ export default function Login() {
           localStorage.setItem('token', data.token);
           window.location.replace('/');
         }
-      } catch (err) {
+      } catch {
         setError('Não foi possível concluir o login social. Tente novamente.');
       }
     })();

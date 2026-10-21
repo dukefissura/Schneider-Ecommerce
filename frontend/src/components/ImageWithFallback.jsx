@@ -47,7 +47,7 @@ export default function ImageWithFallback({
     const newLqip = getLqipUrl(src);
     setDisplaySrc(newLqip || src);
     setPhase(newLqip ? 'lqip' : 'loading');
-  }, [src]);
+  }, [src, placeholderDataUrl]);
 
   const handleLoad = (event) => {
     if (phase === 'lqip') {

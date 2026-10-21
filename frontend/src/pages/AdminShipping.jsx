@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -64,7 +64,7 @@ export default function AdminShipping() {
         default_rate: parseFloat(settings.default_rate) || 0,
       });
       flashSuccess('Configurações salvas!');
-    } catch (err) {
+    } catch {
       setError('Erro ao salvar configurações');
     } finally {
       setSavingSettings(false);
@@ -119,7 +119,7 @@ export default function AdminShipping() {
       await api.delete(`/shipping/zones/${zone.id}`);
       fetchAll();
       flashSuccess('Zona removida!');
-    } catch (err) {
+    } catch {
       alert('Erro ao remover zona');
     }
   };
@@ -128,7 +128,7 @@ export default function AdminShipping() {
     try {
       await api.put(`/shipping/zones/${zone.id}`, { isActive: !zone.isActive });
       fetchAll();
-    } catch (err) {
+    } catch {
       alert('Erro ao alterar status');
     }
   };
@@ -181,7 +181,7 @@ export default function AdminShipping() {
       await api.delete(`/shipping/methods/${m.id}`);
       fetchAll();
       flashSuccess('Opção removida!');
-    } catch (err) {
+    } catch {
       alert('Erro ao remover opção');
     }
   };
@@ -190,7 +190,7 @@ export default function AdminShipping() {
     try {
       await api.put(`/shipping/methods/${m.id}`, { isActive: !m.isActive });
       fetchAll();
-    } catch (err) {
+    } catch {
       alert('Erro ao alterar status');
     }
   };

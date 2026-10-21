@@ -75,9 +75,9 @@ export const validatePassword = (password) => {
     },
   };
 
-  const failedRequirements = Object.entries(requirements)
-    .filter(([_, req]) => !req.met)
-    .map(([_, req]) => req.message);
+  const failedRequirements = Object.values(requirements)
+    .filter((req) => !req.met)
+    .map((req) => req.message);
 
   if (failedRequirements.length === 0) {
     return {

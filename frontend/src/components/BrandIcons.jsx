@@ -1,5 +1,3 @@
-import React from 'react';
-
 /**
  * Logos oficiais dos provedores de login social.
  *

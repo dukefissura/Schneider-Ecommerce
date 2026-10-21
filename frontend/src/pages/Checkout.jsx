@@ -89,7 +89,7 @@ export default function Checkout() {
       } else {
         setShowNewAddress(true);
       }
-    } catch (e) {
+    } catch {
       setError('Erro ao carregar endereços.');
     }
   };

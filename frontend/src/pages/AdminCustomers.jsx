@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -36,9 +36,6 @@ export default function AdminCustomers() {
     const q = search.toLowerCase();
     return !q || c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q);
   });
-
-  const admins = filtered.filter(c => c.role === 'admin').length;
-  const users  = filtered.filter(c => c.role !== 'admin').length;
 
   return (
     <AdminLayout title="Clientes">

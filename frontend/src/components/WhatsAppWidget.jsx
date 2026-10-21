@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import './WhatsAppWidget.css';
 import { Clock, Envelope, Phone, WhatsappLogo, X } from '@phosphor-icons/react';
 

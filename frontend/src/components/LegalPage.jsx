@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import { useEffect } from 'react';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import '../pages/Legal.css';
 

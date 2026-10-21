@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -76,7 +76,7 @@ export default function AdminBanners() {
           } finally { setUploading(false); }
         };
         reader.readAsDataURL(file);
-      } catch (err) {
+      } catch {
         setError('Erro ao ler o arquivo');
         setUploading(false);
       }

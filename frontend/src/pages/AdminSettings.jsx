@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
@@ -52,7 +52,7 @@ function parseJsonArray(raw, fallback) {
   try {
     const parsed = JSON.parse(raw);
     return Array.isArray(parsed) ? parsed : fallback;
-  } catch (_) {
+  } catch {
     return fallback;
   }
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import { pixPercentFor, pixPriceFor, installmentPlanFor } from '../utils/pricing';
@@ -73,13 +73,10 @@ export default function ProductDetail() {
     };
   }, []);
 
-  useEffect(() => {
-    fetchProduct();
-    fetchReviews();
-    fetchProductImages();
-  }, [id]);
-
-  const fetchProduct = async () => {
+  // As três buscas mudam só com o `id`. Ficam em useCallback porque
+  // fetchReviews também é passada aos componentes de avaliação para recarregar
+  // a lista depois de uma avaliação nova.
+  const fetchProduct = useCallback(async () => {
     try {
       const response = await api.get(`/products/${id}`);
       setProduct(response.data);
@@ -88,9 +85,9 @@ export default function ProductDetail() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
-  const fetchProductImages = async () => {
+  const fetchProductImages = useCallback(async () => {
     try {
       const response = await api.get(`/products/${id}/images`);
       const images = Array.isArray(response.data)
@@ -99,12 +96,12 @@ export default function ProductDetail() {
           ? response.data.data
           : [];
       setProductImages(images);
-    } catch (error) {
+    } catch {
       setProductImages([]);
     }
-  };
+  }, [id]);
 
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       setReviewsLoading(true);
       const [reviewsRes, statsRes] = await Promise.all([
@@ -123,7 +120,13 @@ export default function ProductDetail() {
     } finally {
       setReviewsLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    fetchProduct();
+    fetchReviews();
+    fetchProductImages();
+  }, [fetchProduct, fetchReviews, fetchProductImages]);
 
   const handleAddToCart = () => {
     if (!user) { navigate('/login'); return; }

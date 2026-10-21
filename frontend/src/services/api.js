@@ -37,7 +37,6 @@ api.interceptors.response.use(
   error => {
     const config = error.config;
     const status = error.response?.status;
-    const url = error.config?.url;
     const method = error.config?.method;
     
     // Retry apenas para GET (idempotente) que falhou por rede/timeout ou 503.

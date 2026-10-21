@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../services/api';
 import './MyOrders.css';
@@ -21,21 +21,22 @@ export default function MyOrders() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
 
-  useEffect(() => { fetchOrders(); }, [page]);
-
-  const fetchOrders = async () => {
-    try {
-      const response = await api.get(`/orders/my-orders?page=${page}`);
-      const raw = response.data;
-      setOrders(Array.isArray(raw) ? raw : (raw?.data ?? []));
-      setTotalPages(raw?.pages ?? 1);
-    } catch (error) {
-      console.error('Failed to fetch orders:', error);
-      setOrders([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    const fetchOrders = async () => {
+      try {
+        const response = await api.get(`/orders/my-orders?page=${page}`);
+        const raw = response.data;
+        setOrders(Array.isArray(raw) ? raw : (raw?.data ?? []));
+        setTotalPages(raw?.pages ?? 1);
+      } catch (error) {
+        console.error('Failed to fetch orders:', error);
+        setOrders([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchOrders();
+  }, [page]);
 
   if (loading) return <div className="loading"><div className="spinner"></div></div>;
 

@@ -15,7 +15,7 @@ const StarRating = ({ rating }) => {
   return <div className="star-rating">{stars}</div>;
 };
 
-export default function ReviewList({ productId, reviews = [], onRefresh, sortBy = 'newest', stats = {} }) {
+export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest', stats = {} }) {
   const [sortedReviews, setSortedReviews] = useState(reviews);
   const [selectedSort, setSelectedSort] = useState(sortBy);
   const [ratingFilter, setRatingFilter] = useState('');

@@ -26,18 +26,19 @@ export default function OrderDetail() {
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => { fetchOrder(); }, [id]);
-
-  const fetchOrder = async () => {
-    try {
-      const response = await api.get(`/orders/${id}`);
-      setOrder(response.data);
-    } catch (error) {
-      console.error('Failed to fetch order:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
+  useEffect(() => {
+    const fetchOrder = async () => {
+      try {
+        const response = await api.get(`/orders/${id}`);
+        setOrder(response.data);
+      } catch (error) {
+        console.error('Failed to fetch order:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchOrder();
+  }, [id]);
 
   if (loading) return <div className="loading"><div className="spinner"></div></div>;
   if (!order) return <div className="od-not-found">Pedido não encontrado</div>;

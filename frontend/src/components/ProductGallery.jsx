@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
@@ -21,7 +21,6 @@ export default function ProductGallery({ productId, images: initialImages = [], 
   const [images, setImages] = useState(Array.isArray(initialImages) ? initialImages : []);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
@@ -50,44 +49,55 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     prefetchImage(getOptimizedImageUrl(images[prevIdx]?.imageUrl, { width: 1000 }));
   }, [selectedIndex, images]);
 
-  // Só busca do servidor se nenhuma imagem foi passada via props (evita double-fetch)
+  // Só busca do servidor se nenhuma imagem foi passada via props (evita
+  // double-fetch). A dependência é o booleano, não o array: sem a prop,
+  // `initialImages` vale um `[]` novo a cada render e o efeito buscaria de novo
+  // a cada render.
+  const hasInitialImages = Array.isArray(initialImages) && initialImages.length > 0;
   useEffect(() => {
-    if (productId && !(Array.isArray(initialImages) && initialImages.length > 0)) {
-      fetchImages();
-    }
-  }, [productId]);
+    if (!productId || hasInitialImages) return;
 
-  const fetchImages = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get(`/products/${productId}/images`);
-      const fetchedImages = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.data)
-          ? response.data.data
-          : [];
-      setImages(fetchedImages);
-      if (fetchedImages.length > 0) {
-        setSelectedIndex(0);
+    const fetchImages = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get(`/products/${productId}/images`);
+        const fetchedImages = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.data)
+            ? response.data.data
+            : [];
+        setImages(fetchedImages);
+        if (fetchedImages.length > 0) {
+          setSelectedIndex(0);
+        }
+      } catch (error) {
+        console.error('❌ Failed to fetch images:', error);
+        setImages([]);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('❌ Failed to fetch images:', error);
-      setImages([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchImages();
+  }, [productId, hasInitialImages]);
 
   /* Toda navegacao manual encerra o autoplay — por isso as tres passam por
      aqui, em vez de cada uma repetir o setAutoPlayPaused. */
-  const goToIndex = (updater) => {
+  const goToIndex = useCallback((updater) => {
     setAutoPlayPaused(true);
     setSelectedIndex(updater);
-  };
+  }, []);
 
-  const handlePrevious = () => goToIndex(prev => (prev - 1 + images.length) % images.length);
+  // Memorizados porque o listener de teclado abaixo depende deles: assim ele
+  // só é recriado quando a quantidade de imagens muda.
+  const handlePrevious = useCallback(
+    () => goToIndex(prev => (prev - 1 + images.length) % images.length),
+    [goToIndex, images.length]
+  );
 
-  const handleNext = () => goToIndex(prev => (prev + 1) % images.length);
+  const handleNext = useCallback(
+    () => goToIndex(prev => (prev + 1) % images.length),
+    [goToIndex, images.length]
+  );
 
   const handleThumbnailClick = (index) => goToIndex(index);
 
@@ -112,46 +122,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     setIsHovered(false);
   };
 
-  const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      files.forEach(file => {
-        formData.append('images', file);
-      });
-
-      console.log('Uploading', files.length, 'images...');
-      const response = await api.post(`/products/${productId}/images`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      // Aguardar um pouco para garantir que o servidor processou tudo
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Recarregar todas as imagens do servidor
-      const { data: freshImages } = await api.get(`/products/${productId}/images`);
-      
-      const validImages = Array.isArray(freshImages) ? freshImages : [];
-      setImages(validImages);
-      setSelectedIndex(0);
-      
-      if (onImagesChange) {
-        onImagesChange(validImages);
-      }
-    } catch (error) {
-      console.error('❌ Upload error:', error);
-      // Não limpar as imagens em caso de erro - manter as existentes
-    } finally {
-      setUploading(false);
-      // Limpar o input para permitir fazer upload da mesma imagem novamente
-      e.target.value = '';
-    }
-  };
-
-  const handleDeleteImage = async (imageId, index) => {
+  const handleDeleteImage = async (imageId) => {
     if (!window.confirm('Tem certeza que deseja remover esta imagem?')) return;
 
     try {
@@ -217,7 +188,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     };
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [images.length]);
+  }, [handlePrevious, handleNext]);
 
   return (
     <div className="product-gallery">
@@ -337,7 +308,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                 {productId && isAdmin && (
                   <button
                     className="delete-thumbnail"
-                    onClick={() => handleDeleteImage(image.id, index)}
+                    onClick={() => handleDeleteImage(image.id)}
                     aria-label="Remover imagem"
                   >
                     <X />

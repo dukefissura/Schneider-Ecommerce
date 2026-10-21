@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from "react";
+import { useState, useEffect, useRef, useCallback, useMemo } from "react";
 import { CaretDown, List, SquaresFour, MagnifyingGlass } from '@phosphor-icons/react';
 import { useSearchParams, useNavigate } from "react-router-dom";
 import api from "../services/api";
@@ -24,7 +24,7 @@ function SkeletonCard() {
 }
 
 export default function Products() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -73,6 +73,11 @@ export default function Products() {
 
   useEffect(() => {
     fetchProducts();
+    // `maxPrice` e `fetchProducts` ficam fora de propósito. maxPrice é
+    // derivado da própria resposta (fetchProducts o ajusta na primeira
+    // busca): com ele nas dependências, toda listagem faria uma segunda
+    // requisição idêntica logo depois da primeira.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [page, filters, priceRange]);
 
   const fetchProducts = async () => {

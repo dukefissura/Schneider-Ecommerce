@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
@@ -66,7 +66,7 @@ export default function Header() {
           return ordered.map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
         }
       }
-    } catch (_) { /* categorias indisponíveis: usa o fallback abaixo */ }
+    } catch { /* categorias indisponíveis: usa o fallback abaixo */ }
     return categories.slice(0, 7).map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
   })();
 
@@ -88,7 +88,7 @@ export default function Header() {
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed.map((item) => String(item));
       }
-    } catch (_) {
+    } catch {
       // keep fallback when malformed JSON
     }
 
@@ -158,7 +158,7 @@ export default function Header() {
         if (settingsRes.status === 'fulfilled') {
           setSettings(settingsRes.value.data || {});
         }
-      } catch (err) {
+      } catch {
         // Keep fallback categories if API fails.
       }
     };

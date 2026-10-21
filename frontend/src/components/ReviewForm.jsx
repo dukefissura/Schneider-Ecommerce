@@ -75,7 +75,7 @@ export default function ReviewForm({ onSubmitSuccess, isOpen, onClose, productId
         return;
       }
 
-      const response = await api.post('/reviews', {
+      await api.post('/reviews', {
         productId: parsedProductId,
         ...formData,
         rating: parsedRating
