@@ -7,6 +7,7 @@ import { pixDiscountForItems, round2 } from '../utils/pricing';
 import { formatarMoeda, plural } from '../utils/format';
 import { cpfValido } from '../utils/masks';
 import useCoupon from '../utils/useCoupon';
+import { gerarPix, irParaMercadoPago } from '../utils/pagamento';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import api from '../services/api';
 
@@ -357,19 +358,11 @@ export default function Checkout() {
     try {
       const atual = pedido || await criarPedido();
       if (paymentMethod === 'pix') {
-        const resp = await api.post('/payments/create-pix', {
-          orderId: atual.id,
-          payerEmail: user.email,
-          payerFirstName: user.name?.split(' ')[0] || '',
-          payerLastName: user.name?.split(' ').slice(1).join(' ') || '',
-          payerCpf,
-        });
-        setPixData(resp.data);
+        setPixData(await gerarPix({ orderId: atual.id, user, cpf: payerCpf }));
         // O botao clicado da lugar ao QR code; sem isto o foco cairia no <body>.
         requestAnimationFrame(() => tituloRef.current?.focus());
       } else {
-        const resp = await api.post('/payments/create-preference', { orderId: atual.id });
-        window.location.href = resp.data.sandboxInitPoint || resp.data.initPoint;
+        await irParaMercadoPago(atual.id);
         return;
       }
     } catch (err) {

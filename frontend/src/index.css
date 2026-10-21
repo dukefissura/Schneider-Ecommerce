@@ -584,3 +584,23 @@ textarea::placeholder {
     scroll-behavior: auto !important;
   }
 }
+
+/* Impressão (pedido, páginas legais): só o conteúdo. Cabeçalho, rodapé,
+   barras do celular e botões flutuantes não têm uso no papel. */
+@media print {
+  .header,
+  .footer,
+  .mobile-top-bar,
+  .mobile-bottom-nav,
+  .whatsapp-widget,
+  .ui-toaster,
+  .top-progress,
+  .skip-link {
+    display: none !important;
+  }
+
+  .main-content,
+  .main-content--mobile {
+    padding: 0;
+  }
+}

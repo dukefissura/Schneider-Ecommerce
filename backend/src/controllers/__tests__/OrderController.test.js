@@ -532,6 +532,60 @@ describe('OrderController', () => {
     });
   });
 
+  describe('dados que o cliente ve do proprio pedido', () => {
+    const mockRes = () => {
+      const res = {};
+      res.status = jest.fn(() => res);
+      res.json = jest.fn(() => res);
+      return res;
+    };
+    const pedido = (extra = {}) => {
+      const dados = { id: 9, userId: 1, status: 'pending', paymentStatus: 'pending', notes: 'cliente ligou bravo', ...extra };
+      return { ...dados, toJSON: () => ({ ...dados }) };
+    };
+
+    it('GET /orders/:id esconde as notas internas do cliente', async () => {
+      Order.findByPk.mockResolvedValue(pedido());
+      const res = mockRes();
+      await OrderController.getOrderById({ params: { id: 9 }, user: { id: 1, role: 'customer' } }, res);
+      expect(res.json.mock.calls[0][0]).not.toHaveProperty('notes');
+      expect(res.json.mock.calls[0][0]).toMatchObject({ id: 9 });
+    });
+
+    it('o admin continua vendo as notas', async () => {
+      Order.findByPk.mockResolvedValue(pedido());
+      const res = mockRes();
+      await OrderController.getOrderById({ params: { id: 9 }, user: { id: 2, role: 'admin' } }, res);
+      expect(res.json.mock.calls[0][0].notes).toBe('cliente ligou bravo');
+    });
+
+    it('GET /orders/my-orders tira as notas e filtra por status valido', async () => {
+      Order.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
+      await OrderController.getMyOrders({ user: { id: 1 }, query: { status: 'shipped' } }, mockRes());
+      expect(Order.findAndCountAll).toHaveBeenCalledWith(expect.objectContaining({
+        where: { userId: 1, status: 'shipped' },
+        attributes: { exclude: ['notes'] },
+        distinct: true,
+      }));
+
+      await OrderController.getMyOrders({ user: { id: 1 }, query: { status: 'qualquer' } }, mockRes());
+      expect(Order.findAndCountAll.mock.calls[1][0].where).toEqual({ userId: 1 });
+    });
+
+    it('cliente nao cancela pedido ja pago (o estorno passa pela loja)', async () => {
+      const transaction = { commit: jest.fn(), rollback: jest.fn(), LOCK: { UPDATE: 'UPDATE' } };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(transaction);
+      Order.findByPk.mockResolvedValue(pedido({ paymentStatus: 'completed', OrderItems: [] }));
+      const res = mockRes();
+
+      await OrderController.cancelOrder({ params: { id: 9 }, user: { id: 1, role: 'customer' } }, res);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(res.json.mock.calls[0][0].message).toMatch(/estorno/);
+      expect(transaction.rollback).toHaveBeenCalled();
+    });
+  });
+
   describe('GET /orders (admin)', () => {
     it('should return all orders filtered by status', async () => {
       Order.findAndCountAll.mockResolvedValue({

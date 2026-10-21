@@ -216,6 +216,15 @@ exports.createOrder = async (req, res) => {
   }
 };
 
+/**
+ * Campos do pedido que so a loja ve. `notes` e o campo "Notas internas" do
+ * admin: ia junto na resposta de GET /orders/:id e /my-orders, e qualquer
+ * anotacao sobre o cliente chegava ao proprio cliente pela API.
+ */
+const CAMPOS_INTERNOS = ['notes'];
+
+const STATUS_VALIDOS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+
 exports.getMyOrders = async (req, res) => {
   try {
     const userId = req.user.id;
@@ -225,14 +234,23 @@ exports.getMyOrders = async (req, res) => {
     const limit = Math.min(100, Math.max(1, rawLimit));
     const offset = (page - 1) * limit;
 
+    // Filtro opcional por status (abas de Meus pedidos); valor fora da lista
+    // e ignorado em vez de virar consulta vazia.
+    const where = { userId };
+    if (STATUS_VALIDOS.includes(req.query.status)) where.status = req.query.status;
+
     const orders = await Order.findAndCountAll({
-      where: { userId },
+      where,
+      attributes: { exclude: CAMPOS_INTERNOS },
       include: [
         {
           model: OrderItem,
           include: [{ model: Product }],
         },
       ],
+      // Sem distinct o count soma as linhas do JOIN com os itens e a
+      // paginacao mostra paginas a mais.
+      distinct: true,
       limit: parseInt(limit),
       offset,
       order: [['createdAt', 'DESC']],
@@ -311,7 +329,10 @@ exports.getOrderById = async (req, res) => {
       return res.status(403).json({ message: 'Access denied' });
     }
 
-    res.json(order);
+    if (req.user.role === 'admin') return res.json(order);
+    const publico = order.toJSON();
+    CAMPOS_INTERNOS.forEach((campo) => delete publico[campo]);
+    res.json(publico);
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
@@ -323,9 +344,8 @@ exports.updateOrderStatus = async (req, res) => {
     const { id } = req.params;
     const { status, trackingNumber, carrier, estimatedDelivery } = req.body;
 
-    const validStatuses = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
-    if (!status || !validStatuses.includes(status)) {
-      return res.status(400).json({ message: `Status inválido. Use: ${validStatuses.join(', ')}` });
+    if (!status || !STATUS_VALIDOS.includes(status)) {
+      return res.status(400).json({ message: `Status inválido. Use: ${STATUS_VALIDOS.join(', ')}` });
     }
 
     const order = await Order.findByPk(id, {
@@ -340,6 +360,9 @@ exports.updateOrderStatus = async (req, res) => {
 
     const previousStatus = order.status;
     order.status = status;
+    // O codigo informado ao marcar "enviado" ia so no e-mail: a pagina do
+    // pedido le `trackingCode` e mostrava o pedido sem rastreio.
+    if (trackingNumber) order.trackingCode = String(trackingNumber).trim().slice(0, 100);
     await order.save();
 
     // Enviar email ao cliente conforme status
@@ -402,7 +425,14 @@ exports.cancelOrder = async (req, res) => {
 
     if (order.status !== 'pending') {
       await transaction.rollback();
-      return res.status(400).json({ message: 'Can only cancel pending orders' });
+      return res.status(400).json({ message: 'Só pedidos pendentes podem ser cancelados.' });
+    }
+
+    // Pedido pago pode continuar "pending" ate a loja separar. Cancelar aqui
+    // devolveria o estoque sem estornar o pagamento; o estorno passa pela loja.
+    if (order.paymentStatus === 'completed' && req.user.role !== 'admin') {
+      await transaction.rollback();
+      return res.status(400).json({ message: 'Este pedido já foi pago. Fale com a loja para cancelar e receber o estorno.' });
     }
 
     // Devolucao de estoque, cupom e registro no livro de movimentacao — mesmo
