@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const EmailService = require('../services/EmailService');
 const { restoreOrderInventory } = require('../services/OrderService');
 const { custoDoMetodo, lerLimiteFreteGratis } = require('../services/ShippingService');
+const { descontoDoCupom } = require('../services/CouponService');
 
 /**
  * Arredonda ao centavo.
@@ -138,10 +139,7 @@ exports.createOrder = async (req, res) => {
         const dateOk = now >= validatedCoupon.validFrom && now <= validatedCoupon.validUntil;
         const minOk = totalPrice >= round2(validatedCoupon.minOrderValue);
         if (usageOk && dateOk && minOk) {
-          couponDiscount = validatedCoupon.discountType === 'percentage'
-            ? round2((totalPrice * parseFloat(validatedCoupon.discountValue)) / 100)
-            : round2(validatedCoupon.discountValue);
-          couponDiscount = Math.min(couponDiscount, totalPrice);
+          couponDiscount = descontoDoCupom(validatedCoupon, totalPrice);
           validatedCoupon.currentUses += 1;
           await validatedCoupon.save({ transaction });
         }

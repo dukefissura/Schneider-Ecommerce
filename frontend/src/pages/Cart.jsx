@@ -1,292 +1,406 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { useAuth } from '../context/AuthContext';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 
 import { CartErrorBoundary } from './CartErrorBoundary';
 import ImageWithFallback from '../components/ImageWithFallback';
+import ProductCard from '../components/ProductCard';
 import ShippingEstimator from '../components/ShippingEstimator';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import QuantityStepper from '../components/ui/QuantityStepper';
+import { RadioGroup } from '../components/ui/Choice';
 import { toast } from '../components/ui/feedback';
 import useAnimatedNumber from '../utils/useAnimatedNumber';
+import useAddToCart from '../utils/useAddToCart';
+import useCoupon from '../utils/useCoupon';
+import useDocumentTitle from '../utils/useDocumentTitle';
+import { contarItens, estaEsgotado, limiteDeEstoque, precoMudou } from '../utils/cartItems';
+import { formatarMoeda, plural } from '../utils/format';
 import api from '../services/api';
 import './Cart.css';
-import { ArrowRight, Lock, MapPin, Minus, Plus, ShoppingCart, Storefront, Tag, Trash, Truck } from '@phosphor-icons/react';
+import { BookmarkSimple, Info, Lock, MapPin, ShoppingCart, Tag, Trash, WarningCircle } from '@phosphor-icons/react';
+
+const ENDERECO_PADRAO = 'Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS';
+const SUGESTOES = 4;
+
+/** Sugestoes para o carrinho vazio: os mais vendidos de verdade. */
+function useSugestoes(ativo) {
+  const [produtos, setProdutos] = useState([]);
+  useEffect(() => {
+    if (!ativo) return undefined;
+    let vivo = true;
+    api.get('/products', { params: { limit: SUGESTOES, sortBy: 'bestsellers' }, semProgresso: true })
+      .then((r) => vivo && setProdutos(r.data?.data || []))
+      .catch(() => vivo && setProdutos([]));
+    return () => { vivo = false; };
+  }, [ativo]);
+  return produtos;
+}
+
+function CampoCupom({ cupom }) {
+  // Aplicar troca o formulario pela confirmacao (e remover, o contrario): o
+  // botao clicado some e o foco cairia no <body>. Leva o foco para o
+  // controle que tomou o lugar dele — so quando foi o cliente quem clicou;
+  // a revalidacao automatica (quantidade mudou) nao rouba o foco.
+  const removerRef = useRef(null);
+  const campoRef = useRef(null);
+  const focarApos = useRef(null);
+  const codigoAplicado = cupom.aplicado?.code;
+  useEffect(() => {
+    const alvo = focarApos.current;
+    focarApos.current = null;
+    if (alvo === 'remover' && codigoAplicado) removerRef.current?.focus();
+    if (alvo === 'campo' && !codigoAplicado) campoRef.current?.focus();
+  }, [codigoAplicado]);
+
+  if (cupom.aplicado) {
+    return (
+      <div className="cart-coupon is-applied">
+        <p className="cart-coupon-ok">
+          <Tag size={18} aria-hidden="true" />
+          <span>
+            Cupom <strong>{cupom.aplicado.code}</strong> aplicado: {formatarMoeda(cupom.desconto)} de desconto
+          </span>
+        </p>
+        <button type="button" className="cart-link-btn" onClick={() => { focarApos.current = 'campo'; cupom.remover(); }} ref={removerRef}>Remover cupom</button>
+      </div>
+    );
+  }
+  return (
+    <form
+      className="cart-coupon"
+      onSubmit={(e) => { e.preventDefault(); focarApos.current = 'remover'; cupom.aplicar(); }}
+      noValidate
+    >
+      <label htmlFor="cupom" className="cart-coupon-label">Cupom de desconto</label>
+      <div className="cart-coupon-row">
+        <input
+          ref={campoRef}
+          id="cupom"
+          className="ui-input"
+          value={cupom.codigo}
+          onChange={(e) => cupom.setCodigo(e.target.value)}
+          autoComplete="off"
+          autoCapitalize="characters"
+          spellCheck={false}
+          aria-invalid={cupom.erro ? true : undefined}
+          aria-describedby={cupom.erro ? 'cupom-erro' : undefined}
+        />
+        <Button type="submit" variant="secondary" loading={cupom.carregando} disabled={!cupom.codigo.trim()}>
+          Aplicar
+        </Button>
+      </div>
+      {cupom.erro && <p id="cupom-erro" className="cart-coupon-error" role="alert">{cupom.erro}</p>}
+    </form>
+  );
+}
 
 export default function Cart() {
-  const { cartItems, purchasableItems, removeFromCart, restoreItem, updateQuantity, getTotal } = useCart();
+  const {
+    cartItems, purchasableItems, removedProductIds, dismissRemovedNotice,
+    removeFromCart, restoreItem, updateQuantity, getTotal,
+  } = useCart();
+  const { user } = useAuth();
+  const { settings } = useStoreSettings();
   const navigate = useNavigate();
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(null);
-  const [couponError, setCouponError] = useState('');
-  const [couponLoading, setCouponLoading] = useState(false);
+  const adicionarAoCarrinho = useAddToCart();
   const [removingId, setRemovingId] = useState(null);
   const [deliveryMethod, setDeliveryMethod] = useState('delivery');
+  const [resumoVisivel, setResumoVisivel] = useState(true);
+  const resumoRef = useRef(null);
+  const cupom = useCoupon(purchasableItems);
 
-  const formatCurrency = (value) =>
-    new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
+  useDocumentTitle('Carrinho');
+
+  const vazio = cartItems.length === 0;
+  const sugestoes = useSugestoes(vazio);
+  const esgotados = cartItems.filter(estaEsgotado);
+  const comPrecoNovo = cartItems.filter((i) => !estaEsgotado(i) && precoMudou(i));
+
+  const subtotal = getTotal();
+  const total = Math.max(0, subtotal - cupom.desconto);
+  const totalAnimado = useAnimatedNumber(total);
+  const itemCount = contarItens(purchasableItems);
+  const podeFinalizar = purchasableItems.length > 0;
+
+  // Barra de total no celular enquanto o resumo (que fica no fim da lista)
+  // ainda nao apareceu. A margem estende a area observada para cima: "fora"
+  // e so "abaixo da tela".
+  useEffect(() => {
+    const alvo = resumoRef.current;
+    if (!alvo || typeof IntersectionObserver === 'undefined') return undefined;
+    const obs = new IntersectionObserver(
+      ([e]) => setResumoVisivel(e.isIntersecting),
+      { rootMargin: '100000px 0px 0px 0px' },
+    );
+    obs.observe(alvo);
+    return () => obs.disconnect();
+  }, [vazio]);
 
   // Vai direto para /checkout: sem login, o PrivateRoute manda para o login
-  // guardando o destino, e o cliente volta ao checkout com o carrinho intacto.
+  // guardando o destino (e este state), e o cliente volta ao checkout com o
+  // carrinho e o cupom. Antes o cupom aplicado aqui se perdia no caminho.
   const handleCheckout = () => {
-    navigate('/checkout', { state: { pickupInStore: deliveryMethod === 'pickup' } });
+    navigate('/checkout', {
+      state: { pickupInStore: deliveryMethod === 'pickup', couponCode: cupom.aplicado?.code },
+    });
   };
 
   // O item desliza para fora e o aviso oferece "Desfazer", que o devolve na
-  // mesma posicao. Antes a lixeira removia sem volta.
-  const handleRemove = (id) => {
-    const posicao = cartItems.findIndex((i) => i.id === id);
-    const item = cartItems[posicao];
-    setRemovingId(id);
+  // mesma posicao.
+  const handleRemove = (item, mensagem = `${item.name} saiu do carrinho.`) => {
+    const posicao = cartItems.findIndex((i) => i.id === item.id);
+    setRemovingId(item.id);
     setTimeout(() => {
-      removeFromCart(id);
+      removeFromCart(item.id);
       setRemovingId(null);
-      if (item) {
-        toast.info(`${item.name} saiu do carrinho.`, {
-          action: { label: 'Desfazer', onClick: () => restoreItem(item, posicao) },
-        });
-      }
+      toast.info(mensagem, {
+        action: { label: 'Desfazer', onClick: () => restoreItem(item, posicao) },
+      });
     }, 220);
   };
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return;
-    setCouponError('');
-    setCouponLoading(true);
+  // "Salvar para depois" e favoritar e tirar do carrinho: a lista de
+  // favoritos ja existe na conta, sem uma segunda lista para manter.
+  const salvarParaDepois = async (item) => {
     try {
-      const response = await api.post('/coupons/validate', { code: couponCode, orderTotal: getTotal() });
-      setCouponApplied(response.data.coupon);
+      await api.post('/favorites', { productId: item.id });
     } catch (err) {
-      setCouponError(err.response?.data?.message || 'Cupom inválido ou expirado');
-    } finally {
-      setCouponLoading(false);
+      // 409 = ja estava nos favoritos; segue tirando do carrinho.
+      if (err.response?.status !== 409) {
+        toast.error('Não foi possível salvar o produto. Tente de novo.');
+        return;
+      }
     }
+    handleRemove(item, `${item.name} foi para os seus favoritos.`);
   };
 
-  const discount = couponApplied ? couponApplied.discount : 0;
-  const subtotal = getTotal();
-  const total = subtotal - discount;
-  const totalAnimado = useAnimatedNumber(total);
-  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  if (vazio) {
+    return (
+      <CartErrorBoundary>
+        <div className="cart-page">
+          <div className="container">
+            <h1 className="cart-title">Carrinho</h1>
+            <EmptyState
+              icon={<ShoppingCart size={40} />}
+              title="Seu carrinho está vazio"
+              headingLevel={2}
+              action={<Button as={Link} to="/products">Ver produtos</Button>}
+            >
+              Os produtos que você adicionar aparecem aqui, e ficam guardados mesmo se você fechar o site.
+            </EmptyState>
+            {sugestoes.length > 0 && (
+              <section className="cart-suggestions" aria-labelledby="cart-sugestoes">
+                <h2 id="cart-sugestoes">Mais vendidos da loja</h2>
+                <div className="cart-suggestions-grid">
+                  {sugestoes.map((p) => (
+                    <ProductCard key={p.id} product={p} onAddToCart={adicionarAoCarrinho} />
+                  ))}
+                </div>
+              </section>
+            )}
+          </div>
+        </div>
+      </CartErrorBoundary>
+    );
+  }
 
   return (
     <CartErrorBoundary>
-      <div className="cart-page">
+      <div className={`cart-page${podeFinalizar ? ' has-total-bar' : ''}`}>
         <div className="container">
           <div className="cart-page-header">
-            <h1><ShoppingCart className="cart-title-icon" />Carrinho</h1>
-            {cartItems.length > 0 && (
-              <span className="cart-item-count">{itemCount} {itemCount === 1 ? 'item' : 'itens'}</span>
-            )}
+            <h1 className="cart-title">Carrinho</h1>
+            {/* Conta todos, como o icone do carrinho; o resumo conta so os
+                que vao para o pedido. */}
+            <span className="cart-item-count">{plural(contarItens(cartItems), 'item', 'itens')}</span>
           </div>
 
-          {cartItems && cartItems.length === 0 ? (
-            <div className="empty-cart">
-              <div className="empty-cart-illustration"><ShoppingCart /></div>
-              <h2>Seu carrinho está vazio</h2>
-              <p>Adicione produtos ao carrinho para continuar comprando.</p>
-              <Link to="/products" className="empty-cart-btn">Ver produtos <ArrowRight /></Link>
-            </div>
-          ) : (
-            <div className="cart-content">
-              <div className="cart-main">
-                <div className="cart-items-card">
-                  <div className="cart-header">
-                    <span className="col-produto">Produto</span>
-                    <span className="col-preco">Preço</span>
-                    <span className="col-qtd">Qtd.</span>
-                    <span className="col-subtotal">Subtotal</span>
-                    <span className="col-acao"></span>
-                  </div>
-                  <div className="cart-items-list">
-                    {cartItems.map((item, index) => {
-                      const stockLimit = Number.isFinite(Number(item.stock)) && Number(item.stock) >= 0
-                        ? Number(item.stock)
-                        : Infinity;
-                      const reachedStockLimit = Number.isFinite(stockLimit) && item.quantity >= stockLimit;
-
-                      return (
-                      <div
-                        key={item.id}
-                        className={`cart-item${removingId === item.id ? ' cart-item--removing' : ''}`}
-                        style={{ animationDelay: `${index * 0.07}s` }}
-                      >
-                        <div className="col-produto">
-                          <Link to={`/products/${item.id}`} className="cart-item-image-link">
-                            <ImageWithFallback src={item.image} alt={item.name} width={80} height={80} className="cart-item-img" />
-                          </Link>
-                          <div className="cart-item-info">
-                            <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
-                            {/* A descrição truncada saiu daqui: no carrinho o
-                                cliente já decidiu o que quer, e 60 caracteres
-                                cortados no meio de uma frase só poluíam a
-                                linha. A linha agora tem só o essencial —
-                                imagem, nome, preço, quantidade e subtotal. */}
-                            <button className="cart-item-remove-mobile" onClick={() => handleRemove(item.id)}>
-                              <Trash /> Remover
-                            </button>
-                          </div>
-                        </div>
-                        <div className="col-preco" data-label="Preço:">{formatCurrency(item.price)}</div>
-                        <div className="col-qtd" data-label="Quantidade:">
-                          <div className="qty-control">
-                            {/* Trava em 1: antes o "−" chegava a zero e o item sumia da
-                                lista sem aviso, no meio de um gesto que o cliente faz
-                                para ajustar quantidade. Remover é so pela lixeira. */}
-                            <button
-                              className="qty-btn"
-                              onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                              disabled={item.quantity <= 1}
-                              title={item.quantity <= 1 ? 'Use a lixeira para remover o item' : 'Remover uma unidade'}
-                              aria-label="Diminuir quantidade"
-                            ><Minus /></button>
-                            <input
-                              type="number"
-                              className="qty-input"
-                              value={item.quantity}
-                              min="1"
-                              max={Number.isFinite(stockLimit) ? stockLimit : undefined}
-                              aria-label={`Quantidade de ${item.name}`}
-                              onChange={e => {
-                                const qty = parseInt(e.target.value, 10);
-                                if (!isNaN(qty) && qty > 0) {
-                                  updateQuantity(item.id, Number.isFinite(stockLimit) ? Math.min(qty, stockLimit) : qty);
-                                }
-                              }}
-                            />
-                            <button
-                              className="qty-btn"
-                              onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                              disabled={reachedStockLimit}
-                              title={reachedStockLimit ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
-                              aria-label="Aumentar quantidade"
-                            >
-                              <Plus />
-                            </button>
-                          </div>
-                        </div>
-                        <div className="col-subtotal" data-label="Subtotal:"><strong>{formatCurrency(item.price * item.quantity)}</strong></div>
-                        <div className="col-acao">
-                          <button type="button" className="remove-btn" onClick={() => handleRemove(item.id)} aria-label={`Remover ${item.name} do carrinho`}><Trash aria-hidden="true" /></button>
-                        </div>
-                      </div>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                <div className="cart-coupon-card">
-                  <div className="coupon-header"><Tag className="coupon-icon" /><span>Cupom de desconto</span></div>
-                  {couponApplied ? (
-                    <div className="coupon-success">
-                      <div className="coupon-success-info">
-                        <span className="coupon-badge">{couponApplied.code}</span>
-                        <span className="coupon-discount-label">
-                          {couponApplied.discountType === 'percentage'
-                            ? `${couponApplied.discountValue}% de desconto`
-                            : `${formatCurrency(couponApplied.discountValue)} de desconto`}
-                        </span>
-                      </div>
-                      <button className="coupon-remove-btn" onClick={() => { setCouponApplied(null); setCouponCode(''); }}>Remover</button>
-                    </div>
-                  ) : (
-                    <div className="coupon-input-row">
-                      <input
-                        type="text"
-                        className="coupon-input"
-                        placeholder="Digite o código do cupom"
-                        value={couponCode}
-                        onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
-                        onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
-                      />
-                      <button className="coupon-apply-btn" onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()}>
-                        {couponLoading ? 'Aplicando...' : 'Aplicar'}
-                      </button>
-                    </div>
-                  )}
-                  {couponError && <p className="coupon-error">{couponError}</p>}
-                </div>
-
-                <div className="cart-delivery-selector">
-                  <label
-                    className={`delivery-option${deliveryMethod === 'delivery' ? ' delivery-option--active' : ''}`}
-                    onClick={() => setDeliveryMethod('delivery')}
-                  >
-                    <input type="radio" name="deliveryMethod" value="delivery" checked={deliveryMethod === 'delivery'} onChange={() => setDeliveryMethod('delivery')} />
-                    <Truck className="delivery-option-icon" />
-                    <div>
-                      <strong>Entrega no endereço</strong>
-                      <span>Você escolhe o método no checkout</span>
-                    </div>
-                  </label>
-                  <label
-                    className={`delivery-option${deliveryMethod === 'pickup' ? ' delivery-option--active' : ''}`}
-                    onClick={() => setDeliveryMethod('pickup')}
-                  >
-                    <input type="radio" name="deliveryMethod" value="pickup" checked={deliveryMethod === 'pickup'} onChange={() => setDeliveryMethod('pickup')} />
-                    <Storefront className="delivery-option-icon" />
-                    <div>
-                      <strong>Retirar na Ferragem</strong>
-                      <span>Gratuito · Retirar no balcão</span>
-                    </div>
-                  </label>
-                  {deliveryMethod === 'pickup' && (
-                    <div className="pickup-address-info">
-                      <MapPin />
-                      <span>Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS</span>
-                    </div>
-                  )}
-                </div>
-
-                {deliveryMethod === 'delivery' && purchasableItems.length > 0 && (
-                  <ShippingEstimator items={purchasableItems.map((i) => ({ productId: i.id, quantity: i.quantity }))} />
-                )}
-              </div>
-
-              <div className="cart-summary">
-                <div className="summary-card">
-                  <h3 className="summary-title">Resumo da compra</h3>
-                  <div className="summary-lines">
-                    <div className="summary-line">
-                      <span>Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'itens'})</span>
-                      <span>{formatCurrency(subtotal)}</span>
-                    </div>
-                    {discount > 0 && (
-                      <div className="summary-line summary-line--discount">
-                        <span>Cupom ({couponApplied?.code})</span>
-                        <span>-{formatCurrency(discount)}</span>
-                      </div>
-                    )}
-                    {deliveryMethod === 'delivery' ? (
-                      <div className="summary-line">
-                        <span>Frete</span>
-                        <span className="shipping-tbd">A calcular</span>
-                      </div>
-                    ) : (
-                      <div className="summary-line summary-line--free">
-                        <span>Retirada na loja</span>
-                        <span className="shipping-free">Grátis</span>
-                      </div>
-                    )}
-                  </div>
-                  <div className="summary-divider" />
-                  <div className="summary-total" aria-live="polite">
-                    <span>Total</span>
-                    {/* O valor anima; o leitor de tela recebe so o final. */}
-                    <span aria-hidden="true">{formatCurrency(totalAnimado)}</span>
-                    <span className="visually-hidden">{formatCurrency(total)}</span>
-                  </div>
-                  {discount > 0 && (
-                    <p className="summary-savings">Você está economizando {formatCurrency(discount)}!</p>
-                  )}
-                  <button className="checkout-btn" onClick={handleCheckout}>
-                    <Lock />Ir para o pagamento
-                  </button>
-                  <Link to="/products" className="continue-btn">Continuar comprando</Link>
-                  <div className="security-badge"><Lock />Pagamento processado pelo Mercado Pago</div>
-                </div>
-              </div>
+          {removedProductIds.length > 0 && (
+            <div className="cart-notice" role="status">
+              <Info size={20} aria-hidden="true" />
+              <p>
+                {removedProductIds.length === 1
+                  ? 'Um produto saiu do seu carrinho porque não está mais à venda.'
+                  : `${removedProductIds.length} produtos saíram do seu carrinho porque não estão mais à venda.`}
+              </p>
+              <button type="button" className="cart-link-btn" onClick={dismissRemovedNotice}>Entendi</button>
             </div>
           )}
+
+          {esgotados.length > 0 && (
+            <div className="cart-notice cart-notice--warning" role="status">
+              <WarningCircle size={20} aria-hidden="true" />
+              <p>
+                {esgotados.length === 1
+                  ? 'Um produto esgotou e fica fora do pedido.'
+                  : `${esgotados.length} produtos esgotaram e ficam fora do pedido.`}
+                {' '}Você pode removê-{esgotados.length === 1 ? 'lo' : 'los'} ou deixar no carrinho para depois.
+              </p>
+            </div>
+          )}
+
+          {comPrecoNovo.length > 0 && (
+            <div className="cart-notice" role="status">
+              <Info size={20} aria-hidden="true" />
+              <p>
+                {comPrecoNovo.length === 1 ? 'O preço de um produto mudou' : `O preço de ${comPrecoNovo.length} produtos mudou`}
+                {' '}desde que entrou no carrinho. O valor abaixo já é o atual.
+              </p>
+            </div>
+          )}
+
+          <div className="cart-content">
+            <div className="cart-main">
+              <ul className="cart-items-list">
+                {cartItems.map((item) => {
+                  const esgotado = estaEsgotado(item);
+                  const limite = limiteDeEstoque(item);
+                  const linha = parseFloat(item.price) * item.quantity;
+                  return (
+                    <li
+                      key={item.id}
+                      className={`cart-item${removingId === item.id ? ' cart-item--removing' : ''}${esgotado ? ' is-out' : ''}`}
+                    >
+                      <Link to={`/products/${item.id}`} className="cart-item-image" tabIndex={-1} aria-hidden="true">
+                        <ImageWithFallback src={item.image} alt="" width={96} height={96} />
+                      </Link>
+
+                      <div className="cart-item-body">
+                        <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
+                        <p className="cart-item-unit">
+                          {formatarMoeda(item.price)} cada
+                          {!esgotado && precoMudou(item) && (
+                            <span className="cart-item-was"> · antes {formatarMoeda(item.priceAtAdd)}</span>
+                          )}
+                        </p>
+                        {esgotado && <p className="cart-item-out">Esgotado — fica fora do pedido</p>}
+                        {!esgotado && Number.isFinite(limite) && item.quantity >= limite && (
+                          <p className="cart-item-limit">Você já tem todo o estoque disponível.</p>
+                        )}
+
+                        <div className="cart-item-actions">
+                          {user && (
+                            <button type="button" className="cart-link-btn" onClick={() => salvarParaDepois(item)}>
+                              <BookmarkSimple size={16} aria-hidden="true" /> Salvar para depois
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="cart-link-btn cart-link-btn--danger"
+                            onClick={() => handleRemove(item)}
+                            aria-label={`Remover ${item.name} do carrinho`}
+                          >
+                            <Trash size={16} aria-hidden="true" /> Remover
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="cart-item-qty">
+                        {/* Trava em 1: remover e so pelo botao, que oferece
+                            desfazer. Antes o "−" chegava a zero e o item sumia. */}
+                        <QuantityStepper
+                          value={item.quantity}
+                          onChange={(q) => updateQuantity(item.id, q)}
+                          max={Number.isFinite(limite) ? limite : undefined}
+                          label={`Quantidade de ${item.name}`}
+                          disabled={esgotado}
+                        />
+                      </div>
+
+                      <p className="cart-item-total">
+                        {esgotado ? <span className="cart-item-total-out">—</span> : formatarMoeda(linha)}
+                      </p>
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <Link to="/products" className="cart-continue">Continuar comprando</Link>
+            </div>
+
+            <aside className="cart-summary" aria-labelledby="cart-resumo" ref={resumoRef}>
+              <h2 id="cart-resumo" className="summary-title">Resumo da compra</h2>
+
+              <RadioGroup
+                legend="Como você quer receber?"
+                name="entrega"
+                value={deliveryMethod}
+                onChange={setDeliveryMethod}
+                options={[
+                  { value: 'delivery', label: 'Entrega no endereço', hint: 'Você escolhe o método no checkout' },
+                  { value: 'pickup', label: 'Retirar na loja', hint: 'Grátis' },
+                ]}
+              />
+              {deliveryMethod === 'pickup' && (
+                <p className="pickup-address">
+                  <MapPin size={18} aria-hidden="true" />
+                  <span>{settings.store_address || ENDERECO_PADRAO}</span>
+                </p>
+              )}
+              {deliveryMethod === 'delivery' && podeFinalizar && (
+                <ShippingEstimator items={purchasableItems.map((i) => ({ productId: i.id, quantity: i.quantity }))} />
+              )}
+
+              <CampoCupom cupom={cupom} />
+
+              <dl className="summary-lines">
+                <div className="summary-line">
+                  <dt>Subtotal ({plural(itemCount, 'item', 'itens')})</dt>
+                  <dd>{formatarMoeda(subtotal)}</dd>
+                </div>
+                {cupom.desconto > 0 && (
+                  <div className="summary-line summary-line--discount">
+                    <dt>Cupom {cupom.aplicado.code}</dt>
+                    <dd>−{formatarMoeda(cupom.desconto)}</dd>
+                  </div>
+                )}
+                <div className="summary-line">
+                  <dt>{deliveryMethod === 'pickup' ? 'Retirada na loja' : 'Frete'}</dt>
+                  <dd className={deliveryMethod === 'pickup' ? 'is-free' : 'is-muted'}>
+                    {deliveryMethod === 'pickup' ? 'Grátis' : 'Calculado no checkout'}
+                  </dd>
+                </div>
+              </dl>
+
+              <div className="summary-total" aria-live="polite">
+                <span>Total</span>
+                {/* O valor anima; o leitor de tela recebe so o final. */}
+                <span aria-hidden="true">{formatarMoeda(totalAnimado)}</span>
+                <span className="visually-hidden">{formatarMoeda(total)}</span>
+              </div>
+
+              <Button
+                size="lg"
+                fullWidth
+                onClick={handleCheckout}
+                disabled={!podeFinalizar}
+                iconLeft={<Lock size={18} />}
+              >
+                Ir para o pagamento
+              </Button>
+              {!podeFinalizar && (
+                <p className="summary-blocked">Todos os produtos do carrinho estão esgotados.</p>
+              )}
+              <p className="security-badge"><Lock size={14} aria-hidden="true" /> Pagamento processado pelo Mercado Pago</p>
+            </aside>
+          </div>
         </div>
+
+        {podeFinalizar && (
+          <div className={`cart-total-bar${resumoVisivel ? '' : ' is-visible'}`} aria-hidden={resumoVisivel}>
+            <div>
+              <span className="cart-total-bar-label">Total</span>
+              <strong>{formatarMoeda(total)}</strong>
+            </div>
+            <Button onClick={handleCheckout} tabIndex={resumoVisivel ? -1 : undefined}>
+              Ir para o pagamento
+            </Button>
+          </div>
+        )}
       </div>
     </CartErrorBoundary>
   );

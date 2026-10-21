@@ -1,10 +1,12 @@
 const { Coupon } = require('../models');
 const { Op } = require('sequelize');
 const { sequelize } = require('../models');
+const { subtotalDoCatalogo } = require('../services/ShippingService');
+const { descontoDoCupom, round2 } = require('../services/CouponService');
 
 exports.validateCoupon = async (req, res) => {
   try {
-    const { code, orderTotal } = req.body;
+    const { code, orderTotal, items } = req.body;
 
     if (!code) {
       return res.status(400).json({ message: 'Código do cupom é obrigatório' });
@@ -32,18 +34,15 @@ exports.validateCoupon = async (req, res) => {
     // DECIMAL do MySQL chega como string no Sequelize: `.toFixed` nao existe
     // nela, e a chamada direta derrubava a rota com 500 justamente no caso
     // que deveria devolver a mensagem util ao cliente.
-    const minOrderValue = parseFloat(coupon.minOrderValue) || 0;
-    if ((parseFloat(orderTotal) || 0) < minOrderValue) {
+    // Com `items`, o subtotal sai do catalogo, como no pedido: o total que o
+    // navegador manda pode estar velho (preco mudou) ou adulterado. O
+    // `orderTotal` fica so para clientes antigos que ainda o enviam.
+    const subtotal = Array.isArray(items) ? await subtotalDoCatalogo(items) : round2(orderTotal);
+    const minOrderValue = round2(coupon.minOrderValue);
+    if (subtotal < minOrderValue) {
       return res.status(400).json({ 
-        message: `Pedido mínimo de R$ ${minOrderValue.toFixed(2)} necessário` 
+        message: `Este cupom vale para compras a partir de ${minOrderValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.`
       });
-    }
-
-    let discount = 0;
-    if (coupon.discountType === 'percentage') {
-      discount = (orderTotal * coupon.discountValue) / 100;
-    } else {
-      discount = coupon.discountValue;
     }
 
     res.json({
@@ -54,7 +53,8 @@ exports.validateCoupon = async (req, res) => {
         description: coupon.description,
         discountType: coupon.discountType,
         discountValue: coupon.discountValue,
-        discount: Math.min(discount, orderTotal)
+        discount: descontoDoCupom(coupon, subtotal),
+        subtotal,
       }
     });
   } catch (error) {

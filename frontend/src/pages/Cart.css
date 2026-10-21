@@ -1,779 +1,499 @@
 /* ============================================================
-   CART PAGE
+   CARRINHO
+   Lista à esquerda, resumo fixo à direita (no celular, o resumo vai para
+   o fim e uma barra de total acompanha a rolagem até ele aparecer).
    ============================================================ */
 
 .cart-page {
   min-height: calc(100dvh - 200px);
-  padding: 48px 0 80px;
-  /* Era um gradiente bege→branco. Além de destoar do fundo branco do resto
-     do site, ele criava uma faixa mais escura no topo que competia com o
-     conteúdo sem comunicar nada. */
+  padding: var(--space-8) 0 var(--space-12);
   background: var(--bg-primary);
 }
 
 .cart-page-header {
   display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 40px;
-  animation: fade-up var(--transition-base) ease;
+  align-items: baseline;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
 }
 
-.cart-page-header h1 {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  font-size: clamp(26px, 4vw, 40px);
+.cart-title {
+  margin: 0 0 var(--space-6);
+  font-size: var(--text-3xl);
   color: var(--text-primary);
+}
+
+.cart-page-header .cart-title {
   margin: 0;
 }
 
-.cart-title-icon { color: var(--primary-text); font-size: 0.85em; }
-
 .cart-item-count {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 13px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
 }
 
-.empty-cart {
-  text-align: center;
-  padding: 100px 20px;
-  background: var(--bg-primary);
-  border-radius: 24px;
-  border: 1px solid var(--border);
-  animation: scale-in var(--transition-base) ease;
-}
-
-.empty-cart-illustration {
-  font-size: 80px;
-  color: var(--primary-text);
-  opacity: 0.25;
-  margin-bottom: 24px;
+/* ─── Avisos ─────────────────────────────────────── */
+.cart-notice {
   display: flex;
-  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--info-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
 }
 
-.empty-cart h2 { font-size: 26px; margin-bottom: 12px; color: var(--text-primary); }
-.empty-cart p { color: var(--text-secondary); font-size: 16px; margin-bottom: 32px; }
-
-.empty-cart-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  /* Laranja chapado, não gradiente de 135° — é o mesmo CTA do resto do site
-     (carrinho, checkout, produto) e precisa ser reconhecível como tal. */
-  background: var(--primary);
-  color: var(--on-primary);
-  padding: 14px 28px;
-  border-radius: 12px;
-  font-weight: 700;
-  font-size: 15px;
-  text-decoration: none;
-  transition: var(--transition-base) ease; transition-property: var(--transition-interactive);
+.cart-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--text-secondary);
 }
 
-.empty-cart-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 28px rgba(28, 16, 6, 0.16);
+.cart-notice p {
+  flex: 1;
+  margin: 0;
 }
 
+.cart-notice--warning {
+  background: var(--warning-bg);
+  border-color: var(--warning-border);
+}
+
+.cart-notice--warning svg {
+  color: var(--warning-text);
+}
+
+/* ─── Layout ─────────────────────────────────────── */
 .cart-content {
   display: grid;
-  grid-template-columns: 1fr 380px;
-  gap: 28px;
-  align-items: flex-start;
-  animation: fade-in var(--transition-base) ease;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--space-8);
+  align-items: start;
 }
 
-.cart-main { display: flex; flex-direction: column; gap: 16px; }
-
-.cart-items-card {
-  background: var(--bg-primary);
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
+/* ─── Itens ──────────────────────────────────────── */
+.cart-items-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--border);
 }
-
-/* Cabeçalho de colunas: rótulo, não faixa decorativa.
-   Tinha gradiente de 135° entre dois tons de bege e CAIXA-ALTA com
-   letter-spacing — dois enfeites que davam mais peso visual aos rótulos
-   das colunas do que aos próprios produtos. Agora é sentence case, sem
-   fundo, separado apenas por um filete. */
-.cart-header {
-  display: grid;
-  grid-template-columns: 2.5fr 110px 160px 110px 52px;
-  gap: 12px;
-  padding: 14px 24px;
-  background: none;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
-  color: var(--text-tertiary);
-  border-bottom: 1px solid var(--border);
-}
-
-.cart-items-list { display: flex; flex-direction: column; }
 
 .cart-item {
   display: grid;
-  grid-template-columns: 2.5fr 110px 160px 110px 52px;
-  gap: 12px;
-  padding: 20px 24px;
-  border-bottom: 1px solid var(--border-light);
-  align-items: center;
-  transition: background-color var(--dur-2) var(--ease-out), opacity var(--dur-2) var(--ease-in), transform var(--dur-2) var(--ease-in);
-  animation: fade-up 0.4s ease backwards;
+  grid-template-columns: 96px minmax(0, 1fr) auto 120px;
+  grid-template-areas: 'img body qty total';
+  gap: var(--space-4);
+  align-items: start;
+  padding: var(--space-5) 0;
+  border-bottom: 1px solid var(--border);
+  transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
 }
-
-.cart-item:last-child { border-bottom: none; }
-.cart-item:hover { background: var(--bg-secondary); }
 
 .cart-item--removing {
   opacity: 0;
-  transform: translateX(30px);
-  pointer-events: none;
+  transform: translateX(-16px);
 }
 
-.col-produto { display: flex; align-items: center; gap: 16px; }
-
-.cart-item-image-link {
-  flex-shrink: 0;
-  border-radius: 12px;
+.cart-item-image {
+  grid-area: img;
+  display: block;
+  width: 96px;
+  height: 96px;
   overflow: hidden;
-  display: block;
-  border: 1px solid var(--border-light);
-  width: 80px;
-  height: 80px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
 }
 
-.cart-item-image-link img {
-  width: 80px !important;
-  height: 80px !important;
-  object-fit: cover !important;
-  display: block;
+.cart-item-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
-.cart-item-img {
-  width: 80px;
-  height: 80px;
-  object-fit: cover;
-  display: block;
-  transition: transform 0.3s ease;
+.cart-item.is-out .cart-item-image img {
+  opacity: 0.5;
+  filter: grayscale(1);
 }
 
-.cart-item-image-link:hover .cart-item-img { transform: scale(1.06); }
-
-.cart-item-info { flex: 1; min-width: 0; }
+.cart-item-body {
+  grid-area: body;
+  min-width: 0;
+}
 
 .cart-item-name {
   display: block;
-  font-size: 15px;
-  font-weight: 700;
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-snug);
   color: var(--text-primary);
   text-decoration: none;
-  margin-bottom: 6px;
-  line-height: 1.3;
-  transition: color var(--transition-base);
 }
 
-.cart-item-name:hover { color: var(--primary-text); }
+.cart-item-name:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
 
-.cart-item-desc {
-  font-size: 12px;
+.cart-item-unit,
+.cart-item-limit,
+.cart-item-out {
+  margin: var(--space-1) 0 0;
+  font-size: var(--text-sm);
   color: var(--text-secondary);
-  margin: 0 0 8px;
-  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 
-.cart-item-remove-mobile {
-  display: none;
-  align-items: center;
-  gap: 6px;
-  background: none;
-  border: none;
+.cart-item-was {
+  color: var(--text-tertiary);
+}
+
+.cart-item-out {
+  font-weight: var(--weight-semibold);
   color: var(--danger);
-  font-size: 12px;
-  cursor: pointer;
-  padding: 0;
-  font-weight: 600;
-  transition: opacity 0.2s;
 }
 
-.cart-item-remove-mobile:hover { opacity: 0.75; }
+.cart-item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  margin-top: var(--space-2);
+}
 
-.col-preco, .col-subtotal {
-  font-size: 15px;
-  font-weight: 600;
+.cart-item-qty {
+  grid-area: qty;
+}
+
+.cart-item-total {
+  grid-area: total;
+  margin: 0;
+  padding-top: var(--space-3);
+  text-align: right;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
 }
 
-.col-subtotal strong { color: var(--primary-text); font-size: 16px; }
+.cart-item-total-out {
+  color: var(--text-tertiary);
+}
 
-.col-qtd { display: flex; align-items: center; }
-
-/* Mesma medida e mesmo comportamento do seletor da pagina de produto
-   (.quantity-input). As regras ficam presas ao container porque .qty-btn
-   existe nos dois arquivos de pagina — soltas, uma sobrescrevia a outra
-   conforme a ordem em que os chunks de CSS eram carregados. */
-.qty-control {
-  display: flex;
+/* Botões de texto: remover, salvar, desfazer aviso. */
+.cart-link-btn {
+  display: inline-flex;
   align-items: center;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  background: var(--bg-primary);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.qty-control:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--ring);
-}
-
-.qty-control .qty-btn {
-  width: 38px;
-  height: 38px;
-  border: none;
-  background: transparent;
+  gap: var(--space-1);
+  min-height: 36px;
+  padding: 0;
+  background: none;
   color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  transition: background 0.15s ease, color 0.15s ease;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.qty-control .qty-btn:hover:not(:disabled) {
-  background: var(--bg-secondary);
+.cart-link-btn:hover {
+  color: var(--text-primary);
+}
+
+.cart-link-btn--danger:hover {
+  color: var(--danger);
+}
+
+.cart-continue {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: var(--space-4);
   color: var(--primary-text);
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
-.qty-control .qty-btn:active:not(:disabled) {
-  transform: scale(0.92);
-}
-
-.qty-control .qty-btn:disabled {
-  cursor: not-allowed;
-  opacity: 0.35;
-}
-
-.qty-control .qty-btn svg {
-  width: 13px;
-  height: 13px;
-  display: block;
-  flex-shrink: 0;
-}
-
-.qty-input {
-  width: 48px;
-  height: 38px;
-  border: none;
-  text-align: center;
-  font-size: 15px;
-  font-weight: 700;
-  background: transparent;
-  color: var(--text-primary);
-  /* O estilo global de input (index.css) traz padding 11px 12px e
-     margin-bottom 10px. Com align-items:center o flex centraliza a caixa
-     COM a margem, o que empurra o numero para cima dentro do controle. */
-  padding: 0;
-  margin: 0;
-  box-sizing: border-box;
-  line-height: normal;
-  -moz-appearance: textfield;
-  appearance: textfield;
-}
-
-.qty-input::-webkit-outer-spin-button, .qty-input::-webkit-inner-spin-button { -webkit-appearance: none; }
-
-/* O anel de foco é do container inteiro, nunca do campo interno: a regra
-   global `input:focus` do index.css aplicava um segundo anel de 4px dentro
-   de um container que já tinha o seu — dois halos laranja empilhados. */
-.qty-input:focus {
-  outline: none;
-  box-shadow: none;
-  border-color: transparent;
-}
-
-.col-acao { display: flex; justify-content: center; }
-
-.remove-btn {
-  width: 36px;
-  height: 36px;
-  border: 1.5px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: var(--text-secondary);
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 13px;
-  transition: 0.2s ease; transition-property: var(--transition-interactive);
-}
-
-.remove-btn svg {
-  width: 14px;
-  height: 14px;
-  display: block;
-  flex-shrink: 0;
-}
-
-.remove-btn:hover {
-  background: var(--danger-bg);
-  border-color: var(--danger-border);
-  color: var(--danger);
-  transform: scale(1.1);
-}
-
-/* Coupon */
-.cart-coupon-card {
-  background: var(--bg-primary);
-  border-radius: 16px;
-  border: 1px solid var(--border);
-  padding: 20px 24px;
-  box-shadow: var(--shadow-sm);
-}
-
-.coupon-header {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-weight: 700;
-  font-size: 15px;
-  color: var(--text-primary);
-  margin-bottom: 14px;
-}
-
-.coupon-icon { color: var(--primary-text); font-size: 16px; }
-
-.coupon-input-row { display: flex; gap: 10px; }
-
-/* Presa ao .coupon-input-row porque .coupon-input tambem existe no
-   Checkout.css com outra medida — soltas, uma sobrescrevia a outra conforme
-   a ordem em que os chunks de CSS eram carregados. */
-.coupon-input-row .coupon-input {
-  flex: 1;
-  /* Sem isto o `margin-bottom: 10px` global de input deixa o campo 10px mais
-     baixo que o botao "Aplicar" ao lado, porque o flex estica a caixa de
-     margem e nao a do campo. */
-  margin: 0;
-  padding: 11px 16px;
-  border: 1.5px solid var(--border);
-  border-radius: 10px;
-  font-size: 16px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--text-primary);
-  background: var(--bg-secondary);
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.coupon-input-row .coupon-input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.12);
-}
-
-.coupon-apply-btn {
-  padding: 11px 22px;
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 14px;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-  white-space: nowrap;
-}
-
-.coupon-apply-btn:hover:not(:disabled) { background: var(--primary-dark); transform: translateY(-1px); }
-.coupon-apply-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
-/* Cupom aplicado: texto, não caixa verde. */
-.coupon-success {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: none;
-  border: none;
-  border-radius: 0;
-  padding: 4px 0 0;
-  gap: 12px;
-}
-
-.coupon-success-info { display: flex; align-items: center; gap: 12px; }
-
-.coupon-badge {
-  background: var(--primary);
-  color: var(--on-primary);
-  padding: 4px 12px;
-  border-radius: 6px;
-  font-weight: 700;
-  font-size: 13px;
-  letter-spacing: 0.06em;
-}
-
-.coupon-discount-label { font-size: 14px; color: var(--success-text); font-weight: 600; }
-
-.coupon-remove-btn {
-  background: none;
-  border: 1px solid var(--success-border);
-  color: var(--success-text);
-  font-size: 13px;
-  padding: 5px 12px;
-  border-radius: 7px;
-  cursor: pointer;
-  transition: 0.2s; transition-property: var(--transition-interactive);
-  font-weight: 600;
-}
-
-.coupon-remove-btn:hover { background: var(--success-bg); }
-.coupon-error { font-size: 13px; color: var(--danger); margin: 10px 0 0; font-weight: 600; }
-
-/* Shipping info */
-/* Delivery Method Selector */
-.cart-delivery-selector {
+/* ─── Resumo ─────────────────────────────────────── */
+.cart-summary {
+  position: sticky;
+  top: calc(var(--header-height) - 20px);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-5);
+  padding: var(--space-6);
   background: var(--bg-primary);
-  border-radius: 16px;
   border: 1px solid var(--border);
-  padding: 16px;
-}
-
-.delivery-option {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 2px solid var(--border);
-  cursor: pointer;
-  transition: 0.2s ease; transition-property: var(--transition-interactive);
-  background: var(--bg-secondary);
-}
-
-.delivery-option input[type="radio"] { display: none; }
-
-.delivery-option:hover { border-color: var(--text-tertiary); }
-
-/* Seleção sem cor: a borda laranja com anel e fundo alaranjado gritava um
-   estado que o texto já comunica. Agora a opção escolhida se distingue por
-   contraste da própria borda e pelo peso do texto — a cor da marca fica
-   reservada para AÇÃO (botões), não para marcar estado. */
-.delivery-option--active {
-  border-color: var(--text-primary);
-  background: none;
-  box-shadow: none;
-}
-
-.delivery-option--active strong,
-.delivery-option--active .delivery-option-title {
-  font-weight: 800;
-}
-
-.delivery-option-icon {
-  font-size: 22px;
-  color: var(--primary-text);
-  flex-shrink: 0;
-}
-
-.delivery-option div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.delivery-option strong {
-  font-size: 14px;
-  font-weight: 700;
-  color: var(--text-primary);
-}
-
-.delivery-option span {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-/* Endereço da retirada: informação, não status.
-   Era um chip VERDE (#f0fdf4/#bbf7d0/#166534) — uma terceira cor na página,
-   competindo com o laranja da marca e com o verde que já significa "grátis"
-   no resumo. Verde aqui sugeria confirmação de algo, quando é só o endereço
-   da loja. Agora é neutro, um detalhe abaixo da opção escolhida. */
-.pickup-address-info {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 14px;
-  background: none;
-  border: none;
-  border-left: 2px solid var(--border);
-  border-radius: 0;
-  margin-left: 14px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.pickup-address-info svg { color: var(--text-tertiary); flex-shrink: 0; }
-
-/* "Grátis" não precisa de verde — a palavra já diz. */
-.shipping-free {
-  color: var(--text-primary);
-  font-weight: 700;
-}
-
-.cart-shipping-info {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  background: var(--bg-primary);
-  border-radius: 12px;
-  border: 1px solid var(--border);
-  padding: 14px 20px;
-  font-size: 13px;
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.shipping-truck-icon { color: var(--primary-text); font-size: 18px; flex-shrink: 0; }
-
-/* Summary */
-.cart-summary { position: sticky; top: 100px; animation: slide-in-right var(--transition-base) ease; }
-
-.summary-card {
-  background: var(--bg-primary);
-  border-radius: 20px;
-  border: 1px solid var(--border);
-  padding: 28px;
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
 }
 
 .summary-title {
-  font-size: 18px;
-  font-weight: 800;
+  margin: 0;
+  font-size: var(--text-xl);
   color: var(--text-primary);
-  margin: 0 0 24px;
-  padding-bottom: 18px;
-  border-bottom: 2px solid var(--border-light);
 }
 
-.summary-lines { display: flex; flex-direction: column; gap: 14px; }
+.pickup-address {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.pickup-address svg {
+  flex-shrink: 0;
+  color: var(--primary-text);
+}
+
+/* Cupom */
+.cart-coupon {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.cart-coupon-label {
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.cart-coupon-row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.cart-coupon-row .ui-input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.cart-coupon-error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
+}
+
+.cart-coupon.is-applied {
+  padding: var(--space-3);
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  border-radius: var(--radius-md);
+}
+
+.cart-coupon-ok {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.cart-coupon-ok svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--success);
+}
+
+/* Linhas e total */
+.summary-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+}
 
 .summary-line {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 14px;
+  gap: var(--space-3);
   color: var(--text-secondary);
 }
 
-.summary-line--discount { color: var(--success-text); font-weight: 600; }
-/* Sem opacity: o cinza a 70% caía para 3,47:1. */
-.shipping-tbd { font-style: italic; color: var(--text-secondary); }
-.summary-divider { height: 1px; background: var(--border); margin: 20px 0; }
+.summary-line dt,
+.summary-line dd {
+  margin: 0;
+}
+
+.summary-line dd {
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+}
+
+.summary-line dd.is-free,
+.summary-line--discount dd {
+  color: var(--success);
+  font-weight: var(--weight-semibold);
+}
+
+.summary-line dd.is-muted {
+  color: var(--text-secondary);
+}
 
 .summary-total {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  font-size: 22px;
-  font-weight: 800;
+  align-items: baseline;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-extrabold);
+  font-variant-numeric: tabular-nums;
   color: var(--text-primary);
-  margin-bottom: 6px;
 }
 
-.summary-total span:last-child { color: var(--primary-text); }
+.summary-total > span:first-child {
+  font-size: var(--text-lg);
+}
 
-.summary-savings {
-  font-size: 13px;
-  color: var(--success-text);
-  font-weight: 600;
+.summary-blocked {
+  margin: calc(var(--space-2) * -1) 0 0;
+  font-size: var(--text-sm);
+  color: var(--danger);
   text-align: center;
-  background: var(--success-bg);
-  border-radius: 8px;
-  padding: 8px 12px;
-  margin: 12px 0 0;
 }
-
-.checkout-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 16px;
-  /* Laranja chapado. O gradiente de 135° era o único no site — os demais
-     CTAs (card de produto, adicionar ao carrinho) são cor sólida, e o
-     principal botão da jornada tem que ser reconhecível como os outros.
-     O CAIXA-ALTA fica: é a linguagem dos CTAs de compra aqui. */
-  background: var(--primary);
-  color: var(--on-primary);
-  border: none;
-  border-radius: 12px;
-  font-size: 15px;
-  font-weight: 800;
-  cursor: pointer;
-  transition: 0.25s ease; transition-property: var(--transition-interactive);
-  box-shadow: 0 4px 16px rgba(28, 16, 6, 0.11);
-}
-
-.checkout-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(28, 16, 6, 0.16);
-}
-
-.continue-btn {
-  display: block;
-  text-align: center;
-  margin-top: 12px;
-  padding: 13px;
-  border: 1.5px solid var(--border);
-  border-radius: 12px;
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-decoration: none;
-  transition: 0.2s ease; transition-property: var(--transition-interactive);
-}
-
-.continue-btn:hover { border-color: var(--primary); color: var(--primary-text); background: rgba(254, 137, 23, 0.04); }
 
 .security-badge {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  margin-top: 18px;
-  font-size: 12px;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-xs);
   color: var(--text-secondary);
 }
 
-.security-badge svg { color: var(--primary-text); }
+/* ─── Carrinho vazio ─────────────────────────────── */
+.cart-suggestions {
+  margin-top: var(--space-8);
+}
 
-/* Responsive */
+.cart-suggestions h2 {
+  margin: 0 0 var(--space-4);
+  font-size: var(--text-xl);
+  color: var(--text-primary);
+}
+
+.cart-suggestions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+/* ─── Barra de total (só celular) ────────────────── */
+.cart-total-bar {
+  display: none;
+}
+
+/* ─── Responsivo ─────────────────────────────────── */
 @media (max-width: 1024px) {
-  .cart-content { grid-template-columns: 1fr 340px; }
+  .cart-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cart-summary {
+    position: static;
+  }
+
+  .cart-suggestions-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 768px) {
-  .cart-page { padding: 28px 0 60px; }
-  .cart-page-header h1 { font-size: 24px; }
-  .cart-content { grid-template-columns: 1fr; }
-  .cart-summary { position: static; }
-  .cart-header { display: none; }
+  .cart-page {
+    padding-top: var(--space-4);
+  }
+
+  .cart-title {
+    font-size: var(--text-2xl);
+  }
+
+  /* Foto à esquerda; nome, quantidade e valor empilhados ao lado. */
   .cart-item {
-    grid-template-columns: 1fr;
-    gap: 12px;
-    padding: 16px;
+    grid-template-columns: 72px minmax(0, 1fr) auto;
+    grid-template-areas:
+      'img body body'
+      'img qty total';
+    gap: var(--space-2) var(--space-3);
   }
-  .col-preco, .col-qtd, .col-subtotal {
+
+  .cart-item-image {
+    width: 72px;
+    height: 72px;
+  }
+
+  .cart-item-total {
+    align-self: center;
+    padding-top: 0;
+  }
+
+  .cart-summary {
+    padding: var(--space-5) var(--space-4);
+  }
+
+  .cart-suggestions-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+
+  .cart-page.has-total-bar {
+    padding-bottom: calc(var(--space-12) + 72px);
+  }
+
+  /* Fica acima da dock de navegação, que flutua a --dock-offset do fundo. */
+  .cart-total-bar {
+    position: fixed;
+    left: var(--space-3);
+    right: var(--space-3);
+    bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-2) + env(safe-area-inset-bottom, 0px));
+    z-index: var(--z-sticky);
     display: flex;
-    justify-content: space-between;
     align-items: center;
-    width: 100%;
-    font-size: 14px;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+    background: var(--bg-primary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-xl);
+    opacity: 0;
+    transform: translateY(12px);
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out), transform var(--dur-2) var(--ease-out);
   }
-  .col-preco::before { content: attr(data-label); font-weight: 600; color: var(--text-secondary); }
-  .col-subtotal::before { content: attr(data-label); font-weight: 600; color: var(--text-secondary); }
-  .col-qtd::before { content: attr(data-label); font-weight: 600; color: var(--text-secondary); }
-  .col-acao { display: none; }
-  .cart-item-remove-mobile { display: inline-flex; }
-}
 
-@media (max-width: 480px) {
-  .cart-page { padding: 16px 0 80px; }
-  .cart-page-header h1 { font-size: 20px; }
-  .cart-coupon-card { padding: 16px; }
-  .coupon-input-row { flex-direction: column; }
-  .coupon-apply-btn { width: 100%; }
-  .cart-summary { padding: 20px 16px; }
-  .summary-total-value { font-size: 22px; }
-  .btn-checkout { font-size: 15px; padding: 14px 20px; }
-}
+  .cart-total-bar.is-visible {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
 
-/* ===========================================================================
-   AJUSTES DE ACABAMENTO
-   =========================================================================== */
+  .cart-total-bar > div {
+    display: flex;
+    flex-direction: column;
+    font-variant-numeric: tabular-nums;
+  }
 
-/* Valores monetários com dígitos de largura fixa: sem isto as colunas de
-   preço e subtotal "dançam" ao mudar a quantidade, porque cada algarismo
-   tem largura diferente na fonte proporcional. */
-.col-preco,
-.col-subtotal,
-.summary-line,
-.summary-total,
-.qty-input {
-  font-variant-numeric: tabular-nums;
-}
+  .cart-total-bar-label {
+    font-size: var(--text-xs);
+    color: var(--text-secondary);
+  }
 
-/* Menos superfície: o cupom e o seletor de entrega eram dois cards brancos
-   iguais ao da lista de produtos, empilhados logo abaixo dela. Três caixas
-   idênticas em sequência não estabelecem hierarquia — viram ruído. Agora
-   são blocos separados por filete, e a elevação fica só onde ela significa
-   algo: a lista de itens e o resumo da compra. */
-.cart-coupon-card,
-.cart-delivery-selector {
-  background: none;
-  border: none;
-  box-shadow: none;
-  border-radius: 0;
-  border-top: 1px solid var(--border);
-  padding: 24px 4px 0;
-  margin-top: 4px;
-}
+  .cart-total-bar strong {
+    font-size: var(--text-lg);
+    color: var(--text-primary);
+  }
 
-/* O botão "Aplicar" parecia desabilitado quando o campo estava vazio,
-   porque o disabled some com metade da opacidade do laranja. Fica cinza
-   sólido: legível, claramente inativo, sem parecer um botão quebrado. */
-.coupon-apply-btn:disabled {
-  opacity: 1;
-  background: var(--bg-tertiary);
-  color: var(--text-tertiary);
-  cursor: not-allowed;
-}
-
-.coupon-apply-btn:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.coupon-apply-btn:focus-visible,
-.checkout-btn:focus-visible,
-.continue-btn:focus-visible,
-.remove-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* O container tem overflow:hidden, entao um outline com offset positivo nos
-   botoes internos era recortado e nao aparecia. Fica por dentro. */
-.qty-control .qty-btn:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: -2px;
-}
-
-/* Alvos de toque: "Remover" no celular tinha 17px de altura e os botões de
-   quantidade 38px. */
-.cart-item-remove-mobile {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-.qty-control .qty-btn {
-  min-width: 44px;
-  min-height: 44px;
+  body:has(.cart-total-bar.is-visible) .whatsapp-widget {
+    transform: translateY(calc(-64px - var(--space-2)));
+  }
 }

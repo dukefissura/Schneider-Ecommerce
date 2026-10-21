@@ -7,6 +7,7 @@ import { useStoreSettings } from '../context/StoreSettingsContext';
 import { pixDiscountForItems, round2 } from '../utils/pricing';
 
 import api from '../services/api';
+import useCoupon from '../utils/useCoupon';
 import ImageWithFallback from '../components/ImageWithFallback';
 import './Checkout.css';
 import { Barcode, CaretRight, Check, ClipboardText, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck, WarningCircle } from '@phosphor-icons/react';
@@ -43,10 +44,10 @@ export default function Checkout() {
   const [selectedAddressId, setSelectedAddressId] = useState(null);
   const [showNewAddress, setShowNewAddress] = useState(false);
 
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(null);
-  const [couponError, setCouponError] = useState('');
-  const [couponLoading, setCouponLoading] = useState(false);
+  // Cupom aplicado no carrinho chega pelo state da navegacao (inclusive
+  // passando pelo login) e e revalidado com os itens daqui.
+  const cupom = useCoupon(cartItems, location.state?.couponCode || '');
+  const { codigo: couponCode, aplicado: couponApplied, erro: couponError, carregando: couponLoading } = cupom;
 
   const [shippingMethod, setShippingMethod] = useState('standard');
   const [shippingMethods, setShippingMethods] = useState([]);
@@ -132,19 +133,7 @@ export default function Checkout() {
     }
   };
 
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return;
-    setCouponError('');
-    setCouponLoading(true);
-    try {
-      const r = await api.post('/coupons/validate', { code: couponCode, orderTotal: getTotal() });
-      setCouponApplied(r.data.coupon);
-    } catch (err) {
-      setCouponError(err.response?.data?.message || 'Cupom inválido ou expirado');
-    } finally {
-      setCouponLoading(false);
-    }
-  };
+  const handleApplyCoupon = () => cupom.aplicar();
 
   // Desconto PIX previsto para o carrinho atual. Usa a mesma regra que o
   // servidor aplica ao valor cobrado (utils/pricing.js espelha
@@ -154,7 +143,7 @@ export default function Checkout() {
 
   const calculateTotal = () => {
     let t = getTotal();
-    if (couponApplied) t -= couponApplied.discount;
+    t -= cupom.desconto;
     t += shippingCost;
     // O desconto do PIX incide so sobre os itens, nunca sobre o frete.
     if (paymentMethod === 'pix') t -= pixDiscount;
@@ -249,7 +238,7 @@ export default function Checkout() {
 
   const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
   const subtotal = getTotal();
-  const discount = couponApplied ? couponApplied.discount : 0;
+  const discount = cupom.desconto;
   const total = calculateTotal();
   const itemCount = cartItems.reduce((s, i) => s + i.quantity, 0);
   const selectedAddress = addresses.find(a => a.id === selectedAddressId);
@@ -470,7 +459,7 @@ export default function Checkout() {
                         </span>
                       </div>
                     </div>
-                    <button className="coupon-remove-btn" onClick={() => { setCouponApplied(null); setCouponCode(''); }}>Remover</button>
+                    <button className="coupon-remove-btn" onClick={cupom.remover}>Remover</button>
                   </div>
                 ) : (
                   <div className="coupon-field">
@@ -479,7 +468,7 @@ export default function Checkout() {
                       className="coupon-input"
                       placeholder="SEUCUPOM"
                       value={couponCode}
-                      onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
+                      onChange={e => cupom.setCodigo(e.target.value)}
                       onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
                     />
                     <button className="coupon-btn" onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()}>
