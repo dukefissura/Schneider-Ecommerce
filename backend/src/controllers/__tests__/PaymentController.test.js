@@ -1,6 +1,9 @@
+// O cliente do MP nasce no carregamento do controller; o `get` compartilhado
+// deixa cada teste dizer o que o Mercado Pago responde.
+const mockMpGet = jest.fn();
 jest.mock('mercadopago', () => ({
   MercadoPagoConfig: jest.fn(),
-  Payment: jest.fn(() => ({ get: jest.fn(), create: jest.fn() })),
+  Payment: jest.fn(() => ({ get: mockMpGet, create: jest.fn() })),
   Preference: jest.fn(() => ({ create: jest.fn() })),
 }));
 jest.mock('../../models', () => ({
@@ -50,5 +53,46 @@ describe('formaDePagamento', () => {
     expect(forma({ payment_method_id: 'pix', payment_type_id: 'bank_transfer' })).toBe('pix');
     expect(forma({ payment_type_id: 'ticket' })).toBe('boleto');
     expect(forma({ payment_type_id: 'debit_card' })).toBe('debit_card');
+  });
+});
+
+describe('handleWebhook — assinatura do Mercado Pago', () => {
+  const crypto = require('crypto');
+  const { Order } = require('../../models');
+  const SEGREDO = 'segredo-do-webhook';
+  const ambiente = { ...process.env };
+  const resposta = () => ({ sendStatus: jest.fn() });
+  const assinatura = (id, reqId, ts, segredo = SEGREDO) =>
+    `ts=${ts},v1=${crypto.createHmac('sha256', segredo).update(`id:${id};request-id:${reqId};ts:${ts};`).digest('hex')}`;
+  const chamada = (headers) => ({ headers, query: {}, body: { type: 'payment', data: { id: '123' } } });
+
+  afterEach(() => { process.env = { ...ambiente }; });
+
+  it('sem segredo configurado em produção: recusa', async () => {
+    delete process.env.MERCADOPAGO_WEBHOOK_SECRET;
+    process.env.NODE_ENV = 'production';
+    const res = resposta();
+    await PaymentController.handleWebhook(chamada({}), res);
+    expect(res.sendStatus).toHaveBeenCalledWith(401);
+  });
+
+  it('assinatura ausente ou de outro segredo: recusa sem tocar no pedido', async () => {
+    process.env.MERCADOPAGO_WEBHOOK_SECRET = SEGREDO;
+    for (const headers of [{}, { 'x-request-id': 'r1', 'x-signature': assinatura('123', 'r1', '1700', 'outro') }]) {
+      const res = resposta();
+      await PaymentController.handleWebhook(chamada(headers), res);
+      expect(res.sendStatus).toHaveBeenCalledWith(401);
+    }
+    expect(Order.findByPk).not.toHaveBeenCalled();
+  });
+
+  it('assinatura certa: consulta o pagamento no Mercado Pago (não confia no corpo)', async () => {
+    process.env.MERCADOPAGO_WEBHOOK_SECRET = SEGREDO;
+    mockMpGet.mockResolvedValue({ status: 'pending', external_reference: '7' });
+    Order.findByPk.mockResolvedValue(null);
+    const res = resposta();
+    await PaymentController.handleWebhook(chamada({ 'x-request-id': 'r1', 'x-signature': assinatura('123', 'r1', '1700') }), res);
+    expect(mockMpGet).toHaveBeenCalledWith({ id: '123' });
+    expect(res.sendStatus).toHaveBeenCalledWith(200);
   });
 });

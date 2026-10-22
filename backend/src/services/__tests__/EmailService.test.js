@@ -204,6 +204,8 @@ describe('EmailService.send — nova tentativa', () => {
     jest.spyOn(EmailService, 'getResend').mockReturnValue({ configured: true, client: { emails: { send } } });
     return send;
   };
+  // A falha final é logada de propósito; aqui ela só poluiria a saída.
+  beforeEach(() => jest.spyOn(console, 'error').mockImplementation(() => {}));
   afterEach(() => jest.restoreAllMocks());
 
   it('repete a falha passageira e entrega na terceira', async () => {

@@ -21,13 +21,13 @@ Express serve `frontend/dist` com catch-all para o roteamento da SPA.
 ```bash
 # backend
 cd backend && npm run dev          # nodemon
-cd backend && npx jest             # 54 testes; nunca comite com suíte vermelha
+cd backend && npx jest             # ~170 testes; nunca comite com suíte vermelha
 
 # frontend
 cd frontend && npm run dev         # porta 3000, proxy /api -> :5000
 cd frontend && npm run build
 cd frontend && npm run lint        # --max-warnings 0: aviso também reprova
-cd frontend && npm test            # Vitest + Testing Library (jsdom)
+cd frontend && npm test            # ~90 testes, Vitest + Testing Library (jsdom)
 cd frontend && npm run size        # orçamento de bundle, depois do build
 ```
 
