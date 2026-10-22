@@ -1,128 +1,96 @@
-import { useState, useEffect } from 'react';
-import { Users } from '@phosphor-icons/react';
-import { toast, confirmar } from '../components/ui/feedback';
-import { mensagemDeErro } from '../utils/apiError';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CheckCircle, Clock, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
+import DataTable from '../components/admin/DataTable';
+import { Input } from '../components/ui/Field';
+import { Pagination } from '../components/ui/Navigation';
+import { toast, confirmar } from '../components/ui/feedback';
+import { mensagemDeErro } from '../utils/apiError';
+import { formatarTelefone } from '../utils/masks';
 
 export default function AdminCustomers() {
-  const [customers, setCustomers] = useState([]);
-  const [loading, setLoading]     = useState(true);
-  const [search, setSearch]       = useState('');
-  const [error, setError]         = useState('');
+  const [params, setParams] = useSearchParams();
+  const busca = params.get('q') || '';
+  const pagina = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  const [termo, setTermo] = useState(busca);
+  const [dados, setDados] = useState({ carregando: true, lista: [], total: 0, paginas: 1 });
 
-  useEffect(() => { fetchCustomers(); }, []);
+  const mudar = useCallback((m) => setParams((a) => {
+    const p = new URLSearchParams(a);
+    Object.entries(m).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
+    if (!('page' in m)) p.delete('page');
+    return p;
+  }, { replace: true }), [setParams]);
 
-  const fetchCustomers = async () => {
+  useEffect(() => {
+    if (termo === busca) return undefined;
+    const t = setTimeout(() => mudar({ q: termo.trim() }), 400);
+    return () => clearTimeout(t);
+  }, [termo, busca, mudar]);
+
+  const carregar = useCallback(async () => {
+    setDados((d) => ({ ...d, carregando: true }));
     try {
-      setLoading(true); setError('');
-      const res = await api.get('/users');
-      setCustomers(res.data?.data || res.data || []);
+      const { data } = await api.get('/users', { params: { role: 'customer', q: busca || undefined, page: pagina, limit: 25 } });
+      setDados({ carregando: false, lista: data.data || [], total: data.total || 0, paginas: data.pages || 1 });
     } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao carregar clientes');
-    } finally {
-      setLoading(false);
+      toast.error(mensagemDeErro(err, 'Não foi possível carregar os clientes.'));
+      setDados((d) => ({ ...d, carregando: false }));
     }
-  };
+  }, [busca, pagina]);
 
-  const handleDelete = async (customer) => {
-    if (!(await confirmar({
-      title: `Excluir a conta de ${customer.name}?`,
-      message: `${customer.email} perde o acesso. Os dados pessoais são anonimizados; os pedidos ficam guardados por obrigação fiscal. Não dá para desfazer.`,
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const excluir = async (c) => {
+    const ok = await confirmar({
+      title: `Excluir a conta de ${c.name}?`,
+      message: `${c.email} perde o acesso. Os dados pessoais são anonimizados; os pedidos ficam guardados por obrigação fiscal. Não dá para desfazer.`,
       confirmLabel: 'Excluir conta',
       danger: true,
-    }))) return;
+    });
+    if (!ok) return;
     try {
-      await api.delete(`/users/${customer.id}`);
-      fetchCustomers();
+      await api.delete(`/users/${c.id}`);
+      toast.success(`Conta de ${c.name} excluída.`);
+      carregar();
     } catch (err) {
       toast.error(mensagemDeErro(err, 'Não foi possível excluir a conta.'));
     }
   };
 
-  const filtered = customers.filter(c => {
-    const q = search.toLowerCase();
-    return !q || c.name?.toLowerCase().includes(q) || c.email?.toLowerCase().includes(q);
-  });
+  const colunas = [
+    { key: 'name', label: 'Cliente', render: (c) => <span className="adm-pessoa"><strong>{c.name}</strong><small>{c.email}</small></span> },
+    { key: 'phone', label: 'Telefone', render: (c) => (c.phone ? formatarTelefone(c.phone) : '—') },
+    {
+      key: 'ver', label: 'E-mail', render: (c) => (c.emailVerified
+        ? <span className="adm-estado is-ok"><CheckCircle size={16} aria-hidden="true" /> Confirmado</span>
+        : <span className="adm-estado is-pendente"><Clock size={16} aria-hidden="true" /> Não confirmado</span>),
+    },
+    { key: 'desde', label: 'Cliente desde', render: (c) => new Date(c.createdAt).toLocaleDateString('pt-BR') },
+    { key: 'pedidos', label: '', render: (c) => <Link to={`/admin/orders?q=${encodeURIComponent(c.email)}`} className="adm-link">Ver pedidos</Link> },
+    {
+      key: 'acoes', label: '', render: (c) => (
+        <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir a conta de ${c.name}`}>
+          <Trash size={18} aria-hidden="true" />
+        </button>
+      ),
+    },
+  ];
 
   return (
     <AdminLayout title="Clientes">
-      {error && <div className="admin-error">{error}</div>}
-
-      <div className="admin-stats-grid" style={{ marginBottom: 20 }}>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Total Clientes</span>
-          <span className="admin-stat-value">{customers.length}</span>
+      <section className="admin-section">
+        <div className="adm-barra">
+          <Input label="Buscar" type="search" placeholder="Nome ou e-mail" value={termo} onChange={(e) => setTermo(e.target.value)} className="adm-busca" />
         </div>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Usuários</span>
-          <span className="admin-stat-value">{customers.filter(c => c.role !== 'admin').length}</span>
+        <DataTable caption="Clientes" columns={colunas} rows={dados.lista} loading={dados.carregando} empty={busca ? 'Nenhum cliente com essa busca.' : 'Nenhum cliente cadastrado.'} />
+        <div className="adm-rodape">
+          <span>{dados.total} {dados.total === 1 ? 'cliente' : 'clientes'}</span>
+          <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Administradores</span>
-          <span className="admin-stat-value">{customers.filter(c => c.role === 'admin').length}</span>
-        </div>
-      </div>
-
-      <div className="admin-section">
-        <div className="admin-filter-bar">
-          <input className="admin-search" placeholder="Buscar por nome ou e-mail..." value={search} onChange={e => setSearch(e.target.value)} />
-          <button className="btn-admin secondary sm" onClick={fetchCustomers}>↻ Atualizar</button>
-        </div>
-
-        {loading ? (
-          <div className="admin-loading"><div className="admin-spinner"></div></div>
-        ) : filtered.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon"><Users aria-hidden="true" /></div><p>Nenhum cliente encontrado</p></div>
-        ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Nome</th>
-                  <th>E-mail</th>
-                  <th>Função</th>
-                  <th>Verificado</th>
-                  <th>Cadastro</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {filtered.map(customer => (
-                  <tr key={customer.id}>
-                    <td style={{ color: '#9ca3af', fontWeight: 700 }}>{customer.id}</td>
-                    <td>
-                      <strong>{customer.name}</strong>
-                      {customer.phone && <div style={{ color: '#9ca3af', fontSize: '11px' }}>{customer.phone}</div>}
-                    </td>
-                    <td style={{ color: '#374151' }}>{customer.email}</td>
-                    <td>
-                      <span className={`status-badge ${customer.role === 'admin' ? 'shipped' : 'active'}`}>
-                        {customer.role === 'admin' ? 'Admin' : 'Cliente'}
-                      </span>
-                    </td>
-                    <td>
-                      <span className={`status-badge ${customer.isEmailVerified ? 'delivered' : 'pending'}`}>
-                        {customer.isEmailVerified ? 'Sim' : 'Não'}
-                      </span>
-                    </td>
-                    <td style={{ whiteSpace: 'nowrap', color: '#6b7280', fontSize: '13px' }}>
-                      {customer.createdAt ? new Date(customer.createdAt).toLocaleDateString('pt-BR') : 'N/A'}
-                    </td>
-                    <td>
-                      {customer.role !== 'admin' && (
-                        <button className="btn-admin danger sm" onClick={() => handleDelete(customer)}>Deletar</button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-        <div style={{ padding: '10px 20px', color: '#9ca3af', fontSize: '12px' }}>{filtered.length} usuário(s)</div>
-      </div>
+      </section>
     </AdminLayout>
   );
 }

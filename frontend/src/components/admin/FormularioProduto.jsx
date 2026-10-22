@@ -183,7 +183,7 @@ export default function FormularioProduto({ produto, categorias, onFechar, onSal
               <Input id="pf-compareAtPrice" label="Preço “De” (R$)" optional type="number" step="0.01" min="0" inputMode="decimal" value={form.compareAtPrice} onChange={mudar('compareAtPrice')} error={erros.compareAtPrice} hint="Aparece riscado. Use só se o produto custou esse valor de verdade." />
               <Select label="Etiqueta no card" value={form.promoLabel} onChange={mudar('promoLabel')} options={ETIQUETAS} />
               <Input label="Desconto no PIX (%)" optional type="number" step="0.5" min="0" max="100" value={form.pixDiscountPercent} onChange={mudar('pixDiscountPercent')} hint="Vazio usa o desconto da loja." />
-              <Input label="Máximo de parcelas" optional type="number" step="1" min="1" max="24" value={form.maxInstallments} onChange={mudar('maxInstallments')} hint="Vazio usa a regra da loja." />
+              <Input label="Máximo de parcelas" optional type="number" step="1" min="1" max="12" value={form.maxInstallments} onChange={mudar('maxInstallments')} hint="Até 12 (limite do Mercado Pago). Vazio usa a regra da loja." />
               <Input label="Juros ao mês (%)" optional type="number" step="0.1" min="0" max="30" value={form.installmentFeePercent} onChange={mudar('installmentFeePercent')} hint="0 mostra “sem juros”." />
             </div>
             <figure className="fp-previa">

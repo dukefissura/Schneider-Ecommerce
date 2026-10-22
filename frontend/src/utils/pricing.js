@@ -15,6 +15,14 @@
 export const round2 = (value) => Math.round((Number(value) || 0) * 100) / 100;
 
 /**
+ * Teto de parcelas: o mesmo `installments: 12` da preferencia enviada ao
+ * Mercado Pago (PaymentController.createPreference). Sem ele, o divisor da
+ * loja anunciava "em ate 20x" num produto de R$ 1.300 — parcelamento que o
+ * pagamento nao aceita.
+ */
+export const MAX_PARCELAS = 12;
+
+/**
  * Percentual de desconto PIX de um produto.
  *
  * null / undefined / '' = nao definido, cai no padrao da loja.
@@ -69,9 +77,10 @@ export function installmentPlanFor(product, price, settings = {}) {
 
   const rawMax = product?.maxInstallments;
   const maxDefinido = rawMax !== null && rawMax !== undefined && rawMax !== '';
-  const count = maxDefinido
+  const semTeto = maxDefinido
     ? Math.max(1, parseInt(rawMax, 10) || 1)
     : Math.max(1, divider > 0 ? Math.ceil(base / divider) : 1);
+  const count = Math.min(MAX_PARCELAS, semTeto);
 
   const feePercent = parseFloat(product?.installmentFeePercent) || 0;
 

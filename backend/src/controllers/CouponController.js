@@ -63,33 +63,29 @@ exports.validateCoupon = async (req, res) => {
   }
 };
 
+/**
+ * GET /api/coupons (admin). Antes devolvia so os 10 primeiros e so os
+ * ativos e dentro da validade: cupom desativado sumia da tela e nao havia
+ * como reativar. Filtro `situacao`: ativos | inativos | vencidos | (todos).
+ */
 exports.getCoupons = async (req, res) => {
   try {
-    const { isActive, page = 1, limit = 10 } = req.query;
-    const safePage = Math.max(1, parseInt(page) || 1);
-    const safeLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
-    const offset = (safePage - 1) * safeLimit;
-
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const agora = new Date();
     const where = {};
-    // isActive from query string is always a string; only filter when explicitly "true"
-    if (isActive !== 'false') {
-      where.isActive = true;
-      where.validUntil = { [Op.gte]: new Date() };
-    }
+    if (req.query.situacao === 'ativos') Object.assign(where, { isActive: true, validUntil: { [Op.gte]: agora } });
+    if (req.query.situacao === 'inativos') where.isActive = false;
+    if (req.query.situacao === 'vencidos') where.validUntil = { [Op.lt]: agora };
 
     const coupons = await Coupon.findAndCountAll({
       where,
-      order: [['validUntil', 'ASC']],
-      limit: safeLimit,
-      offset
+      order: [['isActive', 'DESC'], ['validUntil', 'DESC']],
+      limit,
+      offset: (page - 1) * limit,
     });
 
-    res.json({
-      data: coupons.rows,
-      total: coupons.count,
-      page: safePage,
-      pages: Math.ceil(coupons.count / safeLimit)
-    });
+    res.json({ data: coupons.rows, total: coupons.count, page, pages: Math.ceil(coupons.count / limit) });
   } catch (error) {
     console.error('Error fetching coupons:', error);
     res.status(500).json({ message: 'Erro ao buscar cupons' });
@@ -101,7 +97,10 @@ exports.createCoupon = async (req, res) => {
     const { code, description, discountType, discountValue, maxUses, minOrderValue, validFrom, validUntil } = req.body;
 
     if (!code || !discountType || !discountValue || !validFrom || !validUntil) {
-      return res.status(400).json({ message: 'Preencha todos os campos obrigatórios' });
+      return res.status(400).json({ message: 'Preencha código, tipo, valor e o período de validade.' });
+    }
+    if (new Date(validUntil) <= new Date(validFrom)) {
+      return res.status(400).json({ message: 'O fim da validade precisa ser depois do início.' });
     }
 
     // Validar tipo de desconto

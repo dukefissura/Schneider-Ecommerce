@@ -1,9 +1,11 @@
 const express = require('express');
 const router = express.Router();
 const BannerController = require('../controllers/BannerController');
-const { authenticateToken, adminOnly } = require('../middleware/auth');
+const { authenticateToken, adminOnly, optionalAuth } = require('../middleware/auth');
 
-router.get('/', BannerController.getBanners);
+// optionalAuth: o controller mostra os desligados ao admin, mas sem este
+// middleware o req.user nunca existia — banner desligado sumia do admin.
+router.get('/', optionalAuth, BannerController.getBanners);
 router.post('/', authenticateToken, adminOnly, BannerController.createBanner);
 router.put('/:id', authenticateToken, adminOnly, BannerController.updateBanner);
 router.delete('/:id', authenticateToken, adminOnly, BannerController.deleteBanner);

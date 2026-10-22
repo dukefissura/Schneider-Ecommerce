@@ -47,4 +47,13 @@ describe('useCoupon', () => {
     await waitFor(() => expect(result.current.aplicado?.code).toBe('OBRA10'));
     expect(api.post).toHaveBeenCalledTimes(1);
   });
+
+  it('visitante: guarda o código sem chamar o servidor (validação exige login)', async () => {
+    const { result } = renderHook(() => useCoupon([{ id: 3, quantity: 1 }], '', { podeValidar: false }));
+    act(() => result.current.setCodigo('obra10'));
+    await act(() => result.current.aplicar());
+    expect(api.post).not.toHaveBeenCalled();
+    expect(result.current.pendente).toBe('OBRA10');
+    expect(result.current.desconto).toBe(0);
+  });
 });

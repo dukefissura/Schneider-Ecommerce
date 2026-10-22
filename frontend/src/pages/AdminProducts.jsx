@@ -336,7 +336,7 @@ export default function AdminProducts() {
   const colunas = [
     {
       key: 'foto', label: '', render: (p) => (
-        <span className="apr-foto">{p.image ? <img src={getOptimizedImageUrl(p.image, { width: 96 })} alt="" width={48} height={48} loading="lazy" /> : null}</span>
+        <span className="adm-foto">{p.image ? <img src={getOptimizedImageUrl(p.image, { width: 96 })} alt="" width={48} height={48} loading="lazy" /> : null}</span>
       ),
     },
     {
@@ -351,7 +351,7 @@ export default function AdminProducts() {
     { key: 'stock', label: 'Estoque', sortable: true, align: 'right', render: (p) => <span className={p.stock <= 0 ? 'apr-zero' : undefined}>{p.stock}</span> },
     {
       key: 'ativo', label: 'Na loja', render: (p) => (
-        <label className="apr-chave">
+        <label className="adm-chave">
           <input type="checkbox" role="switch" checked={p.active} onChange={() => alternarAtivo(p)} aria-label={`${p.name} na loja`} />
           <span aria-hidden="true">{p.active ? 'Sim' : 'Não'}</span>
         </label>
@@ -361,7 +361,7 @@ export default function AdminProducts() {
       key: 'home', label: 'Destaque', render: (p) => (
         <button
           type="button"
-          className={`apr-icone${destaques.includes(p.id) ? ' is-on' : ''}`}
+          className={`adm-icone${destaques.includes(p.id) ? ' is-on' : ''}`}
           aria-pressed={destaques.includes(p.id)}
           onClick={() => alternarDestaque(p)}
           aria-label={`${p.name} nos destaques da home`}
@@ -373,10 +373,10 @@ export default function AdminProducts() {
     },
     {
       key: 'acoes', label: '', render: (p) => (
-        <span className="apr-acoes">
-          <button type="button" className="apr-icone" onClick={() => setEditando(p)} aria-label={`Editar ${p.name}`} title="Editar"><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="apr-icone" onClick={() => duplicar(p)} aria-label={`Duplicar ${p.name}`} title="Duplicar"><Copy size={18} aria-hidden="true" /></button>
-          <button type="button" className="apr-icone apr-perigo" onClick={() => excluir(p)} aria-label={`Excluir ${p.name}`} title="Excluir"><Trash size={18} aria-hidden="true" /></button>
+        <span className="adm-acoes">
+          <button type="button" className="adm-icone" onClick={() => setEditando(p)} aria-label={`Editar ${p.name}`} title="Editar"><PencilSimple size={18} aria-hidden="true" /></button>
+          <button type="button" className="adm-icone" onClick={() => duplicar(p)} aria-label={`Duplicar ${p.name}`} title="Duplicar"><Copy size={18} aria-hidden="true" /></button>
+          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(p)} aria-label={`Excluir ${p.name}`} title="Excluir"><Trash size={18} aria-hidden="true" /></button>
         </span>
       ),
     },
@@ -440,7 +440,7 @@ export default function AdminProducts() {
           empty={busca || status || categoria ? 'Nenhum produto com esses filtros.' : 'Nenhum produto cadastrado ainda.'}
         />
 
-        <div className="apr-rodape">
+        <div className="adm-rodape">
           <span>{dados.total} {dados.total === 1 ? 'produto' : 'produtos'}</span>
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>

@@ -23,13 +23,22 @@ function tetoRedondo(max) {
 
 const compacto = (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : v.toLocaleString('pt-BR'));
 
+const diaCurto = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
+const diaLongo = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+const diaCompleto = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR');
+
 /**
- * Colunas por dia (vendas do período). O contêiner recebe foco: setas
- * esquerda/direita percorrem os dias com a mesma leitura do hover.
+ * Colunas por período (vendas por dia no painel; por mês ou ano nos
+ * relatórios). O contêiner recebe foco: setas esquerda/direita percorrem as
+ * colunas com a mesma leitura do hover.
  *
- * @param {Array<{dia:string, valor:number, pedidos:number}>} dados
+ * @param {Array<{dia:string, valor:number, pedidos:number}>} dados `dia` é a
+ *        chave do período (2026-10-22, 2026-10 ou 2026)
+ * @param {{curto?:Function, longo?:Function, completo?:Function, coluna?:string}} [periodo]
+ *        como escrever a chave no eixo, no tooltip e na tabela
  */
-export function ColunasPorDia({ dados, formatarValor, rotulo }) {
+export function ColunasPorDia({ dados, formatarValor, rotulo, periodo = {} }) {
+  const { curto = diaCurto, longo = diaLongo, completo = diaCompleto, coluna = 'Dia' } = periodo;
   const id = useId();
   const [ativo, setAtivo] = useState(null);
   const svgRef = useRef(null);
@@ -55,7 +64,6 @@ export function ColunasPorDia({ dados, formatarValor, rotulo }) {
   const ticks = [0, teto / 2, teto];
   // Datas no eixo: só algumas, para não encavalar.
   const cadaQuantos = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(larguraUtil / 56))));
-  const dataCurta = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
 
   const indicePorX = (clientX) => {
     const r = svgRef.current.getBoundingClientRect();
@@ -83,7 +91,7 @@ export function ColunasPorDia({ dados, formatarValor, rotulo }) {
         className="gr-area"
         tabIndex={0}
         role="img"
-        aria-label={`${rotulo}. Use as setas para ler cada dia; a tabela abaixo tem todos os valores.`}
+        aria-label={`${rotulo}. Use as setas para ler cada ${coluna.toLowerCase()}; a tabela abaixo tem todos os valores.`}
         aria-describedby={`${id}-leitura`}
         onKeyDown={teclar}
         onBlur={() => setAtivo(null)}
@@ -110,7 +118,7 @@ export function ColunasPorDia({ dados, formatarValor, rotulo }) {
                 {i === ativo && <rect x={MARGEM.esquerda + i * banda} y={MARGEM.topo} width={banda} height={alturaUtil} className="gr-foco" />}
                 {caminho && <path d={caminho} className={`gr-barra${i === ativo ? ' is-ativo' : ''}`} />}
                 {i % cadaQuantos === 0 && (
-                  <text x={x + barra / 2} y={ALTURA - 8} className="gr-eixo" textAnchor="middle">{dataCurta(p.dia)}</text>
+                  <text x={x + barra / 2} y={ALTURA - 8} className="gr-eixo" textAnchor="middle">{curto(p.dia)}</text>
                 )}
               </g>
             );
@@ -119,20 +127,20 @@ export function ColunasPorDia({ dados, formatarValor, rotulo }) {
         {d && (
           <div className="gr-tooltip" style={{ left: `${((MARGEM.esquerda + (ativo + 0.5) * banda) / LARGURA) * 100}%` }}>
             <strong>{formatarValor(d.valor)}</strong>
-            <span>{new Date(`${d.dia}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' })} · {d.pedidos} {d.pedidos === 1 ? 'pedido' : 'pedidos'}</span>
+            <span>{longo(d.dia)} · {d.pedidos} {d.pedidos === 1 ? 'pedido' : 'pedidos'}</span>
           </div>
         )}
       </div>
       <p id={`${id}-leitura`} className="visually-hidden" aria-live="polite">
-        {d ? `${new Date(`${d.dia}T12:00:00`).toLocaleDateString('pt-BR')}: ${formatarValor(d.valor)}, ${d.pedidos} pedidos` : ''}
+        {d ? `${completo(d.dia)}: ${formatarValor(d.valor)}, ${d.pedidos} pedidos` : ''}
       </p>
       <details className="gr-tabela">
         <summary>Ver os números em tabela</summary>
         <table>
-          <thead><tr><th scope="col">Dia</th><th scope="col">Pedidos</th><th scope="col">Valor</th></tr></thead>
+          <thead><tr><th scope="col">{coluna}</th><th scope="col">Pedidos</th><th scope="col">Valor</th></tr></thead>
           <tbody>
             {dados.map((p) => (
-              <tr key={p.dia}><td>{new Date(`${p.dia}T12:00:00`).toLocaleDateString('pt-BR')}</td><td>{p.pedidos}</td><td>{formatarValor(p.valor)}</td></tr>
+              <tr key={p.dia}><td>{completo(p.dia)}</td><td>{p.pedidos}</td><td>{formatarValor(p.valor)}</td></tr>
             ))}
           </tbody>
         </table>

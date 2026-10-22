@@ -1,0 +1,54 @@
+.ac-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.ac-cod {
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font-mono);
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.ac-cod small {
+  font-family: var(--font-body);
+  font-weight: var(--weight-regular);
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.ac-vencido {
+  color: var(--danger-text);
+}
+
+.ac-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.ac-form .ui-field {
+  margin: 0;
+}
+
+.ac-codigo .ui-input {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+}
+
+.ac-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+@media (max-width: 768px) {
+  .ac-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

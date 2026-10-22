@@ -231,9 +231,9 @@ export default function Home() {
 
         <SecaoProdutos
           id="home-novidades"
-          // O titulo configurado ("Chegaram agora" por padrao) nomeava a
-          // primeira secao: os fixados, quando existem, ou as novidades.
-          titulo={destaques.length > 0 ? 'Chegaram agora' : (settings.home_promo_title || 'Chegaram agora')}
+          // O titulo configurado nomeia so os fixados: em cima das novidades,
+          // "Destaques da loja" diria outra coisa.
+          titulo="Chegaram agora"
           link="/products"
           produtos={novidades}
           carregando={carregando}

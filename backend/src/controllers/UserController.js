@@ -3,7 +3,10 @@ const { hashPassword } = require('../utils/passwordHash');
 const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
+const { escapeLikeString } = require('../utils/validators');
+const { Op } = require('sequelize');
 const generateToken = require('../utils/generateToken');
+const { log: activityLog } = require('./ActivityLogController');
 const { anonymizeUser } = require('../services/PrivacyService');
 
 exports.register = async (req, res) => {
@@ -129,6 +132,10 @@ exports.login = async (req, res) => {
         message: 'Confirme seu e-mail antes de entrar: enviamos um link quando você criou a conta.',
       });
     }
+
+    // Registro de acesso (Marco Civil, art. 15; guardado 6 meses — ver
+    // PrivacyService.purgeOldActivityLogs). So IP e data/hora.
+    activityLog(user.id, 'login', 'user', user.id, null, req.ip);
 
     const token = generateToken(user);
 
@@ -288,14 +295,29 @@ exports.getAllUsers = async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
     const offset = (page - 1) * limit;
 
-    const { count, rows } = await User.findAndCountAll({
-      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'resetToken', 'resetTokenExpires'] },
-      order: [['createdAt', 'DESC']],
-      limit,
-      offset,
-    });
+    // Busca e filtro no servidor: as telas filtravam no navegador so os 50
+    // primeiros (o limite padrao), e cliente alem disso nao aparecia.
+    const where = {};
+    if (['admin', 'customer'].includes(req.query.role)) where.role = req.query.role;
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    if (q) {
+      const termo = `%${escapeLikeString(q)}%`;
+      where[Op.or] = [{ name: { [Op.like]: termo } }, { email: { [Op.like]: termo } }];
+    }
 
-    res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows });
+    const [{ count, rows }, admins, clientes] = await Promise.all([
+      User.findAndCountAll({
+        where,
+        attributes: { exclude: ['password', 'cpf', 'emailVerifyToken', 'emailVerifyExpires', 'resetToken', 'resetTokenExpires'] },
+        order: [['createdAt', 'DESC']],
+        limit,
+        offset,
+      }),
+      User.count({ where: { role: 'admin' } }),
+      User.count({ where: { role: 'customer' } }),
+    ]);
+
+    res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows, contagem: { admins, clientes } });
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });

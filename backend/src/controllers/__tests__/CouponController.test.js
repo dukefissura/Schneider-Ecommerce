@@ -67,3 +67,19 @@ describe('CouponController.validateCoupon', () => {
     expect(res.json.mock.calls[0][0].message).toMatch(/R\$\s200,00/);
   });
 });
+
+describe('CouponController.getCoupons (admin)', () => {
+  it('sem filtro lista todos, inclusive inativos e vencidos', async () => {
+    Coupon.findAndCountAll = jest.fn().mockResolvedValue({ count: 0, rows: [] });
+    const res = mockRes();
+    await CouponController.getCoupons({ query: {} }, res);
+    expect(Coupon.findAndCountAll.mock.calls[0][0].where).toEqual({});
+    expect(Coupon.findAndCountAll.mock.calls[0][0].limit).toBe(50);
+  });
+
+  it('filtra inativos', async () => {
+    Coupon.findAndCountAll = jest.fn().mockResolvedValue({ count: 0, rows: [] });
+    await CouponController.getCoupons({ query: { situacao: 'inativos' } }, mockRes());
+    expect(Coupon.findAndCountAll.mock.calls[0][0].where).toEqual({ isActive: false });
+  });
+});

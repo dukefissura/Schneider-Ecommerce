@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { User, OAuthExchangeCode } = require('../models');
 const generateToken = require('../utils/generateToken');
+const { log: activityLog } = require('./ActivityLogController');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -310,6 +311,10 @@ exports.exchangeCode = async (req, res) => {
     if (!user) {
       return res.status(404).json({ message: 'Usuário não encontrado.' });
     }
+
+    // Registro de acesso (Marco Civil, art. 15; guardado 6 meses — ver
+    // PrivacyService.purgeOldActivityLogs). So IP e data/hora.
+    activityLog(user.id, 'login', 'user', user.id, null, req.ip);
 
     const token = generateToken(user);
     res.json({

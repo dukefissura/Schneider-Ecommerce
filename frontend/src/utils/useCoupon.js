@@ -17,8 +17,12 @@ const paraValidar = (itens) => itens.map((i) => ({ productId: i.id, quantity: i.
  * @param {Array<{id:number, quantity:number}>} itens itens compraveis
  * @param {string} [codigoInicial] cupom que veio do carrinho (state da navegacao)
  */
-export default function useCoupon(itens, codigoInicial = '') {
+export default function useCoupon(itens, codigoInicial = '', { podeValidar = true } = {}) {
   const [codigo, setCodigo] = useState(codigoInicial);
+  // Visitante: a validacao exige login (POST /coupons/validate e autenticada),
+  // entao o codigo fica guardado e vai para o checkout, que valida depois do
+  // login. Antes o visitante recebia um 401 cru ao aplicar.
+  const [pendente, setPendente] = useState('');
   const [aplicado, setAplicado] = useState(null);
   const [erro, setErro] = useState('');
   const [carregando, setCarregando] = useState(false);
@@ -43,6 +47,7 @@ export default function useCoupon(itens, codigoInicial = '') {
     const limpo = String(code || '').trim().toUpperCase();
     if (!limpo) return;
     setErro('');
+    if (!podeValidar) { setPendente(limpo); return; }
     setCarregando(true);
     try {
       setAplicado(await validar(limpo));
@@ -52,10 +57,11 @@ export default function useCoupon(itens, codigoInicial = '') {
     } finally {
       setCarregando(false);
     }
-  }, [codigo, validar]);
+  }, [codigo, validar, podeValidar]);
 
   const remover = useCallback(() => {
     setAplicado(null);
+    setPendente('');
     setCodigo('');
     setErro('');
   }, []);
@@ -92,6 +98,7 @@ export default function useCoupon(itens, codigoInicial = '') {
     codigo,
     setCodigo: (v) => { setCodigo(String(v).toUpperCase()); setErro(''); },
     aplicado,
+    pendente,
     desconto: aplicado ? parseFloat(aplicado.discount) || 0 : 0,
     erro,
     carregando,

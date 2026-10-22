@@ -27,8 +27,11 @@ exports.updateBanner = async (req, res) => {
   try {
     const banner = await Banner.findByPk(req.params.id);
     if (!banner) return res.status(404).json({ message: 'Banner não encontrado' });
-    const { title, subtitle, imageUrl, linkUrl, buttonText, position, isActive } = req.body;
-    await banner.update({ title, subtitle, imageUrl, linkUrl, buttonText, position, isActive });
+    // So o que veio: atualizar so a posicao (reordenar) ou so o ativo mandava
+    // os outros campos como undefined, e o titulo obrigatorio virava nulo.
+    const campos = ['title', 'subtitle', 'imageUrl', 'linkUrl', 'buttonText', 'position', 'isActive'];
+    const mudancas = Object.fromEntries(campos.filter((c) => req.body[c] !== undefined).map((c) => [c, req.body[c]]));
+    await banner.update(mudancas);
     res.json(banner);
   } catch (err) {
     console.error('Error updating banner:', err);

@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { ActivityLog, User } = require('../models');
 
 exports.log = async (userId, action, entity, entityId, detail, ip) => {
@@ -14,7 +15,12 @@ exports.getLogs = async (req, res) => {
     const safePage = Math.max(1, parseInt(req.query.page) || 1);
     const safeLimit = Math.min(200, Math.max(1, parseInt(req.query.limit) || 50));
     const offset = (safePage - 1) * safeLimit;
+    // tipo: 'login' (entradas na conta) | 'alteracao' (acoes de admin) | todos
+    const where = {};
+    if (req.query.tipo === 'login') where.action = 'login';
+    if (req.query.tipo === 'alteracao') where.action = { [Op.ne]: 'login' };
     const { count, rows } = await ActivityLog.findAndCountAll({
+      where,
       include: [{ model: User, as: 'admin', attributes: ['id', 'name', 'email'], required: false }],
       order: [['createdAt', 'DESC']],
       limit: safeLimit,

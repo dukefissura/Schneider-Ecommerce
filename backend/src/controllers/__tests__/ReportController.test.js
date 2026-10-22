@@ -60,3 +60,40 @@ describe('getPainel', () => {
     expect(res.json.mock.calls[0][0].vendasPorDia).toHaveLength(30);
   });
 });
+
+describe('preencherPeriodos', () => {
+  const agora = new Date('2026-10-22T15:00:00Z');
+
+  it('mês: os 12 últimos, do mais antigo ao atual, com zero onde não vendeu', () => {
+    const serie = ReportController._preencherPeriodos([{ periodo: '2026-09', pedidos: 3, valor: '99.999' }], 'mes', '2026-09', agora);
+    expect(serie).toHaveLength(12);
+    expect(serie[0].periodo).toBe('2025-11');
+    expect(serie[10]).toEqual({ periodo: '2026-09', pedidos: 3, valor: 100 });
+    expect(serie[11]).toEqual({ periodo: '2026-10', pedidos: 0, valor: 0 });
+  });
+
+  it('ano: da primeira venda até o ano atual', () => {
+    const serie = ReportController._preencherPeriodos([{ periodo: '2024', pedidos: 1, valor: 10 }], 'ano', '2024', agora);
+    expect(serie.map((s) => s.periodo)).toEqual(['2024', '2025', '2026']);
+  });
+});
+
+describe('getRelatorio', () => {
+  it('soma o valor cobrado (com desconto do PIX), em horário de Brasília, só de venda paga', async () => {
+    sequelize.query.mockImplementation((sql) => {
+      if (sql.includes('COUNT(*) AS pedidos, COALESCE')) return Promise.resolve([[{ pedidos: 2, valor: '150.00' }]]);
+      return Promise.resolve([[]]);
+    });
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+    await ReportController.getRelatorio({ query: { agrupar: 'qualquer' } }, res);
+
+    const corpo = res.json.mock.calls[0][0];
+    expect(corpo.agrupar).toBe('mes');
+    expect(corpo.serie).toHaveLength(12);
+    expect(corpo.totais).toEqual({ pedidos: 2, valor: 150, ticketMedio: 75 });
+    const serieSql = sequelize.query.mock.calls.map(([sql]) => sql).find((sql) => sql.includes('AS periodo'));
+    expect(serieSql).toContain('COALESCE(o.amountCharged, o.totalPrice)');
+    expect(serieSql).toContain('INTERVAL 3 HOUR');
+    expect(serieSql).toContain("o.paymentStatus = 'completed'");
+  });
+});

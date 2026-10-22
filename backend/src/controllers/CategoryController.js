@@ -70,7 +70,8 @@ exports.updateCategory = async (req, res) => {
 
     if (name) category.name = name;
     if (description) category.description = description;
-    if (image) category.image = image;
+    // Vazio remove a foto; antes so trocava, e nao havia como tirar.
+    if (image !== undefined) category.image = image || null;
 
     await category.save();
 

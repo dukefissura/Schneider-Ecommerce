@@ -250,6 +250,10 @@ if (fs.existsSync(distPath)) {
   console.warn(`⚠️  Frontend dist not found at: ${distPath} — using fallback public folder`);
 }
 
+// Auditoria das alteracoes de admin (middleware/auditoria.js): precisa vir
+// antes das rotas para ouvir o fim de cada resposta.
+app.use(require('./middleware/auditoria'));
+
 // Routes
 // O webhook do Mercado Pago fica FORA do limitador global: ele chega dos IPs
 // do gateway, e um 429 num pico de notificacoes faria a MP desistir da
@@ -502,11 +506,14 @@ const corrigirPromessasNaoCumpridas = async () => {
     // Valores inteiros: so troca se a linha for EXATAMENTE o padrao antigo.
     // Uma substituicao por trecho estragaria um titulo customizado ("PROMOÇÕES
     // DE MAIO" viraria "Chegaram agora DE MAIO").
-    const exatas = {
-      home_promo_title: ['PROMOÇÕES', 'Chegaram agora'],
-      home_departments_title: ['DEPARTAMENTOS', 'Departamentos'],
-    };
-    for (const [key, [de, para]] of Object.entries(exatas)) {
+    // home_promo_title passou a nomear so os produtos fixados pelo admin;
+    // "Chegaram agora" em cima deles diria que sao novidades sem serem.
+    const exatas = [
+      ['home_promo_title', 'PROMOÇÕES', 'Destaques da loja'],
+      ['home_promo_title', 'Chegaram agora', 'Destaques da loja'],
+      ['home_departments_title', 'DEPARTAMENTOS', 'Departamentos'],
+    ];
+    for (const [key, de, para] of exatas) {
       const row = await StoreSetting.findOne({ where: { key } });
       if (row && row.value === de) {
         await row.update({ value: para });

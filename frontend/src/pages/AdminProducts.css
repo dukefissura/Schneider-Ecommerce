@@ -99,21 +99,6 @@
   margin-right: var(--space-2);
 }
 
-.apr-foto {
-  display: inline-flex;
-  width: 48px;
-  height: 48px;
-  overflow: hidden;
-  border-radius: var(--radius-sm);
-  background: var(--bg-secondary);
-}
-
-.apr-foto img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
 .apr-nome {
   display: flex;
   flex-direction: column;
@@ -140,95 +125,6 @@
 .apr-zero {
   color: var(--danger-text);
   font-weight: var(--weight-bold);
-}
-
-/* Chave liga/desliga: o checkbox nativo continua sendo o controle. */
-.apr-chave {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  font-weight: var(--weight-regular);
-  cursor: pointer;
-}
-
-.apr-chave input {
-  appearance: none;
-  position: relative;
-  width: 36px;
-  height: 20px;
-  margin: 0;
-  border-radius: var(--radius-full);
-  background: var(--text-light);
-  cursor: pointer;
-  transition: background-color var(--dur-2) var(--ease-out);
-}
-
-.apr-chave input::after {
-  content: '';
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 16px;
-  height: 16px;
-  border-radius: var(--radius-full);
-  background: var(--bg-primary);
-  transition: transform var(--dur-2) var(--ease-out);
-}
-
-.apr-chave input:checked {
-  background: var(--success);
-}
-
-.apr-chave input:checked::after {
-  transform: translateX(16px);
-}
-
-.apr-chave input:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.apr-acoes {
-  display: inline-flex;
-  gap: var(--space-1);
-}
-
-.apr-icone {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-secondary);
-}
-
-.apr-icone:hover {
-  background: var(--bg-secondary);
-  color: var(--text-primary);
-}
-
-.apr-icone.is-on {
-  color: var(--primary-text);
-}
-
-.apr-perigo:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
-}
-
-.apr-rodape {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  color: var(--text-secondary);
-  font-size: var(--text-sm);
 }
 
 /* Modais de ação em massa e importação */

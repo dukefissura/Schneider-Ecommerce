@@ -48,13 +48,25 @@ function CampoCupom({ cupom }) {
   const removerRef = useRef(null);
   const campoRef = useRef(null);
   const focarApos = useRef(null);
-  const codigoAplicado = cupom.aplicado?.code;
+  const codigoAplicado = cupom.aplicado?.code || cupom.pendente;
   useEffect(() => {
     const alvo = focarApos.current;
     focarApos.current = null;
     if (alvo === 'remover' && codigoAplicado) removerRef.current?.focus();
     if (alvo === 'campo' && !codigoAplicado) campoRef.current?.focus();
   }, [codigoAplicado]);
+
+  if (cupom.pendente) {
+    return (
+      <div className="cart-coupon is-applied">
+        <p className="cart-coupon-ok">
+          <Tag size={18} aria-hidden="true" />
+          <span>Cupom <strong>{cupom.pendente}</strong> guardado. O desconto é conferido no checkout, depois que você entrar na conta.</span>
+        </p>
+        <button type="button" className="cart-link-btn" onClick={() => { focarApos.current = 'campo'; cupom.remover(); }} ref={removerRef}>Remover cupom</button>
+      </div>
+    );
+  }
 
   if (cupom.aplicado) {
     return (
@@ -111,7 +123,7 @@ export default function Cart() {
   const [deliveryMethod, setDeliveryMethod] = useState('delivery');
   const [resumoVisivel, setResumoVisivel] = useState(true);
   const resumoRef = useRef(null);
-  const cupom = useCoupon(purchasableItems);
+  const cupom = useCoupon(purchasableItems, '', { podeValidar: Boolean(user) });
 
   useDocumentTitle('Carrinho');
 
@@ -145,7 +157,7 @@ export default function Cart() {
   // carrinho e o cupom. Antes o cupom aplicado aqui se perdia no caminho.
   const handleCheckout = () => {
     navigate('/checkout', {
-      state: { pickupInStore: deliveryMethod === 'pickup', couponCode: cupom.aplicado?.code },
+      state: { pickupInStore: deliveryMethod === 'pickup', couponCode: cupom.aplicado?.code || cupom.pendente || undefined },
     });
   };
 

@@ -1,10 +1,8 @@
-const { Order, OrderItem, User, Product, sequelize } = require('../models');
-const Sequelize = require('sequelize');
+const { Product, sequelize } = require('../models');
 
 /* Venda = pedido PAGO e nao cancelado. Os relatorios antigos somavam todo
    pedido que nao tivesse pagamento "failed" — inclusive os que ainda
    esperavam pagamento (e os que expiraram sem nunca serem pagos). */
-const VENDA = { paymentStatus: 'completed', status: { [Sequelize.Op.ne]: 'cancelled' } };
 const VENDA_SQL = "o.paymentStatus = 'completed' AND o.status <> 'cancelled'";
 // O que entrou no caixa: com PIX ha desconto, entao o cobrado e menor que o total.
 const VALOR_SQL = 'COALESCE(o.amountCharged, o.totalPrice)';
@@ -116,143 +114,93 @@ exports.getPainel = async (req, res) => {
 exports._preencherDias = preencherDias;
 exports._inicioDoDiaLocal = inicioDoDiaLocal;
 
-exports.getDashboardStats = async (req, res) => {
+/** Primeiro dia (Brasilia, em UTC) do mes `meses` atras do mes de `agora`. */
+function inicioDoMesLocal(meses, agora = new Date()) {
+  const local = new Date(agora.getTime() - FUSO_HORAS * 3600e3);
+  return new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() - meses, 1, FUSO_HORAS));
+}
+
+/** Serie mensal ou anual completa, com zero onde nao houve venda. */
+function preencherPeriodos(linhas, agrupar, primeiro, agora = new Date()) {
+  const porPeriodo = new Map(linhas.map((l) => [String(l.periodo), l]));
+  const local = new Date(agora.getTime() - FUSO_HORAS * 3600e3);
+  const chaves = [];
+  if (agrupar === 'ano') {
+    const ate = local.getUTCFullYear();
+    for (let a = Math.min(Number(primeiro) || ate, ate); a <= ate; a += 1) chaves.push(String(a));
+  } else {
+    for (let m = 11; m >= 0; m -= 1) {
+      const d = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth() - m, 1));
+      chaves.push(d.toISOString().slice(0, 7));
+    }
+  }
+  return chaves.map((periodo) => {
+    const l = porPeriodo.get(periodo);
+    return { periodo, valor: centavos(l?.valor), pedidos: Number(l?.pedidos) || 0 };
+  });
+}
+
+/**
+ * GET /api/reports/relatorio?agrupar=mes|ano — vendas por mes (ultimos 12)
+ * ou por ano (desde a primeira venda), com os mais vendidos e os clientes
+ * que mais compraram no mesmo recorte.
+ *
+ * Substitui /dashboard, /sales, /top-products e /customers, que somavam o
+ * total cheio (sem o desconto do PIX que o cliente de fato pagou), agrupavam
+ * o mes em UTC e misturavam recortes: "receita" de sempre ao lado de
+ * produtos e clientes de outro periodo.
+ */
+exports.getRelatorio = async (req, res) => {
   try {
-    // Total orders
-    const totalOrders = await Order.count();
+    const agrupar = req.query.agrupar === 'ano' ? 'ano' : 'mes';
+    const formato = agrupar === 'ano' ? '%Y' : '%Y-%m';
+    const PERIODO_SQL = `DATE_FORMAT(DATE_SUB(o.createdAt, INTERVAL ${FUSO_HORAS} HOUR), '${formato}')`;
+    const inicio = agrupar === 'ano' ? new Date(0) : inicioDoMesLocal(11);
+    const fim = new Date(inicioDoDiaLocal().getTime() + 86400e3);
+    const recorte = { replacements: { inicio, fim } };
+    const NO_RECORTE = 'o.createdAt >= :inicio AND o.createdAt < :fim';
 
-    // Total revenue (exclude failed/cancelled)
-    const totalRevenue = await Order.sum('totalPrice', { where: VENDA });
-
-    // Total customers
-    const totalCustomers = await User.count({
-      where: { role: 'customer' },
-    });
-
-    // Total products
-    const totalProducts = await Product.count();
-
-    // Orders by status
-    const ordersByStatus = await Order.findAll({
-      attributes: [
-        'status',
-        [Sequelize.fn('COUNT', Sequelize.col('id')), 'count'],
-      ],
-      group: ['status'],
-      raw: true,
-    });
+    const [serie, totais, top, clientes, porStatus] = await Promise.all([
+      sequelize.query(
+        `SELECT ${PERIODO_SQL} AS periodo, COUNT(*) AS pedidos, SUM(${VALOR_SQL}) AS valor FROM orders o
+         WHERE ${VENDA_SQL} AND ${NO_RECORTE} GROUP BY periodo ORDER BY periodo`,
+        recorte,
+      ).then(([l]) => l),
+      somaVendas(inicio, fim),
+      sequelize.query(
+        `SELECT p.id, p.name AS nome, SUM(i.quantity) AS unidades, SUM(i.subtotal) AS valor
+         FROM order_items i JOIN orders o ON o.id = i.orderId JOIN products p ON p.id = i.productId
+         WHERE ${VENDA_SQL} AND ${NO_RECORTE}
+         GROUP BY p.id, p.name ORDER BY valor DESC LIMIT 10`,
+        recorte,
+      ).then(([l]) => l),
+      sequelize.query(
+        `SELECT u.id, u.name AS nome, u.email, COUNT(*) AS pedidos, SUM(${VALOR_SQL}) AS valor
+         FROM orders o JOIN users u ON u.id = o.userId
+         WHERE ${VENDA_SQL} AND ${NO_RECORTE}
+         GROUP BY u.id, u.name, u.email ORDER BY valor DESC LIMIT 10`,
+        recorte,
+      ).then(([l]) => l),
+      // Todos os pedidos do recorte, pagos ou nao: mostra quantos ficam pelo
+      // caminho (aguardando pagamento, cancelados).
+      sequelize.query(
+        `SELECT o.status, COUNT(*) AS pedidos FROM orders o WHERE ${NO_RECORTE} GROUP BY o.status ORDER BY pedidos DESC`,
+        recorte,
+      ).then(([l]) => l),
+    ]);
 
     res.json({
-      totalOrders,
-      totalRevenue: totalRevenue || 0,
-      totalCustomers,
-      totalProducts,
-      ordersByStatus,
+      agrupar,
+      serie: preencherPeriodos(serie, agrupar, serie[0]?.periodo),
+      totais: { ...totais, ticketMedio: totais.pedidos ? centavos(totais.valor / totais.pedidos) : 0 },
+      topProdutos: top.map((t) => ({ id: t.id, nome: t.nome, unidades: Number(t.unidades) || 0, valor: centavos(t.valor) })),
+      topClientes: clientes.map((c) => ({ id: c.id, nome: c.nome, email: c.email, pedidos: Number(c.pedidos) || 0, valor: centavos(c.valor) })),
+      porStatus: porStatus.map((l) => ({ status: l.status, pedidos: Number(l.pedidos) || 0 })),
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    console.error('Erro no relatório:', error);
+    res.status(500).json({ message: 'Não foi possível montar o relatório.' });
   }
 };
 
-exports.getSalesReport = async (req, res) => {
-  try {
-    const { startDate, endDate, groupBy = 'daily' } = req.query;
-
-    let dateFormat;
-    if (groupBy === 'daily') dateFormat = '%Y-%m-%d';
-    else if (groupBy === 'monthly') dateFormat = '%Y-%m';
-    else dateFormat = '%Y';
-
-    const report = await Order.findAll({
-      attributes: [
-        [Sequelize.fn('DATE_FORMAT', Sequelize.col('createdAt'), dateFormat), 'date'],
-        [Sequelize.fn('COUNT', Sequelize.col('id')), 'totalOrders'],
-        [Sequelize.fn('SUM', Sequelize.col('totalPrice')), 'totalRevenue'],
-      ],
-      where: {
-        ...VENDA,
-        ...(startDate && endDate && {
-          createdAt: {
-            [Sequelize.Op.between]: [new Date(startDate), new Date(endDate)],
-          },
-        }),
-      },
-      group: [Sequelize.fn('DATE_FORMAT', Sequelize.col('createdAt'), dateFormat)],
-      order: [[Sequelize.fn('DATE_FORMAT', Sequelize.col('createdAt'), dateFormat), 'ASC']],
-      subQuery: false,
-    });
-
-    res.json(report);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
-  }
-};
-
-exports.getTopProducts = async (req, res) => {
-  try {
-    const { limit = 10 } = req.query;
-
-    const topProducts = await OrderItem.findAll({
-      attributes: [
-        'productId',
-        // Unidades vendidas, nao linhas de pedido (COUNT contava 1 para quem
-        // comprou 10), e so de pedido pago.
-        [Sequelize.fn('SUM', Sequelize.col('OrderItem.quantity')), 'totalSold'],
-        [Sequelize.fn('SUM', Sequelize.col('OrderItem.subtotal')), 'revenue'],
-      ],
-      include: [
-        { model: Product, attributes: ['id', 'name', 'price'] },
-        { model: Order, attributes: [], where: VENDA, required: true },
-      ],
-      group: ['OrderItem.productId', 'Product.id'],
-      order: [[Sequelize.fn('SUM', Sequelize.col('OrderItem.subtotal')), 'DESC']],
-      limit: parseInt(limit),
-      subQuery: false,
-    });
-
-    res.json(topProducts);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
-  }
-};
-
-exports.getCustomersReport = async (req, res) => {
-  try {
-    const rawPage = Math.max(1, parseInt(req.query.page) || 1);
-    const rawLimit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 10));
-    const offset = (rawPage - 1) * rawLimit;
-
-    const customers = await User.findAll({
-      attributes: [
-        'id',
-        'name',
-        'email',
-        [Sequelize.fn('COUNT', Sequelize.col('Orders.id')), 'totalOrders'],
-        [Sequelize.fn('SUM', Sequelize.col('Orders.totalPrice')), 'totalSpent'],
-      ],
-      include: [
-        {
-          model: Order,
-          attributes: [],
-          where: VENDA,
-          required: false,
-        },
-      ],
-      where: { role: 'customer' },
-      group: ['User.id'],
-      raw: true,
-      subQuery: false,
-      limit: rawLimit,
-      offset,
-      order: [[Sequelize.fn('SUM', Sequelize.col('Orders.totalPrice')), 'DESC']],
-    });
-
-    res.json(customers);
-  } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
-  }
-};
+exports._preencherPeriodos = preencherPeriodos;

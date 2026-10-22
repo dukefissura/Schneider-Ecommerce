@@ -27,13 +27,12 @@ const DEFAULTS = {
     'Desconto no PIX',
     'Pagamento pelo Mercado Pago',
   ]),
-  // A secao da home mostra os produtos mais novos (ordem padrao da API), nao
-  // promocoes — "PROMOÇÕES" anunciava desconto que nao existia.
-  home_promo_title: 'Chegaram agora',
+  // Titulo da secao com os produtos fixados pelo admin (as novidades tem
+  // titulo proprio). "PROMOÇÕES" anunciava desconto que nao existia.
+  home_promo_title: 'Destaques da loja',
   home_departments_title: 'Departamentos',
   home_cta_title: 'Não achou o que procura?',
   home_cta_text: 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.',
-  home_cta_button_text: 'Ver todos os produtos',
   // Banners padrao so com o que o sistema cumpre. Os antigos, desenhados
   // como imagem, prometiam "retire na loja em ate 1 hora", "entrega rapida",
   // "atendimento 100% humanizado" e "ofertas especiais" sem filtro de oferta
@@ -60,8 +59,9 @@ const DEFAULTS = {
   ]),
   pixDiscount: '5',
   installmentDivider: '65',
-  maintenance_mode: 'false',
-  maintenance_message: 'Estamos em manutenção. Voltamos em breve.',
+  // Sem "modo manutencao": era gravado e nenhuma tela lia — o admin ligava
+  // achando que a loja fechava e ela seguia vendendo. Fora daqui, a chave
+  // deixa de ser servida e aceita.
   quick_category_ids: JSON.stringify([]),
   home_featured_product_ids: JSON.stringify([]),
 };
@@ -112,8 +112,22 @@ exports.getSettings = async (req, res) => {
   }
 };
 
+// Entram no valor cobrado (PaymentController.resolvePixAmount) e no que a
+// loja anuncia (utils/pricing.js): fora da faixa, nao grava. Um desconto de
+// 120% geraria PIX negativo.
+const NUMERICAS = {
+  pixDiscount: { min: 0, max: 50, msg: 'O desconto no PIX vai de 0 a 50%.' },
+  installmentDivider: { min: 0, max: 100000, msg: 'O valor da parcela precisa ser zero ou maior.' },
+};
+
 exports.updateSettings = async (req, res) => {
   try {
+    for (const [key, { min, max, msg }] of Object.entries(NUMERICAS)) {
+      if (req.body[key] === undefined) continue;
+      const n = parseFloat(String(req.body[key]).replace(',', '.'));
+      if (!Number.isFinite(n) || n < min || n > max) return res.status(400).json({ message: msg });
+      req.body[key] = String(n);
+    }
     const allowed = Object.keys(DEFAULTS);
     for (const key of allowed) {
       if (req.body[key] !== undefined) {

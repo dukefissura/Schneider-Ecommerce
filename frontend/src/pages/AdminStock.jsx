@@ -186,9 +186,9 @@ export default function AdminStock() {
       {aba === 'estoque' ? (
         <section className="admin-section" aria-label="Produtos e estoque">
           <div className="as-barra">
-            <div className="as-filtros" role="group" aria-label="Filtrar">
+            <div className="adm-filtros" role="group" aria-label="Filtrar">
               {FILTROS.map((f) => (
-                <button key={f.value || 'todos'} type="button" className={`as-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ filtro: f.value })}>
+                <button key={f.value || 'todos'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ filtro: f.value })}>
                   {f.label}
                 </button>
               ))}

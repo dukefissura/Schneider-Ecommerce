@@ -3,6 +3,7 @@ import { List } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './AdminLayout.css';
+import './admin/admin-comum.css';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import useAvisoPedidoPago, { atualizarTitulo, marcarPedidosComoVistos } from '../utils/useAvisoPedidoPago';
 import useAtalhosAdmin, { ATALHOS } from '../utils/useAtalhosAdmin';

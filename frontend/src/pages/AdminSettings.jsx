@@ -1,618 +1,346 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowUp, X } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
+import CampoImagem from '../components/admin/CampoImagem';
+import Button from '../components/ui/Button';
+import { Input, Select, Textarea } from '../components/ui/Field';
+import { Checkbox } from '../components/ui/Choice';
+import { toast } from '../components/ui/feedback';
+import { mensagemDeErro } from '../utils/apiError';
+import { formatarMoeda } from '../utils/format';
+import { installmentPlanFor } from '../utils/pricing';
+import './AdminSettings.css';
 
-// Espacos vazios em vez dos banners antigos, que prometiam retirada "em ate
-// 1 hora", "entrega rapida" e "atendimento 100% humanizado" — nada disso o
-// sistema mede. Banner sem imagem nao aparece na home.
-const VAZIO_MINI = { title: '', link: '/products', image: '', alt: '' };
-const VAZIO_MEDIO = { image: '', alt: '', link: '/products' };
+/*
+ * Só o que aparece na loja ou entra no valor cobrado. Saíram:
+ * - "Modo manutenção" e a mensagem: eram gravados e nenhuma tela lia — o
+ *   admin ligava achando que a loja fechava, e ela seguia vendendo.
+ * - "Texto do botão CTA": a home não tem esse botão.
+ * - O título dos mini banners: a home não mostra (vira só texto alternativo).
+ * Entraram o desconto no PIX e o valor de referência da parcela, que a loja
+ * inteira usa (utils/pricing.js e PaymentController.resolvePixAmount) e só
+ * davam para mudar direto no banco.
+ */
 
-const DEFAULT_MINI_BANNERS = [
-  { title: 'Torneiras & Duchas', link: '/products', image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras e duchas' },
-  { title: 'Tomadas & Interruptores', link: '/products', image: '/banners/banner-interruptores.png', alt: 'Tomadas e interruptores' },
-  VAZIO_MINI,
-  VAZIO_MINI,
+const TEXTOS = [
+  'store_name', 'store_cnpj', 'store_email', 'store_phone', 'store_phone_link', 'store_address',
+  'store_whatsapp', 'store_instagram', 'store_facebook', 'store_description',
+  'header_logo_url', 'footer_logo_url',
+  'home_promo_title', 'home_departments_title', 'home_cta_title', 'home_cta_text',
+  'pixDiscount', 'installmentDivider',
 ];
 
-const DEFAULT_MEDIUM_BANNERS = [
-  { image: '/banners/banner-medio-2.png', alt: 'Parcele suas compras em até 12x nos cartões', link: '/products' },
-  VAZIO_MEDIO,
-  VAZIO_MEDIO,
-  VAZIO_MEDIO,
-];
-
-// Sempre quatro espacos no editor: com menos itens gravados, o admin nao
-// tinha onde cadastrar um banner novo.
-const completarQuatro = (lista, padrao) => [...lista, ...padrao.slice(lista.length)].slice(0, 4);
-
-// Estes textos sao promessas comerciais: so entram aqui os que o codigo
-// sustenta. "Ate 10x sem juros" saiu porque o parcelamento e fixado em 12 no
-// PaymentController e quem define juros e a configuracao da conta do Mercado
-// Pago — nao ha nada no servidor que garanta a ausencia deles.
-// Espelha os DEFAULTS do StoreSettingController — ver la o porque de cada um.
-const DEFAULT_TRUST_ITEMS = [
-  'Retire grátis na loja em Uruguaiana',
-  'Parcele no cartão em até 12x',
-  'Desconto no PIX',
-  'Pagamento pelo Mercado Pago',
-];
-
-const DEFAULT_TRUST_INDICATORS = [
-  // Sem promessa de frete gratis enquanto o limite nao for definido: o pedido
-  // cobra o preco cheio do metodo escolhido.
-  { icon: 'truck',    text: 'Entrega ou retirada na loja' },
-  { icon: 'lock',     text: 'Pagamento pelo Mercado Pago' },
-  { icon: 'check',    text: 'Garantia legal de 90 dias' },
-  { icon: 'exchange', text: 'Desistência em até 7 dias na compra online' },
-];
-
-const TRUST_ICON_OPTIONS = [
-  { value: 'truck',    label: 'Caminhão (entrega)' },
-  { value: 'lock',     label: 'Cadeado (pagamento)' },
-  { value: 'check',    label: 'Visto (garantia)' },
+const ICONES = [
+  { value: 'truck', label: 'Caminhão (entrega)' },
+  { value: 'lock', label: 'Cadeado (pagamento)' },
+  { value: 'check', label: 'Visto (garantia)' },
   { value: 'exchange', label: 'Setas (troca)' },
-  { value: 'star',     label: 'Estrela' },
-  { value: 'tag',      label: 'Etiqueta (desconto)' },
-  { value: 'shield',   label: 'Escudo' },
-  { value: 'undo',     label: 'Seta de retorno' },
+  { value: 'star', label: 'Estrela' },
+  { value: 'tag', label: 'Etiqueta (desconto)' },
+  { value: 'shield', label: 'Escudo' },
+  { value: 'undo', label: 'Seta de retorno' },
 ];
 
-function parseJsonArray(raw, fallback) {
-  if (!raw) return fallback;
+const lista = (bruto) => {
   try {
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : fallback;
+    const v = JSON.parse(bruto || '[]');
+    return Array.isArray(v) ? v : [];
   } catch {
-    return fallback;
+    return [];
   }
+};
+
+// Sempre quatro espaços: com menos itens gravados, não havia onde cadastrar
+// um novo. Espaço sem imagem (ou sem texto) não aparece na loja.
+const quatro = (itens, vazio) => [...itens, ...Array(4).fill(vazio)].slice(0, 4);
+
+function deConfiguracoes(data) {
+  const textos = Object.fromEntries(TEXTOS.map((k) => [k, data[k] ?? '']));
+  return {
+    ...textos,
+    faixa: quatro(lista(data.trust_strip_items).map(String), ''),
+    indicadores: quatro(lista(data.trust_indicators).map((i) => ({ icon: i?.icon || 'check', text: String(i?.text || '') })), { icon: 'check', text: '' }),
+    mini: quatro(lista(data.home_mini_banners).map((b) => ({
+      image: b?.image || b?.slides?.[0]?.image || '',
+      alt: b?.alt || b?.slides?.[0]?.alt || b?.title || '',
+      link: b?.link || '/products',
+    })), { image: '', alt: '', link: '/products' }),
+    medios: quatro(lista(data.home_medium_banners).map((b) => ({ image: b?.image || '', alt: b?.alt || '', link: b?.link || '/products' })), { image: '', alt: '', link: '/products' }),
+    atalhos: lista(data.quick_category_ids).map(Number).filter(Boolean),
+    destaques: lista(data.home_featured_product_ids).map(Number).filter(Boolean),
+  };
+}
+
+function paraServidor(c) {
+  const textos = Object.fromEntries(TEXTOS.map((k) => [k, String(c[k] ?? '').trim()]));
+  const banner = (b) => ({ image: b.image, alt: b.alt.trim(), link: b.link.trim() || '/products' });
+  return {
+    ...textos,
+    trust_strip_items: JSON.stringify(c.faixa.map((t) => t.trim()).filter(Boolean)),
+    trust_indicators: JSON.stringify(c.indicadores.filter((i) => i.text.trim()).map((i) => ({ icon: i.icon, text: i.text.trim() }))),
+    // `slides` mantém o formato antigo que a home ainda sabe ler.
+    home_mini_banners: JSON.stringify(c.mini.filter((b) => b.image).map((b) => ({ ...banner(b), slides: [{ image: b.image, alt: b.alt.trim() }] }))),
+    home_medium_banners: JSON.stringify(c.medios.filter((b) => b.image).map((b, i) => ({ id: i + 1, ...banner(b) }))),
+    quick_category_ids: JSON.stringify(c.atalhos),
+    home_featured_product_ids: JSON.stringify(c.destaques),
+  };
+}
+
+const PIX_NA_FAIXA = /desconto.*pix|pix.*desconto|%.*pix/i;
+
+function validar(c) {
+  const e = {};
+  if (!c.store_name.trim()) e.store_name = 'Informe o nome da loja.';
+  const pix = Number(String(c.pixDiscount).replace(',', '.'));
+  if (c.pixDiscount === '' || !Number.isFinite(pix) || pix < 0 || pix > 50) e.pixDiscount = 'Use de 0 a 50.';
+  const divisor = Number(String(c.installmentDivider).replace(',', '.'));
+  if (c.installmentDivider === '' || !Number.isFinite(divisor) || divisor < 0) e.installmentDivider = 'Informe um valor em reais (0 desliga o parcelamento automático).';
+  if (c.store_whatsapp && !/^\d{10,13}$/.test(c.store_whatsapp.replace(/\D/g, ''))) e.store_whatsapp = 'DDD e número, com ou sem o 55.';
+  // Regra da loja: nada anunciado que o valor cobrado não cumpre.
+  if (pix === 0) {
+    const i = c.faixa.findIndex((t) => PIX_NA_FAIXA.test(t));
+    if (i >= 0) e[`faixa-${i}`] = 'Com o desconto no PIX em 0%, a loja não pode anunciar desconto no PIX.';
+  }
+  c.mini.forEach((b, i) => { if (b.image && !b.alt.trim()) e[`mini-${i}`] = 'Descreva a imagem.'; });
+  c.medios.forEach((b, i) => { if (b.image && !b.alt.trim()) e[`medio-${i}`] = 'Descreva a imagem.'; });
+  return e;
+}
+
+const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' });
+
+function Secao({ id, titulo, nota, children }) {
+  return (
+    <section className="admin-section as-secao" aria-labelledby={id}>
+      <h2 id={id} className="adm-titulo-secao">{titulo}</h2>
+      {nota && <p className="adm-nota">{nota}</p>}
+      {children}
+    </section>
+  );
+}
+
+function Banners({ chave, itens, erros, onMudar, titulo, nota, dica }) {
+  return (
+    <Secao id={`as-${chave}`} titulo={titulo} nota={nota}>
+      <div className="as-banners">
+        {itens.map((b, i) => (
+          <fieldset key={i} className="as-banner">
+            <legend>Espaço {i + 1}{!b.image && <span className="adm-nota"> · vazio, não aparece</span>}</legend>
+            <CampoImagem label="Imagem" value={b.image} onChange={(url) => onMudar(i, { image: url })} dica={dica} />
+            <Input label="Descrição da imagem" value={b.alt} onChange={(e) => onMudar(i, { alt: e.target.value })} error={erros[`${chave === 'mini' ? 'mini' : 'medio'}-${i}`]} hint="O que o banner diz, em texto." />
+            <Input label="Link" value={b.link} onChange={(e) => onMudar(i, { link: e.target.value })} placeholder="/products?categoryId=2" />
+          </fieldset>
+        ))}
+      </div>
+    </Secao>
+  );
 }
 
 export default function AdminSettings() {
-  const [form, setForm] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [uploadingField, setUploadingField] = useState('');
-  const [success, setSuccess] = useState('');
-  const [error, setError] = useState('');
-  const [miniBanners, setMiniBanners] = useState(DEFAULT_MINI_BANNERS);
-  const [mediumBanners, setMediumBanners] = useState(DEFAULT_MEDIUM_BANNERS);
-  const [trustItems, setTrustItems] = useState(DEFAULT_TRUST_ITEMS);
-  const [trustIndicators, setTrustIndicators] = useState(DEFAULT_TRUST_INDICATORS);
-  const [allCategories, setAllCategories] = useState([]);
-  const [quickCategoryIds, setQuickCategoryIds] = useState([]);
-  const [allProducts, setAllProducts] = useState([]);
-  const [featuredProductIds, setFeaturedProductIds] = useState([]);
-  const [productSearch, setProductSearch] = useState('');
+  const [salvo, setSalvo] = useState(null);
+  const [cfg, setCfg] = useState(null);
+  const [erros, setErros] = useState({});
+  const [salvando, setSalvando] = useState(false);
+  const [salvoEm, setSalvoEm] = useState(null);
+  const [categorias, setCategorias] = useState([]);
+  const [produtos, setProdutos] = useState(new Map());
 
   useEffect(() => {
-    api.get('/categories').then(r => {
-      const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
-      setAllCategories(raw.filter(c => c && c.name));
-    }).catch(() => {});
-    api.get('/products?limit=200').then(r => {
-      setAllProducts(r.data?.data || []);
-    }).catch(() => {});
+    api.get('/store-settings')
+      .then(({ data }) => { const c = deConfiguracoes(data || {}); setSalvo(c); setCfg(c); })
+      .catch((err) => toast.error(mensagemDeErro(err, 'Não foi possível carregar as configurações.')));
+    api.get('/categories')
+      .then(({ data }) => setCategorias((Array.isArray(data) ? data : data?.data || []).filter((c) => c?.name)))
+      .catch(() => {});
   }, []);
 
+  // Nomes dos destaques: só os fixados (?ids=), em vez das 200 primeiras
+  // linhas do catálogo, onde produto além da 200ª nem aparecia.
+  const idsDestaques = cfg?.destaques.join(',') || '';
   useEffect(() => {
-    api.get('/store-settings').then(r => {
-      const data = r.data || {};
-      setForm(data);
+    if (!idsDestaques) return;
+    api.get('/products', { params: { ids: idsDestaques, limit: 48 }, semProgresso: true })
+      .then(({ data }) => setProdutos(new Map((data?.data || []).map((p) => [p.id, p]))))
+      .catch(() => {});
+  }, [idsDestaques]);
 
-      const parsedMini = completarQuatro(parseJsonArray(data.home_mini_banners, DEFAULT_MINI_BANNERS), DEFAULT_MINI_BANNERS)
-        .map((item, idx) => ({
-          title: item?.title || DEFAULT_MINI_BANNERS[idx].title,
-          link: item?.link || '/products',
-          image: item?.image || item?.slides?.[0]?.image || DEFAULT_MINI_BANNERS[idx].image,
-          alt: item?.alt || item?.slides?.[0]?.alt || DEFAULT_MINI_BANNERS[idx].alt,
-        }));
+  const alterado = useMemo(() => cfg && salvo && JSON.stringify(cfg) !== JSON.stringify(salvo), [cfg, salvo]);
 
-      const parsedMedium = completarQuatro(parseJsonArray(data.home_medium_banners, DEFAULT_MEDIUM_BANNERS), DEFAULT_MEDIUM_BANNERS)
-        .map((item, idx) => ({
-          image: item?.image || DEFAULT_MEDIUM_BANNERS[idx].image,
-          alt: item?.alt || DEFAULT_MEDIUM_BANNERS[idx].alt,
-          link: item?.link || '/products',
-        }));
+  // Sair com alterações pendentes perdia tudo sem aviso.
+  useEffect(() => {
+    if (!alterado) return undefined;
+    const avisar = (e) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', avisar);
+    return () => window.removeEventListener('beforeunload', avisar);
+  }, [alterado]);
 
-      const parsedTrust = parseJsonArray(data.trust_strip_items, DEFAULT_TRUST_ITEMS)
-        .slice(0, 4)
-        .map((item, idx) => String(item || DEFAULT_TRUST_ITEMS[idx]));
+  if (!cfg) {
+    return <AdminLayout title="Configurações da loja"><p className="adm-nota">Carregando…</p></AdminLayout>;
+  }
 
-      setMiniBanners(parsedMini);
-      setMediumBanners(parsedMedium);
-      setTrustItems(parsedTrust);
+  const mudar = (k) => (e) => {
+    setCfg((c) => ({ ...c, [k]: e.target.value }));
+    if (erros[k]) setErros((x) => ({ ...x, [k]: undefined }));
+  };
+  const mudarItem = (k, i, valor) => setCfg((c) => ({ ...c, [k]: c[k].map((v, j) => (j === i ? (typeof v === 'object' ? { ...v, ...valor } : valor) : v)) }));
+  const mover = (i, delta) => setCfg((c) => {
+    const d = [...c.destaques];
+    const j = i + delta;
+    if (j < 0 || j >= d.length) return c;
+    [d[i], d[j]] = [d[j], d[i]];
+    return { ...c, destaques: d };
+  });
 
-      const parsedIndicators = parseJsonArray(data.trust_indicators, DEFAULT_TRUST_INDICATORS)
-        .slice(0, 4)
-        .map((item, idx) => ({
-          icon: item?.icon || DEFAULT_TRUST_INDICATORS[idx].icon,
-          text: String(item?.text || DEFAULT_TRUST_INDICATORS[idx].text),
-        }));
-      setTrustIndicators(parsedIndicators);
-
-      const parsedQCIds = parseJsonArray(data.quick_category_ids, []).map(Number).filter(Boolean);
-      setQuickCategoryIds(parsedQCIds);
-      const parsedFPIds = parseJsonArray(data.home_featured_product_ids, []).map(Number).filter(Boolean);
-      setFeaturedProductIds(parsedFPIds);
-    }).catch(() => setError('Erro ao carregar configurações')).finally(() => setLoading(false));
-  }, []);
-
-  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
-
-  const uploadImage = async (file, fieldName) => {
-    const allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-    if (!allowed.includes(file.type)) {
-      setError('Formato não suportado. Use JPEG, PNG, GIF ou WEBP.');
-      return '';
+  const salvar = async (ev) => {
+    ev.preventDefault();
+    const e = validar(cfg);
+    setErros(e);
+    if (Object.keys(e).length) {
+      toast.error('Confira os campos marcados.');
+      // Depois do próximo desenho: antes dele o campo ainda não está marcado.
+      setTimeout(() => document.querySelector('.as-form [aria-invalid="true"]')?.focus(), 0);
+      return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Imagem muito grande. Máximo: 5MB.');
-      return '';
-    }
-
-    setError('');
-    setUploadingField(fieldName);
-
+    setSalvando(true);
     try {
-      const imageData = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (ev) => resolve(ev.target.result);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-
-      const response = await api.post('/upload/image', { imageData });
-      return response.data?.imageUrl || '';
+      await api.put('/store-settings', paraServidor(cfg));
+      setSalvo(cfg);
+      setSalvoEm(new Date());
+      toast.success('Configurações salvas. A loja mostra as mudanças em até 1 minuto.');
     } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao enviar imagem');
-      return '';
+      toast.error(mensagemDeErro(err, 'Não foi possível salvar.'));
     } finally {
-      setUploadingField('');
+      setSalvando(false);
     }
   };
 
-  const handleSingleImageUpload = async (event, key) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const imageUrl = await uploadImage(file, key);
-    if (imageUrl) set(key, imageUrl);
-  };
-
-  const handleMiniBannerUpload = async (event, index) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const imageUrl = await uploadImage(file, `mini-${index}`);
-    if (imageUrl) {
-      setMiniBanners(prev => prev.map((item, idx) => idx === index ? { ...item, image: imageUrl } : item));
-    }
-  };
-
-  const handleMediumBannerUpload = async (event, index) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const imageUrl = await uploadImage(file, `medium-${index}`);
-    if (imageUrl) {
-      setMediumBanners(prev => prev.map((item, idx) => idx === index ? { ...item, image: imageUrl } : item));
-    }
-  };
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    setSaving(true);
-    setError('');
-    setSuccess('');
-    try {
-      const payload = {
-        ...form,
-        trust_strip_items: JSON.stringify(trustItems),
-        trust_indicators: JSON.stringify(trustIndicators),
-        quick_category_ids: JSON.stringify(quickCategoryIds),
-        home_featured_product_ids: JSON.stringify(featuredProductIds),
-        home_mini_banners: JSON.stringify(
-          miniBanners.map((item) => ({
-            title: item.title,
-            link: item.link,
-            slides: [{ image: item.image, alt: item.alt }],
-          }))
-        ),
-        home_medium_banners: JSON.stringify(
-          mediumBanners.map((item, idx) => ({
-            id: idx + 1,
-            image: item.image,
-            alt: item.alt,
-            link: item.link,
-          }))
-        ),
-      };
-
-      await api.put('/store-settings', payload);
-      setSuccess('Configurações salvas.');
-      setTimeout(() => setSuccess(''), 3000);
-    } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao salvar');
-    } finally {
-      setSaving(false);
-    }
+  // Exemplo com as regras de verdade (utils/pricing.js), para o admin ver o
+  // efeito do número antes de salvar.
+  const exemplo = (preco) => {
+    const plano = installmentPlanFor({}, preco, { installmentDivider: cfg.installmentDivider });
+    return plano.count > 1 ? `${formatarMoeda(preco)} aparece em ${plano.count}x de ${formatarMoeda(plano.value)}` : `${formatarMoeda(preco)} aparece sem parcelas`;
   };
 
   return (
     <AdminLayout title="Configurações da loja">
-      {success && <div className="admin-toast success">{success}</div>}
+      <form className="as-form" onSubmit={salvar} noValidate>
+        <Secao id="as-pagamento" titulo="Pagamento" nota="Valem para a loja inteira e para o valor cobrado. Produto com valor próprio (no cadastro do produto) usa o dele.">
+          <div className="as-grade">
+            <Input label="Desconto no PIX (%)" type="number" step="0.5" min="0" max="50" inputMode="decimal" value={cfg.pixDiscount} onChange={mudar('pixDiscount')} error={erros.pixDiscount} hint="0 desliga. O servidor aplica este desconto ao gerar o PIX." />
+            <Input label="Parcela de até (R$)" type="number" step="1" min="0" inputMode="decimal" value={cfg.installmentDivider} onChange={mudar('installmentDivider')} error={erros.installmentDivider} hint={`A loja anuncia parcelas até este valor, no máximo 12x. Ex.: ${exemplo(300)}; ${exemplo(1500)}.`} />
+          </div>
+        </Secao>
 
-      <form onSubmit={handleSave}>
-        {error && <div className="admin-alert error" style={{ marginBottom: 16 }}>{error}</div>}
+        <Secao id="as-loja" titulo="Dados da loja" nota="Aparecem no rodapé, nas páginas legais e no checkout (endereço de retirada).">
+          <div className="as-grade">
+            <Input label="Nome" value={cfg.store_name} onChange={mudar('store_name')} error={erros.store_name} required />
+            <Input label="CNPJ" value={cfg.store_cnpj} onChange={mudar('store_cnpj')} />
+            <Input label="E-mail de contato" type="email" value={cfg.store_email} onChange={mudar('store_email')} />
+            <Input label="Telefone (como aparece)" value={cfg.store_phone} onChange={mudar('store_phone')} placeholder="(55) 3412-2982" />
+            <Input label="Telefone para ligar" optional value={cfg.store_phone_link} onChange={mudar('store_phone_link')} hint="DDD e número, só dígitos. Vazio usa o WhatsApp." inputMode="numeric" />
+            <Input label="WhatsApp" value={cfg.store_whatsapp} onChange={mudar('store_whatsapp')} error={erros.store_whatsapp} hint="DDD e número. Recebe as conversas dos botões da loja." inputMode="tel" />
+            <Input label="Endereço" value={cfg.store_address} onChange={mudar('store_address')} className="as-largo" hint="É onde o cliente retira o pedido." />
+            <Textarea label="Descrição curta" rows={2} value={cfg.store_description} onChange={mudar('store_description')} className="as-largo" hint="Aparece no rodapé." />
+            <Input label="Instagram" optional value={cfg.store_instagram} onChange={mudar('store_instagram')} placeholder="@ferragem.schneider" />
+            <Input label="Facebook" optional value={cfg.store_facebook} onChange={mudar('store_facebook')} placeholder="ferragem.schneider" />
+          </div>
+          <div className="as-grade">
+            <CampoImagem label="Logo do cabeçalho" obrigatorio value={cfg.header_logo_url} onChange={(url) => setCfg((c) => ({ ...c, header_logo_url: url }))} dica="PNG ou SVG com fundo transparente, até 5 MB." />
+            <CampoImagem label="Logo do rodapé" obrigatorio value={cfg.footer_logo_url} onChange={(url) => setCfg((c) => ({ ...c, footer_logo_url: url }))} dica="PNG ou SVG com fundo transparente, até 5 MB." />
+          </div>
+        </Secao>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Identidade da Loja</h2>
-          </div>
-          <div className="settings-grid">
-            <div className="form-group">
-              <label className="form-label">Nome da Loja</label>
-              <input className="form-control" value={form.store_name || ''} onChange={e => set('store_name', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">CNPJ</label>
-              <input className="form-control" value={form.store_cnpj || ''} onChange={e => set('store_cnpj', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">E-mail</label>
-              <input className="form-control" type="email" value={form.store_email || ''} onChange={e => set('store_email', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Telefone</label>
-              <input className="form-control" value={form.store_phone || ''} onChange={e => set('store_phone', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Telefone (somente dígitos para link)</label>
-              <input className="form-control" value={form.store_phone_link || ''} onChange={e => set('store_phone_link', e.target.value)} placeholder="5551999999999" />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Endereço</label>
-              <input className="form-control" value={form.store_address || ''} onChange={e => set('store_address', e.target.value)} />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Descrição da Loja</label>
-              <textarea className="form-control" rows={3} value={form.store_description || ''} onChange={e => set('store_description', e.target.value)} />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Logo do Header (URL)</label>
-              <input className="form-control" value={form.header_logo_url || ''} onChange={e => set('header_logo_url', e.target.value)} placeholder="https://..." />
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                <input type="file" accept="image/*" onChange={(e) => handleSingleImageUpload(e, 'header_logo_url')} />
-                {uploadingField === 'header_logo_url' && <small>Enviando...</small>}
-              </div>
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Logo do Footer (URL)</label>
-              <input className="form-control" value={form.footer_logo_url || ''} onChange={e => set('footer_logo_url', e.target.value)} placeholder="https://..." />
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                <input type="file" accept="image/*" onChange={(e) => handleSingleImageUpload(e, 'footer_logo_url')} />
-                {uploadingField === 'footer_logo_url' && <small>Enviando...</small>}
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Redes Sociais e Contato</h2>
-          </div>
-          <div className="settings-grid">
-            <div className="form-group">
-              <label className="form-label">WhatsApp (número com DDI)</label>
-              <input className="form-control" placeholder="5555912345678" value={form.store_whatsapp || ''} onChange={e => set('store_whatsapp', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Instagram</label>
-              <input className="form-control" placeholder="@ferragem.schneider" value={form.store_instagram || ''} onChange={e => set('store_instagram', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Facebook</label>
-              <input className="form-control" placeholder="ferragem.schneider" value={form.store_facebook || ''} onChange={e => set('store_facebook', e.target.value)} />
-            </div>
-          </div>
-        </div>
-
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Header - Faixa de confiança</h2>
-          </div>
-          <div className="settings-grid">
-            {trustItems.map((item, idx) => (
-              <div className="form-group" key={`trust-${idx}`}>
-                <label className="form-label">Texto {idx + 1}</label>
-                <input
-                  className="form-control"
-                  value={item}
-                  onChange={(e) => setTrustItems(prev => prev.map((v, i) => i === idx ? e.target.value : v))}
-                />
-              </div>
+        <Secao id="as-faixa" titulo="Faixa do topo" nota="Frases curtas acima do cabeçalho. Escreva só o que a loja cumpre — cada uma é uma promessa ao cliente. Campo vazio não aparece.">
+          <div className="as-grade">
+            {cfg.faixa.map((t, i) => (
+              <Input key={i} label={`Frase ${i + 1}`} optional value={t} onChange={(e) => { mudarItem('faixa', i, e.target.value); setErros((x) => ({ ...x, [`faixa-${i}`]: undefined })); }} error={erros[`faixa-${i}`]} maxLength={60} />
             ))}
           </div>
-        </div>
+        </Secao>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Página de Produto - Indicadores de confiança</h2>
-          </div>
-          <div className="settings-grid">
-            {trustIndicators.map((item, idx) => (
-              <div className="form-group" key={`ti-${idx}`} style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                <label className="form-label">Item {idx + 1}</label>
-                <select
-                  className="form-control"
-                  value={item.icon}
-                  onChange={e => setTrustIndicators(prev => prev.map((v, i) => i === idx ? { ...v, icon: e.target.value } : v))}
-                >
-                  {TRUST_ICON_OPTIONS.map(opt => (
-                    <option key={opt.value} value={opt.value}>{opt.label}</option>
-                  ))}
-                </select>
-                <input
-                  className="form-control"
-                  placeholder="Texto do item"
-                  value={item.text}
-                  onChange={e => setTrustIndicators(prev => prev.map((v, i) => i === idx ? { ...v, text: e.target.value } : v))}
-                />
-              </div>
+        <Secao id="as-indicadores" titulo="Garantias na página do produto" nota="Ao lado do botão de comprar. Campo vazio não aparece.">
+          <div className="as-grade">
+            {cfg.indicadores.map((item, i) => (
+              <fieldset key={i} className="as-indicador">
+                <legend>Item {i + 1}</legend>
+                <Select label="Ícone" value={item.icon} onChange={(e) => mudarItem('indicadores', i, { icon: e.target.value })} options={ICONES} />
+                <Input label="Texto" optional value={item.text} onChange={(e) => mudarItem('indicadores', i, { text: e.target.value })} maxLength={60} />
+              </fieldset>
             ))}
           </div>
-        </div>
+        </Secao>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Textos</h2>
+        <Secao id="as-home" titulo="Textos da página inicial">
+          <div className="as-grade">
+            <Input label="Título dos destaques" value={cfg.home_promo_title} onChange={mudar('home_promo_title')} hint="Seção com os produtos fixados abaixo." />
+            <Input label="Título dos departamentos" value={cfg.home_departments_title} onChange={mudar('home_departments_title')} />
+            <Input label="Título do fim da página" value={cfg.home_cta_title} onChange={mudar('home_cta_title')} className="as-largo" />
+            <Textarea label="Texto do fim da página" rows={2} value={cfg.home_cta_text} onChange={mudar('home_cta_text')} className="as-largo" />
           </div>
-          <div className="settings-grid">
-            <div className="form-group">
-              <label className="form-label">Título da seção de promoções</label>
-              <input className="form-control" value={form.home_promo_title || ''} onChange={e => set('home_promo_title', e.target.value)} />
-            </div>
-            <div className="form-group">
-              <label className="form-label">Título da seção de departamentos</label>
-              <input className="form-control" value={form.home_departments_title || ''} onChange={e => set('home_departments_title', e.target.value)} />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Título do CTA final</label>
-              <input className="form-control" value={form.home_cta_title || ''} onChange={e => set('home_cta_title', e.target.value)} />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Texto do CTA final</label>
-              <textarea className="form-control" rows={2} value={form.home_cta_text || ''} onChange={e => set('home_cta_text', e.target.value)} />
-            </div>
-            <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-              <label className="form-label">Texto do botão CTA</label>
-              <input className="form-control" value={form.home_cta_button_text || ''} onChange={e => set('home_cta_button_text', e.target.value)} />
-            </div>
-          </div>
-        </div>
+        </Secao>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Mini banners (imagem vazia = não aparece)</h2>
-          </div>
-          <div style={{ display: 'grid', gap: 14 }}>
-            {miniBanners.map((banner, idx) => (
-              <div key={`mini-${idx}`} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
-                <div className="settings-grid">
-                  <div className="form-group">
-                    <label className="form-label">Titulo</label>
-                    <input className="form-control" value={banner.title} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, title: e.target.value } : v))} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Link</label>
-                    <input className="form-control" value={banner.link} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, link: e.target.value } : v))} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Texto alternativo</label>
-                    <input className="form-control" value={banner.alt} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, alt: e.target.value } : v))} />
-                  </div>
-                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                    <label className="form-label">Imagem (URL)</label>
-                    <input className="form-control" value={banner.image} onChange={(e) => setMiniBanners(prev => prev.map((v, i) => i === idx ? { ...v, image: e.target.value } : v))} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                      <input type="file" accept="image/*" onChange={(e) => handleMiniBannerUpload(e, idx)} />
-                      {uploadingField === `mini-${idx}` && <small>Enviando...</small>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Banners médios (imagem vazia = não aparece)</h2>
-          </div>
-          <div style={{ display: 'grid', gap: 14 }}>
-            {mediumBanners.map((banner, idx) => (
-              <div key={`medium-${idx}`} style={{ border: '1px solid #e5e7eb', borderRadius: 8, padding: 12 }}>
-                <div className="settings-grid">
-                  <div className="form-group">
-                    <label className="form-label">Link</label>
-                    <input className="form-control" value={banner.link} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, link: e.target.value } : v))} />
-                  </div>
-                  <div className="form-group">
-                    <label className="form-label">Texto alternativo</label>
-                    <input className="form-control" value={banner.alt} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, alt: e.target.value } : v))} />
-                  </div>
-                  <div className="form-group" style={{ gridColumn: '1 / -1' }}>
-                    <label className="form-label">Imagem (URL)</label>
-                    <input className="form-control" value={banner.image} onChange={(e) => setMediumBanners(prev => prev.map((v, i) => i === idx ? { ...v, image: e.target.value } : v))} />
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginTop: 8 }}>
-                      <input type="file" accept="image/*" onChange={(e) => handleMediumBannerUpload(e, idx)} />
-                      {uploadingField === `medium-${idx}` && <small>Enviando...</small>}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Barra de Categorias Rápidas</h2>
-          </div>
-          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 16 }}>
-            Selecione as categorias que aparecem na barra horizontal do cabeçalho. Se nenhuma for selecionada, as primeiras 7 são exibidas automaticamente.
-          </p>
-
-          {quickCategoryIds.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, padding: '8px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fe8917', flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#92400e', fontWeight: 500 }}>
-                {quickCategoryIds.length} categoria{quickCategoryIds.length > 1 ? 's' : ''} selecionada{quickCategoryIds.length > 1 ? 's' : ''}
-              </span>
-              <button type="button" onClick={() => setQuickCategoryIds([])} style={{ marginLeft: 'auto', fontSize: 12, color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>
-                Limpar seleção
-              </button>
-            </div>
-          )}
-
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(180px, 1fr))', gap: 8 }}>
-            {allCategories.map(cat => {
-              const selected = quickCategoryIds.includes(cat.id);
-              return (
-                <label key={cat.id} style={{
-                  display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer',
-                  padding: '10px 14px', borderRadius: 8, transition: 'all 0.15s',
-                  border: `1.5px solid ${selected ? '#fe8917' : '#e5e7eb'}`,
-                  background: selected ? '#fff7ed' : '#fafafa',
-                  fontWeight: selected ? 600 : 400,
-                  fontSize: 13, color: selected ? '#c2610c' : '#374151',
-                  userSelect: 'none',
-                }}>
-                  <span style={{
-                    width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    border: `2px solid ${selected ? '#fe8917' : '#d1d5db'}`,
-                    background: selected ? '#fe8917' : '#fff',
-                    transition: 'all 0.15s',
-                  }}>
-                    {selected && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
-                  </span>
-                  <input type="checkbox" checked={selected} onChange={e => {
-                    if (e.target.checked) setQuickCategoryIds(prev => [...prev, cat.id]);
-                    else setQuickCategoryIds(prev => prev.filter(id => id !== cat.id));
-                  }} style={{ display: 'none' }} />
-                  {cat.name}
-                </label>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Produtos em Destaque na Home */}
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Produtos em Destaque na Home</h2>
-          </div>
-          <p style={{ fontSize: 13, color: '#6b7280', marginBottom: 12 }}>
-            Selecione os produtos que aparecem nas seções &quot;Promoções&quot; e &quot;Produtos em Destaque&quot; da página inicial. Se nenhum for selecionado, os produtos mais recentes são exibidos automaticamente.
-          </p>
-
-          {featuredProductIds.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14, padding: '8px 12px', background: '#fff7ed', border: '1px solid #fed7aa', borderRadius: 8 }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#fe8917', flexShrink: 0 }} />
-              <span style={{ fontSize: 13, color: '#92400e', fontWeight: 500 }}>
-                {featuredProductIds.length} produto{featuredProductIds.length > 1 ? 's' : ''} selecionado{featuredProductIds.length > 1 ? 's' : ''}
-              </span>
-              <button type="button" onClick={() => setFeaturedProductIds([])} style={{ marginLeft: 'auto', fontSize: 12, color: '#ef4444', background: 'none', border: 'none', cursor: 'pointer', fontWeight: 500 }}>
-                Limpar seleção
-              </button>
-            </div>
-          )}
-
-          {/* Produtos selecionados no topo */}
-          {featuredProductIds.length > 0 && (
-            <div style={{ marginBottom: 12 }}>
-              <p style={{ fontSize: 12, fontWeight: 600, color: '#374151', marginBottom: 8 }}>Ordem de exibição (clique para remover):</p>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                {featuredProductIds.map(id => {
-                  const p = allProducts.find(x => x.id === id);
-                  if (!p) return null;
-                  return (
-                    <span key={id} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', background: '#fff7ed', border: '1.5px solid #fe8917', borderRadius: 20, fontSize: 12, color: '#c2610c', fontWeight: 600 }}>
-                      {p.name}
-                      <button type="button" onClick={() => setFeaturedProductIds(prev => prev.filter(x => x !== id))} style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#ef4444', fontSize: 14, lineHeight: 1, padding: 0 }}>×</button>
-                    </span>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <input
-            type="text"
-            placeholder="Buscar produto por nome..."
-            value={productSearch}
-            onChange={e => setProductSearch(e.target.value)}
-            className="form-control"
-            style={{ marginBottom: 12 }}
-          />
-
-          <div style={{ maxHeight: 320, overflowY: 'auto', border: '1px solid #e5e7eb', borderRadius: 8 }}>
-            {allProducts
-              .filter(p => p.name.toLowerCase().includes(productSearch.toLowerCase()))
-              .map(p => {
-                const selected = featuredProductIds.includes(p.id);
-                const img = p.ProductImages?.[0]?.imageUrl || p.ProductImages?.[0]?.image_url || p.image;
+        <Secao id="as-destaques" titulo="Produtos em destaque na página inicial" nota={<>Na ordem abaixo. Para fixar um produto, use o ícone de casa na tela <Link to="/admin/products" className="adm-link">Produtos</Link>. Sem nenhum, a seção não aparece.</>}>
+          {cfg.destaques.length === 0 ? (
+            <p className="adm-nota">Nenhum produto fixado.</p>
+          ) : (
+            <ol className="as-destaques">
+              {cfg.destaques.map((id, i) => {
+                const p = produtos.get(id);
+                const nome = p?.name || `Produto ${id}`;
                 return (
-                  <label key={p.id} style={{
-                    display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px',
-                    cursor: 'pointer', borderBottom: '1px solid #f3f4f6',
-                    background: selected ? '#fff7ed' : '#fff',
-                    transition: 'background 0.15s',
-                  }}>
-                    <span style={{
-                      width: 18, height: 18, borderRadius: 4, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
-                      border: `2px solid ${selected ? '#fe8917' : '#d1d5db'}`,
-                      background: selected ? '#fe8917' : '#fff',
-                      transition: 'all 0.15s',
-                    }}>
-                      {selected && <svg width="10" height="8" viewBox="0 0 10 8" fill="none"><path d="M1 4l3 3 5-6" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+                  <li key={id}>
+                    <span className="adm-pessoa"><strong>{nome}</strong><small>{p ? formatarMoeda(p.price) : 'fora da loja ou excluído — não aparece'}</small></span>
+                    <span className="adm-acoes">
+                      <button type="button" className="adm-icone" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir “${nome}”`}><ArrowUp size={16} aria-hidden="true" /></button>
+                      <button type="button" className="adm-icone" onClick={() => mover(i, 1)} disabled={i === cfg.destaques.length - 1} aria-label={`Descer “${nome}”`}><ArrowDown size={16} aria-hidden="true" /></button>
+                      <button type="button" className="adm-icone adm-perigo" onClick={() => setCfg((c) => ({ ...c, destaques: c.destaques.filter((x) => x !== id) }))} aria-label={`Tirar “${nome}” dos destaques`}><X size={16} aria-hidden="true" /></button>
                     </span>
-                    <input type="checkbox" checked={selected} style={{ display: 'none' }} onChange={e => {
-                      if (e.target.checked) setFeaturedProductIds(prev => [...prev, p.id]);
-                      else setFeaturedProductIds(prev => prev.filter(x => x !== p.id));
-                    }} />
-                    {img && <img src={img} alt={p.name} style={{ width: 36, height: 36, objectFit: 'contain', borderRadius: 4, background: '#f9fafb', border: '1px solid #e5e7eb' }} />}
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: selected ? 600 : 400, color: selected ? '#c2610c' : '#111', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.name}</div>
-                      <div style={{ fontSize: 11, color: '#6b7280' }}>R$ {parseFloat(p.price).toFixed(2).replace('.', ',')} · {p.Category?.name || ''}</div>
-                    </div>
-                  </label>
+                  </li>
                 );
               })}
-          </div>
-        </div>
+            </ol>
+          )}
+        </Secao>
 
-        <div className="admin-section" style={{ marginBottom: 20 }}>
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Modo Manutenção</h2>
+        <Secao id="as-atalhos" titulo="Atalhos de departamento no cabeçalho" nota="A barra abaixo da busca, no computador, na ordem em que você marcar. Sem nenhum marcado, mostra os 7 primeiros departamentos.">
+          <div className="as-atalhos">
+            {categorias.map((cat) => (
+              <Checkbox
+                key={cat.id}
+                label={cfg.atalhos.includes(cat.id) ? `${cat.name} (${cfg.atalhos.indexOf(cat.id) + 1}º)` : cat.name}
+                checked={cfg.atalhos.includes(cat.id)}
+                onChange={(e) => setCfg((c) => ({ ...c, atalhos: e.target.checked ? [...c.atalhos, cat.id] : c.atalhos.filter((x) => x !== cat.id) }))}
+              />
+            ))}
           </div>
-          <div className="form-group">
-            <label className="form-check-label" style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', fontSize: 14 }}>
-              <input type="checkbox" checked={form.maintenance_mode === 'true'} onChange={e => set('maintenance_mode', e.target.checked ? 'true' : 'false')} />
-              Ativar modo manutenção (exibe aviso na loja)
-            </label>
-          </div>
-          <div className="form-group">
-              <label className="form-label">Mensagem de Manutenção</label>
-            <textarea className="form-control" rows={2} value={form.maintenance_message || ''} onChange={e => set('maintenance_message', e.target.value)} />
-          </div>
-        </div>
+        </Secao>
 
-        <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
-          <button type="submit" className="btn-admin primary" disabled={saving || loading}>
-            {saving ? 'Salvando...' : 'Salvar Configurações'}
-          </button>
+        <Banners
+          chave="mini"
+          titulo="Banners pequenos da página inicial"
+          nota="Logo abaixo do carrossel. O carrossel do topo fica na tela Banners."
+          dica="Use o mesmo tamanho nas quatro, para a fileira ficar alinhada. Até 5 MB."
+          itens={cfg.mini}
+          erros={erros}
+          onMudar={(i, v) => mudarItem('mini', i, v)}
+        />
+        <Banners
+          chave="medios"
+          titulo="Banners largos da página inicial"
+          nota="No meio da página, entre os produtos."
+          dica="Larga, com o mesmo tamanho nas quatro (ex.: 1200×300). Até 5 MB."
+          itens={cfg.medios}
+          erros={erros}
+          onMudar={(i, v) => mudarItem('medios', i, v)}
+        />
+
+        <div className="as-barra" role="status">
+          <span className={alterado ? 'as-pendente' : ''}>
+            {alterado ? 'Alterações não salvas' : salvoEm ? `Salvo às ${hora.format(salvoEm)}` : 'Tudo salvo'}
+          </span>
+          <Button variant="ghost" onClick={() => { setCfg(salvo); setErros({}); }} disabled={!alterado || salvando}>Desfazer alterações</Button>
+          <Button type="submit" loading={salvando} disabled={!alterado}>Salvar</Button>
         </div>
       </form>
     </AdminLayout>

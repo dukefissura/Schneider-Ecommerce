@@ -31,15 +31,16 @@ function ItemToast({ item }) {
   return (
     <li
       className={`ui-toast ui-toast--${item.tone}`}
-      // Erro interrompe o leitor de tela; o resto espera a vez.
-      role={item.tone === 'error' ? 'alert' : 'status'}
       onMouseEnter={() => setPausado(true)}
       onMouseLeave={() => setPausado(false)}
       onFocus={() => setPausado(true)}
       onBlur={() => setPausado(false)}
     >
       <Icone className="ui-toast-icon" size={20} weight="fill" aria-hidden="true" />
-      <p className="ui-toast-message">{item.mensagem}</p>
+      {/* O papel fica na mensagem, não no <li>: um item de lista com
+          role="alert" deixa de ser item e quebra a lista para o leitor de
+          tela. Erro interrompe a leitura; o resto espera a vez. */}
+      <p className="ui-toast-message" role={item.tone === 'error' ? 'alert' : 'status'}>{item.mensagem}</p>
       <div className="ui-toast-actions">
         {item.secondaryAction && (
           <button type="button" className="ui-toast-action ui-toast-action--secondary" onClick={() => acionar(item.secondaryAction)}>
