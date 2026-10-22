@@ -1,4 +1,5 @@
 const { Favorite, Product } = require('../models');
+const logger = require('../utils/logger');
 
 exports.addToFavorites = async (req, res) => {
   try {
@@ -24,7 +25,7 @@ exports.addToFavorites = async (req, res) => {
     const favorite = await Favorite.create({ userId, productId });
     res.status(201).json(favorite);
   } catch (error) {
-    console.error('Error adding favorite:', error);
+    logger.error('Error adding favorite:', error);
     res.status(500).json({ message: 'Erro ao adicionar aos favoritos' });
   }
 };
@@ -42,7 +43,7 @@ exports.removeFromFavorites = async (req, res) => {
     await favorite.destroy();
     res.json({ message: 'Removido dos favoritos' });
   } catch (error) {
-    console.error('Error removing favorite:', error);
+    logger.error('Error removing favorite:', error);
     res.status(500).json({ message: 'Erro ao remover dos favoritos' });
   }
 };
@@ -69,7 +70,7 @@ exports.getFavorites = async (req, res) => {
       pages: Math.ceil(favorites.count / safeLimit)
     });
   } catch (error) {
-    console.error('Error fetching favorites:', error);
+    logger.error('Error fetching favorites:', error);
     res.status(500).json({ message: 'Erro ao buscar favoritos' });
   }
 };
@@ -82,7 +83,7 @@ exports.checkIsFavorite = async (req, res) => {
     const favorite = await Favorite.findOne({ where: { userId, productId } });
     res.json({ isFavorite: !!favorite });
   } catch (error) {
-    console.error('Error checking favorite:', error);
+    logger.error('Error checking favorite:', error);
     res.status(500).json({ message: 'Erro ao verificar favorito' });
   }
 };

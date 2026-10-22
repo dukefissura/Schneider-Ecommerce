@@ -1,5 +1,6 @@
 const { Category, Product } = require('../models');
 const { sequelize } = require('../config/database');
+const logger = require('../utils/logger');
 
 exports.getAllCategories = async (req, res) => {
   try {
@@ -10,7 +11,7 @@ exports.getAllCategories = async (req, res) => {
 
     res.json(categories);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -29,7 +30,7 @@ exports.getCategoryById = async (req, res) => {
 
     res.json(category);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -53,7 +54,7 @@ exports.createCategory = async (req, res) => {
       category,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -80,7 +81,7 @@ exports.updateCategory = async (req, res) => {
       category,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -115,7 +116,7 @@ exports.deleteCategory = async (req, res) => {
 
     res.json({ message: 'Categoria excluída', uncategorizedProducts: semCategoria });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };

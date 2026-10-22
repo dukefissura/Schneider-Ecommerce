@@ -3,6 +3,7 @@ const { Op } = require('sequelize');
 const { sequelize } = require('../models');
 const { subtotalDoCatalogo } = require('../services/ShippingService');
 const { descontoDoCupom, round2 } = require('../services/CouponService');
+const logger = require('../utils/logger');
 
 exports.validateCoupon = async (req, res) => {
   try {
@@ -58,7 +59,7 @@ exports.validateCoupon = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error validating coupon:', error);
+    logger.error('Error validating coupon:', error);
     res.status(500).json({ message: 'Erro ao validar cupom' });
   }
 };
@@ -87,7 +88,7 @@ exports.getCoupons = async (req, res) => {
 
     res.json({ data: coupons.rows, total: coupons.count, page, pages: Math.ceil(coupons.count / limit) });
   } catch (error) {
-    console.error('Error fetching coupons:', error);
+    logger.error('Error fetching coupons:', error);
     res.status(500).json({ message: 'Erro ao buscar cupons' });
   }
 };
@@ -133,7 +134,7 @@ exports.createCoupon = async (req, res) => {
 
     res.status(201).json(coupon);
   } catch (error) {
-    console.error('Error creating coupon:', error);
+    logger.error('Error creating coupon:', error);
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(400).json({ message: 'Este código de cupom já existe' });
     }
@@ -183,7 +184,7 @@ exports.updateCoupon = async (req, res) => {
     await coupon.update(updates);
     res.json(coupon);
   } catch (error) {
-    console.error('Error updating coupon:', error);
+    logger.error('Error updating coupon:', error);
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(400).json({ message: 'Este código de cupom já existe' });
     }
@@ -203,7 +204,7 @@ exports.deleteCoupon = async (req, res) => {
     await coupon.destroy();
     res.json({ message: 'Cupom deletado com sucesso' });
   } catch (error) {
-    console.error('Error deleting coupon:', error);
+    logger.error('Error deleting coupon:', error);
     res.status(500).json({ message: 'Erro ao deletar cupom' });
   }
 };
@@ -237,7 +238,7 @@ exports.incrementCouponUse = async (req, res) => {
     res.json(coupon);
   } catch (error) {
     await transaction.rollback();
-    console.error('Error incrementing coupon use:', error);
+    logger.error('Error incrementing coupon use:', error);
     res.status(500).json({ message: 'Erro ao incrementar uso do cupom' });
   }
 };

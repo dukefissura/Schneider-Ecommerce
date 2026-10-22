@@ -2,17 +2,18 @@ const express = require('express');
 const router = express.Router();
 const ProductController = require('../controllers/ProductController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
+const cachePublico = require('../middleware/cachePublico');
 
 // Public routes
-router.get('/', ProductController.getAllProducts);
+router.get('/', cachePublico(), ProductController.getAllProducts);
 // Literal antes de /:id, senao o Express casa "suggest" como id.
-router.get('/suggest', ProductController.suggestProducts);
+router.get('/suggest', cachePublico(), ProductController.suggestProducts);
 // Admin, tambem literais (antes de /:id).
 router.get('/admin', authenticateToken, adminOnly, ProductController.adminList);
 router.get('/admin/export.csv', authenticateToken, adminOnly, ProductController.exportCsv);
 router.post('/bulk', authenticateToken, adminOnly, ProductController.bulkUpdate);
 router.post('/import', authenticateToken, adminOnly, ProductController.importCsv);
-router.get('/:id', ProductController.getProductById);
+router.get('/:id', cachePublico(), ProductController.getProductById);
 
 // Admin routes
 router.post('/', authenticateToken, adminOnly, ProductController.createProduct);

@@ -1,6 +1,7 @@
 const { Op } = require('sequelize');
 const { Product, Order, User } = require('../models');
 const { escapeLikeString } = require('../utils/validators');
+const logger = require('../utils/logger');
 
 const POR_GRUPO = 5;
 
@@ -45,7 +46,7 @@ exports.buscar = async (req, res) => {
     ]);
     res.json({ produtos, pedidos, clientes });
   } catch (error) {
-    console.error('Erro na busca do admin:', error);
+    logger.error('Erro na busca do admin:', error);
     res.status(500).json({ message: 'Não foi possível buscar.' });
   }
 };

@@ -2,6 +2,7 @@ const { Product, StockMovement } = require('../models');
 const { sequelize } = require('../config/database');
 const { Op, literal } = require('sequelize');
 const { ESTOQUE_MINIMO_PADRAO, whereParaRepor } = require('../services/StockService');
+const logger = require('../utils/logger');
 
 // Mesmos valores do ENUM do model StockMovement.
 const TIPOS_VALIDOS = ['in', 'out', 'adjustment'];
@@ -20,7 +21,7 @@ exports.getStock = async (req, res) => {
     const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'minStock', 'price', 'active'] });
     res.json({ padrao: ESTOQUE_MINIMO_PADRAO, produtos: products });
   } catch (err) {
-    console.error('Erro ao buscar estoque:', err);
+    logger.error('Erro ao buscar estoque:', err);
     res.status(500).json({ message: 'Erro ao buscar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
@@ -79,7 +80,7 @@ exports.adjustStock = async (req, res) => {
     res.json({ product: { id: product.id, name: product.name, stock: newStock } });
   } catch (err) {
     await transaction.rollback();
-    console.error('Erro ao ajustar estoque:', err);
+    logger.error('Erro ao ajustar estoque:', err);
     res.status(500).json({ message: 'Erro ao ajustar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
@@ -97,7 +98,7 @@ exports.setMinStock = async (req, res) => {
     await product.update({ minStock: minimo });
     res.json({ id: product.id, minStock: product.minStock, padrao: ESTOQUE_MINIMO_PADRAO });
   } catch (err) {
-    console.error('Erro ao salvar estoque mínimo:', err);
+    logger.error('Erro ao salvar estoque mínimo:', err);
     res.status(500).json({ message: 'Erro ao salvar o estoque mínimo' });
   }
 };
@@ -114,7 +115,7 @@ exports.getMovements = async (req, res) => {
     });
     res.json(movements);
   } catch (err) {
-    console.error('Erro ao buscar movimentações:', err);
+    logger.error('Erro ao buscar movimentações:', err);
     res.status(500).json({ message: 'Erro ao buscar movimentações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };

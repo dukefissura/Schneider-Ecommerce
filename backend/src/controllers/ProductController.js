@@ -3,6 +3,7 @@ const { sequelize } = require('../config/database');
 const { Op } = require('sequelize');
 const { getPagination, escapeLikeString } = require('../utils/validators');
 const { sanitizeProductHtml } = require('../utils/htmlSanitizer');
+const logger = require('../utils/logger');
 
 // Subqueries correlacionadas de avaliacao, declaradas uma unica vez para que
 // o SELECT e o filtro por nota nao possam divergir.
@@ -161,7 +162,7 @@ exports.getAllProducts = async (req, res) => {
       data: productsWithRating,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -208,7 +209,7 @@ exports.suggestProducts = async (req, res) => {
       }),
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro ao buscar sugestões' });
   }
 };
@@ -227,7 +228,7 @@ exports.getProductById = async (req, res) => {
 
     res.json(product);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -276,7 +277,7 @@ exports.createProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -339,7 +340,7 @@ exports.updateProduct = async (req, res) => {
       product,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -367,7 +368,7 @@ exports.deleteProduct = async (req, res) => {
 
     res.json({ message: 'Produto excluído.' });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -420,7 +421,7 @@ exports.adminList = async (req, res) => {
 
     res.json({ total: lista.count, pages: Math.ceil(lista.count / limit), currentPage: page, data: lista.rows, contagem: { ativos, inativos } });
   } catch (error) {
-    console.error('Erro na lista de produtos do admin:', error);
+    logger.error('Erro na lista de produtos do admin:', error);
     res.status(500).json({ message: 'Não foi possível carregar os produtos.' });
   }
 };
@@ -492,7 +493,7 @@ exports.bulkUpdate = async (req, res) => {
     res.json({ atualizados });
   } catch (error) {
     await transaction.rollback();
-    console.error('Erro na ação em massa:', error);
+    logger.error('Erro na ação em massa:', error);
     res.status(500).json({ message: 'Não foi possível aplicar a ação.' });
   }
 };
@@ -526,7 +527,7 @@ exports.duplicateProduct = async (req, res) => {
     res.status(201).json({ product: copia });
   } catch (error) {
     await transaction.rollback();
-    console.error('Erro ao duplicar produto:', error);
+    logger.error('Erro ao duplicar produto:', error);
     res.status(500).json({ message: 'Não foi possível duplicar o produto.' });
   }
 };
@@ -552,7 +553,7 @@ exports.exportCsv = async (req, res) => {
     res.setHeader('Content-Disposition', `attachment; filename="produtos-${new Date().toISOString().slice(0, 10)}.csv"`);
     res.send(csv);
   } catch (error) {
-    console.error('Erro ao exportar produtos:', error);
+    logger.error('Erro ao exportar produtos:', error);
     res.status(500).json({ message: 'Não foi possível exportar.' });
   }
 };
@@ -624,7 +625,7 @@ exports.importCsv = async (req, res) => {
     res.json({ atualizados: mudancas.length, erros });
   } catch (error) {
     await transaction.rollback();
-    console.error('Erro na importação:', error);
+    logger.error('Erro na importação:', error);
     res.status(500).json({ message: 'Não foi possível importar.' });
   }
 };

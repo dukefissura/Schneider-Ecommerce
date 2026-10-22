@@ -1,4 +1,5 @@
 const jwt = require('jsonwebtoken');
+const logger = require('../utils/logger');
 require('dotenv').config();
 
 /**
@@ -78,7 +79,7 @@ const authenticateToken = async (req, res, next) => {
        Deixar passar tambem nao comprava disponibilidade: as rotas protegidas
        consultam o banco logo em seguida e falhariam do mesmo jeito. O 503 diz
        "tente de novo" sem derrubar a sessao, que e o que um 401 faria. */
-    console.error('[auth] Failed to validate token state:', dbErr.message);
+    logger.error('[auth] Failed to validate token state:', dbErr.message);
     return res.status(503).json({
       message: 'Não foi possível validar sua sessão agora. Tente novamente em instantes.',
       code: 'AUTH_STATE_UNAVAILABLE',
@@ -125,7 +126,7 @@ const optionalAuth = async (req, res, next) => {
     /* Aqui falhar fechado e seguir como anonimo, nao devolver erro: a rota
        funciona sem sessao. Antes o token era aceito sem a checagem de
        revogacao, que e exatamente o que esta funcao promete aplicar. */
-    console.error('[auth] Failed to validate optional token state:', dbErr.message);
+    logger.error('[auth] Failed to validate optional token state:', dbErr.message);
     return next();
   }
 

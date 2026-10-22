@@ -4,6 +4,7 @@ const cors = require('cors');
 const path = require('path');
 const fs = require('fs');
 const fsPromises = require('fs').promises;
+const logger = require('./utils/logger');
 
 // Set default environment
 process.env.NODE_ENV = process.env.NODE_ENV || 'development';
@@ -30,7 +31,7 @@ const requiredEnvVars = ['DB_HOST', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'JWT_SE
 const missingEnvVars = requiredEnvVars.filter(envVar => !process.env[envVar]);
 
 if (missingEnvVars.length > 0) {
-  console.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
+  logger.error('❌ Missing required environment variables:', missingEnvVars.join(', '));
   process.exit(1);
 }
 
@@ -47,17 +48,17 @@ if (jwtSecret.length < 32 || PLACEHOLDER_SECRET.test(jwtSecret)) {
   const hint = 'Gere um com: node -e "console.log(require(\'crypto\').randomBytes(48).toString(\'base64url\'))"';
 
   if (process.env.NODE_ENV === 'production') {
-    console.error(`❌ JWT_SECRET inseguro: ${reason}. Abortando.`);
-    console.error(`   ${hint}`);
+    logger.error(`❌ JWT_SECRET inseguro: ${reason}. Abortando.`);
+    logger.error(`   ${hint}`);
     process.exit(1);
   }
-  console.warn(`⚠️  JWT_SECRET inseguro: ${reason}. O servidor NÃO subirá em produção assim.`);
-  console.warn(`   ${hint}`);
+  logger.warn(`⚠️  JWT_SECRET inseguro: ${reason}. O servidor NÃO subirá em produção assim.`);
+  logger.warn(`   ${hint}`);
 }
 
 // Warn if optional variables are missing
 if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
-  console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - Mercado Pago payments will not work');
+  logger.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - Mercado Pago payments will not work');
 }
 
 // Import routes
@@ -95,6 +96,8 @@ const { apiLimiter } = require('./middleware/rateLimiter');
 const app = express();
 // Corrige erro de X-Forwarded-For/express-rate-limit em ambiente com proxy (Railway, Vercel, etc)
 app.set('trust proxy', 1);
+// Primeiro da cadeia: todo log da requisição sai com o mesmo id.
+app.use(require('./middleware/requestId'));
 const packageJson = require('../package.json');
 const appVersion = packageJson.version || 'unknown';
 const appCommit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_ID || process.env.GITHUB_SHA || 'local';
@@ -154,6 +157,11 @@ const corsOptions = {
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH'],
 };
+
+// Gzip/brotli para JSON, HTML e os assets do build. Antes da API e dos
+// arquivos estáticos: tudo saía cru (a listagem de produtos tem dezenas de kB
+// de JSON repetitivo, que comprime ~10x).
+app.use(require('compression')());
 
 // CORS é necessário apenas para a API (assets estáticos não devem passar por CORS).
 app.use('/api', cors(corsOptions));
@@ -245,10 +253,10 @@ if (fs.existsSync(distPath)) {
       }
     },
   }));
-  console.log(`📦 Serving frontend from: ${distPath}`);
+  logger.info(`📦 Serving frontend from: ${distPath}`);
 } else {
   app.use(express.static(path.join(__dirname, '../frontend/public')));
-  console.warn(`⚠️  Frontend dist not found at: ${distPath} — using fallback public folder`);
+  logger.warn(`⚠️  Frontend dist not found at: ${distPath} — using fallback public folder`);
 }
 
 // Auditoria das alteracoes de admin (middleware/auditoria.js): precisa vir
@@ -301,12 +309,21 @@ app.get('/api/health', async (req, res) => {
     service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
   };
 
+  // Com o banco travado (e não recusando), authenticate() esperava o timeout
+  // do driver, mais longo que o do healthcheck: o Railway via "sem resposta"
+  // em vez de "banco fora". 3 s e responde 503.
+  let limite;
   try {
-    await sequelize.authenticate();
+    await Promise.race([
+      sequelize.authenticate(),
+      new Promise((_, falha) => { limite = setTimeout(() => falha(new Error('timeout de 3s')), 3000); }),
+    ]);
     res.json({ ...payload, message: 'Server is running', database: 'up' });
   } catch (err) {
-    console.error('[health] Banco indisponível:', err.message);
+    logger.error('[health] Banco indisponível:', err.message);
     res.status(503).json({ ...payload, message: 'Database unavailable', database: 'down' });
+  } finally {
+    clearTimeout(limite);
   }
 });
 
@@ -326,7 +343,7 @@ app.get('/sitemap.xml', async (req, res) => {
     const xml = await gerarSitemap(publicBaseUrl());
     res.type('application/xml').set('Cache-Control', 'public, max-age=3600').send(xml);
   } catch (err) {
-    console.error('[sitemap] Falha ao gerar:', err.message);
+    logger.error('[sitemap] Falha ao gerar:', err.message);
     res.status(500).type('text/plain').send('erro ao gerar sitemap');
   }
 });
@@ -393,7 +410,7 @@ if (fs.existsSync(distPath)) {
         .set('Cache-Control', 'no-cache, no-store, must-revalidate')
         .send(injetarNoHead(html, tags));
     } catch (err) {
-      console.error('[seo] Falha ao montar metadados:', err.message);
+      logger.error('[seo] Falha ao montar metadados:', err.message);
     }
 
     res.sendFile(indexPath);
@@ -423,9 +440,9 @@ const createDirectories = async () => {
     
     await fsPromises.mkdir(publicDir, { recursive: true });
     await fsPromises.mkdir(productsDir, { recursive: true });
-    console.log(`📁 Upload directories ready`);
+    logger.info(`📁 Upload directories ready`);
   } catch (error) {
-    console.warn('⚠️  Could not create upload directories:', error.message);
+    logger.warn('⚠️  Could not create upload directories:', error.message);
   }
 };
 
@@ -448,7 +465,7 @@ const seedAdmin = async () => {
       // Cria admin apenas se não existir e se ADMIN_PASSWORD estiver configurada.
       const adminPassword = process.env.ADMIN_PASSWORD;
       if (!adminPassword) {
-        console.warn('⚠️  ADMIN_PASSWORD não configurada; criação automática de admin foi ignorada por segurança.');
+        logger.warn('⚠️  ADMIN_PASSWORD não configurada; criação automática de admin foi ignorada por segurança.');
         return;
       }
       await User.create({
@@ -458,16 +475,16 @@ const seedAdmin = async () => {
         role: 'admin',
         emailVerified: true,
       });
-      console.log(`✅ Admin criado: ${adminEmail}`);
+      logger.info(`✅ Admin criado: ${adminEmail}`);
     } else {
       // Garante role e emailVerified sem alterar a senha
       if (existing.role !== 'admin' || !existing.emailVerified) {
         await existing.update({ role: 'admin', emailVerified: true });
       }
-      console.log(`✅ Admin já existe: ${adminEmail} (senha preservada)`);
+      logger.info(`✅ Admin já existe: ${adminEmail} (senha preservada)`);
     }
   } catch (err) {
-    console.warn('⚠️  Não foi possível verificar admin:', err.message);
+    logger.warn('⚠️  Não foi possível verificar admin:', err.message);
   }
 };
 
@@ -518,7 +535,7 @@ const corrigirPromessasNaoCumpridas = async () => {
       const row = await StoreSetting.findOne({ where: { key } });
       if (row && row.value === de) {
         await row.update({ value: para });
-        console.log(`🧾 Texto corrigido em store_settings.${key}`);
+        logger.info(`🧾 Texto corrigido em store_settings.${key}`);
       }
     }
 
@@ -540,7 +557,7 @@ const corrigirPromessasNaoCumpridas = async () => {
       const limpa = lista.filter((b) => !BANNERS_SEM_LASTRO.includes(b?.image || b?.slides?.[0]?.image));
       if (limpa.length !== lista.length) {
         await row.update({ value: JSON.stringify(limpa) });
-        console.log(`🧾 Banners sem lastro removidos de store_settings.${key}`);
+        logger.info(`🧾 Banners sem lastro removidos de store_settings.${key}`);
       }
     }
 
@@ -549,7 +566,7 @@ const corrigirPromessasNaoCumpridas = async () => {
     // (unitsSold); a etiqueta manual sai do produto e da lista do admin.
     const { Product } = require('./models');
     const [semEtiqueta] = await Product.update({ promoLabel: null }, { where: { promoLabel: 'MAIS VENDIDO' } });
-    if (semEtiqueta > 0) console.log(`🧾 Etiqueta "MAIS VENDIDO" manual removida de ${semEtiqueta} produto(s)`);
+    if (semEtiqueta > 0) logger.info(`🧾 Etiqueta "MAIS VENDIDO" manual removida de ${semEtiqueta} produto(s)`);
 
     for (const [key, pares] of Object.entries(substituicoes)) {
       const row = await StoreSetting.findOne({ where: { key } });
@@ -566,7 +583,7 @@ const corrigirPromessasNaoCumpridas = async () => {
 
       if (mudou) {
         await row.update({ value: texto });
-        console.log(`🧾 Texto corrigido em store_settings.${key}`);
+        logger.info(`🧾 Texto corrigido em store_settings.${key}`);
       }
     }
 
@@ -583,10 +600,10 @@ const corrigirPromessasNaoCumpridas = async () => {
     });
     if (threshold && ['299', '299.0', '299.00'].includes(String(threshold.value).trim())) {
       await threshold.destroy();
-      console.log('🚚 Limite de frete grátis semeado (R$ 299) removido — defina o valor real no admin para ativar');
+      logger.info('🚚 Limite de frete grátis semeado (R$ 299) removido — defina o valor real no admin para ativar');
     }
   } catch (err) {
-    console.warn('⚠️  Falha ao corrigir promessas não cumpridas:', err.message);
+    logger.warn('⚠️  Falha ao corrigir promessas não cumpridas:', err.message);
   }
 };
 
@@ -599,10 +616,10 @@ const runExpirePendingOrders = async () => {
     const { expirePendingOrders } = require('./services/OrderService');
     const cancelados = await expirePendingOrders();
     if (cancelados > 0) {
-      console.log(`📦 ${cancelados} pedido(s) pendente(s) expirado(s); estoque devolvido`);
+      logger.info(`📦 ${cancelados} pedido(s) pendente(s) expirado(s); estoque devolvido`);
     }
   } catch (err) {
-    console.warn('⚠️  Falha ao expirar pedidos pendentes:', err.message);
+    logger.warn('⚠️  Falha ao expirar pedidos pendentes:', err.message);
   }
 };
 
@@ -623,10 +640,10 @@ const purgeExpiredTokens = async () => {
     ]);
 
     if (revoked > 0 || codes > 0) {
-      console.log(`🧹 Expurgo: ${revoked} token(s) revogado(s) e ${codes} código(s) OAuth expirados removidos`);
+      logger.info(`🧹 Expurgo: ${revoked} token(s) revogado(s) e ${codes} código(s) OAuth expirados removidos`);
     }
   } catch (err) {
-    console.warn('⚠️  Falha no expurgo de tokens expirados:', err.message);
+    logger.warn('⚠️  Falha no expurgo de tokens expirados:', err.message);
   }
 };
 
@@ -642,9 +659,9 @@ const runAlertaDeEstoque = async () => {
   try {
     const { enviarAlertaDiario } = require('./services/StockService');
     const r = await enviarAlertaDiario();
-    if (r.enviado) console.log(`📦 Alerta de estoque enviado: ${r.produtos} produto(s) para ${r.destinos} admin(s)`);
+    if (r.enviado) logger.info(`📦 Alerta de estoque enviado: ${r.produtos} produto(s) para ${r.destinos} admin(s)`);
   } catch (err) {
-    console.warn('⚠️  Falha no alerta de estoque:', err.message);
+    logger.warn('⚠️  Falha no alerta de estoque:', err.message);
   }
 };
 
@@ -653,10 +670,10 @@ const runPurgeActivityLogs = async () => {
     const { purgeOldActivityLogs } = require('./services/PrivacyService');
     const removidos = await purgeOldActivityLogs();
     if (removidos > 0) {
-      console.log(`🧹 Retenção: ${removidos} registro(s) de acesso além do prazo removidos`);
+      logger.info(`🧹 Retenção: ${removidos} registro(s) de acesso além do prazo removidos`);
     }
   } catch (err) {
-    console.warn('⚠️  Falha no expurgo de registros de acesso:', err.message);
+    logger.warn('⚠️  Falha no expurgo de registros de acesso:', err.message);
   }
 };
 
@@ -667,22 +684,22 @@ sequelize.sync({ alter: false }).then(async () => {
   const addColumnIfMissing = async (table, column, definition) => {
     try {
       await sequelize.getQueryInterface().addColumn(table, column, definition);
-      console.log(`✅ Coluna '${column}' adicionada à tabela '${table}'`);
+      logger.info(`✅ Coluna '${column}' adicionada à tabela '${table}'`);
     } catch (e) {
       // ER_DUP_FIELDNAME (1060) = coluna já existe, ignorar
       if (e.original && e.original.errno === 1060) return;
-      console.warn(`⚠️  Não foi possível adicionar '${column}': ${e.message}`);
+      logger.warn(`⚠️  Não foi possível adicionar '${column}': ${e.message}`);
     }
   };
 
   const addIndexIfMissing = async (table, fields, name) => {
     try {
       await sequelize.getQueryInterface().addIndex(table, fields, { name });
-      console.log(`✅ Índice '${name}' criado em '${table}'`);
+      logger.info(`✅ Índice '${name}' criado em '${table}'`);
     } catch (e) {
       // ER_DUP_KEYNAME (1061) = índice já existe, ignorar
       if (e.original && e.original.errno === 1061) return;
-      console.warn(`⚠️  Não foi possível criar índice '${name}': ${e.message}`);
+      logger.warn(`⚠️  Não foi possível criar índice '${name}': ${e.message}`);
     }
   };
   // ENUM de status do pedido: addColumn nao serve (a coluna existe), e um
@@ -693,10 +710,10 @@ sequelize.sync({ alter: false }).then(async () => {
       const tipo = String(colunas[0]?.Type || '');
       if (tipo && !tipo.includes("'ready_for_pickup'")) {
         await sequelize.query("ALTER TABLE orders MODIFY COLUMN status ENUM('pending','processing','ready_for_pickup','shipped','delivered','cancelled') DEFAULT 'pending'");
-        console.log("✅ Status 'ready_for_pickup' adicionado a orders.status");
+        logger.info("✅ Status 'ready_for_pickup' adicionado a orders.status");
       }
     } catch (e) {
-      console.warn(`⚠️  Não foi possível atualizar orders.status: ${e.message}`);
+      logger.warn(`⚠️  Não foi possível atualizar orders.status: ${e.message}`);
     }
   };
   await garantirStatusDoPedido();
@@ -754,14 +771,20 @@ sequelize.sync({ alter: false }).then(async () => {
   try {
     await require('./controllers/StoreSettingController').ensureDefaults();
     await require('./controllers/ShippingController').seedShippingDefaults();
-    console.log('⚙️  Configurações padrão verificadas');
+    logger.info('⚙️  Configurações padrão verificadas');
   } catch (err) {
-    console.warn('⚠️  Falha ao semear configurações padrão:', err.message);
+    logger.warn('⚠️  Falha ao semear configurações padrão:', err.message);
   }
 
   await corrigirPromessasNaoCumpridas();
   await purgeExpiredTokens();
   await runExpirePendingOrders();
+
+  /* Os jobs abaixo rodam dentro do processo web e assumem UMA réplica. Com
+     duas, cada um rodaria em dobro: o alerta de estoque sairia duplicado e
+     dois expurgos de pedidos abandonados poderiam devolver o mesmo estoque.
+     Antes de escalar, cada job precisa de um lock no MySQL
+     (SELECT GET_LOCK('nome-do-job', 0)) e só roda quem conseguir. */
 
   // Expurgo periodico (a cada 6h) de tokens revogados e codigos OAuth ja
   // expirados. Sem isto as tabelas crescem indefinidamente e a checagem de
@@ -790,12 +813,35 @@ sequelize.sync({ alter: false }).then(async () => {
   expiryTimer.unref();
 
 
-  app.listen(PORT, () => {
-    console.log(`✅ Server running on http://localhost:${PORT}`);
-    console.log(`📊 Database: ${process.env.DB_NAME}`);
-    console.log(`📸 Images served at: http://localhost:${PORT}/images/products/`);
+  const servidor = app.listen(PORT, () => {
+    logger.info(`✅ Server running on http://localhost:${PORT}`);
+    logger.info(`📊 Database: ${process.env.DB_NAME}`);
+    logger.info(`📸 Images served at: http://localhost:${PORT}/images/products/`);
   });
+
+  /* Desligamento gracioso. O Railway manda SIGTERM a cada deploy: sem isto o
+     processo morria no meio de requisições (um pedido sendo criado, um
+     webhook do Mercado Pago sendo gravado). Agora para de aceitar conexões,
+     deixa as abertas terminarem, fecha o pool do MySQL e sai. Se algo
+     travar, sai à força em 10 s — antes que o Railway mate com SIGKILL. */
+  const timers = [purgeTimer, activityTimer, estoqueTimer, expiryTimer];
+  let desligando = false;
+  const desligar = (sinal) => {
+    if (desligando) return;
+    desligando = true;
+    logger.info(`${sinal} recebido: encerrando`);
+    timers.forEach(clearInterval);
+    setTimeout(() => { logger.error('Encerramento passou de 10 s; saindo à força'); process.exit(1); }, 10000).unref();
+    servidor.close(async () => {
+      try { await sequelize.close(); } catch (err) { logger.error('Erro ao fechar o banco', err); }
+      process.exit(0);
+    });
+    // Conexões keep-alive ociosas segurariam o close() até o tempo-limite.
+    servidor.closeIdleConnections();
+  };
+  process.on('SIGTERM', () => desligar('SIGTERM'));
+  process.on('SIGINT', () => desligar('SIGINT'));
 }).catch(err => {
-  console.error('❌ Database connection failed:', err);
+  logger.error('❌ Database connection failed:', err);
   process.exit(1);
 });

@@ -4,6 +4,7 @@ const { Op } = require('sequelize');
 const { User, OAuthExchangeCode } = require('../models');
 const generateToken = require('../utils/generateToken');
 const { log: activityLog } = require('./ActivityLogController');
+const logger = require('../utils/logger');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -187,7 +188,7 @@ exports.googleCallback = async (req, res) => {
     const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=google`;
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error('Google OAuth callback failed:', error.response?.data || error.message);
+    logger.error('Google OAuth callback failed:', error.response?.data || error.message);
     return res.status(500).json({
       message: 'Google login failed',
       ...(process.env.NODE_ENV === 'development' && { error: error.response?.data || error.message }),
@@ -267,7 +268,7 @@ exports.facebookCallback = async (req, res) => {
     const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=facebook`;
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error('Facebook OAuth callback failed:', error.response?.data || error.message);
+    logger.error('Facebook OAuth callback failed:', error.response?.data || error.message);
     return res.status(500).json({
       message: 'Facebook login failed',
       ...(process.env.NODE_ENV === 'development' && { error: error.response?.data || error.message }),
@@ -322,7 +323,7 @@ exports.exchangeCode = async (req, res) => {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
   } catch (error) {
-    console.error('Exchange code error:', error.message);
+    logger.error('Exchange code error:', error.message);
     res.status(500).json({ message: 'Erro ao trocar código.' });
   }
 };

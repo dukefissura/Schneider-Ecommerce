@@ -1,5 +1,6 @@
 const { CartItem, Product } = require('../models');
 const { sequelize } = require('../config/database');
+const logger = require('../utils/logger');
 
 // Teto de linhas e de unidades por linha. Nao e regra comercial: so impede
 // que um PUT com milhares de itens vire milhares de INSERTs.
@@ -90,7 +91,7 @@ exports.getCart = async (req, res) => {
   try {
     res.json(await lerCarrinho(req.user.id));
   } catch (err) {
-    console.error('Erro ao ler carrinho:', err);
+    logger.error('Erro ao ler carrinho:', err);
     res.status(500).json({ message: 'Erro ao carregar o carrinho' });
   }
 };
@@ -130,7 +131,7 @@ exports.replaceCart = async (req, res) => {
     res.json(resposta);
   } catch (err) {
     await transaction.rollback();
-    console.error('Erro ao salvar carrinho:', err);
+    logger.error('Erro ao salvar carrinho:', err);
     res.status(500).json({ message: 'Erro ao salvar o carrinho' });
   }
 };
@@ -160,7 +161,7 @@ exports.previewCart = async (req, res) => {
     }));
     res.json(montarResposta(linhas));
   } catch (err) {
-    console.error('Erro ao conferir carrinho:', err);
+    logger.error('Erro ao conferir carrinho:', err);
     res.status(500).json({ message: 'Erro ao conferir o carrinho' });
   }
 };

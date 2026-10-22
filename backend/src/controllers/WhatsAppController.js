@@ -1,5 +1,6 @@
 const crypto = require('crypto');
 const WhatsAppService = require('../services/WhatsAppService');
+const logger = require('../utils/logger');
 
 /**
  * Verifica a assinatura X-Hub-Signature-256 que a Meta envia no webhook.
@@ -18,16 +19,16 @@ function verifyWhatsAppSignature(req) {
   const secret = process.env.WHATSAPP_APP_SECRET;
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
-      console.error('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — requisição rejeitada');
+      logger.error('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — requisição rejeitada');
       return false;
     }
-    console.warn('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — assinatura NÃO verificada (apenas fora de produção)');
+    logger.warn('[WhatsApp Webhook] WHATSAPP_APP_SECRET não configurada — assinatura NÃO verificada (apenas fora de produção)');
     return true;
   }
 
   const header = req.headers['x-hub-signature-256'];
   if (!header || !header.startsWith('sha256=')) {
-    console.warn('[WhatsApp Webhook] Assinatura ausente — requisição rejeitada');
+    logger.warn('[WhatsApp Webhook] Assinatura ausente — requisição rejeitada');
     return false;
   }
 
@@ -72,7 +73,7 @@ class WhatsAppController {
         messageId: result.messages?.[0]?.id || null,
       });
     } catch (error) {
-      console.error('WhatsApp send message error:', error);
+      logger.error('WhatsApp send message error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar mensagem via WhatsApp',
         ...(process.env.NODE_ENV === 'development' && { details: error.message }),
@@ -114,7 +115,7 @@ class WhatsAppController {
         messageId: result.messages?.[0]?.id || null,
       });
     } catch (error) {
-      console.error('WhatsApp send contact error:', error);
+      logger.error('WhatsApp send contact error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar consulta via WhatsApp',
         ...(process.env.NODE_ENV === 'development' && { details: error.message }),
@@ -161,7 +162,7 @@ Obrigado pela compra!
         messageId: result.messages?.[0]?.id || null,
       });
     } catch (error) {
-      console.error('WhatsApp send order error:', error);
+      logger.error('WhatsApp send order error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar pedido via WhatsApp',
         ...(process.env.NODE_ENV === 'development' && { details: error.message }),
@@ -192,7 +193,7 @@ Obrigado pela compra!
         messageId: result.messages?.[0]?.id || null,
       });
     } catch (error) {
-      console.error('WhatsApp send template error:', error);
+      logger.error('WhatsApp send template error:', error);
       return res.status(500).json({
         error: 'Erro ao enviar template via WhatsApp',
         ...(process.env.NODE_ENV === 'development' && { details: error.message }),
@@ -223,19 +224,15 @@ Obrigado pela compra!
           const status = change.value?.statuses?.[0];
 
           if (message) {
-            console.log('Mensagem recebida:', {
-              from: message.from,
-              type: message.type,
-              text: message.text?.body,
-              timestamp: message.timestamp,
-            });
+            // Sem número e sem texto: o log não guarda conversa de cliente.
+            logger.info('Mensagem recebida no WhatsApp', { tipo: message.type, timestamp: message.timestamp });
 
             // Aqui você pode processar a mensagem recebida
             // Salvar em banco de dados, responder automaticamente, etc
           }
 
           if (status) {
-            console.log('Status da mensagem:', {
+            logger.info('Status da mensagem:', {
               messageId: status.id,
               status: status.status,
               timestamp: status.timestamp,
@@ -246,7 +243,7 @@ Obrigado pela compra!
 
       return res.status(200).json({ status: 'received' });
     } catch (error) {
-      console.error('Webhook error:', error);
+      logger.error('Webhook error:', error);
       return res.status(500).json({
         error: 'Erro ao processar webhook',
         details: error.message,
@@ -269,18 +266,18 @@ Obrigado pela compra!
          handshake. Sem a variavel configurada, o handshake simplesmente falha. */
       const verifyToken = process.env.WHATSAPP_VERIFY_TOKEN;
       if (!verifyToken) {
-        console.error('[WhatsApp Webhook] WHATSAPP_VERIFY_TOKEN não configurada — validação recusada');
+        logger.error('[WhatsApp Webhook] WHATSAPP_VERIFY_TOKEN não configurada — validação recusada');
         return res.status(503).json({ error: 'Webhook não configurado' });
       }
 
       if (mode === 'subscribe' && token === verifyToken) {
-        console.log('Webhook validado com sucesso');
+        logger.info('Webhook validado com sucesso');
         return res.status(200).send(challenge);
       }
 
       return res.status(403).json({ error: 'Token de verificação inválido' });
     } catch (error) {
-      console.error('Webhook validation error:', error);
+      logger.error('Webhook validation error:', error);
       return res.status(500).json({
         error: 'Erro ao validar webhook',
         details: error.message,

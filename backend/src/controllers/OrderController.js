@@ -6,6 +6,7 @@ const { restoreOrderInventory } = require('../services/OrderService');
 const { custoDoMetodo, lerLimiteFreteGratis } = require('../services/ShippingService');
 const { descontoDoCupom } = require('../services/CouponService');
 const { escapeLikeString } = require('../utils/validators');
+const logger = require('../utils/logger');
 
 /**
  * Arredonda ao centavo.
@@ -212,7 +213,7 @@ exports.createOrder = async (req, res) => {
     });
   } catch (error) {
     await transaction.rollback();
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -264,7 +265,7 @@ exports.getMyOrders = async (req, res) => {
       data: orders.rows,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -325,7 +326,7 @@ exports.getAllOrders = async (req, res) => {
       porStatus: contagem,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.' });
   }
 };
@@ -355,7 +356,7 @@ exports.getOrderById = async (req, res) => {
     CAMPOS_INTERNOS.forEach((campo) => delete publico[campo]);
     res.json(publico);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -421,7 +422,7 @@ exports.updateOrderStatus = async (req, res) => {
               estimatedDelivery: estimatedDelivery || null,
             };
             await EmailService.sendShippingNotification(order, user.email, user.name, trackingInfo);
-            console.log(`✓ Email de envio disparado para ${user.email}`);
+            logger.info(`✓ Email de envio disparado para ${user.email}`);
           } else if (status === 'ready_for_pickup') {
             const { StoreSetting } = require('../models');
             const linha = await StoreSetting.findOne({ where: { key: 'store_address' } });
@@ -429,13 +430,13 @@ exports.updateOrderStatus = async (req, res) => {
             await EmailService.sendReadyForPickup(order, user.email, user.name, endereco);
           } else if (status === 'delivered') {
             await EmailService.sendDeliveryNotification(order, user.email, user.name);
-            console.log(`✓ Email de entrega disparado para ${user.email}`);
+            logger.info(`✓ Email de entrega disparado para ${user.email}`);
           } else if (status === 'cancelled') {
             await EmailService.sendOrderCancellation(order, user.email, user.name);
-            console.log(`✓ Email de cancelamento disparado para ${user.email}`);
+            logger.info(`✓ Email de cancelamento disparado para ${user.email}`);
           }
         } catch (emailErr) {
-          console.error('[EMAIL_FAILURE] Status update email failed:', emailErr.message);
+          logger.error('[EMAIL_FAILURE] Status update email failed:', emailErr.message);
         }
       });
     }
@@ -445,7 +446,7 @@ exports.updateOrderStatus = async (req, res) => {
       order,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -500,7 +501,7 @@ exports.cancelOrder = async (req, res) => {
     });
   } catch (error) {
     await transaction.rollback();
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -519,7 +520,7 @@ exports.updateTracking = async (req, res) => {
     });
     res.json({ message: 'Rastreio atualizado', order });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -541,7 +542,7 @@ exports.updatePaymentStatus = async (req, res) => {
     await order.update(updates);
     res.json({ message: 'Status de pagamento atualizado.', order });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error' });
   }
 };

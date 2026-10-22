@@ -1,6 +1,7 @@
 const { Op } = require('sequelize');
 const { Order, OrderItem, Product, Coupon, StockMovement } = require('../models');
 const { sequelize } = require('../config/database');
+const logger = require('../utils/logger');
 
 /**
  * Devolve ao catalogo tudo o que um pedido reservou: estoque, uso de cupom e
@@ -23,7 +24,7 @@ async function restoreOrderInventory(order, transaction, motivo) {
       lock: transaction.LOCK.UPDATE,
     });
     if (!product) {
-      console.warn(`[OrderService] Produto ${item.productId} não encontrado; estoque não devolvido`);
+      logger.warn(`[OrderService] Produto ${item.productId} não encontrado; estoque não devolvido`);
       continue;
     }
 
@@ -113,7 +114,7 @@ async function expirePendingOrders({ ttlHours } = {}) {
       cancelados += 1;
     } catch (err) {
       await transaction.rollback();
-      console.error(`[OrderService] Falha ao expirar pedido ${id}:`, err.message);
+      logger.error(`[OrderService] Falha ao expirar pedido ${id}:`, err.message);
     }
   }
 

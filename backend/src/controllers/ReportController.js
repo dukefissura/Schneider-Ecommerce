@@ -11,6 +11,7 @@ const VALOR_SQL = 'COALESCE(o.amountCharged, o.totalPrice)';
 const FUSO_HORAS = 3;
 const DIA_LOCAL_SQL = `DATE(DATE_SUB(o.createdAt, INTERVAL ${FUSO_HORAS} HOUR))`;
 const { ESTOQUE_MINIMO_PADRAO, whereParaRepor } = require('../services/StockService');
+const logger = require('../utils/logger');
 
 const centavos = (v) => Math.round((parseFloat(v) || 0) * 100) / 100;
 
@@ -106,7 +107,7 @@ exports.getPainel = async (req, res) => {
       estoqueBaixo: { padrao: ESTOQUE_MINIMO_PADRAO, total: totalBaixo, produtos: produtosBaixos },
     });
   } catch (error) {
-    console.error('Erro no painel:', error);
+    logger.error('Erro no painel:', error);
     res.status(500).json({ message: 'Não foi possível montar o painel.' });
   }
 };
@@ -198,7 +199,7 @@ exports.getRelatorio = async (req, res) => {
       porStatus: porStatus.map((l) => ({ status: l.status, pedidos: Number(l.pedidos) || 0 })),
     });
   } catch (error) {
-    console.error('Erro no relatório:', error);
+    logger.error('Erro no relatório:', error);
     res.status(500).json({ message: 'Não foi possível montar o relatório.' });
   }
 };

@@ -2,6 +2,7 @@ const { Review, ReviewVote, Product, User } = require('../models');
 const { Op, fn, col, literal } = require('sequelize');
 const { sequelize } = require('../config/database');
 const { getPagination, validateRating } = require('../utils/validators');
+const logger = require('../utils/logger');
 
 exports.createReview = async (req, res) => {
   try {
@@ -61,7 +62,7 @@ exports.createReview = async (req, res) => {
 
     res.status(201).json(review);
   } catch (error) {
-    console.error('Error creating review:', error);
+    logger.error('Error creating review:', error);
     res.status(500).json({ message: 'Erro ao criar avaliação' });
   }
 };
@@ -112,7 +113,7 @@ exports.getProductReviews = async (req, res) => {
       sortBy
     });
   } catch (error) {
-    console.error('Error fetching reviews:', error);
+    logger.error('Error fetching reviews:', error);
     res.status(500).json({ message: 'Erro ao buscar avaliações', ...(process.env.NODE_ENV === 'development' && { details: error.message }) });
   }
 };
@@ -155,7 +156,7 @@ exports.getReviewStats = async (req, res) => {
       ratingDistribution
     });
   } catch (error) {
-    console.error('Error fetching review stats:', error);
+    logger.error('Error fetching review stats:', error);
     res.status(500).json({ message: 'Erro ao buscar estatísticas' });
   }
 };
@@ -187,7 +188,7 @@ exports.updateReview = async (req, res) => {
     await review.update(updates);
     res.json(review);
   } catch (error) {
-    console.error('Error updating review:', error);
+    logger.error('Error updating review:', error);
     res.status(500).json({ message: 'Erro ao atualizar avaliação' });
   }
 };
@@ -205,7 +206,7 @@ exports.deleteReview = async (req, res) => {
     await review.destroy();
     res.json({ message: 'Avaliação deletada com sucesso' });
   } catch (error) {
-    console.error('Error deleting review:', error);
+    logger.error('Error deleting review:', error);
     res.status(500).json({ message: 'Erro ao deletar avaliação' });
   }
 };
@@ -287,7 +288,7 @@ exports.markHelpful = async (req, res) => {
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(409).json({ message: 'Você já votou nesta avaliação' });
     }
-    console.error('Error marking helpful:', error);
+    logger.error('Error marking helpful:', error);
     res.status(500).json({ message: 'Erro ao registrar voto' });
   }
 };

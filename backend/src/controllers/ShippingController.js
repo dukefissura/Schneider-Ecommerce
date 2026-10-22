@@ -3,9 +3,10 @@ const ShippingSetting = require('../models/ShippingSetting');
 const ShippingMethod = require('../models/ShippingMethod');
 const { cotar, subtotalDoCatalogo } = require('../services/ShippingService');
 const { buscarEndereco, normalizarCep } = require('../services/CepService');
+const logger = require('../utils/logger');
 
 function handleServerError(res, clientMessage, err) {
-  console.error(clientMessage, err);
+  logger.error(clientMessage, err);
   return res.status(500).json({ message: clientMessage });
 }
 
@@ -196,7 +197,7 @@ exports.consultarCep = async (req, res) => {
     res.json(endereco);
   } catch (err) {
     // Servico fora do ar nao impede a compra: o formulario segue manual.
-    console.error('Falha ao consultar CEP:', err.message);
+    logger.error('Falha ao consultar CEP:', err.message);
     res.status(503).json({ message: 'Não conseguimos buscar o CEP agora. Preencha o endereço manualmente.' });
   }
 };

@@ -1,6 +1,7 @@
 const { Resend } = require('resend');
 const path = require('path');
 const fs = require('fs').promises;
+const logger = require('../utils/logger');
 
 // Utilitário para escapar caracteres especiais HTML (proteção contra XSS)
 const escapeHtml = (unsafe) => {
@@ -37,7 +38,7 @@ class EmailService {
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar confirmação de pedido:', error);
+      logger.error('Erro ao enviar confirmação de pedido:', error);
       throw error;
     }
   }
@@ -52,7 +53,7 @@ class EmailService {
 
       return await this.send(user.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de boas-vindas:', error);
+      logger.error('Erro ao enviar email de boas-vindas:', error);
       throw error;
     }
   }
@@ -67,7 +68,7 @@ class EmailService {
 
       return await this.send(userData.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de reset de senha:', error);
+      logger.error('Erro ao enviar email de reset de senha:', error);
       throw error;
     }
   }
@@ -82,7 +83,7 @@ class EmailService {
 
       return await this.send(userData.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de mudança de senha:', error);
+      logger.error('Erro ao enviar email de mudança de senha:', error);
       throw error;
     }
   }
@@ -97,7 +98,7 @@ class EmailService {
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar notificação de envio:', error);
+      logger.error('Erro ao enviar notificação de envio:', error);
       throw error;
     }
   }
@@ -112,7 +113,7 @@ class EmailService {
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar notificação de entrega:', error);
+      logger.error('Erro ao enviar notificação de entrega:', error);
       throw error;
     }
   }
@@ -125,7 +126,7 @@ class EmailService {
       const subject = `Seu pedido #${order.orderNumber || order.id} está pronto para retirada`;
       return await this.send(customerEmail, subject, this.getReadyForPickupTemplate(order, customerName, endereco));
     } catch (error) {
-      console.error('Erro ao enviar aviso de retirada:', error);
+      logger.error('Erro ao enviar aviso de retirada:', error);
       throw error;
     }
   }
@@ -168,7 +169,7 @@ class EmailService {
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de cancelamento:', error);
+      logger.error('Erro ao enviar email de cancelamento:', error);
       throw error;
     }
   }
@@ -181,7 +182,7 @@ class EmailService {
       const html = this.getContactTemplate(name, email, subject, message);
       return await this.send(this.fromEmail, `Novo Contato: ${subject}`, html);
     } catch (error) {
-      console.error('Erro ao enviar email de contato:', error);
+      logger.error('Erro ao enviar email de contato:', error);
       throw error;
     }
   }
@@ -204,11 +205,11 @@ class EmailService {
     });
 
     if (error) {
-      console.error(`✗ Erro ao enviar email para ${to}:`, error.message);
+      logger.error(`✗ Erro ao enviar email para ${to}:`, error.message);
       throw new Error(error.message);
     }
 
-    console.log(`✓ Email enviado para ${to}: ${subject} (id: ${data.id})`);
+    logger.info(`✓ Email enviado para ${to}: ${subject} (id: ${data.id})`);
     return data;
   }
 
@@ -218,20 +219,20 @@ class EmailService {
   async verify() {
     const { client, configured } = this.getResend();
     if (!configured) {
-      console.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
+      logger.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
       return false;
     }
 
     try {
       const { error } = await client.domains.list();
       if (error) {
-        console.error('✗ Erro na verificação Resend:', error.message);
+        logger.error('✗ Erro na verificação Resend:', error.message);
         return false;
       }
-      console.log('✓ Resend configurado com sucesso');
+      logger.info('✓ Resend configurado com sucesso');
       return true;
     } catch (error) {
-      console.error('✗ Erro na verificação Resend:', error.message);
+      logger.error('✗ Erro na verificação Resend:', error.message);
       return false;
     }
   }
@@ -591,7 +592,7 @@ class EmailService {
       const html = this.getEmailVerificationTemplate(user.name, verifyLink);
       return await this.send(user.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de verificação:', error);
+      logger.error('Erro ao enviar email de verificação:', error);
       throw error;
     }
   }

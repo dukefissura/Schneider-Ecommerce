@@ -8,6 +8,7 @@ const { Op } = require('sequelize');
 const generateToken = require('../utils/generateToken');
 const { log: activityLog } = require('./ActivityLogController');
 const { anonymizeUser } = require('../services/PrivacyService');
+const logger = require('../utils/logger');
 
 exports.register = async (req, res) => {
   try {
@@ -83,7 +84,7 @@ exports.register = async (req, res) => {
       await EmailService.sendEmailVerification({ name: user.name, email: user.email }, verifyLink);
       emailSent = true;
     } catch (err) {
-      console.error('⚠️  Failed to send verification email:', err.message);
+      logger.error('⚠️  Failed to send verification email:', err.message);
     }
 
     res.status(201).json({
@@ -97,7 +98,7 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    logger.error('Registration error:', error);
     res.status(500).json({
       message: 'Erro no servidor. Tente de novo em instantes.',
       ...(process.env.NODE_ENV === 'development' && {
@@ -150,7 +151,7 @@ exports.login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -173,7 +174,7 @@ exports.logout = async (req, res) => {
     }
     res.json({ message: 'Logout realizado com sucesso.' });
   } catch (error) {
-    console.error('Logout error:', error);
+    logger.error('Logout error:', error);
     // Mesmo se a revogação falhar, o cliente já limpou o token localmente —
     // não bloquear o fluxo de logout por um erro de infraestrutura.
     res.json({ message: 'Logout realizado com sucesso.' });
@@ -199,7 +200,7 @@ exports.getProfile = async (req, res) => {
       createdAt: user.createdAt,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -241,7 +242,7 @@ exports.updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -284,7 +285,7 @@ exports.changePassword = async (req, res) => {
 
     res.json({ message: 'Senha alterada.', token });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -319,7 +320,7 @@ exports.getAllUsers = async (req, res) => {
 
     res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows, contagem: { admins, clientes } });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -349,7 +350,7 @@ exports.deleteUser = async (req, res) => {
 
     res.json({ message: 'Dados pessoais removidos. Pedidos foram preservados por obrigação legal.' });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -379,7 +380,7 @@ exports.deleteMyAccount = async (req, res) => {
       message: 'Sua conta foi excluída. Os pedidos já realizados são mantidos pelo prazo exigido pela legislação fiscal, sem seus dados pessoais.',
     });
   } catch (error) {
-    console.error('Erro ao excluir a própria conta:', error);
+    logger.error('Erro ao excluir a própria conta:', error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -400,7 +401,7 @@ exports.setUserRole = async (req, res) => {
     await user.update({ role });
     res.json({ message: 'Permissão atualizada', user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -433,7 +434,7 @@ exports.verifyEmail = async (req, res) => {
 
     // Send welcome email after verification
     EmailService.sendWelcomeEmail({ name: user.name, email: user.email })
-      .catch(err => console.error('⚠️  Failed to send welcome email:', err.message));
+      .catch(err => logger.error('⚠️  Failed to send welcome email:', err.message));
 
     const jwtToken = generateToken(user);
 
@@ -443,7 +444,7 @@ exports.verifyEmail = async (req, res) => {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
   } catch (error) {
-    console.error('Verify email error:', error);
+    logger.error('Verify email error:', error);
     res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -492,14 +493,14 @@ exports.forgotPassword = async (req, res) => {
       name: user.name,
       email: user.email,
       resetLink
-    }).catch(err => console.error('⚠️  Failed to send password reset email:', err.message));
+    }).catch(err => logger.error('⚠️  Failed to send password reset email:', err.message));
 
     // Always return same message for security
     res.status(200).json({
       message: 'Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha.'
     });
   } catch (error) {
-    console.error('Forgot password error:', error);
+    logger.error('Forgot password error:', error);
     res.status(500).json({
       message: 'Erro no servidor. Tente de novo em instantes.',
       error: process.env.NODE_ENV === 'development' ? error.message : 'An error occurred'
@@ -590,13 +591,13 @@ exports.resetPassword = async (req, res) => {
       id: user.id,
       name: user.name,
       email: user.email
-    }).catch(err => console.error('⚠️  Failed to send password changed email:', err.message));
+    }).catch(err => logger.error('⚠️  Failed to send password changed email:', err.message));
 
     res.status(200).json({
       message: 'Senha redefinida. Já pode entrar com a nova senha.',
     });
   } catch (error) {
-    console.error('Reset password error:', error);
+    logger.error('Reset password error:', error);
     res.status(500).json({
       message: 'Erro no servidor. Tente de novo em instantes.',
       error: process.env.NODE_ENV === 'development' ? error.message : 'An error occurred'

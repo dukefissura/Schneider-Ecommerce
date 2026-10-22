@@ -1,12 +1,13 @@
 const { Op } = require('sequelize');
 const { ActivityLog, User } = require('../models');
+const logger = require('../utils/logger');
 
 exports.log = async (userId, action, entity, entityId, detail, ip) => {
   try {
     await ActivityLog.create({ userId, action, entity, entityId, detail: detail ? JSON.stringify(detail) : null, ip: ip || null });
   } catch (e) {
     // Non-critical, don't throw
-    console.error('ActivityLog error:', e.message);
+    logger.error('ActivityLog error:', e.message);
   }
 };
 

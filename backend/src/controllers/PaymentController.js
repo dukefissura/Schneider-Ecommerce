@@ -2,6 +2,7 @@ const crypto = require('crypto');
 const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
 const { Order, OrderItem, Product, User, StoreSetting } = require('../models');
 const EmailService = require('../services/EmailService');
+const logger = require('../utils/logger');
 
 /**
  * Verifies the Mercado Pago webhook signature.
@@ -12,10 +13,10 @@ function verifyMpWebhookSignature(req) {
   const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
   if (!secret) {
     if (process.env.NODE_ENV === 'production') {
-      console.error('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — rejecting webhook in production');
+      logger.error('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — rejecting webhook in production');
       return false;
     }
-    console.warn('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — webhook signature verification is DISABLED (development only)');
+    logger.warn('[Webhook] MERCADOPAGO_WEBHOOK_SECRET not set — webhook signature verification is DISABLED (development only)');
     return true;
   }
 
@@ -25,7 +26,7 @@ function verifyMpWebhookSignature(req) {
   const dataId = req.query['data.id'] || req.body?.data?.id;
 
   if (!xSignature || !xRequestId || !dataId) {
-    console.warn('[Webhook] Missing signature headers — rejecting request');
+    logger.warn('[Webhook] Missing signature headers — rejecting request');
     return false;
   }
 
@@ -38,7 +39,7 @@ function verifyMpWebhookSignature(req) {
 
   const { ts, v1 } = parts;
   if (!ts || !v1) {
-    console.warn('[Webhook] Malformed x-signature header');
+    logger.warn('[Webhook] Malformed x-signature header');
     return false;
   }
 
@@ -54,7 +55,7 @@ function verifyMpWebhookSignature(req) {
 }
 
 if (!process.env.MERCADOPAGO_ACCESS_TOKEN) {
-  console.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - payments will not work');
+  logger.warn('⚠️  MERCADOPAGO_ACCESS_TOKEN not set - payments will not work');
 }
 
 const mpClient = new MercadoPagoConfig({
@@ -142,7 +143,7 @@ async function confirmarPagamento(order, payment) {
   const currencyOk = !payment.currency_id || payment.currency_id === 'BRL';
   // Tolerancia de um centavo para arredondamento do gateway.
   if (!currencyOk || !Number.isFinite(paid) || Math.abs(paid - expected) > 0.01) {
-    console.error('[Pagamento] Valor divergente — pedido NAO marcado como pago:', {
+    logger.error('[Pagamento] Valor divergente — pedido NAO marcado como pago:', {
       orderId: order.id, expected, paid, currency: payment.currency_id,
     });
     return false;
@@ -179,7 +180,7 @@ async function sendOrderConfirmationEmail(orderId) {
 
     await EmailService.sendOrderConfirmation(orderWithItems, user.email, user.name);
   } catch (error) {
-    console.error('[EMAIL_FAILURE] Order confirmation after payment failed:', {
+    logger.error('[EMAIL_FAILURE] Order confirmation after payment failed:', {
       orderId,
       error: error.message,
     });
@@ -248,7 +249,7 @@ exports.createPreference = async (req, res) => {
       sandboxInitPoint: preference.sandbox_init_point,
     });
   } catch (error) {
-    console.error('[PaymentController] createPreference error:', error?.message, error?.cause, JSON.stringify(error?.response?.data || {}));
+    logger.error('[PaymentController] createPreference error:', error?.message, error?.cause, JSON.stringify(error?.response?.data || {}));
     res.status(500).json({
       message: 'Erro ao criar preferência de pagamento.',
       ...(process.env.NODE_ENV === 'development' && { error: error.message }),
@@ -315,7 +316,7 @@ exports.createPixPayment = async (req, res) => {
       expiresAt: payment.date_of_expiration,
     });
   } catch (error) {
-    console.error('[PaymentController] createPixPayment error:', error?.message);
+    logger.error('[PaymentController] createPixPayment error:', error?.message);
     res.status(500).json({ message: 'Erro ao criar pagamento PIX.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -353,7 +354,7 @@ exports.getPaymentStatus = async (req, res) => {
 
     res.json({ paymentId: payment.id, status: payment.status, internalStatus: internalStatus === 'completed' && !pago ? 'pending' : internalStatus });
   } catch (error) {
-    console.error('[PaymentController] getPaymentStatus error:', error?.message);
+    logger.error('[PaymentController] getPaymentStatus error:', error?.message);
     res.status(500).json({ message: 'Erro ao consultar pagamento.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -365,7 +366,7 @@ exports.getPaymentStatus = async (req, res) => {
 exports.handleWebhook = async (req, res) => {
   // Verify signature before processing any payment state changes
   if (!verifyMpWebhookSignature(req)) {
-    console.warn('[Webhook] Invalid MP signature — request rejected');
+    logger.warn('[Webhook] Invalid MP signature — request rejected');
     return res.sendStatus(401);
   }
 
@@ -391,7 +392,7 @@ exports.handleWebhook = async (req, res) => {
 
     res.sendStatus(200);
   } catch (error) {
-    console.error('[PaymentController] webhook error:', error?.message);
+    logger.error('[PaymentController] webhook error:', error?.message);
     res.sendStatus(200); // Always 200 to prevent MP retries
   }
 };
