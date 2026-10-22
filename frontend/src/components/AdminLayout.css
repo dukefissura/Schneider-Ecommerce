@@ -1062,3 +1062,68 @@
 .badge-role { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
 .badge-role.admin    { background: #ede9fe; color: #7c3aed; }
 .badge-role.customer { background: var(--border-light); color: var(--text-secondary); }
+
+/* Busca global e atalhos (useAtalhosAdmin) */
+.admin-topbar {
+  gap: var(--space-4);
+}
+
+.admin-atalhos {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-weight: var(--weight-bold);
+}
+
+.admin-atalhos:hover {
+  color: var(--text-primary);
+}
+
+.admin-atalhos-lista {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.admin-atalhos-lista > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.admin-atalhos-lista dt {
+  display: flex;
+  gap: var(--space-1);
+  min-width: 64px;
+}
+
+.admin-atalhos-lista dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.admin-atalhos-lista kbd {
+  min-width: 24px;
+  padding: 2px var(--space-1);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+@media (max-width: 768px) {
+  .admin-atalhos {
+    display: none;
+  }
+}

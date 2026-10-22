@@ -5,6 +5,9 @@ import { useAuth } from '../context/AuthContext';
 import './AdminLayout.css';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import useAvisoPedidoPago, { atualizarTitulo, marcarPedidosComoVistos } from '../utils/useAvisoPedidoPago';
+import useAtalhosAdmin, { ATALHOS } from '../utils/useAtalhosAdmin';
+import BuscaGlobal from './admin/BuscaGlobal';
+import Modal from './ui/Modal';
 
 const Icon = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -84,6 +87,12 @@ export default function AdminLayout({ children, title }) {
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const contentRef = useRef(null);
+
+  const buscaRef = useRef(null);
+  const [ajuda, setAjuda] = useState(false);
+  const focarBusca = useCallback(() => buscaRef.current?.focus(), []);
+  const mostrarAjuda = useCallback(() => setAjuda(true), []);
+  useAtalhosAdmin({ focarBusca, navegar: navigate, mostrarAjuda });
 
   const verPedidosPagos = useCallback(() => navigate('/admin/orders?pagamento=completed'), [navigate]);
   useAvisoPedidoPago(verPedidosPagos);
@@ -189,14 +198,27 @@ export default function AdminLayout({ children, title }) {
           {/* Mobile toggle */}
           <button className="admin-menu-toggle" onClick={() => setMobileOpen(true)} aria-label="Abrir menu"><List size={22} aria-hidden="true" /></button>
           <h1 className="admin-page-title">{title}</h1>
+          <BuscaGlobal ref={buscaRef} />
           <div className="admin-topbar-right">
-            <span className="admin-badge-admin">Admin</span>
+            <button type="button" className="admin-atalhos" onClick={mostrarAjuda} aria-label="Atalhos de teclado" title="Atalhos de teclado (?)">?</button>
           </div>
         </header>
 
-        <main className="admin-content" ref={contentRef}>
+        {/* div, não <main>: o App já envolve tudo num <main id="conteudo">. */}
+        <div className="admin-content" ref={contentRef}>
           {children}
-        </main>
+        </div>
+
+        <Modal open={ajuda} onClose={() => setAjuda(false)} size="sm" title="Atalhos de teclado">
+          <dl className="admin-atalhos-lista">
+            {ATALHOS.map((a) => (
+              <div key={a.teclas}>
+                <dt>{a.teclas.split(' ').map((t) => <kbd key={t}>{t}</kbd>)}</dt>
+                <dd>{a.faz}</dd>
+              </div>
+            ))}
+          </dl>
+        </Modal>
       </div>
     </div>
   );

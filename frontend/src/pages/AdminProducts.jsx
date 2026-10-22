@@ -241,6 +241,13 @@ export default function AdminProducts() {
   }, [pagina, busca, status, categoria, ordem]);
 
   useEffect(() => { carregar(); }, [carregar]);
+
+  // Atalho "n" (useAtalhosAdmin) chega aqui como ?novo=1.
+  useEffect(() => {
+    if (params.get('novo') !== '1') return;
+    setEditando({});
+    mudar({ novo: '' });
+  }, [params, mudar]);
   // Trocar de filtro ou página limpa a seleção: ação em massa só no que se vê.
   useEffect(() => { setSelecionados(new Set()); }, [pagina, busca, status, categoria]);
 
