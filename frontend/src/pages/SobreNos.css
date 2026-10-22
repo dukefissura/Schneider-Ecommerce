@@ -136,23 +136,6 @@
   filter: grayscale(0%);
 }
 
-.marca-nome {
-  font-size: 18px;
-  font-weight: 800;
-  color: var(--text-primary);
-  white-space: nowrap;
-  letter-spacing: 0.5px;
-  padding: 8px 16px;
-  border: 2px solid var(--border);
-  border-radius: 6px;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.marca-item:hover .marca-nome {
-  border-color: var(--primary);
-  color: var(--primary-text);
-}
-
 /* Específica: a faixa de marcas anda em laço. Pausa no hover e no foco; com "reduzir movimento" a regra global a congela. */
 @keyframes marcas-scroll {
   0%   { transform: translateX(0); }

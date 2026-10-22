@@ -151,9 +151,6 @@ export default function PoliticaCookies() {
             Google ou Facebook. A autenticação acontece no site do provedor.
           </li>
           <li>
-            <strong>Google Fonts</strong> — carrega as fontes usadas no site.
-          </li>
-          <li>
             <strong>Cloudinary</strong> — entrega as imagens dos produtos.
           </li>
         </ul>

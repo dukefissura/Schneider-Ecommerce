@@ -13,7 +13,7 @@ import { useStoreSettings } from '../context/StoreSettingsContext';
 import useAddToCart from '../utils/useAddToCart';
 import useCategories from '../utils/useCategories';
 import useDocumentTitle from '../utils/useDocumentTitle';
-import { getOptimizedImageUrl } from '../utils/imageOptimization';
+import { getOptimizedImageUrl, getSrcSet } from '../utils/imageOptimization';
 import { whatsappLink, formatarTelefone } from '../utils/whatsapp';
 import './Home.css';
 
@@ -51,6 +51,8 @@ function BannersDaLoja({ itens, className }) {
         const imagem = (
           <img
             src={getOptimizedImageUrl(b.image, { width: 720 })}
+            srcSet={getSrcSet(b.image, [360, 720, 1080])}
+            sizes={className.includes('mini') ? '(max-width: 768px) 50vw, 25vw' : '(max-width: 768px) 100vw, 50vw'}
             alt={b.alt || b.title || ''}
             loading="lazy"
             decoding="async"

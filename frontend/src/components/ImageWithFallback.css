@@ -1,0 +1,6 @@
+/* Fundo enquanto a imagem carrega: aparece antes do decode. Era um "shimmer"
+   animado em laço, mas sem gradiente para deslizar a animação não mudava
+   nada na tela — só gastava quadro. */
+.img-shimmer {
+  background-color: var(--bg-tertiary);
+}

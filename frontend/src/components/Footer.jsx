@@ -23,6 +23,10 @@ export default function Footer() {
               src={s.footer_logo_url || '/logo-ferragem-schneider.png'}
               alt={s.store_name || 'Ferragem Schneider'}
               className="footer-logo"
+              width="520"
+              height="253"
+              loading="lazy"
+              decoding="async"
               onError={handleLogoFallback}
             />
             <h4>Sobre</h4>

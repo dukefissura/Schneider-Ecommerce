@@ -1,5 +1,5 @@
 /**
- * Mensagem para o usuario a partir de um erro do axios.
+ * Mensagem para o usuario a partir de um erro do cliente HTTP (services/http.js).
  *
  * As telas faziam `'Erro: ' + (err.response?.data?.message || err.message)`,
  * o que mostrava ao cliente coisas como "Erro: Network Error" ou

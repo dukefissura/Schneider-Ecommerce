@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import pesosPhosphor from './scripts/pesos-phosphor.js'
 
 export default defineConfig({
-  plugins: [react()],
+  // Ícones só com os pesos usados (ver scripts/pesos-phosphor.js).
+  plugins: [react(), pesosPhosphor()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,

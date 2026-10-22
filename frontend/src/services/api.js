@@ -1,7 +1,7 @@
-import axios from 'axios';
+import { criarCliente } from './http';
 import { iniciarAtividade, terminarAtividade } from './atividade';
 
-const api = axios.create({
+const api = criarCliente({
   baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api',
   headers: {
     'Content-Type': 'application/json',

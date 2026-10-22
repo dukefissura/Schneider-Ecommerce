@@ -11,7 +11,7 @@ Express serve `frontend/dist` com catch-all para o roteamento da SPA.
 | Backend | Node 20, Express 4, **CommonJS** (`require`), Sequelize 6 + MySQL |
 | Frontend | React 19, Vite 7, **ESM**, JS puro (sem TypeScript) |
 | Estado | Context API apenas — `AuthContext`, `CartContext`, `StoreSettingsContext` |
-| HTTP | axios com interceptors, JWT no `localStorage` |
+| HTTP | cliente próprio sobre XHR (`services/http.js`, API no formato do axios) com interceptors, JWT no `localStorage` |
 | Pagamento | Mercado Pago SDK v2 (PIX transparente + checkout pro) |
 | Imagens | Multer + Cloudinary, com transformação `f_auto,q_auto,dpr_auto` |
 | Deploy | Railway (Nixpacks), healthcheck em `/api/health` |
@@ -79,7 +79,9 @@ que ninguém mede, entusiasmo genérico e enfeite. Ao escrever tela nova:
   Case nem CAIXA ALTA em texto corrido. Sem exclamação em mensagem de sistema
   ("Perfil atualizado.").
 - **Emoji não é ícone.** Use `@phosphor-icons/react` com `aria-hidden` e dê
-  nome acessível ao botão.
+  nome acessível ao botão. Só os pesos `regular`, `bold` e `fill` vão para o
+  build (`frontend/scripts/pesos-phosphor.js`); outro peso exige incluí-lo
+  lá, senão o ícone sai vazio — um teste acusa.
 - **O laranja é destaque, não brilho.** Sem sombra laranja em hover nem
   animação em laço chamando atenção (o pulso do botão de WhatsApp saiu).
 

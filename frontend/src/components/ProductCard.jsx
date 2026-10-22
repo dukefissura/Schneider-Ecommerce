@@ -5,7 +5,8 @@ import { Check, ShoppingCart } from '@phosphor-icons/react';
 import ImageWithFallback from './ImageWithFallback';
 import Price from './ui/Price';
 import Rating from './ui/Rating';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
+import { prefetchRota } from '../utils/prefetch';
 import './ProductCard.css';
 
 const CONFIRMACAO_MS = 1500;
@@ -43,7 +44,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
   };
 
   return (
-    <article className="product-card">
+    <article className="product-card" onPointerEnter={() => prefetchRota('produto')} onFocus={() => prefetchRota('produto')}>
       <Link
         to={link}
         viewTransition
@@ -60,6 +61,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
           height={420}
           className="product-image"
           sizes={getResponsiveSizes('product-card')}
+          srcSet={getSrcSet(product.image, [240, 360, 480, 720])}
           // Cards da primeira dobra carregam eager; o resto espera a rolagem.
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"

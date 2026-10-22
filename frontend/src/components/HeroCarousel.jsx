@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
 import useSwipe from '../utils/useSwipe';
 import { prefereMenosMovimento } from './ui/a11y';
 import './HeroCarousel.css';
@@ -82,6 +82,7 @@ export default function HeroCarousel({ slides }) {
                   alt={s.alt}
                   className="hero-carousel-img"
                   sizes={getResponsiveSizes('hero-banner')}
+                  srcSet={getSrcSet(s.image, [768, 1200, 1600, 2400])}
                   width="1600"
                   height="350"
                   // O primeiro banner e o maior elemento da primeira dobra

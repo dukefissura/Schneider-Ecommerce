@@ -438,3 +438,21 @@
     transform: translateY(calc(-64px - var(--space-2)));
   }
 }
+
+/* Estilo da descrição na página de produto */
+.product-description-html h2 { font-size: 1.3em; font-weight: 700; margin: 14px 0 6px; }
+.product-description-html h3 { font-size: 1.1em; font-weight: 600; margin: 10px 0 4px; }
+.product-description-html p  { margin: 0 0 10px; line-height: 1.7; }
+.product-description-html ul, .product-description-html ol { padding-left: 22px; margin: 6px 0 10px; }
+.product-description-html li { margin-bottom: 4px; line-height: 1.6; }
+.product-description-html blockquote {
+  border-left: 3px solid var(--primary);
+  margin: 10px 0;
+  padding: 8px 16px;
+  background: var(--primary-light);
+  border-radius: 0 6px 6px 0;
+}
+.product-description-html a { color: var(--primary-text); }
+.product-description-html hr { border: none; border-top: 1px solid var(--border); margin: 14px 0; }
+.product-description-html strong { font-weight: 700; }
+.product-description-html em { font-style: italic; }

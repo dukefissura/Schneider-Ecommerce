@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { Eraser, LinkBreak, LinkSimple, ListBullets, ListNumbers, Minus, Quotes, TextAlignCenter, TextAlignLeft, TextAlignRight, TextB, TextItalic, TextStrikethrough, TextUnderline } from '@phosphor-icons/react';
+import './RichTextEditor.css';
 /* --------------------------------------------------------
    Botões do toolbar
 -------------------------------------------------------- */

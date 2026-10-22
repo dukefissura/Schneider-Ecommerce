@@ -3,7 +3,7 @@ import { confirmar } from './ui/feedback';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
 import useSwipe from '../utils/useSwipe';
 import './ProductGallery.css';
 import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
@@ -210,7 +210,8 @@ export default function ProductGallery({ productId, productName = 'Produto', ima
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  sizes={getResponsiveSizes('hero-banner')}
+                  sizes={getResponsiveSizes('product-main')}
+                  srcSet={getSrcSet(currentImage.imageUrl, [480, 720, 1000, 1400])}
                   style={{
                     transform: `scale(${zoomLevel})`,
                     transformOrigin: `${mousePos.x}% ${mousePos.y}%`

@@ -344,7 +344,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
         {/* Header */}
         <header className="mobile-drawer-header">
           <Link to="/" className="mobile-drawer-logo-link">
-            <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" className="mobile-drawer-logo" />
+            <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" className="mobile-drawer-logo" width="520" height="253" loading="lazy" decoding="async" />
           </Link>
           <button ref={closeBtnRef} className="mobile-drawer-close" onClick={onClose} aria-label="Fechar menu">
             <X />

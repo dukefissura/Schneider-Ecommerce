@@ -8,8 +8,10 @@
  *
  * Os tetos são o tamanho atual mais uma folga pequena: não dizem que o
  * bundle está bom, só impedem que piore em silêncio. Quando ele encolher,
- * baixe os tetos junto. Meta (Etapa 8 do plano): JS inicial ≤ 300 kB e CSS
- * global ≤ 60 kB.
+ * baixe os tetos junto. A meta de JS inicial ≤ 300 kB (Etapa 8 do plano)
+ * ficou de fora: o react-dom sozinho tem ~180 kB minificado. Depois da
+ * Etapa 8 saíram os três pesos de ícone não usados, o axios e o CSS morto.
+ * Cada chunk sob demanda também tem um teto.
  *
  * Mede bytes crus (não gzip): é o que o navegador precisa parsear e
  * executar, e o número que o Vite imprime na primeira coluna.
@@ -18,9 +20,9 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const KB = 1000;
-const TETO_JS_INICIAL = 430 * KB; // hoje ~411 kB (index + vendor)
-const TETO_CSS_GLOBAL = 75 * KB; // hoje ~68 kB
-const TETO_CHUNK = 170 * KB; // qualquer chunk carregado sob demanda
+const TETO_JS_INICIAL = 350 * KB; // hoje ~340 kB (index + vendor)
+const TETO_CSS_GLOBAL = 60 * KB; // hoje ~55 kB
+const TETO_CHUNK = 80 * KB; // qualquer chunk sob demanda; o maior (ProductDetail) tem ~64 kB
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const assets = join(dist, 'assets');

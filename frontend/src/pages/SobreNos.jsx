@@ -15,24 +15,27 @@ export default function SobreNos() {
     { nome: 'Maria Fernanda Salgado Gonsalez', texto: 'ÓTIMO ATENDIMENTO SUPER RECOMENDO!!' },
   ];
 
+  // Logos recortadas e reduzidas a 160px de altura (o dobro do exibido), em
+  // WebP: eram PNGs de 1080×1080, 2,1 MB numa faixa de 80px. `largura` vai
+  // no <img> para a faixa não pular enquanto as imagens chegam.
   const marcas = [
-    { nome: 'Marca 1', logo: '/marcas/1.png' },
-    { nome: 'Marca 2', logo: '/marcas/2.png' },
-    { nome: 'Marca 3', logo: '/marcas/3.png' },
-    { nome: 'Marca 4', logo: '/marcas/4.png' },
-    { nome: 'Marca 5', logo: '/marcas/5.png' },
-    { nome: 'Marca 6', logo: '/marcas/6.png' },
-    { nome: 'Marca 7', logo: '/marcas/7.png' },
-    { nome: 'Marca 8', logo: '/marcas/8.png' },
-    { nome: 'Marca 9', logo: '/marcas/9.png' },
-    { nome: 'Marca 10', logo: '/marcas/10.png' },
-    { nome: 'Marca 11', logo: '/marcas/11.png' },
-    { nome: 'Marca 12', logo: '/marcas/12.png' },
-    { nome: 'Marca 13', logo: '/marcas/13.png' },
-    { nome: 'Marca 14', logo: '/marcas/14.png' },
-    { nome: 'Marca 15', logo: '/marcas/15.png' },
-    { nome: 'Marca 16', logo: '/marcas/16.png' },
-    { nome: 'Marca 17', logo: '/marcas/17.png' },
+    { nome: 'Votorantim Cimentos', logo: '/marcas/votorantim-cimentos.webp', largura: 665 },
+    { nome: 'Tramontina', logo: '/marcas/tramontina.webp', largura: 407 },
+    { nome: 'Cimento Cauê', logo: '/marcas/cimento-caue.webp', largura: 439 },
+    { nome: 'Vonder', logo: '/marcas/vonder.webp', largura: 570 },
+    { nome: 'Zagonel', logo: '/marcas/zagonel.webp', largura: 413 },
+    { nome: 'Lorenzetti', logo: '/marcas/lorenzetti.webp', largura: 1122 },
+    { nome: 'Fame', logo: '/marcas/fame.webp', largura: 448 },
+    { nome: 'Tigre', logo: '/marcas/tigre.webp', largura: 533 },
+    { nome: 'Amanco', logo: '/marcas/amanco.webp', largura: 630 },
+    { nome: 'D Tools', logo: '/marcas/d-tools.webp', largura: 482 },
+    { nome: 'Blukit', logo: '/marcas/blukit.webp', largura: 226 },
+    { nome: 'Eucatex', logo: '/marcas/eucatex.webp', largura: 413 },
+    { nome: 'Herc', logo: '/marcas/herc.webp', largura: 226 },
+    { nome: 'Corfio', logo: '/marcas/corfio.webp', largura: 381 },
+    { nome: 'Quartzolit', logo: '/marcas/quartzolit.webp', largura: 652 },
+    { nome: 'Makita', logo: '/marcas/makita.webp', largura: 492 },
+    { nome: 'Bosch', logo: '/marcas/bosch.webp', largura: 676 },
   ];
 
   return (
@@ -70,7 +73,7 @@ export default function SobreNos() {
         </div>
         <div className="sobre-quem-images">
           <div className="sobre-imagem-top">
-            <img src="/loja/loja-fachada.jpg" alt="Fachada da Ferragem Schneider" />
+            <img src="/loja/loja-fachada.webp" alt="Fachada da Ferragem Schneider" width="700" height="1244" loading="lazy" decoding="async" />
           </div>
           <div className="sobre-quem-since">
             <p>Desde</p>
@@ -78,7 +81,7 @@ export default function SobreNos() {
             <p>em Uruguaiana</p>
           </div>
           <div className="sobre-imagem-bottom">
-            <img src="/loja/loja-equipe.jpg" alt="Equipe da Ferragem Schneider" />
+            <img src="/loja/loja-equipe.webp" alt="Equipe da Ferragem Schneider" width="800" height="1067" loading="lazy" decoding="async" />
           </div>
         </div>
       </section>
@@ -89,17 +92,11 @@ export default function SobreNos() {
         <hr className="marcas-divider" />
         <div className="marcas-track-wrap">
           <div className="marcas-track">
+            {/* A lista vai duas vezes para o laço não ter emenda; a cópia é
+                só visual — o leitor de tela lê cada marca uma vez. */}
             {[...marcas, ...marcas].map((m, i) => (
-              <div key={i} className="marca-item">
-                <img
-                  src={m.logo}
-                  alt={m.nome}
-                  onError={(e) => {
-                    e.target.style.display = 'none';
-                    e.target.nextSibling.style.display = 'block';
-                  }}
-                />
-                <span className="marca-nome" style={{display:'none'}}>{m.nome}</span>
+              <div key={i} className="marca-item" aria-hidden={i >= marcas.length || undefined}>
+                <img src={m.logo} alt={i >= marcas.length ? '' : m.nome} width={m.largura} height="160" loading="lazy" decoding="async" />
               </div>
             ))}
           </div>

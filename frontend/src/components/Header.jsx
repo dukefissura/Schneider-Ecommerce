@@ -153,6 +153,9 @@ export default function Header() {
                 src={settings.header_logo_url || '/logo-ferragem-schneider.png'}
                 alt="Ferragem Schneider"
                 className="logo-image"
+                // Proporção do logo: o espaço fica reservado antes de ele chegar.
+                width="520"
+                height="253"
                 onError={handleLogoFallback}
               />
             </Link>

@@ -191,8 +191,9 @@ app.use((req, res, next) => {
       "script-src 'self' https://static.cloudflareinsights.com",
       // style-src mantem 'unsafe-inline': React aplica estilos inline via
       // prop `style` em varios componentes.
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com data:",
+      // Fontes servidas pelo próprio site (ver frontend/src/index.css).
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
       // https: generico e proposital: o admin pode cadastrar produto/banner
       // com URL de imagem de qualquer host. Restringir a res.cloudinary.com
       // quebraria essas imagens, e img-src nao executa codigo — o ganho de
