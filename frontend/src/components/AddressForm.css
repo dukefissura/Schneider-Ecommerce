@@ -1,0 +1,48 @@
+.address-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.address-form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.address-form-grid .ui-field {
+  margin: 0;
+}
+
+.address-col-2 {
+  grid-column: span 2;
+}
+
+.address-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+.address-form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  color: var(--danger);
+}
+
+@media (max-width: 768px) {
+  .address-form-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .address-form-grid > :first-child,
+  .address-col-2 {
+    grid-column: 1 / -1;
+  }
+}

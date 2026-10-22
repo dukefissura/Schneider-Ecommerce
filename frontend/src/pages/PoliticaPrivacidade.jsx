@@ -300,7 +300,8 @@ export default function PoliticaPrivacidade() {
         <p>
           Boa parte disso você resolve sozinho na área{' '}
           <Link to="/profile">Minha conta</Link>: alterar dados cadastrais,
-          endereços, senha e consultar seus pedidos. Para os demais pedidos,
+          endereços e senha, consultar seus pedidos e excluir a conta (em
+          “Senha e conta”). Para os demais pedidos,
           escreva para o e-mail no fim desta página. Respondemos em até{' '}
           <strong>15 dias</strong>.
         </p>

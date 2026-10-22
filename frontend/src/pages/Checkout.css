@@ -285,33 +285,6 @@
   font-weight: var(--weight-semibold);
 }
 
-/* ─── Formulário de endereço ─────────────────────── */
-.co-address-form {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-}
-
-.co-form-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.co-form-grid .ui-field {
-  margin: 0;
-}
-
-.co-col-2 {
-  grid-column: span 2;
-}
-
-.co-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-3);
-}
-
 /* ─── Revisão ────────────────────────────────────── */
 .co-review {
   display: flex;
@@ -642,15 +615,6 @@
 
   .step-panel {
     padding: var(--space-5) var(--space-4);
-  }
-
-  .co-form-grid {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .co-form-grid > :first-child,
-  .co-col-2 {
-    grid-column: 1 / -1;
   }
 
   .step-actions {
