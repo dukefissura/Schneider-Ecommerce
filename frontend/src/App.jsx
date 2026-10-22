@@ -180,7 +180,9 @@ function AppShell() {
           <AppRoutes />
         </ErrorBoundary>
       </main>
-      {!isAdmin && !isMobile && <Footer />}
+      {/* Rodapé também no celular: é onde ficam as páginas legais e os
+          dados da empresa. */}
+      {!isAdmin && <Footer />}
       {!isAdmin && isMobile && <MobileBottomNav />}
       {!isAdmin && <WhatsAppWidget />}
       {/* Avisos e confirmacoes da loja e do painel (components/ui/feedback). */}

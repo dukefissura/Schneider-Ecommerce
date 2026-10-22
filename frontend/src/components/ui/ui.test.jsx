@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router-dom';
 import Button from './Button';
 import { Input } from './Field';
 import { RadioGroup } from './Choice';
-import Modal from './Modal';
+import Modal, { Drawer } from './Modal';
 import Toaster from './Toaster';
 import ConfirmHost from './ConfirmHost';
 import QuantityStepper from './QuantityStepper';
@@ -159,5 +159,31 @@ describe('Pagination', () => {
     expect(paginasVisiveis(5, 10)).toEqual([1, '…', 4, 5, 6, '…', 10]);
     render(<Pagination page={1} totalPages={3} onChange={() => {}} />);
     expect(screen.getByRole('button', { name: 'Página 1' })).toHaveAttribute('aria-current', 'page');
+  });
+});
+
+describe('Drawer — gesto de fechar', () => {
+  const toque = (y, x = 100) => ({ touches: [{ clientX: x, clientY: y }], changedTouches: [{ clientX: x, clientY: y }] });
+
+  it('a gaveta de baixo fecha puxando o cabeçalho para baixo', () => {
+    const onClose = vi.fn();
+    render(<Drawer side="bottom" open onClose={onClose} title="Filtros">conteúdo</Drawer>);
+    const cabecalho = screen.getByText('Filtros').closest('header');
+    fireEvent.touchStart(cabecalho, toque(100));
+    fireEvent.touchEnd(cabecalho, toque(130));
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.touchStart(cabecalho, toque(100));
+    fireEvent.touchEnd(cabecalho, toque(200));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it('a gaveta da direita fecha deslizando para a direita', () => {
+    const onClose = vi.fn();
+    render(<Drawer side="right" open onClose={onClose} title="Menu">conteúdo</Drawer>);
+    const painel = screen.getByRole('dialog');
+    fireEvent.touchStart(painel, toque(100, 50));
+    fireEvent.touchMove(painel, toque(100, 150));
+    fireEvent.touchEnd(painel, toque(100, 150));
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 });

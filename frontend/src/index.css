@@ -240,7 +240,12 @@ body {
   background: var(--bg-primary);
   color: var(--text-primary);
   min-height: 100vh;
+  min-height: 100dvh;
   padding-top: var(--header-height);
+  /* Celular deitado com viewport-fit=cover: o conteúdo não entra embaixo
+     do entalhe lateral. Em pé os valores são 0. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   overflow-x: hidden;
 }
 
@@ -265,6 +270,7 @@ h1, h2, h3, h4, h5, h6 {
 
 #root {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 a {
@@ -405,6 +411,7 @@ label {
 
 .app-shell {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -413,16 +420,12 @@ label {
   flex: 1;
 }
 
-/* Layout mobile: espaço para a top bar (56px) e para a dock flutuante.
-   A dock não ocupa mais a largura toda no rodapé — ela flutua a
-   --dock-offset do fundo, então a folga é altura + offset + respiro,
-   mais a safe-area do iPhone (barra de gestos). */
+/* Layout mobile: espaço para a top bar fixa (54px + entalhe). A folga para
+   a dock flutuante fica no rodapé (Footer.css), que vem depois do conteúdo
+   e agora também aparece no celular. */
 .main-content--mobile {
-  padding-top: 54px;
-  padding-bottom: calc(
-    var(--dock-height) + var(--dock-offset) + 16px +
-    env(safe-area-inset-bottom, 0px)
-  );
+  padding-top: calc(54px + env(safe-area-inset-top, 0px));
+  padding-bottom: 0;
   animation: none;
 }
 
@@ -605,5 +608,17 @@ textarea::placeholder {
   .main-content,
   .main-content--mobile {
     padding: 0;
+  }
+}
+
+/* No celular nenhum campo fica abaixo de 16px: o Safari do iPhone dá zoom
+   na página inteira ao focar um campo menor, e ela não volta sozinha. Havia
+   campos de 11 a 14px (busca do topo, filtros, admin). Os :not() somam
+   especificidade para vencer as regras de cada componente. */
+@media (max-width: 768px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px;
   }
 }

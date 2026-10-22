@@ -260,8 +260,15 @@
     font-size: var(--text-2xl);
   }
 
+  /* Escondido só da vista: com display:none o <select> perdia o nome
+     acessível ("Ordenar por"). */
   .products-sort span {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   /* Duas colunas no celular: a grade de uma coluna obrigava a rolar um

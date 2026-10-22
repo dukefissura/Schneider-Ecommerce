@@ -121,6 +121,13 @@
   border-radius: 0;
 }
 
+/* Arrastar na horizontal fecha a gaveta (useGestoDeFechar); a rolagem
+   vertical do conteúdo continua com o navegador. */
+.ui-modal-root--drawer-right .ui-modal,
+.ui-modal-root--drawer-left .ui-modal {
+  touch-action: pan-y;
+}
+
 .ui-modal-root--drawer-right .ui-modal { animation-name: ui-drawer-in-right; }
 .ui-modal-root--drawer-left .ui-modal { animation-name: ui-drawer-in-left; }
 .ui-modal-root--drawer-right.is-leaving .ui-modal { animation-name: ui-drawer-out-right; }
@@ -140,6 +147,20 @@
 }
 
 .ui-modal-root--drawer-bottom.is-leaving .ui-modal { animation-name: ui-drawer-out-bottom; }
+
+/* Alça de puxar: indica que a gaveta desce com o dedo. */
+.ui-modal-handle {
+  flex-shrink: 0;
+  width: 40px;
+  height: 5px;
+  margin: var(--space-2) auto 0;
+  border-radius: var(--radius-full);
+  background: var(--border);
+}
+
+.ui-modal-root--drawer-bottom .ui-modal-header {
+  touch-action: none;
+}
 
 @keyframes ui-drawer-in-right { from { transform: translateX(100%); } to { transform: none; } }
 @keyframes ui-drawer-in-left { from { transform: translateX(-100%); } to { transform: none; } }

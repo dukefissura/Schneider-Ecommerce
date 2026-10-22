@@ -59,7 +59,7 @@ export default function PoliticaPrivacidade() {
           informe.
         </p>
 
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -137,7 +137,7 @@ export default function PoliticaPrivacidade() {
       <section id="bases-legais">
         <h2>Bases legais</h2>
         <p>Cada uso se apoia em uma hipótese prevista no art. 7º da LGPD:</p>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -178,7 +178,7 @@ export default function PoliticaPrivacidade() {
           operação da loja. Todos atuam como <strong>operadores</strong>,
           tratando os dados conforme nossas instruções.
         </p>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>

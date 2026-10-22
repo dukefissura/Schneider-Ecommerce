@@ -7,7 +7,8 @@
 .mobile-bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: var(--dock-offset);
+  /* Acima da barra de gestos do iPhone (viewport-fit=cover). */
+  bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: var(--z-header);
 
@@ -21,7 +22,9 @@
 
   /* Vidro: equivalente ao `bg-background/30 backdrop-blur-xl` do original.
      A saturação evita que o conteúdo por trás fique acinzentado no blur. */
-  background: rgba(255, 255, 255, 0.72);
+  /* 94%, não 72%: com o rodapé escuro passando por trás no fim da página,
+     os rótulos ficavam com contraste 2,6:1. */
+  background: color-mix(in srgb, var(--bg-primary) 94%, transparent);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
 
@@ -112,7 +115,8 @@
   justify-content: center;
   gap: 3px;
 
-  color: var(--text-tertiary);
+  /* secondary, não tertiary: sobre o vidro da dock o tertiary dava 4,2:1. */
+  color: var(--text-secondary);
   text-decoration: none;
   font-weight: 600;
   position: relative;
@@ -215,6 +219,6 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 769px) {
   .mobile-bottom-nav { display: none; }
 }

@@ -198,6 +198,9 @@ app.use((req, res, next) => {
       // seguranca nao compensa o risco.
       "img-src 'self' data: blob: https:",
       "connect-src 'self' https: wss:",
+      // Service worker e manifest do PWA (frontend/public/sw.js), so da origem.
+      "worker-src 'self'",
+      "manifest-src 'self'",
       "frame-ancestors 'none'",
       "object-src 'none'",
       "base-uri 'self'",
@@ -233,7 +236,9 @@ if (fs.existsSync(distPath)) {
   // index.html e outros: nunca cachear
   app.use(express.static(distPath, {
     setHeaders: (res, filePath) => {
-      if (filePath.endsWith('index.html')) {
+      // sw.js tambem: o navegador so troca o service worker quando baixa
+      // um arquivo diferente, e um sw.js em cache prenderia a versao velha.
+      if (filePath.endsWith('index.html') || filePath.endsWith('sw.js')) {
         res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
       }
     },

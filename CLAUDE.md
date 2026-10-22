@@ -49,6 +49,16 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
   (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
   O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
 - Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+- **Breakpoints: 480 / 768 / 1024 / 1280** (`max-width`; o par `min-width`
+  é o seguinte: 769, 1025). 768 é também o corte do `useIsMobile`. No
+  celular, campo de formulário nunca abaixo de 16px (regra global no
+  `index.css`) e fixos no rodapé/topo somam `env(safe-area-inset-*)` — o
+  `index.html` usa `viewport-fit=cover`.
+- **PWA leve:** `public/manifest.webmanifest` e `public/sw.js`. O service
+  worker só guarda `/assets/*` (hash no nome) e a página `offline.html`;
+  navegação vai sempre à rede e `/api` nunca passa por ele. Não faça ele
+  cachear `index.html`: um HTML velho aponta para bundles apagados no deploy
+  seguinte e a loja abre em branco.
 - **Componentes base em `frontend/src/components/ui`** (Button, Input, Modal,
   `toast`, `confirmar`, Price…), vitrine em `/admin/ui`. Nada de `alert()` ou
   `window.confirm()` — a confirmação nomeia o que vai sair ("Excluir o produto

@@ -485,7 +485,7 @@
   }
 
   .gallery-counter {
-    font-size: 10px;
+    font-size: var(--text-xs);
     padding: 6px 12px;
     bottom: 12px;
     right: 12px;
@@ -539,6 +539,8 @@
   }
 
   .upload-button {
+    width: 100%;
+    justify-content: center;
     padding: 10px 16px;
     font-size: 12px;
     gap: 6px;
@@ -547,44 +549,6 @@
   .uploading-text {
     font-size: 12px;
     margin-top: 6px;
-  }
-}
-
-/* Ultra-Small Screens */
-@media (max-width: 360px) {
-  .gallery-main {
-    aspect-ratio: 8 / 10;
-  }
-
-  .gallery-nav {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .gallery-counter {
-    font-size: 9px;
-    padding: 5px 10px;
-  }
-
-  .thumbnail {
-    width: 60px;
-    height: 60px;
-  }
-
-  .dot {
-    width: 6px;
-    height: 6px;
-  }
-
-  .dot.active {
-    width: 8px;
-    height: 8px;
-  }
-
-  .upload-button {
-    width: 100%;
-    justify-content: center;
   }
 }
 

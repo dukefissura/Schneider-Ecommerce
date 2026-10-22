@@ -9,6 +9,8 @@
   top: 0;
   left: 0;
   right: 0;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   z-index: var(--z-header);
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
 }
@@ -748,7 +750,7 @@
    serem seletores globais (.btn-primary, .logo, .nav, .menu-toggle), vazavam
    para o resto do site no celular. */
 
-@media (min-width: 1400px) {
+@media (min-width: 1280px) {
   .header-content {
     gap: 32px;
   }

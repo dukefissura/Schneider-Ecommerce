@@ -32,7 +32,7 @@ export default function PoliticaCookies() {
     <LegalPage
       eyebrow="Cookies"
       title="Política de Cookies e Armazenamento Local"
-      updatedAt="28 de julho de 2026"
+      updatedAt="21 de outubro de 2026"
       sections={SECOES}
     >
       <section id="resumo">
@@ -75,7 +75,7 @@ export default function PoliticaCookies() {
 
       <section id="o-que-guardamos">
         <h2>O que guardamos</h2>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -88,11 +88,6 @@ export default function PoliticaCookies() {
               <tr>
                 <td><code>token</code></td>
                 <td>Mantém você conectado, sem precisar digitar a senha a cada página. Expira em 2 horas e é invalidado quando você troca a senha.</td>
-                <td>Até você sair da conta</td>
-              </tr>
-              <tr>
-                <td><code>user</code></td>
-                <td>Guarda seu nome e e-mail para exibir na interface sem uma nova consulta ao servidor.</td>
                 <td>Até você sair da conta</td>
               </tr>
               <tr>
@@ -119,6 +114,16 @@ export default function PoliticaCookies() {
                 <td><code>login_destino</code> <small>(sessão)</small></td>
                 <td>Durante o login com Google ou Facebook, lembra a página de onde você saiu (por exemplo, o checkout) para voltar a ela.</td>
                 <td>Até o login terminar ou a aba ser fechada</td>
+              </tr>
+              <tr>
+                <td><code>rolagem:&lt;endereço&gt;</code> <small>(sessão)</small></td>
+                <td>Na lista de produtos, a posição em que você estava, para o “voltar” do navegador devolver você ao mesmo ponto.</td>
+                <td>Até a aba ser fechada</td>
+              </tr>
+              <tr>
+                <td>Cache do site <small>(service worker)</small></td>
+                <td>Arquivos do próprio site (código e estilos) e a página “Sem conexão”, para abrir mais rápido e avisar quando a internet cair. Não guarda nenhum dado seu.</td>
+                <td>Até a próxima versão do site ou você limpar os dados do site</td>
               </tr>
             </tbody>
           </table>
