@@ -7,6 +7,7 @@ jest.mock('../../models', () => ({
     findByPk: jest.fn(),
     findAndCountAll: jest.fn(),
     update: jest.fn(),
+    count: jest.fn(),
   },
   OrderItem: {
     create: jest.fn(),
@@ -40,6 +41,10 @@ jest.mock('../../models', () => ({
   sequelize: {
     transaction: jest.fn(),
   },
+}));
+
+jest.mock('../../services/OrderService', () => ({
+  restoreOrderInventory: jest.fn().mockResolvedValue(),
 }));
 
 jest.mock('../../services/EmailService', () => ({
@@ -586,8 +591,72 @@ describe('OrderController', () => {
     });
   });
 
+  describe('PUT /orders/:id/status (admin)', () => {
+    const { restoreOrderInventory } = require('../../services/OrderService');
+    const mockRes = () => { const r = {}; r.status = jest.fn(() => r); r.json = jest.fn(() => r); return r; };
+    const pedido = (status) => ({ id: 5, orderNumber: 'FS-5', status, OrderItems: [], User: null, save: jest.fn().mockResolvedValue() });
+
+    it('cancelar pela loja devolve o estoque na mesma transacao', async () => {
+      const transaction = { commit: jest.fn(), rollback: jest.fn() };
+      require('../../config/database').sequelize.transaction.mockResolvedValue(transaction);
+      const o = pedido('processing');
+      Order.findByPk.mockResolvedValue(o);
+
+      await OrderController.updateOrderStatus({ params: { id: 5 }, body: { status: 'cancelled' } }, mockRes());
+
+      expect(restoreOrderInventory).toHaveBeenCalledWith(o, transaction, 'Cancelamento pela loja');
+      expect(o.save).toHaveBeenCalledWith({ transaction });
+      expect(transaction.commit).toHaveBeenCalled();
+    });
+
+    it('nao reabre pedido cancelado', async () => {
+      const o = pedido('cancelled');
+      Order.findByPk.mockResolvedValue(o);
+      const res = mockRes();
+
+      await OrderController.updateOrderStatus({ params: { id: 5 }, body: { status: 'processing' } }, res);
+
+      expect(res.status).toHaveBeenCalledWith(400);
+      expect(o.save).not.toHaveBeenCalled();
+      expect(restoreOrderInventory).not.toHaveBeenCalled();
+    });
+
+    it('aceita "pronto para retirada"', async () => {
+      const o = pedido('processing');
+      Order.findByPk.mockResolvedValue(o);
+      await OrderController.updateOrderStatus({ params: { id: 5 }, body: { status: 'ready_for_pickup' } }, mockRes());
+      expect(o.status).toBe('ready_for_pickup');
+      expect(o.save).toHaveBeenCalled();
+    });
+  });
+
   describe('GET /orders (admin)', () => {
+    it('filtra no servidor por status, pagamento e busca, e conta por status', async () => {
+      Order.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
+      Order.count.mockResolvedValue([{ status: 'pending', count: 3 }, { status: 'ready_for_pickup', count: 1 }]);
+      const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+
+      await OrderController.getAllOrders({ query: { status: 'ready_for_pickup', paymentStatus: 'completed', q: 'maria' } }, res);
+
+      const args = Order.findAndCountAll.mock.calls[0][0];
+      expect(args.where.status).toBe('ready_for_pickup');
+      expect(args.where.paymentStatus).toBe('completed');
+      expect(args.distinct).toBe(true);
+      expect(args.limit).toBe(20);
+      const { Op } = require('sequelize');
+      expect(args.where[Op.or]).toEqual(expect.arrayContaining([{ '$User.email$': { [Op.like]: '%maria%' } }]));
+      expect(res.json.mock.calls[0][0].porStatus).toMatchObject({ pending: 3, ready_for_pickup: 1, shipped: 0 });
+    });
+
+    it('ignora status desconhecido em vez de devolver lista vazia', async () => {
+      Order.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
+      Order.count.mockResolvedValue([]);
+      await OrderController.getAllOrders({ query: { status: 'xyz' } }, { json: jest.fn() });
+      expect(Order.findAndCountAll.mock.calls[0][0].where).toEqual({});
+    });
+
     it('should return all orders filtered by status', async () => {
+      Order.count.mockResolvedValue([]);
       Order.findAndCountAll.mockResolvedValue({
         count: 20,
         rows: [

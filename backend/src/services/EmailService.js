@@ -32,7 +32,7 @@ class EmailService {
    */
   async sendOrderConfirmation(order, customerEmail, customerName) {
     try {
-      const subject = `Pedido #${order.id} Confirmado`;
+      const subject = `Pedido #${order.orderNumber || order.id} Confirmado`;
       const html = this.getOrderConfirmationTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
@@ -92,7 +92,7 @@ class EmailService {
    */
   async sendShippingNotification(order, customerEmail, customerName, trackingInfo) {
     try {
-      const subject = `Seu Pedido #${order.id} foi Enviado!`;
+      const subject = `Seu Pedido #${order.orderNumber || order.id} foi Enviado!`;
       const html = this.getShippingTemplate(order, customerName, trackingInfo);
 
       return await this.send(customerEmail, subject, html);
@@ -107,7 +107,7 @@ class EmailService {
    */
   async sendDeliveryNotification(order, customerEmail, customerName) {
     try {
-      const subject = `Seu Pedido #${order.id} foi Entregue!`;
+      const subject = `Seu Pedido #${order.orderNumber || order.id} foi Entregue!`;
       const html = this.getDeliveryTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
@@ -117,9 +117,22 @@ class EmailService {
     }
   }
 
+  /**
+   * Pedido de retirada separado e esperando o cliente na loja.
+   */
+  async sendReadyForPickup(order, customerEmail, customerName, endereco) {
+    try {
+      const subject = `Seu pedido #${order.orderNumber || order.id} está pronto para retirada`;
+      return await this.send(customerEmail, subject, this.getReadyForPickupTemplate(order, customerName, endereco));
+    } catch (error) {
+      console.error('Erro ao enviar aviso de retirada:', error);
+      throw error;
+    }
+  }
+
   async sendOrderCancellation(order, customerEmail, customerName) {
     try {
-      const subject = `Pedido #${order.id} Cancelado`;
+      const subject = `Pedido #${order.orderNumber || order.id} Cancelado`;
       const html = this.getOrderCancellationTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
@@ -264,7 +277,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Confirmação</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Confirmado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · ${new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · ${new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>`;
 
     const body = `
       <p style="margin:0 0 24px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi recebido e está a ser processado.</p>
@@ -413,7 +426,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Logistica</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Enviado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · saiu para entrega</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · saiu para entrega</p>`;
 
     const body = `
       <p style="margin:0 0 24px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi despachado e esta a caminho.</p>
@@ -439,7 +452,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Entrega</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Entregue</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · entregue com sucesso</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · entregue com sucesso</p>`;
 
     const body = `
       <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi entregue.</p>
@@ -460,11 +473,37 @@ class EmailService {
     return this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body);
   }
 
+  getReadyForPickupTemplate(order, customerName, endereco) {
+    const numero = order.orderNumber || order.id;
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Retirada</p>
+      <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pronto para retirada</h1>
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${numero}</p>`;
+
+    const body = `
+      <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido já está separado e pode ser retirado na loja.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+        <tr><td style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;">
+          <p style="margin:0 0 4px;font-size:13px;color:#6b7280;">Onde retirar</p>
+          <p style="margin:0;font-size:15px;color:#111827;font-weight:600;">${escapeHtml(endereco)}</p>
+          <p style="margin:10px 0 0;font-size:13px;color:#6b7280;">No balcão, informe o número do pedido: #${numero}.</p>
+        </td></tr>
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+        <a href="${process.env.FRONTEND_URL}/orders/${order.id}"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Ver pedido
+        </a>
+      </td></tr></table>`;
+
+    return this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body);
+  }
+
   getOrderCancellationTemplate(order, customerName) {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Cancelamento</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Cancelado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · cancelado em ${new Date().toLocaleDateString('pt-BR')}</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · cancelado em ${new Date().toLocaleDateString('pt-BR')}</p>`;
 
     const body = `
       <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi cancelado.</p>
@@ -472,7 +511,7 @@ class EmailService {
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
         <tr><td style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;">
           <p style="margin:0;font-size:14px;color:#991b1b;line-height:1.6;">
-            O pedido <strong>#${order.id}</strong> foi cancelado. Se voce nao solicitou o cancelamento ou tiver duvidas, entre em contato com nosso suporte.
+            O pedido <strong>#${order.orderNumber || order.id}</strong> foi cancelado. Se voce nao solicitou o cancelamento ou tiver duvidas, entre em contato com nosso suporte.
           </p>
         </td></tr>
       </table>

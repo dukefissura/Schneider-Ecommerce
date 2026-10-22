@@ -4,7 +4,7 @@ import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
 const STATUS_LABELS = {
-  pending: 'Pendente', processing: 'Processando', shipped: 'Enviado',
+  pending: 'Pendente', processing: 'Processando', ready_for_pickup: 'Pronto para retirada', shipped: 'Enviado',
   delivered: 'Entregue', cancelled: 'Cancelado',
 };
 

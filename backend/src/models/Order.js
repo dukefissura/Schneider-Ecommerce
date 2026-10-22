@@ -20,8 +20,11 @@ const Order = sequelize.define('Order', {
     type: DataTypes.STRING,
     unique: true,
   },
+  // 'ready_for_pickup': pedido de retirada separado e esperando o cliente.
+  // A coluna ja existente ganha o valor no boot (garantirStatusDoPedido em
+  // server.js) — sync({ alter: false }) nao mexe em ENUM.
   status: {
-    type: DataTypes.ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled'),
+    type: DataTypes.ENUM('pending', 'processing', 'ready_for_pickup', 'shipped', 'delivered', 'cancelled'),
     defaultValue: 'pending',
   },
   // Valor dos itens antes de desconto e frete (calculado no servidor).

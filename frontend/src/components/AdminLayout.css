@@ -231,8 +231,10 @@
   padding: 8px 0;
 }
 
-.admin-logout-btn { color: rgba(255,100,100,0.8) !important; }
-.admin-logout-btn:hover { background: rgba(255,50,50,0.1) !important; color: var(--danger) !important; }
+/* Sobre o fundo escuro da barra, o vermelho claro (danger-border) passa de
+   4,5:1; o --danger escuro e o rgba de antes não passavam. */
+.admin-logout-btn { color: var(--danger-border) !important; }
+.admin-logout-btn:hover { background: color-mix(in srgb, var(--danger) 18%, transparent) !important; color: var(--danger-bg) !important; }
 
 /* Overlay mobile */
 .admin-overlay {

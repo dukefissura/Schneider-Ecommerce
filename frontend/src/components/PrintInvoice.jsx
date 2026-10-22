@@ -16,7 +16,7 @@ export function printInvoice(order) {
     }
 
     const STATUS_LABELS = {
-      pending: 'Pendente', processing: 'Processando', shipped: 'Enviado',
+      pending: 'Pendente', processing: 'Processando', ready_for_pickup: 'Pronto para retirada', shipped: 'Enviado',
       delivered: 'Entregue', cancelled: 'Cancelado', completed: 'Conclu\u00eddo',
     };
 

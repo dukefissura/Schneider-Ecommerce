@@ -10,9 +10,10 @@ describe('etapasDoPedido', () => {
     expect(etapasDoPedido(p).filter((e) => e.data)).toHaveLength(1);
   });
 
-  it('retirada nao tem "enviado" — vai de separado a retirado', () => {
+  it('retirada nao tem "enviado" — vai de separado a pronto e a retirado', () => {
     const p = { status: 'processing', paymentStatus: 'completed', shippingMethod: 'pickup' };
-    expect(ids(p)).toEqual(['feito+', 'pago+', 'separacao+', 'entregue-']);
+    expect(ids(p)).toEqual(['feito+', 'pago+', 'separacao+', 'pronto-', 'entregue-']);
+    expect(ids({ ...p, status: 'ready_for_pickup' })).toEqual(['feito+', 'pago+', 'separacao+', 'pronto+', 'entregue-']);
   });
 
   it('reconhece retirada de pedido antigo pelo texto do endereco', () => {

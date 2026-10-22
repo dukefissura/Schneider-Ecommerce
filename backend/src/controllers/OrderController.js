@@ -5,6 +5,7 @@ const EmailService = require('../services/EmailService');
 const { restoreOrderInventory } = require('../services/OrderService');
 const { custoDoMetodo, lerLimiteFreteGratis } = require('../services/ShippingService');
 const { descontoDoCupom } = require('../services/CouponService');
+const { escapeLikeString } = require('../utils/validators');
 
 /**
  * Arredonda ao centavo.
@@ -223,7 +224,7 @@ exports.createOrder = async (req, res) => {
  */
 const CAMPOS_INTERNOS = ['notes'];
 
-const STATUS_VALIDOS = ['pending', 'processing', 'shipped', 'delivered', 'cancelled'];
+const STATUS_VALIDOS = ['pending', 'processing', 'ready_for_pickup', 'shipped', 'delivered', 'cancelled'];
 
 exports.getMyOrders = async (req, res) => {
   try {
@@ -268,44 +269,64 @@ exports.getMyOrders = async (req, res) => {
   }
 };
 
+/**
+ * Lista do admin, paginada e filtrada no servidor. A tela pedia sem limite e
+ * recebia so os 10 mais recentes (o padrao): busca e filtro trabalhavam
+ * sobre esses 10, e pedido mais antigo nao aparecia de jeito nenhum.
+ *
+ * Filtros: status, paymentStatus, q (numero do pedido, nome ou e-mail).
+ * Devolve tambem a contagem por status para as abas de filtro rapido.
+ */
 exports.getAllOrders = async (req, res) => {
   try {
-    const rawPage = parseInt(req.query.page) || 1;
-    const rawLimit = parseInt(req.query.limit) || 10;
-    const { status } = req.query;
-    const page = Math.max(1, rawPage);
-    const limit = Math.min(100, Math.max(1, rawLimit));
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
     const offset = (page - 1) * limit;
+    const { status, paymentStatus } = req.query;
+    const q = String(req.query.q || '').trim().slice(0, 80);
 
-    let where = {};
-    if (status) where.status = status;
+    const where = {};
+    if (STATUS_VALIDOS.includes(status)) where.status = status;
+    if (['pending', 'completed', 'failed'].includes(paymentStatus)) where.paymentStatus = paymentStatus;
+    if (q) {
+      const termo = `%${escapeLikeString(q)}%`;
+      where[Op.or] = [
+        { orderNumber: { [Op.like]: termo } },
+        { '$User.name$': { [Op.like]: termo } },
+        { '$User.email$': { [Op.like]: termo } },
+      ];
+      if (/^\d+$/.test(q)) where[Op.or].push({ id: parseInt(q, 10) });
+    }
 
-    const orders = await Order.findAndCountAll({
-      where,
-      include: [
-        {
-          model: User,
-          attributes: ['id', 'name', 'email'],
-        },
-        {
-          model: OrderItem,
-          include: [{ model: Product }],
-        },
-      ],
-      limit: parseInt(limit),
-      offset,
-      order: [['createdAt', 'DESC']],
-    });
+    const [orders, porStatus] = await Promise.all([
+      Order.findAndCountAll({
+        where,
+        include: [
+          { model: User, attributes: ['id', 'name', 'email'] },
+          { model: OrderItem, include: [{ model: Product }] },
+        ],
+        distinct: true,
+        subQuery: false,
+        limit,
+        offset,
+        order: [['createdAt', 'DESC']],
+      }),
+      Order.count({ group: ['status'] }),
+    ]);
+
+    const contagem = Object.fromEntries(STATUS_VALIDOS.map((s) => [s, 0]));
+    (porStatus || []).forEach((linha) => { if (linha.status in contagem) contagem[linha.status] = Number(linha.count) || 0; });
 
     res.json({
       total: orders.count,
       pages: Math.ceil(orders.count / limit),
       currentPage: page,
       data: orders.rows,
+      porStatus: contagem,
     });
   } catch (error) {
     console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.' });
   }
 };
 
@@ -359,11 +380,34 @@ exports.updateOrderStatus = async (req, res) => {
     }
 
     const previousStatus = order.status;
+
+    // Cancelado nao reabre: o estoque ja voltou ao catalogo no cancelamento,
+    // e reabrir venderia de novo o que pode ter sido vendido a outro cliente.
+    if (previousStatus === 'cancelled' && status !== 'cancelled') {
+      return res.status(400).json({ message: 'Pedido cancelado não pode ser reaberto. Crie um pedido novo.' });
+    }
+
     order.status = status;
     // O codigo informado ao marcar "enviado" ia so no e-mail: a pagina do
     // pedido le `trackingCode` e mostrava o pedido sem rastreio.
     if (trackingNumber) order.trackingCode = String(trackingNumber).trim().slice(0, 100);
-    await order.save();
+
+    if (status === 'cancelled' && previousStatus !== 'cancelled') {
+      // O estoque e reservado na criacao do pedido. O cancelamento pelo
+      // cliente e a expiracao ja devolviam; o cancelamento pela loja deixava
+      // o produto preso, fora do catalogo, para sempre.
+      const transaction = await sequelize.transaction();
+      try {
+        await restoreOrderInventory(order, transaction, 'Cancelamento pela loja');
+        await order.save({ transaction });
+        await transaction.commit();
+      } catch (e) {
+        await transaction.rollback();
+        throw e;
+      }
+    } else {
+      await order.save();
+    }
 
     // Enviar email ao cliente conforme status
     const user = order.User;
@@ -378,6 +422,11 @@ exports.updateOrderStatus = async (req, res) => {
             };
             await EmailService.sendShippingNotification(order, user.email, user.name, trackingInfo);
             console.log(`✓ Email de envio disparado para ${user.email}`);
+          } else if (status === 'ready_for_pickup') {
+            const { StoreSetting } = require('../models');
+            const linha = await StoreSetting.findOne({ where: { key: 'store_address' } });
+            const endereco = (linha && linha.value) || 'Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS';
+            await EmailService.sendReadyForPickup(order, user.email, user.name, endereco);
           } else if (status === 'delivered') {
             await EmailService.sendDeliveryNotification(order, user.email, user.name);
             console.log(`✓ Email de entrega disparado para ${user.email}`);

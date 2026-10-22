@@ -8,7 +8,7 @@ const fmt   = (v) => "R$ " + toNum(v).toLocaleString("pt-BR", { minimumFractionD
 const MONTHS = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
 
 const STATUS_LABELS = {
-  pending: "Pendente", processing: "Processando", shipped: "Enviado",
+  pending: "Pendente", processing: "Processando", ready_for_pickup: "Pronto para retirada", shipped: "Enviado",
   delivered: "Entregue", cancelled: "Cancelado", completed: "Concluido",
 };
 const STATUS_COLORS = {

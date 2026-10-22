@@ -656,6 +656,22 @@ sequelize.sync({ alter: false }).then(async () => {
       console.warn(`⚠️  Não foi possível criar índice '${name}': ${e.message}`);
     }
   };
+  // ENUM de status do pedido: addColumn nao serve (a coluna existe), e um
+  // MODIFY a cada boot reescreveria a tabela. So altera se faltar o valor.
+  const garantirStatusDoPedido = async () => {
+    try {
+      const [colunas] = await sequelize.query("SHOW COLUMNS FROM orders LIKE 'status'");
+      const tipo = String(colunas[0]?.Type || '');
+      if (tipo && !tipo.includes("'ready_for_pickup'")) {
+        await sequelize.query("ALTER TABLE orders MODIFY COLUMN status ENUM('pending','processing','ready_for_pickup','shipped','delivered','cancelled') DEFAULT 'pending'");
+        console.log("✅ Status 'ready_for_pickup' adicionado a orders.status");
+      }
+    } catch (e) {
+      console.warn(`⚠️  Não foi possível atualizar orders.status: ${e.message}`);
+    }
+  };
+  await garantirStatusDoPedido();
+
   const { DataTypes } = require('sequelize');
   await addColumnIfMissing('products', 'compareAtPrice',        { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'pixDiscountPercent',    { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: null });

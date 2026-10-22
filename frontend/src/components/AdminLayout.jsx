@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { List } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './AdminLayout.css';
 import useDocumentTitle from '../utils/useDocumentTitle';
+import useAvisoPedidoPago, { atualizarTitulo, marcarPedidosComoVistos } from '../utils/useAvisoPedidoPago';
 
 const Icon = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -13,7 +14,7 @@ const Icon = ({ d, size = 18 }) => (
 
 const navItems = [
   {
-    path: '/admin', label: 'Dashboard', exact: true,
+    path: '/admin', label: 'Painel', exact: true,
     icon: <Icon d={['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10']} />,
   },
   {
@@ -37,7 +38,7 @@ const navItems = [
     icon: <Icon d={['M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z', 'M7 7h.01']} />,
   },
   {
-    path: '/admin/shipping', label: 'Fretes',
+    path: '/admin/shipping', label: 'Frete',
     icon: <Icon d={['M1 3h15v13H1z', 'M16 8h4l3 3v5h-7V8z', 'M5.5 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z', 'M18.5 21a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z']} />,
   },
   {
@@ -49,7 +50,7 @@ const navItems = [
     icon: <Icon d={['M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z', 'M4 22v-7']} />,
   },
   {
-    path: '/admin/reviews', label: 'Avaliacoes',
+    path: '/admin/reviews', label: 'Avaliações',
     icon: <Icon d={['M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z']} />,
   },
   {
@@ -57,11 +58,11 @@ const navItems = [
     icon: <Icon d={['M18 20V10', 'M12 20V4', 'M6 20v-6']} />,
   },
   {
-    path: '/admin/settings', label: 'Configuracoes',
+    path: '/admin/settings', label: 'Configurações',
     icon: <Icon d={['M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z', 'M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z']} />,
   },
   {
-    path: '/admin/managers', label: 'Admins',
+    path: '/admin/managers', label: 'Administradores',
     icon: <Icon d={['M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2', 'M8.5 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M20 8v6', 'M23 11h-6']} />,
   },
   {
@@ -83,6 +84,15 @@ export default function AdminLayout({ children, title }) {
   const [collapsed, setCollapsed]   = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const contentRef = useRef(null);
+
+  const verPedidosPagos = useCallback(() => navigate('/admin/orders?pagamento=completed'), [navigate]);
+  useAvisoPedidoPago(verPedidosPagos);
+  // Abriu a lista de pedidos: o "(n)" do título já foi visto. Nas outras
+  // telas, reaplica o "(n)" que o useDocumentTitle acabou de apagar.
+  useEffect(() => {
+    if (location.pathname === '/admin/orders') marcarPedidosComoVistos();
+    else atualizarTitulo();
+  }, [location.pathname, title]);
 
   useEffect(() => {
     const root = contentRef.current;

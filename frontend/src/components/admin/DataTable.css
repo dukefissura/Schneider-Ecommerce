@@ -1,0 +1,133 @@
+.dt-wrap {
+  position: relative;
+  overflow-x: auto;
+}
+
+/* Recarregando com dados na tela: atenua em vez de trocar por um spinner,
+   para a lista não "piscar" a cada filtro. */
+.dt-wrap.is-loading .dt tbody {
+  opacity: 0.55;
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.dt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.dt th {
+  padding: var(--space-2) var(--space-3);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-bold);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.dt td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+.dt .is-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.dt tbody tr:hover td {
+  background: var(--bg-secondary);
+}
+
+.dt tr.is-selected td {
+  background: var(--primary-subtle);
+}
+
+.dt-check {
+  width: 40px;
+}
+
+.dt-check input {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.dt-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+.dt-sort:hover {
+  color: var(--text-primary);
+}
+
+.dt-state {
+  margin: 0;
+  padding: var(--space-8) var(--space-4);
+  color: var(--text-secondary);
+  text-align: center;
+}
+
+/* Celular: cada linha vira um cartão, com o rótulo da coluna ao lado do
+   valor. Uma tabela de 7 colunas com rolagem lateral não se usa com o dedo. */
+@media (max-width: 768px) {
+  .dt thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .dt,
+  .dt tbody,
+  .dt tr,
+  .dt td {
+    display: block;
+    width: 100%;
+  }
+
+  .dt tr {
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .dt td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-1) 0;
+    border: 0;
+    text-align: right;
+  }
+
+  .dt td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+    text-align: left;
+  }
+
+  .dt td.dt-check::before,
+  .dt td[data-label='']::before {
+    content: none;
+  }
+
+  .dt tbody tr:hover td {
+    background: none;
+  }
+}
