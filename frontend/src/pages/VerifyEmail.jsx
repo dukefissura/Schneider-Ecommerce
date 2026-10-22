@@ -1,6 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
+import { CheckCircle, LinkBreak } from '@phosphor-icons/react';
 import api from '../services/api';
+import Button from '../components/ui/Button';
+import Spinner from '../components/ui/Spinner';
+import { mensagemDeErro } from '../utils/apiError';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import './Auth.css';
 
 export default function VerifyEmail() {
@@ -13,6 +18,8 @@ export default function VerifyEmail() {
   const requestedRef = useRef(false);
   const redirectTimerRef = useRef(null);
 
+  useDocumentTitle('Confirmar e-mail');
+
   useEffect(() => () => clearTimeout(redirectTimerRef.current), []);
 
   useEffect(() => {
@@ -24,7 +31,7 @@ export default function VerifyEmail() {
 
     if (!token || !email) {
       setStatus('error');
-      setMessage('Link de verificação inválido.');
+      setMessage('O link está incompleto. Abra de novo o link do e-mail.');
       return;
     }
 
@@ -32,7 +39,7 @@ export default function VerifyEmail() {
       .then(res => {
         if (res.data?.token) localStorage.setItem('token', res.data.token);
         setStatus('success');
-        setMessage('E-mail verificado com sucesso! Redirecionando...');
+        setMessage('E-mail confirmado. Você será levado à loja em instantes.');
         // Recarrega em vez de navegar pela SPA: o AuthProvider só lê o token
         // do localStorage ao montar, então um navigate('/') levava o cliente
         // para a home deslogado até o próximo F5. Mesmo caminho do login
@@ -41,35 +48,37 @@ export default function VerifyEmail() {
       })
       .catch(err => {
         setStatus('error');
-        setMessage(err.response?.data?.message || 'Erro ao verificar e-mail.');
+        setMessage(mensagemDeErro(err, 'O link é inválido ou já foi usado.'));
       });
   }, [searchParams]);
 
   return (
-    <div className="auth-container">
-      <div className="auth-form" style={{ textAlign: 'center' }}>
+    <div className="auth-page">
+      <div className="auth-card">
         {status === 'loading' && (
-          <>
-            <div className="verify-spinner" />
-            <h2>Verificando seu e-mail...</h2>
-            <p style={{ color: '#888' }}>Aguarde um instante.</p>
-          </>
+          <div className="auth-result auth-result--neutral" role="status">
+            <Spinner size="lg" label="Verificando seu e-mail" />
+            <h1>Verificando seu e-mail…</h1>
+          </div>
         )}
         {status === 'success' && (
-          <>
-            <div className="verify-icon success">✓</div>
-            <h2>Conta ativada!</h2>
-            <p style={{ color: '#555' }}>{message}</p>
-          </>
+          <div className="auth-result" role="status">
+            <span className="auth-result-icon" aria-hidden="true"><CheckCircle size={32} /></span>
+            <h1>Conta ativada</h1>
+            <p>{message}</p>
+          </div>
         )}
         {status === 'error' && (
           <>
-            <div className="verify-icon error">✕</div>
-            <h2>Link inválido</h2>
-            <p style={{ color: '#e74c3c' }}>{message}</p>
-            <Link to="/register" className="btn-primary btn-block" style={{ marginTop: 20 }}>
-              Cadastrar novamente
-            </Link>
+            <div className="auth-result auth-result--error" role="alert">
+              <span className="auth-result-icon" aria-hidden="true"><LinkBreak size={32} /></span>
+              <h1>Não foi possível ativar a conta</h1>
+              <p>{message}</p>
+            </div>
+            {/* O link de ativação é de uso único: se já foi usado, a conta
+                provavelmente já está ativa e basta entrar. */}
+            <Button as={Link} to="/login" fullWidth>Entrar</Button>
+            <Button as={Link} to="/register" variant="ghost" fullWidth>Criar conta de novo</Button>
           </>
         )}
       </div>

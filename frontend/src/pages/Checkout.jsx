@@ -5,7 +5,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import { pixDiscountForItems, round2 } from '../utils/pricing';
 import { formatarMoeda, plural } from '../utils/format';
-import { cpfValido } from '../utils/masks';
+import { cpfValido, formatarCpf } from '../utils/masks';
 import useCoupon from '../utils/useCoupon';
 import { gerarPix, irParaMercadoPago } from '../utils/pagamento';
 import useDocumentTitle from '../utils/useDocumentTitle';
@@ -217,7 +217,8 @@ export default function Checkout() {
 
   // Pagamento
   const [paymentMethod, setPaymentMethod] = useState('pix');
-  const [payerCpf, setPayerCpf] = useState('');
+  // CPF da conta, quando informado no cadastro: o cliente nao digita de novo.
+  const [payerCpf, setPayerCpf] = useState(() => formatarCpf(user?.cpf || ''));
   const [erroCpf, setErroCpf] = useState('');
   const [pixData, setPixData] = useState(null);
 

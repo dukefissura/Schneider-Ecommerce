@@ -4,7 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import { pixDiscountForItems, round2 } from '../utils/pricing';
 import { formatarMoeda } from '../utils/format';
-import { cpfValido } from '../utils/masks';
+import { cpfValido, formatarCpf } from '../utils/masks';
 import { gerarPix, irParaMercadoPago } from '../utils/pagamento';
 import PixPayment from './PixPayment';
 import Button from './ui/Button';
@@ -22,7 +22,7 @@ export default function PagarPedido({ pedido }) {
   const { user } = useAuth();
   const { settings } = useStoreSettings();
   const [metodo, setMetodo] = useState('pix');
-  const [cpf, setCpf] = useState('');
+  const [cpf, setCpf] = useState(() => formatarCpf(user?.cpf || ''));
   const [erroCpf, setErroCpf] = useState('');
   const [erro, setErro] = useState('');
   const [enviando, setEnviando] = useState(false);

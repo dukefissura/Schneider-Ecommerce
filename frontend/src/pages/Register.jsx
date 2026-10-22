@@ -1,216 +1,172 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { EnvelopeSimple, WarningCircle } from '@phosphor-icons/react';
 import api from '../services/api';
+import Button from '../components/ui/Button';
+import { Input } from '../components/ui/Field';
+import PasswordField from '../components/PasswordField';
+import SocialLogin from '../components/SocialLogin';
+import { validatePassword } from '../utils/passwordValidator';
+import { cpfValido } from '../utils/masks';
+import { mensagemDeErro } from '../utils/apiError';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import './Auth.css';
-import { Eye, EyeSlash } from '@phosphor-icons/react';
-import { GoogleIcon, FacebookIcon } from '../components/BrandIcons';
 
-function PasswordStrength({ password }) {
-  const checks = [
-    { label: 'Mínimo 9 caracteres', ok: password.length >= 9 },
-    { label: 'Letra maiúscula', ok: /[A-Z]/.test(password) },
-    { label: 'Letra minúscula', ok: /[a-z]/.test(password) },
-    { label: 'Número', ok: /\d/.test(password) },
-    { label: 'Caractere especial (!@#...)', ok: /[^A-Za-z0-9]/.test(password) },
-  ];
-  const score = checks.filter(c => c.ok).length;
-  const colors = ['#e74c3c', '#e67e22', '#f39c12', '#2ecc71', '#27ae60'];
-  const labels = ['Muito fraca', 'Fraca', 'Razoável', 'Boa', 'Forte'];
+const VAZIO = { name: '', email: '', password: '', confirmPassword: '', phone: '', cpf: '' };
 
-  if (!password) return null;
-  return (
-    <div className="password-strength">
-      <div className="strength-bar">
-        <div className="strength-indicator" style={{ width: `${(score / 5) * 100}%`, background: colors[score - 1] || '#eee' }} />
-      </div>
-      <small style={{ color: colors[score - 1] }}>{labels[score - 1] || ''}</small>
-      <ul className="strength-checklist">
-        {checks.map(c => (
-          <li key={c.label} className={c.ok ? 'ok' : ''}>{c.ok ? '✓' : '○'} {c.label}</li>
-        ))}
-      </ul>
-    </div>
-  );
+/** Erros por campo, na ordem da tela (o primeiro recebe o foco). */
+function validar(f) {
+  const e = {};
+  if (f.name.trim().length < 3) e.name = 'Informe seu nome completo.';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email.trim())) e.email = 'Confira o e-mail: o formato não é válido.';
+  if (!validatePassword(f.password).valid) e.password = 'A senha ainda não atende a todos os requisitos abaixo.';
+  if (!f.confirmPassword) e.confirmPassword = 'Repita a senha.';
+  else if (f.confirmPassword !== f.password) e.confirmPassword = 'As senhas não coincidem.';
+  const tel = f.phone.replace(/\D/g, '');
+  if (tel && tel.length < 10) e.phone = 'Informe o telefone com DDD.';
+  if (f.cpf && !cpfValido(f.cpf)) e.cpf = 'Confira o CPF.';
+  return e;
 }
 
 export default function Register() {
-  const [formData, setFormData] = useState({ name: '', email: '', password: '', confirmPassword: '', phone: '', cpf: '' });
+  const [form, setForm] = useState(VAZIO);
+  const [erros, setErros] = useState({});
   const [error, setError] = useState('');
+  const [emailEmUso, setEmailEmUso] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirm, setShowConfirm] = useState(false);
-  const [emailSent, setEmailSent] = useState(false);
+  const [emailSent, setEmailSent] = useState('');
+  const refs = { password: useRef(null), confirmPassword: useRef(null) };
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  useDocumentTitle('Criar conta');
 
-  const formatCPF = (v) => {
-    return v.replace(/\D/g, '').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2').slice(0, 14);
-  };
-
-  const formatPhone = (v) => {
-    return v.replace(/\D/g, '').replace(/(\d{2})(\d)/, '($1) $2').replace(/(\d{5})(\d{4})$/, '$1-$2').slice(0, 15);
-  };
-
-  const handleSpecialChange = (e) => {
-    const { name, value } = e.target;
-    if (name === 'cpf') { setFormData(f => ({ ...f, cpf: formatCPF(value) })); return; }
-    if (name === 'phone') { setFormData(f => ({ ...f, phone: formatPhone(value) })); return; }
-    handleChange(e);
+  const mudar = (campo) => (e) => {
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
+    if (erros[campo]) setErros((x) => ({ ...x, [campo]: undefined }));
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-
-    if (formData.password !== formData.confirmPassword) {
-      setError('As senhas não coincidem.');
+    setEmailEmUso(false);
+    const novos = validar(form);
+    setErros(novos);
+    const primeiro = Object.keys(novos)[0];
+    if (primeiro) {
+      (refs[primeiro]?.current || document.getElementById(`cad-${primeiro}`))?.focus();
       return;
     }
 
     setLoading(true);
     try {
-      const { confirmPassword, ...data } = formData;
       await api.post('/users/register', {
-        ...data,
-        cpf: data.cpf.replace(/\D/g, ''),
-        phone: data.phone.replace(/\D/g, ''),
+        name: form.name.trim(),
+        email: form.email.trim(),
+        password: form.password,
+        cpf: form.cpf.replace(/\D/g, ''),
+        phone: form.phone.replace(/\D/g, ''),
       });
-      setEmailSent(true);
+      setEmailSent(form.email.trim());
     } catch (err) {
-      setError(err.response?.data?.details || err.response?.data?.message || 'Erro ao registrar. Tente novamente.');
+      setError(mensagemDeErro(err, 'Não foi possível criar a conta. Tente de novo.'));
+      setEmailEmUso(err.response?.data?.code === 'EMAIL_EM_USO');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSocialLogin = (provider) => {
-    window.location.href = `/api/auth/${provider}`;
-  };
-
   if (emailSent) {
     return (
-      <div className="auth-container">
-        <div className="auth-form" style={{ textAlign: 'center' }}>
-          <div className="verify-icon success">✉</div>
-          <h2>Confirme seu e-mail</h2>
-          <p style={{ color: '#555', lineHeight: 1.6 }}>
-            Enviamos um link de confirmação para <strong>{formData.email}</strong>.<br />
-            Clique no link para ativar sua conta.
-          </p>
-          <p style={{ color: '#aaa', fontSize: 13, marginTop: 16 }}>
-            Não recebeu? Verifique a caixa de spam.
-          </p>
-          <Link to="/login" className="auth-link" style={{ display: 'block', marginTop: 20 }}>Já verificou? Entrar</Link>
+      <div className="auth-page">
+        <div className="auth-card">
+          <div className="auth-result" role="status">
+            <span className="auth-result-icon" aria-hidden="true"><EnvelopeSimple size={32} /></span>
+            <h1>Confirme seu e-mail</h1>
+            <p>Enviamos um link para <strong>{emailSent}</strong>. Abra o e-mail e toque no link para ativar a conta.</p>
+            <p>Não chegou em alguns minutos? Procure na caixa de spam ou lixo eletrônico.</p>
+          </div>
+          <Button as={Link} to="/login" variant="secondary" fullWidth>Já confirmei, quero entrar</Button>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="auth-container">
-      <div className="auth-form">
-        <h1>Criar conta</h1>
-        <p className="form-info">Preencha os dados abaixo para se cadastrar</p>
+    <div className="auth-page">
+      <div className="auth-card auth-card--wide">
+        <h1 className="auth-title">Criar conta</h1>
+        <p className="auth-lead">Com a conta você acompanha pedidos e salva endereços para a próxima compra.</p>
 
-        {error && <div className="alert alert-danger">{error}</div>}
+        {error && (
+          <p className="auth-notice auth-notice--error" role="alert">
+            <WarningCircle size={18} aria-hidden="true" />
+            <span>
+              {error}
+              {emailEmUso && (
+                <> <Link to="/login">Entrar</Link> ou <Link to="/forgot-password" state={{ email: form.email }}>recuperar a senha</Link>.</>
+              )}
+            </span>
+          </p>
+        )}
 
-        <div className="social-login">
-          <div className="social-buttons">
-            <button type="button" className="social-button google" onClick={() => handleSocialLogin('google')}>
-              <GoogleIcon size={20} /> Continuar com Google
-            </button>
-            <button type="button" className="social-button facebook" onClick={() => handleSocialLogin('facebook')}>
-              <FacebookIcon size={20} /> Continuar com Facebook
-            </button>
-          </div>
-        </div>
+        <SocialLogin />
+        <p className="auth-divider">ou cadastre com e-mail</p>
 
-        <div className="auth-divider"><span>ou cadastre com e-mail</span></div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="name">Nome completo</label>
-            <input type="text" id="name" name="name" value={formData.name} onChange={handleChange} placeholder="Seu nome completo" required autoComplete="name" />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="email">E-mail</label>
-            <input type="email" id="email" name="email" value={formData.email} onChange={handleChange} placeholder="voce@email.com" required autoComplete="email" />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="password">Senha</label>
-            <div className="password-input-wrapper">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Crie uma senha forte"
-                required
-                autoComplete="new-password"
-              />
-              <button type="button" className="toggle-password" onClick={() => setShowPassword(v => !v)} aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'} aria-pressed={showPassword}>
-                {showPassword ? <EyeSlash /> : <Eye />}
-              </button>
-            </div>
-            <PasswordStrength password={formData.password} />
-          </div>
-
-          <div className="form-group">
-            <label htmlFor="confirmPassword">Confirmar senha</label>
-            <div className="password-input-wrapper">
-              <input
-                type={showConfirm ? 'text' : 'password'}
-                id="confirmPassword"
-                name="confirmPassword"
-                value={formData.confirmPassword}
-                onChange={handleChange}
-                placeholder="Repita a senha"
-                required
-                autoComplete="new-password"
-              />
-              <button type="button" className="toggle-password" onClick={() => setShowConfirm(v => !v)} aria-label={showConfirm ? 'Ocultar confirmação da senha' : 'Mostrar confirmação da senha'} aria-pressed={showConfirm}>
-                {showConfirm ? <EyeSlash /> : <Eye />}
-              </button>
-            </div>
-            {formData.confirmPassword && formData.password !== formData.confirmPassword && (
-              <small className="text-danger">As senhas não coincidem</small>
-            )}
-            {formData.confirmPassword && formData.password === formData.confirmPassword && formData.password && (
-              <small className="text-success">✓ Senhas coincidem</small>
-            )}
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <Input id="cad-name" label="Nome completo" autoComplete="name" value={form.name} onChange={mudar('name')} error={erros.name} />
+          <Input
+            id="cad-email"
+            label="E-mail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={form.email}
+            onChange={mudar('email')}
+            error={erros.email}
+          />
+          <PasswordField
+            ref={refs.password}
+            label="Senha"
+            value={form.password}
+            onChange={mudar('password')}
+            error={erros.password}
+            autoComplete="new-password"
+            requisitos
+          />
+          <PasswordField
+            ref={refs.confirmPassword}
+            label="Repita a senha"
+            value={form.confirmPassword}
+            onChange={mudar('confirmPassword')}
+            error={erros.confirmPassword}
+            autoComplete="new-password"
+          />
+          <div className="auth-grid-2">
+            <Input id="cad-phone" label="Telefone" optional mask="telefone" value={form.phone} onChange={mudar('phone')} error={erros.phone} />
+            <Input
+              id="cad-cpf"
+              label="CPF"
+              optional
+              mask="cpf"
+              value={form.cpf}
+              onChange={mudar('cpf')}
+              error={erros.cpf}
+              hint="Agiliza o PIX: ele é pedido na hora de pagar."
+            />
           </div>
 
-          <div className="form-row">
-            <div className="form-group">
-              <label htmlFor="phone">Telefone <span className="optional">(opcional)</span></label>
-              <input type="tel" id="phone" name="phone" value={formData.phone} onChange={handleSpecialChange} placeholder="(55) 99999-9999" autoComplete="tel" />
-            </div>
-            <div className="form-group">
-              <label htmlFor="cpf">CPF <span className="optional">(opcional)</span></label>
-              <input type="text" id="cpf" name="cpf" value={formData.cpf} onChange={handleSpecialChange} placeholder="000.000.000-00" inputMode="numeric" />
-            </div>
-          </div>
+          <Button type="submit" size="lg" fullWidth loading={loading}>Criar conta</Button>
 
-          <button type="submit" className="btn-primary btn-block" disabled={loading}>
-            {loading ? 'Criando conta...' : 'Criar conta'}
-          </button>
-
-          {/* Aviso de aceite no ponto da ação. Redigido para cobrir também a
-              criação de conta por Google/Facebook, cujos botões ficam acima
-              nesta mesma tela. */}
-          <p className="auth-terms-notice">
-            Ao criar sua conta, você concorda com os{' '}
-            <Link to="/termos-de-uso">Termos de Uso</Link> e com a{' '}
-            <Link to="/politica-de-privacidade">Política de Privacidade</Link>.
+          {/* Aceite no ponto da ação. Redigido para cobrir também a criação
+              de conta por Google/Facebook, cujos botões ficam acima. */}
+          <p className="auth-terms">
+            Ao criar sua conta, você concorda com os <Link to="/termos-de-uso">Termos de Uso</Link> e
+            com a <Link to="/politica-de-privacidade">Política de Privacidade</Link>.
           </p>
         </form>
 
-        <p className="auth-link" style={{ marginTop: 20 }}>
+        <p className="auth-footer">
           Já tem conta? <Link to="/login">Entrar</Link>
         </p>
       </div>

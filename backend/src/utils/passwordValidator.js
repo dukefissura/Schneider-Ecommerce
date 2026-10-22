@@ -1,6 +1,9 @@
 /**
  * Password Validation Utilities
  * Enforces strong password policies
+ *
+ * As mensagens vao direto para a tela (cadastro, redefinicao, troca de
+ * senha): em portugues e dizendo o que falta, nao o nome da regra.
  */
 
 const CONSTANTS = require('./constants');
@@ -21,7 +24,7 @@ function validatePassword(password) {
   if (!password || typeof password !== 'string') {
     return {
       valid: false,
-      message: 'Password is required'
+      message: 'Informe a senha.'
     };
   }
 
@@ -29,7 +32,7 @@ function validatePassword(password) {
   if (password.length < CONSTANTS.PASSWORD_MIN_LENGTH) {
     return {
       valid: false,
-      message: `Password must be at least ${CONSTANTS.PASSWORD_MIN_LENGTH} characters long`
+      message: `A senha precisa ter pelo menos ${CONSTANTS.PASSWORD_MIN_LENGTH} caracteres.`
     };
   }
 
@@ -37,7 +40,7 @@ function validatePassword(password) {
   if (!/[A-Z]/.test(password)) {
     return {
       valid: false,
-      message: 'Password must contain at least one uppercase letter (A-Z)'
+      message: 'A senha precisa de pelo menos uma letra maiúscula (A-Z).'
     };
   }
 
@@ -45,7 +48,7 @@ function validatePassword(password) {
   if (!/[a-z]/.test(password)) {
     return {
       valid: false,
-      message: 'Password must contain at least one lowercase letter (a-z)'
+      message: 'A senha precisa de pelo menos uma letra minúscula (a-z).'
     };
   }
 
@@ -53,7 +56,7 @@ function validatePassword(password) {
   if (!/[0-9]/.test(password)) {
     return {
       valid: false,
-      message: 'Password must contain at least one number (0-9)'
+      message: 'A senha precisa de pelo menos um número (0-9).'
     };
   }
 
@@ -61,13 +64,13 @@ function validatePassword(password) {
   if (!/[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password)) {
     return {
       valid: false,
-      message: 'Password must contain at least one special character (!@#$%^&*)'
+      message: 'A senha precisa de pelo menos um símbolo, como ! @ # $ % & *.'
     };
   }
 
   return {
     valid: true,
-    message: 'Password is strong'
+    message: 'Senha forte.'
   };
 }
 

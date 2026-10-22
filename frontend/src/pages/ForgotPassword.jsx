@@ -1,88 +1,96 @@
 import { useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
+import { EnvelopeSimple, WarningCircle } from '@phosphor-icons/react';
 import api from '../services/api';
+import Button from '../components/ui/Button';
+import { Input } from '../components/ui/Field';
+import { mensagemDeErro } from '../utils/apiError';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import './Auth.css';
 
 export default function ForgotPassword() {
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
+  const location = useLocation();
+  // Vem preenchido quando o cliente clicou em "Esqueci minha senha" no login.
+  const [email, setEmail] = useState(location.state?.email || '');
+  const [erroCampo, setErroCampo] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const navigate = useNavigate();
+  const [enviado, setEnviado] = useState('');
 
-  const handleChange = (e) => {
-    setEmail(e.target.value);
-  };
+  useDocumentTitle('Recuperar senha');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setMessage('');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setErroCampo('Confira o e-mail: o formato não é válido.');
+      document.getElementById('rec-email')?.focus();
+      return;
+    }
     setLoading(true);
-
     try {
-      const response = await api.post('/users/forgot-password', { email });
-      setMessage(response.data.message);
-      setSubmitted(true);
-      setEmail('');
-      
-      // Redirect to login after 5 seconds
-      setTimeout(() => {
-        navigate('/login');
-      }, 5000);
+      await api.post('/users/forgot-password', { email: email.trim() });
+      setEnviado(email.trim());
     } catch (err) {
-      const errorMsg = err.response?.data?.details || err.response?.data?.message || 'Erro ao processar solicitação';
-      setError(errorMsg);
+      setError(err.response?.status === 429
+        ? 'Muitos pedidos seguidos. Espere alguns minutos e tente de novo.'
+        : mensagemDeErro(err, 'Não foi possível enviar agora. Tente de novo.'));
     } finally {
       setLoading(false);
     }
   };
 
-  return (
-    <div className="auth-container">
-      <div className="auth-form">
-        <h1>Recuperar senha</h1>
-        
-        {error && <div className="alert alert-danger">{error}</div>}
-        {message && <div className="alert alert-success">{message}</div>}
-
-        {!submitted ? (
-          <>
-            <p className="form-info">
-              Digite seu email abaixo e enviaremos um link para redefinir sua senha.
-            </p>
-            
-            <form onSubmit={handleSubmit}>
-              <div className="form-group">
-                <label htmlFor="email">Email</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  value={email}
-                  onChange={handleChange}
-                  placeholder="seu@email.com"
-                  required
-                />
-              </div>
-
-              <button type="submit" className="btn-primary btn-block" disabled={loading}>
-                {loading ? 'Enviando...' : 'Enviar Link de Recuperação'}
-              </button>
-            </form>
-
-            <p className="auth-link">
-              Lembrou a senha? <Link to="/login">Entrar</Link>
-            </p>
-          </>
-        ) : (
-          <div className="success-message">
-            <p>Se houver uma conta com esse e-mail, enviamos o link para criar uma nova senha.</p>
-            <p>Verifique sua caixa de entrada para o link de recuperação de senha.</p>
-            <small>Redirecionando para login em alguns segundos...</small>
+  // Sem redirecionar sozinho: antes a tela voltava ao login em 5 s, no meio
+  // da leitura das instruções.
+  if (enviado) {
+    return (
+      <div className="auth-page">
+        <div className="auth-card">
+          <div className="auth-result" role="status">
+            <span className="auth-result-icon" aria-hidden="true"><EnvelopeSimple size={32} /></span>
+            <h1>Confira seu e-mail</h1>
+            {/* A resposta é a mesma exista ou não a conta: dizer "não achamos
+                esse e-mail" revelaria quem é cliente da loja. */}
+            <p>Se houver uma conta com <strong>{enviado}</strong>, enviamos um link para criar uma nova senha.</p>
+            <p>Não chegou em alguns minutos? Procure na caixa de spam ou lixo eletrônico.</p>
           </div>
+          <Button as={Link} to="/login" variant="secondary" fullWidth>Voltar para entrar</Button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1 className="auth-title">Recuperar senha</h1>
+        <p className="auth-lead">Informe o e-mail da sua conta. Enviaremos um link para você criar uma senha nova.</p>
+
+        {error && (
+          <p className="auth-notice auth-notice--error" role="alert">
+            <WarningCircle size={18} aria-hidden="true" /> {error}
+          </p>
         )}
+
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <Input
+            id="rec-email"
+            label="E-mail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setErroCampo(''); }}
+            error={erroCampo || undefined}
+          />
+          <Button type="submit" size="lg" fullWidth loading={loading}>Enviar link</Button>
+        </form>
+
+        <p className="auth-footer">
+          Lembrou a senha? <Link to="/login">Entrar</Link>
+        </p>
       </div>
     </div>
   );

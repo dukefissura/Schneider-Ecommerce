@@ -1,228 +1,156 @@
-.auth-container {
+/* ============================================================
+   TELAS DE CONTA — entrar, cadastro, recuperar e redefinir senha,
+   confirmação de e-mail. Um cartão centrado; campos e botões vêm de
+   components/ui e do PasswordField.
+   ============================================================ */
+
+.auth-page {
   display: flex;
   justify-content: center;
-  align-items: center;
-  min-height: calc(100vh - 200px);
-  padding: 40px 20px;
-  background-color: var(--bg-primary);
+  align-items: flex-start;
+  min-height: calc(100dvh - 200px);
+  padding: var(--space-10) var(--space-4) var(--space-12);
+  background: var(--bg-secondary);
 }
 
-.auth-form {
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
-  border-radius: 8px;
-  padding: 40px;
-  box-shadow: 0 1px 3px rgba(28, 16, 6, 0.1);
-  width: 100%;
-  max-width: 400px;
-}
-
-.auth-form h1 {
-  text-align: center;
-  margin-bottom: 30px;
-  color: var(--dark);
-}
-
-.btn-block {
-  width: 100%;
-  margin-top: 20px;
-}
-
-.auth-link {
-  text-align: center;
-  margin-top: 20px;
-  color: var(--secondary);
-}
-
-.auth-link a {
-  color: var(--primary-text);
-  font-weight: 600;
-}
-
-/* Form Info Text */
-.form-info {
-  text-align: center;
-  color: var(--text-secondary);
-  margin-bottom: 20px;
-  font-size: 14px;
-}
-
-/* Success Message */
-.success-message {
-  text-align: center;
-  padding: 20px;
-  background-color: var(--success-bg);
-  border: 1px solid var(--success-border);
-  border-radius: 6px;
-  color: var(--success-text);
-}
-
-.success-message p {
-  margin: 10px 0;
-}
-
-.success-message small {
-  display: block;
-  margin-top: 10px;
-  color: var(--success-text);
-}
-
-/* Password Input Wrapper */
-.password-input-wrapper {
-  position: relative;
+.auth-card {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+  max-width: 440px;
+  padding: var(--space-8);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
 }
 
-.password-input-wrapper input {
-  flex: 1;
-  padding-right: 40px;
+.auth-card--wide {
+  max-width: 520px;
 }
 
-/* Toggle Password Button */
-.toggle-password {
-  position: absolute;
-  right: 12px;
-  border: none;
-  background: none;
-  cursor: pointer;
-  font-size: 18px;
-  padding: 5px;
-  color: var(--text-secondary);
-  transition: color 0.2s;
-}
-
-.toggle-password:hover {
-  color: var(--primary-text);
-}
-
-/* Password Strength Indicator */
-.password-strength {
-  margin-top: 10px;
-}
-
-.strength-bar {
-  height: 4px;
-  background-color: var(--border);
-  border-radius: 2px;
-  overflow: hidden;
-  margin-bottom: 5px;
-}
-
-.strength-indicator {
-  height: 100%;
-  transition: width 0.3s ease, background-color 0.3s ease;
-}
-
-.password-strength small {
-  font-size: 12px;
-  color: var(--text-secondary);
-}
-
-/* Password Requirements */
-.password-requirements {
-  display: block;
-  margin-top: 15px;
-  padding: 12px;
-  background-color: var(--bg-secondary);
-  border-left: 3px solid var(--primary);
-  border-radius: 4px;
-  color: var(--text-secondary);
-}
-
-.password-requirements p {
-  margin: 0 0 8px 0;
-  font-weight: 600;
+.auth-title {
+  margin: 0;
+  font-size: var(--text-3xl);
   color: var(--text-primary);
 }
 
-.password-requirements ul {
+.auth-lead {
+  margin: calc(var(--space-3) * -1) 0 0;
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Avisos dentro do cartão */
+.auth-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
   margin: 0;
-  padding-left: 20px;
-  list-style-type: none;
-}
-
-.password-requirements li {
-  margin: 4px 0;
-  font-size: 13px;
-  position: relative;
-  padding-left: 15px;
-}
-
-.password-requirements li:before {
-  content: '○';
-  position: absolute;
-  left: 0;
-  color: var(--text-tertiary);
-}
-
-/* Text Utilities */
-.text-success {
-  color: var(--success) !important;
-  font-size: 12px;
-}
-
-.text-danger {
-  color: var(--danger) !important;
-  font-size: 12px;
-}
-
-/* Alerts */
-.alert {
-  padding: 12px 16px;
-  margin-bottom: 20px;
-  border: 1px solid transparent;
-  border-radius: 6px;
-  font-size: 14px;
-}
-
-.alert-danger {
-  background-color: var(--danger-bg);
-  border-color: var(--danger-border);
-  color: var(--danger-text);
-}
-
-.alert-success {
-  background-color: var(--success-bg);
-  border-color: var(--success-border);
-  color: var(--success-text);
-}
-
-/* Form Group */
-.form-group {
-  margin-bottom: 20px;
-}
-
-.form-group label {
-  display: block;
-  margin-bottom: 8px;
-  font-weight: 600;
-  color: var(--dark);
-  font-size: 14px;
-}
-
-.form-group input {
-  width: 100%;
-  padding: 10px 12px;
+  padding: var(--space-3) var(--space-4);
   border: 1px solid var(--border);
-  border-radius: 6px;
-  font-size: 14px;
-  transition: border-color 0.2s;
+  border-radius: var(--radius-md);
+  background: var(--info-bg);
+  color: var(--text-primary);
+  line-height: var(--leading-snug);
 }
 
-.form-group input:focus {
-  outline: none;
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.1);
+.auth-notice svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.auth-notice--error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+}
+
+.auth-notice--error svg {
+  color: var(--danger);
+}
+
+.auth-notice a {
+  color: var(--primary-text);
+  font-weight: var(--weight-semibold);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.auth-form .ui-field {
+  margin: 0;
+}
+
+.auth-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.auth-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: calc(var(--space-2) * -1);
+}
+
+.auth-inline-link,
+.auth-footer a,
+.auth-terms a {
+  color: var(--primary-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 3px;
+}
+
+.auth-inline-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-size: var(--text-sm);
+}
+
+/* Login social */
+.auth-social {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.auth-social-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-4);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  transition: border-color var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.auth-social-btn:hover {
+  border-color: var(--text-tertiary);
+  background: var(--bg-secondary);
+}
+
+.auth-social-btn--facebook {
+  color: var(--facebook);
 }
 
 .auth-divider {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin: 20px 0;
-  color: var(--text-tertiary);
-  font-size: 13px;
+  gap: var(--space-3);
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
 }
 
 .auth-divider::before,
@@ -233,340 +161,85 @@
   background: var(--border);
 }
 
-.form-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
+.auth-terms {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-align: center;
+  line-height: var(--leading-normal);
 }
 
-.optional {
-  font-weight: 400;
-  color: var(--text-tertiary);
-  font-size: 12px;
+.auth-footer {
+  margin: 0;
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
+  text-align: center;
+  color: var(--text-secondary);
 }
 
-.strength-checklist {
-  margin: 8px 0 0 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 4px;
-}
-
-.strength-checklist li {
-  font-size: 12px;
-  color: var(--text-tertiary);
-  padding: 2px 0;
-}
-
-.strength-checklist li.ok {
-  color: var(--success);
-}
-
-.verify-icon {
-  width: 72px;
-  height: 72px;
-  border-radius: 50%;
+/* Resultado (e-mail enviado, conta ativada, senha redefinida) */
+.auth-result {
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.auth-result-icon {
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 32px;
-  margin: 0 auto 20px;
-}
-
-.verify-icon.success {
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
   background: var(--success-bg);
   color: var(--success);
 }
 
-.verify-icon.error {
+.auth-result--error .auth-result-icon {
   background: var(--danger-bg);
   color: var(--danger);
 }
 
-.verify-spinner {
-  width: 48px;
-  height: 48px;
-  border: 4px solid var(--bg-secondary);
-  border-top: 4px solid var(--primary);
-  border-radius: 50%;
-  animation: spin 1s linear infinite;
-  margin: 0 auto 20px;
-}
-
-/* Buttons */
-.btn-primary {
-  background-color: var(--primary);
-  color: var(--on-primary);
-  padding: 12px 20px;
-  border: none;
-  border-radius: 6px;
-  font-size: 16px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background-color 0.2s;
-}
-
-.social-login {
-  margin-top: 22px;
-  text-align: center;
-}
-
-.social-login-label {
-  color: var(--text-secondary);
-  margin-bottom: 12px;
-  font-size: 14px;
-}
-
-.social-buttons {
-  display: grid;
-  gap: 12px;
-}
-
-.social-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: 100%;
-  padding: 12px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s ease; transition-property: var(--transition-interactive);
-}
-
-.social-button:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 12px 24px rgba(28, 16, 6, 0.08);
-}
-
-.social-button.google {
-  color: var(--text-secondary);
-}
-
-/* Azul do Facebook um tom abaixo do oficial (#1877f2, 4,23:1) para o
-   texto passar AA sobre branco. */
-.social-button.facebook {
-  color: #0f5fd1;
-  border-color: rgba(24, 119, 242, 0.2);
-}
-
-.social-button svg {
-  width: 18px;
-  height: 18px;
-}
-
-.btn-primary:hover:not(:disabled) {
-  background-color: var(--primary-dark);
-}
-
-.btn-primary:disabled {
-  background-color: var(--border);
-  cursor: not-allowed;
-}
-
-/* Aviso de aceite dos Termos, abaixo do botão de criar conta.
-   Discreto o bastante para não competir com o CTA, legível o bastante para
-   cumprir o papel de dar ciência ao usuário. */
-.auth-terms-notice {
-  margin: 14px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--text-tertiary);
-  text-align: center;
-  max-width: 46ch;
-  margin-left: auto;
-  margin-right: auto;
-  text-wrap: pretty;
-}
-
-.auth-terms-notice a {
-  color: var(--text-secondary);
-  text-decoration: underline;
-  text-underline-offset: 2px;
-  transition: color var(--transition-fast);
-}
-
-.auth-terms-notice a:hover {
-  color: var(--primary-text);
-}
-
-/* ===========================================================================
-   LOGIN — campos com ícone, ação de senha e provedores empilhados
-   Estrutura no padrão de referência, com a identidade da loja: laranja como
-   acento (não o preto do mockup), raios e sombras dos tokens.
-   =========================================================================== */
-
-.input-with-icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  /* Largura explícita: sem ela o contêiner pode encolher para o conteúdo em
-     alguns contextos de layout, e o campo aparece colapsado — só com o
-     ícone visível. */
-  width: 100%;
-}
-
-.input-with-icon .input-icon {
-  position: absolute;
-  left: 13px;
-  /* `top` + translate explícitos: sem `top`, o ícone dependia da "posição
-     estática" dentro de um contêiner flex, que é ambígua entre navegadores.
-     E o z-index garante que ele pinte ACIMA do fundo branco do input — o
-     input é item flex e pinta atomicamente, podendo cobrir o ícone.
-     Era exatamente por isso que o olho (um <button> com dimensões próprias)
-     aparecia e estes não. */
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: block;
-  flex-shrink: 0;
-  color: var(--text-tertiary);
-  pointer-events: none;
-  transition: color var(--transition-fast);
-}
-
-.input-with-icon:focus-within .input-icon {
-  color: var(--primary-text);
-}
-
-/* Abre espaço para o ícone à esquerda e, quando houver, para o botão do
-   olho à direita. margin-bottom 0 porque o espaçamento entre campos vem do
-   .form-group — o estilo global de input traz 10px que desalinhariam o
-   ícone posicionado em absoluto. */
-.input-with-icon input {
-  /* flex:1 + min-width:0 garantem que o campo ocupe o espaço restante e
-     possa encolher: como item flex, o mínimo automático é o tamanho do
-     conteúdo, o que estoura o contêiner em telas estreitas. */
-  flex: 1 1 auto;
-  min-width: 0;
-  width: 100%;
-  padding-left: 40px;
-  margin-bottom: 0;
-}
-
-.input-with-icon:has(.input-action) input {
-  padding-right: 44px;
-}
-
-/* Botão de mostrar/ocultar senha */
-.input-action {
-  position: absolute;
-  right: 6px;
-  /* Mesmo tratamento do .input-icon, por consistência e para não depender
-     da posição estática. */
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  transition:
-    color var(--transition-fast),
-    background var(--transition-fast);
-}
-
-.input-action:hover {
-  color: var(--text-primary);
+.auth-result--neutral .auth-result-icon {
   background: var(--bg-secondary);
+  color: var(--text-secondary);
 }
 
-.input-action:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 1px;
-}
-
-/* Linha do "Esqueceu a senha?" — alinhada à direita, logo acima do botão.
-   No mockup esta linha divide espaço com "Remember me", que não existe aqui:
-   o token tem validade fixa de 2h no backend, então a caixa não teria efeito. */
-.auth-form-row {
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  margin: -4px 0 18px;
-}
-
-.auth-inline-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--primary-text);
-  text-decoration: none;
-}
-
-.auth-inline-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-/* Separador "ou continue com" — a linha atravessa o texto. */
-.social-login-label {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 22px 0 14px;
-  font-size: 12.5px;
-  color: var(--text-tertiary);
-  text-align: center;
-  white-space: nowrap;
-}
-
-.social-login-label::before,
-.social-login-label::after {
-  content: '';
-  flex: 1;
-  height: 1px;
-  background: var(--border);
-}
-
-/* Provedores empilhados e de largura total, como no padrão de referência. */
-.social-buttons--stacked {
-  grid-template-columns: 1fr;
-}
-
-.social-buttons--stacked .social-button {
-  padding: 12px 16px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
+.auth-result h1 {
+  margin: 0;
+  font-size: var(--text-2xl);
   color: var(--text-primary);
-  font-weight: 600;
-  font-size: 14px;
-  transition:
-    border-color var(--transition-fast),
-    background var(--transition-fast),
-    transform var(--transition-fast);
 }
 
-.social-buttons--stacked .social-button:hover {
-  border-color: var(--text-tertiary);
-  background: var(--bg-secondary);
+.auth-result p {
+  margin: 0;
+  color: var(--text-secondary);
+  line-height: var(--leading-normal);
 }
 
-.social-buttons--stacked .social-button:active {
-  transform: scale(0.99);
+.auth-result strong {
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
 }
 
-.social-buttons--stacked .social-button:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
+@media (max-width: 480px) {
+  .auth-page {
+    padding-top: var(--space-4);
+  }
 
-/* Os logos são SVGs oficiais com as cores nos próprios paths (ver
-   components/BrandIcons.jsx) — nada de `color` aqui, que não os afetaria.
-   Só garantimos que não encolham quando o texto for longo. */
-.social-buttons--stacked .social-button svg {
-  flex-shrink: 0;
+  .auth-card {
+    padding: var(--space-6) var(--space-4);
+    border: 0;
+    box-shadow: none;
+  }
+
+  .auth-title {
+    font-size: var(--text-2xl);
+  }
+
+  .auth-grid-2 {
+    grid-template-columns: 1fr;
+  }
 }
