@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import api from '../services/api';
 import useAddToCart from '../utils/useAddToCart';
@@ -23,6 +23,7 @@ import EmptyState from '../components/ui/EmptyState';
 import { Breadcrumb } from '../components/ui/Navigation';
 import { toast } from '../components/ui/feedback';
 import './ProductDetail.css';
+import { caminhoDoProduto, idDoSlug } from '../utils/slug';
 import {
   ArrowCounterClockwise,
   ArrowsLeftRight,
@@ -99,7 +100,11 @@ function textoEstoque(estoque) {
 }
 
 export default function ProductDetail() {
-  const { id } = useParams();
+  // /produto/torneira-inox-12 (atual) ou /products/12 (links antigos).
+  const params = useParams();
+  const id = params.id || idDoSlug(params.slug);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [product, setProduct] = useState(null);
   const [erro, setErro] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -118,6 +123,14 @@ export default function ProductDetail() {
   const { settings } = useStoreSettings();
 
   useDocumentTitle(product?.name || null);
+
+  // Endereço antigo ou com o nome desatualizado vira o atual, sem entrada
+  // nova no histórico (o servidor faz o mesmo com 301 na primeira carga).
+  useEffect(() => {
+    if (!product) return;
+    const canonico = caminhoDoProduto(product);
+    if (location.pathname !== canonico) navigate(`${canonico}${location.search}${location.hash}`, { replace: true });
+  }, [product, location.pathname, location.search, location.hash, navigate]);
 
   // As buscas mudam so com o `id`. Ficam em useCallback porque fetchReviews
   // tambem e passada aos componentes de avaliacao para recarregar a lista
@@ -411,7 +424,7 @@ export default function ProductDetail() {
               </Button>
             ) : (
               <p className="reviews-login-hint">
-                <Link to="/login" state={{ from: { pathname: `/products/${id}` } }}>Entre na sua conta</Link> para avaliar
+                <Link to="/login" state={{ from: { pathname: location.pathname } }}>Entre na sua conta</Link> para avaliar
               </p>
             )}
           </div>

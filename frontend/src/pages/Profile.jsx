@@ -19,6 +19,7 @@ import { mensagemDeErro } from '../utils/apiError';
 import useAddToCart from '../utils/useAddToCart';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import { STATUS_PEDIDO, aguardandoPagamento } from '../utils/pedidos';
+import { caminhoDoProduto } from '../utils/slug';
 import './Profile.css';
 
 const ABAS = [
@@ -352,7 +353,7 @@ export default function Profile() {
                     const esgotado = Number(prod.stock) <= 0;
                     return (
                       <li key={prod.id} className="pf-fav-card">
-                        <Link to={`/products/${prod.id}`} className="pf-fav-link">
+                        <Link to={caminhoDoProduto(prod)} className="pf-fav-link">
                           <span className="pf-fav-img">
                             {prod.image
                               ? <img src={getOptimizedImageUrl(prod.image, { width: 240 })} alt="" width={120} height={120} loading="lazy" />

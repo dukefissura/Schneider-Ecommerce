@@ -1,5 +1,6 @@
 const { Op } = require('sequelize');
 const { Product, Category, StoreSetting } = require('../models');
+const { caminhoDoProduto, idDoCaminho } = require('../utils/slug');
 
 /**
  * Metadados de SEO injetados no HTML PELO SERVIDOR.
@@ -109,7 +110,7 @@ const jsonLd = (objeto) =>
  */
 async function tagsDeProduto(product, baseUrl) {
   const loja = await getStoreInfo();
-  const url = `${baseUrl}/products/${product.id}`;
+  const url = `${baseUrl}${caminhoDoProduto(product)}`;
   const imagem = absolutizar(baseUrl, product.image);
   const preco = Number(parseFloat(product.price) || 0).toFixed(2);
   const descricao = toPlainText(product.description) || `${product.name} na ${loja.nome}.`;
@@ -238,9 +239,9 @@ async function resolverRota(caminhoBruto, baseUrl) {
     return { status: 200, tags: ['<meta name="robots" content="noindex, nofollow" />'] };
   }
 
-  const produto = caminho.match(/^\/products\/(\d+)$/);
-  if (produto) {
-    const product = await Product.findByPk(produto[1], {
+  const idProduto = idDoCaminho(caminho);
+  if (idProduto) {
+    const product = await Product.findByPk(idProduto, {
       include: [{ model: Category, attributes: ['id', 'name'] }],
     });
 
@@ -249,6 +250,11 @@ async function resolverRota(caminhoBruto, baseUrl) {
     if (!product || !product.active) {
       return { status: 404, tags: [TAG_NOINDEX] };
     }
+
+    // Endereço antigo (/products/12) ou com o nome desatualizado: 301 para
+    // o atual, e o Google transfere o histórico em vez de ver duas páginas.
+    const canonico = caminhoDoProduto(product);
+    if (caminho !== canonico) return { status: 301, redirecionar: canonico, tags: [] };
 
     return { status: 200, tags: await tagsDeProduto(product, baseUrl) };
   }
@@ -294,7 +300,7 @@ function injetarNoHead(html, linhas) {
  */
 async function gerarSitemap(baseUrl) {
   const [produtos, categorias] = await Promise.all([
-    Product.findAll({ where: { active: true }, attributes: ['id', 'updatedAt'], order: [['updatedAt', 'DESC']], limit: 5000 }),
+    Product.findAll({ where: { active: true }, attributes: ['id', 'name', 'updatedAt'], order: [['updatedAt', 'DESC']], limit: 5000 }),
     Category.findAll({ attributes: ['id'] }),
   ]);
 
@@ -314,7 +320,7 @@ async function gerarSitemap(baseUrl) {
     entrada(`${baseUrl}/termos-de-uso`, '0.2'),
     entrada(`${baseUrl}/politica-de-cookies`, '0.2'),
     ...categorias.map((c) => entrada(`${baseUrl}/products?categoryId=${c.id}`, '0.7')),
-    ...produtos.map((p) => entrada(`${baseUrl}/products/${p.id}`, '0.8', p.updatedAt)),
+    ...produtos.map((p) => entrada(`${baseUrl}${caminhoDoProduto(p)}`, '0.8', p.updatedAt)),
   ];
 
   return `<?xml version="1.0" encoding="UTF-8"?>

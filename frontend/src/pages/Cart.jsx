@@ -22,6 +22,7 @@ import { formatarMoeda, plural } from '../utils/format';
 import api from '../services/api';
 import './Cart.css';
 import { BookmarkSimple, Info, Lock, MapPin, ShoppingCart, Tag, Trash, WarningCircle } from '@phosphor-icons/react';
+import { caminhoDoProduto } from '../utils/slug';
 
 const ENDERECO_PADRAO = 'Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS';
 const SUGESTOES = 4;
@@ -277,12 +278,12 @@ export default function Cart() {
                       key={item.id}
                       className={`cart-item${removingId === item.id ? ' cart-item--removing' : ''}${esgotado ? ' is-out' : ''}`}
                     >
-                      <Link to={`/products/${item.id}`} className="cart-item-image" tabIndex={-1} aria-hidden="true">
+                      <Link to={caminhoDoProduto(item)} className="cart-item-image" tabIndex={-1} aria-hidden="true">
                         <ImageWithFallback src={item.image} alt="" width={96} height={96} />
                       </Link>
 
                       <div className="cart-item-body">
-                        <Link to={`/products/${item.id}`} className="cart-item-name">{item.name}</Link>
+                        <Link to={caminhoDoProduto(item)} className="cart-item-name">{item.name}</Link>
                         <p className="cart-item-unit">
                           {formatarMoeda(item.price)} cada
                           {!esgotado && precoMudou(item) && (

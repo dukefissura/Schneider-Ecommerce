@@ -5,6 +5,7 @@ import useProductSearch, { destacarTermo } from '../utils/useProductSearch';
 import { getOptimizedImageUrl } from '../utils/imageOptimization';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import { whatsappLink } from '../utils/whatsapp';
+import { caminhoDoProduto } from '../utils/slug';
 import './ProductSearch.css';
 
 const formatarPreco = (valor) =>
@@ -70,7 +71,7 @@ export default function ProductSearch({ variant = 'header', onNavigate }) {
 
   const escolher = (opcao) => {
     if (!opcao || opcao.verTodos) buscarTudo();
-    else ir(`/products/${opcao.id}`);
+    else ir(caminhoDoProduto(opcao));
   };
 
   const aoTeclar = (e) => {

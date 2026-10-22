@@ -7,6 +7,7 @@ import Price from './ui/Price';
 import Rating from './ui/Rating';
 import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
 import { prefetchRota } from '../utils/prefetch';
+import { caminhoDoProduto } from '../utils/slug';
 import './ProductCard.css';
 
 const CONFIRMACAO_MS = 1500;
@@ -32,7 +33,7 @@ const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, pri
   const imageUrl = getOptimizedImageUrl(product.image || '/images/placeholder.png', { width: 420 });
   const reviewCount = product.reviews?.length || product.reviewCount || 0;
   const esgotado = Number(product.stock) <= 0;
-  const link = `/products/${product.id}`;
+  const link = caminhoDoProduto(product);
 
   const adicionar = () => {
     const entraram = onAddToCart?.(product, 1, imagemRef.current?.querySelector('img') || null);

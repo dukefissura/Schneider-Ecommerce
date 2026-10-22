@@ -84,10 +84,10 @@ describe('SeoService', () => {
         Category: { id: 3, name: 'Ferramentas' },
       });
 
-      const tags = (await SeoService.tagsParaRota('/products/12', BASE)).join('');
+      const tags = (await SeoService.tagsParaRota('/produto/furadeira-de-impacto-12', BASE)).join('');
 
       expect(tags).toContain('<title>Furadeira de Impacto | Ferragem Schneider</title>');
-      expect(tags).toContain(`<link rel="canonical" href="${BASE}/products/12" />`);
+      expect(tags).toContain(`<link rel="canonical" href="${BASE}/produto/furadeira-de-impacto-12" />`);
       expect(tags).toContain('property="og:type" content="product"');
       // Imagem relativa precisa virar absoluta: crawler não resolve caminho.
       expect(tags).toContain(`content="${BASE}/images/furadeira.png"`);
@@ -105,8 +105,15 @@ describe('SeoService', () => {
         stock: 0, active: true, categoryId: null, Category: null,
       });
 
-      const tags = (await SeoService.tagsParaRota('/products/12', BASE)).join('');
+      const tags = (await SeoService.tagsParaRota('/produto/esgotado-12', BASE)).join('');
       expect(tags).toContain('https://schema.org/OutOfStock');
+    });
+
+    it('endereço antigo e nome desatualizado redirecionam (301) para o atual', async () => {
+      Product.findByPk.mockResolvedValue({ id: 12, name: 'Torneira Gourmet Inox', active: true, price: '10' });
+      expect(await SeoService.resolverRota('/products/12', BASE)).toEqual({ status: 301, redirecionar: '/produto/torneira-gourmet-inox-12', tags: [] });
+      expect((await SeoService.resolverRota('/produto/nome-velho-12', BASE)).redirecionar).toBe('/produto/torneira-gourmet-inox-12');
+      expect(Product.findByPk).toHaveBeenLastCalledWith(12, expect.anything());
     });
 
     it('não indexa produto inexistente ou desativado', async () => {

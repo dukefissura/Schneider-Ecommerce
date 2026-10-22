@@ -9,6 +9,7 @@ import Rating from '../components/ui/Rating';
 import { Pagination } from '../components/ui/Navigation';
 import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
+import { caminhoDoProduto } from '../utils/slug';
 import './AdminReviews.css';
 
 // Avaliação nova já sai publicada (Review.approved = true por padrão); aqui a
@@ -85,7 +86,7 @@ export default function AdminReviews() {
     },
     {
       key: 'produto', label: 'Produto', render: (r) => (r.Product
-        ? <Link to={`/products/${r.Product.id}`} className="adm-link" target="_blank" rel="noopener noreferrer">{r.Product.name}</Link>
+        ? <Link to={caminhoDoProduto(r.Product)} className="adm-link" target="_blank" rel="noopener noreferrer">{r.Product.name}</Link>
         : '—'),
     },
     {

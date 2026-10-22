@@ -54,7 +54,7 @@ describe('ProductSearch', () => {
     expect(campo).toHaveAttribute('aria-activedescendant');
     fireEvent.keyDown(campo, { key: 'Enter' });
 
-    expect(screen.getByTestId('local')).toHaveTextContent('/products/6');
+    expect(screen.getByTestId('local')).toHaveTextContent('/produto/torneira-eletrica-6');
   });
 
   it('Enter sem opção destacada busca o texto inteiro', async () => {

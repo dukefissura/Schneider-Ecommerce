@@ -16,6 +16,7 @@ import { formatarMoeda, plural } from '../utils/format';
 import { whatsappLink } from '../utils/whatsapp';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import { STATUS_PEDIDO, aguardandoPagamento, eRetirada, etapasDoPedido } from '../utils/pedidos';
+import { caminhoDoProduto } from '../utils/slug';
 import './OrderDetail.css';
 
 // So http(s): o link de rastreio vem de um campo de texto livre do admin.
@@ -205,7 +206,7 @@ export default function OrderDetail() {
                   </span>
                   <span className="od-item-info">
                     {item.Product && item.Product.active !== false
-                      ? <Link to={`/products/${item.Product.id}`} className="od-item-name">{item.Product.name}</Link>
+                      ? <Link to={caminhoDoProduto(item.Product)} className="od-item-name">{item.Product.name}</Link>
                       : <span className="od-item-name">{item.Product?.name || 'Produto fora do catálogo'}</span>}
                     <small>{item.quantity} × {formatarMoeda(item.price)}</small>
                   </span>

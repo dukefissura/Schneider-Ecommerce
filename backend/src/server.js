@@ -401,7 +401,11 @@ if (fs.existsSync(distPath)) {
        normalmente, só sem SEO naquela requisição. */
     try {
       const { resolverRota, injetarNoHead } = require('./services/SeoService');
-      const { status, tags } = await resolverRota(req.path, publicBaseUrl());
+      const { status, tags, redirecionar } = await resolverRota(req.path, publicBaseUrl());
+      if (redirecionar) {
+        const busca = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
+        return res.redirect(301, redirecionar + busca);
+      }
       // Rota desconhecida sai com 404 e o mesmo index.html: a SPA desenha a
       // pagina NotFound, e o Google nao indexa a URL como soft-404.
       return res
