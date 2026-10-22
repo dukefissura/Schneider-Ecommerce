@@ -42,10 +42,10 @@
   margin-top: 2px;
 }
 
-.ui-toast--success .ui-toast-icon { color: var(--success-border); }
-.ui-toast--error .ui-toast-icon { color: var(--danger-border); }
-.ui-toast--warning .ui-toast-icon { color: var(--warning-border); }
-.ui-toast--info .ui-toast-icon { color: var(--info-border); }
+.ui-toast--success .ui-toast-icon { color: var(--success-on-dark); }
+.ui-toast--error .ui-toast-icon { color: var(--danger-on-dark); }
+.ui-toast--warning .ui-toast-icon { color: var(--warning-on-dark); }
+.ui-toast--info .ui-toast-icon { color: var(--info-on-dark); }
 
 /* Base 180px: em tela estreita as ações descem para a linha de baixo, em vez
    de espremer a mensagem numa palavra por linha. */
@@ -95,7 +95,7 @@
   height: 32px;
   padding: 0;
   background: transparent;
-  color: var(--text-light);
+  color: var(--text-on-dark-muted);
   border-radius: var(--radius-full);
 }
 

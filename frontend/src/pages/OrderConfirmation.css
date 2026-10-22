@@ -34,9 +34,9 @@
   color: var(--text-inverse);
 }
 
-.oc-icon--success { background: var(--success); animation: pop var(--dur-4) var(--ease-spring) 150ms both; }
+.oc-icon--success { background: var(--success-strong); animation: pop var(--dur-4) var(--ease-spring) 150ms both; }
 .oc-icon--pending { background: var(--warning-bg); color: var(--warning-text); }
-.oc-icon--fail { background: var(--danger); }
+.oc-icon--fail { background: var(--danger-strong); }
 
 /* Check desenhado: o círculo e o traço "escrevem" em sequência. */
 .oc-check {
@@ -140,9 +140,9 @@
 }
 
 .oc-step--done { color: var(--success); font-weight: var(--weight-semibold); }
-.oc-step--done .oc-step-dot { background: var(--success); color: var(--text-inverse); }
+.oc-step--done .oc-step-dot { background: var(--success-strong); color: var(--text-inverse); }
 .oc-step--error { color: var(--danger); font-weight: var(--weight-semibold); }
-.oc-step--error .oc-step-dot { background: var(--danger); color: var(--text-inverse); }
+.oc-step--error .oc-step-dot { background: var(--danger-strong); color: var(--text-inverse); }
 
 /* ── Entrega ── */
 .oc-delivery {
@@ -235,7 +235,7 @@
   animation: oc-fall 1.6s var(--ease-in) calc(var(--i) * 45ms) forwards;
 }
 
-.oc-confetti span:nth-child(3n) { background: var(--success); }
+.oc-confetti span:nth-child(3n) { background: var(--success-strong); }
 .oc-confetti span:nth-child(3n + 1) { background: var(--warning-border); width: 6px; height: 10px; }
 
 /* Específica: queda com giro do confete. */

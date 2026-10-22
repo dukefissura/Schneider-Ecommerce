@@ -10,7 +10,7 @@ import LegalPage from '../components/LegalPage';
  *   - nenhum cabeçalho Set-Cookie vindo do servidor
  *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
  *   - localStorage: `token`, `user`, `cart_guest`, `cart_<id>`,
- *     `cart_pending_<id>`, `frete_cep` e `vistos`
+ *     `cart_pending_<id>`, `frete_cep`, `vistos` e `tema`
  *   - sessionStorage: `login_destino` (so durante o login social)
  *
  * Por isso NÃO existe banner de consentimento: os itens usados são
@@ -117,6 +117,11 @@ export default function PoliticaCookies() {
                 <td>Até você clicar em “Limpar” na seção ou limpar os dados do site</td>
               </tr>
               <tr>
+                <td><code>tema</code></td>
+                <td>Se você escolheu o tema claro ou o escuro no botão do cabeçalho. Sem escolha, o site segue o do seu aparelho e nada é gravado.</td>
+                <td>Até você limpar os dados do site</td>
+              </tr>
+              <tr>
                 <td><code>login_destino</code> <small>(sessão)</small></td>
                 <td>Durante o login com Google ou Facebook, lembra a página de onde você saiu (por exemplo, o checkout) para voltar a ela.</td>
                 <td>Até o login terminar ou a aba ser fechada</td>
@@ -136,8 +141,8 @@ export default function PoliticaCookies() {
         </div>
         <p>
           Servem a funções da loja — manter a sessão, montar o pedido, lembrar
-          o CEP, mostrar o que você viu — e nenhum é usado para publicidade ou
-          perfilamento. Nenhum é enviado a terceiros.
+          o CEP e o tema, mostrar o que você viu — e nenhum é usado para
+          publicidade ou perfilamento. Nenhum é enviado a terceiros.
         </p>
       </section>
 

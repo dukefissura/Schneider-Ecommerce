@@ -135,7 +135,7 @@
 }
 
 .verified-badge {
-  background: var(--success);
+  background: var(--success-strong);
   color: var(--text-inverse);
   padding: 4px 8px;
   border-radius: 4px;

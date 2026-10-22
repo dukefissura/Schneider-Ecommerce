@@ -71,7 +71,7 @@
   width: 8px;
   height: 8px;
   border-radius: var(--radius-full);
-  background: var(--success);
+  background: var(--success-strong);
   animation: pulse 1.6s ease-in-out infinite;
 }
 
@@ -107,7 +107,7 @@
   width: 64px;
   height: 64px;
   border-radius: var(--radius-full);
-  background: var(--success);
+  background: var(--success-strong);
   color: var(--text-inverse);
   font-size: 32px;
   animation: pop var(--dur-4) var(--ease-spring);

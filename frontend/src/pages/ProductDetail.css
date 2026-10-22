@@ -177,7 +177,7 @@
 }
 
 .purchase-question svg {
-  color: var(--whatsapp-strong);
+  color: var(--whatsapp-text);
 }
 
 .purchase-question:hover {

@@ -39,7 +39,7 @@
 
 .product-image-wrapper {
   position: relative;
-  background: var(--bg-primary) !important;
+  background: var(--bg-foto) !important;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -209,7 +209,7 @@
    o mouse continua em cima do botão logo após o clique. */
 .btn-add-cart.is-added,
 .btn-add-cart.is-added:hover:not(:disabled) {
-  background: var(--success);
+  background: var(--success-strong);
   color: var(--text-inverse);
 }
 

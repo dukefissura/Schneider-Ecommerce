@@ -104,7 +104,7 @@
 }
 
 .ui-btn--danger {
-  background: var(--danger);
+  background: var(--danger-strong);
   color: var(--text-inverse);
 }
 .ui-btn--danger:hover:not(:disabled):not([aria-disabled='true']) {

@@ -49,6 +49,15 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
   (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
   O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
 - Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+- **Tema escuro:** os tokens do `:root` são redefinidos em
+  `prefers-color-scheme: dark` e em `[data-theme="dark"]` (`index.css`;
+  `public/tema.js` aplica a escolha salva antes da pintura). Por isso cada
+  token tem um papel só: texto usa `--text-*`, fundo usa `--bg-*` —
+  nunca token de borda ou de fundo como cor de texto (era o que sumia no
+  escuro). Sobre `--bg-dark` (rodapé, menu do admin, avisos), que é escuro
+  nos dois temas, use `--text-on-dark*` e `--*-on-dark`. Fundo sólido de
+  estado com texto branco: `--danger-strong`/`--success-strong`. Confira
+  tela nova com o axe nos dois temas.
 - **Breakpoints: 480 / 768 / 1024 / 1280** (`max-width`; o par `min-width`
   é o seguinte: 769, 1025). 768 é também o corte do `useIsMobile`. No
   celular, campo de formulário nunca abaixo de 16px (regra global no

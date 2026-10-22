@@ -601,7 +601,7 @@
   position: absolute;
   top: -8px;
   right: -8px;
-  background-color: var(--danger);
+  background-color: var(--danger-strong);
   color: var(--text-inverse);
   border-radius: 50%;
   min-width: 20px;

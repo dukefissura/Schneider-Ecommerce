@@ -26,6 +26,7 @@
 }
 
 :root {
+  color-scheme: light;
   /* ── Brand ──
      #fe8917 é o laranja da LOGO, e também o que o antigo DESIGN_SYSTEM.css
      documentava e o que 106 usos no CSS já aplicavam à mão. Aquele arquivo
@@ -87,6 +88,25 @@
      faixa de luminosidade, croma e 3:1 sobre o branco). O laranja fica para
      ação, não para dado. */
   --chart-1: #2a78d6;
+  /* Fundos sólidos de estado (texto branco por cima). --danger/--success
+     ficam para texto e ícone: no tema escuro um mesmo valor não serve aos
+     dois usos. */
+  --danger-strong: #c92a2a;
+  --success-strong: #0b7a55;
+  --whatsapp-text: #0f7a5c;
+  /* Fundo atrás da foto de produto. Fica branco nos dois temas: a maioria
+     das fotos tem fundo branco e, sobre o fundo escuro, viraria um buraco. */
+  --bg-foto: #ffffff;
+  --bg-galeria: var(--bg-secondary);
+  /* Texto sobre --bg-dark (rodapé, menu do admin): fica claro nos dois
+     temas, porque o fundo também fica escuro nos dois. */
+  --text-on-dark: #f0ece5;
+  --text-on-dark-muted: #b3aba1;
+  --primary-on-dark: #ffd7ba;
+  --danger-on-dark: #fca5a5;
+  --success-on-dark: #86efac;
+  --warning-on-dark: #fcd34d;
+  --info-on-dark: #93c5fd;
 
   /* ── Backgrounds ── */
   --bg-primary: #ffffff;
@@ -245,6 +265,143 @@
   --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --font-quote: Georgia, 'Times New Roman', serif;
+}
+
+/* ─── Tema escuro ─────────────────────────────────────────────
+   Pela preferência do sistema, a menos que a pessoa tenha escolhido o claro
+   no botão de tema; ou pela escolha explícita (public/tema.js põe
+   data-theme no <html> antes da pintura). Superfícies mais elevadas ficam
+   mais claras (sombra quase não aparece no escuro). Contraste AA conferido
+   par a par: texto principal ≥ 12:1, secundário ≥ 7:1, terciário e cores de
+   estado ≥ 5:1 sobre todos os fundos. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --primary: #f5892a;
+    --primary-dark: #ffa04d;
+    --primary-light: #ffb877;
+    --primary-muted: rgba(245, 137, 42, 0.16);
+    --primary-subtle: #33210f;
+    --primary-border: #6b3d12;
+    --on-primary: #1a1714;
+    --primary-text: #ffa04d;
+    --accent: #f5892a;
+    --secondary: #a0a9b8;
+    --success: #7fdca3;
+    --success-bg: #11281c;
+    --success-border: #1f6b3f;
+    --success-text: #7fdca3;
+    --success-strong: #0b7a55;
+    --danger: #ff9b9b;
+    --danger-bg: #2e1515;
+    --danger-border: #7f2a2a;
+    --danger-text: #ff9b9b;
+    --danger-strong: #c92a2a;
+    --warning: #f6c15b;
+    --warning-bg: #2c210d;
+    --warning-border: #7a5410;
+    --warning-text: #f6c15b;
+    --info: #93c5fd;
+    --info-bg: #122340;
+    --info-border: #1e4e8f;
+    --info-text: #93c5fd;
+    --rating: #f5b73b;
+    --whatsapp-text: #3fcf8e;
+  --facebook: #7fb0ff;
+    --facebook: #7fb0ff;
+    --chart-1: #5b9df0;
+    --bg-primary: #171513;
+    --bg-secondary: #211e1b;
+    --bg-tertiary: #2c2824;
+    --bg-dark: #0d0c0b;
+    --bg-dark-raised: #24201c;
+    --border: #3a342e;
+    --border-light: #2c2824;
+    --text-primary: #f2ede6;
+    --text-secondary: #c4bbb0;
+    --text-tertiary: #a59b8f;
+    --text-light: #5c554e;
+    --text-inverse: #ffffff;
+    --light: #171513;
+    --gray: #3a342e;
+    --dark: #f2ede6;
+    --panel: #211e1b;
+    --muted: #c4bbb0;
+    --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+    --shadow-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.45);
+    --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+    --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.55);
+    --shadow-xl: 0 20px 40px -6px rgba(0, 0, 0, 0.6);
+    --shadow-2xl: 0 32px 64px -12px rgba(0, 0, 0, 0.7);
+    --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.4);
+    --shadow-strong: 0 16px 44px rgba(0, 0, 0, 0.55);
+    --shadow-orange: 0 6px 16px rgba(0, 0, 0, 0.5);
+    --ring: rgba(245, 137, 42, 0.3);
+    --bg-galeria: #ffffff;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --primary: #f5892a;
+  --primary-dark: #ffa04d;
+  --primary-light: #ffb877;
+  --primary-muted: rgba(245, 137, 42, 0.16);
+  --primary-subtle: #33210f;
+  --primary-border: #6b3d12;
+  --on-primary: #1a1714;
+  --primary-text: #ffa04d;
+  --accent: #f5892a;
+  --secondary: #a0a9b8;
+  --success: #7fdca3;
+  --success-bg: #11281c;
+  --success-border: #1f6b3f;
+  --success-text: #7fdca3;
+  --success-strong: #0b7a55;
+  --danger: #ff9b9b;
+  --danger-bg: #2e1515;
+  --danger-border: #7f2a2a;
+  --danger-text: #ff9b9b;
+  --danger-strong: #c92a2a;
+  --warning: #f6c15b;
+  --warning-bg: #2c210d;
+  --warning-border: #7a5410;
+  --warning-text: #f6c15b;
+  --info: #93c5fd;
+  --info-bg: #122340;
+  --info-border: #1e4e8f;
+  --info-text: #93c5fd;
+  --rating: #f5b73b;
+  --whatsapp-text: #3fcf8e;
+  --chart-1: #5b9df0;
+  --bg-primary: #171513;
+  --bg-secondary: #211e1b;
+  --bg-tertiary: #2c2824;
+  --bg-dark: #0d0c0b;
+  --bg-dark-raised: #24201c;
+  --border: #3a342e;
+  --border-light: #2c2824;
+  --text-primary: #f2ede6;
+  --text-secondary: #c4bbb0;
+  --text-tertiary: #a59b8f;
+  --text-light: #5c554e;
+  --text-inverse: #ffffff;
+  --light: #171513;
+  --gray: #3a342e;
+  --dark: #f2ede6;
+  --panel: #211e1b;
+  --muted: #c4bbb0;
+  --shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 4px 0 rgba(0, 0, 0, 0.45);
+  --shadow-md: 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 10px 24px -4px rgba(0, 0, 0, 0.55);
+  --shadow-xl: 0 20px 40px -6px rgba(0, 0, 0, 0.6);
+  --shadow-2xl: 0 32px 64px -12px rgba(0, 0, 0, 0.7);
+  --shadow-soft: 0 8px 28px rgba(0, 0, 0, 0.4);
+  --shadow-strong: 0 16px 44px rgba(0, 0, 0, 0.55);
+  --shadow-orange: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --ring: rgba(245, 137, 42, 0.3);
+  --bg-galeria: #ffffff;
 }
 
 * {

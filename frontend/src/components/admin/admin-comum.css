@@ -37,7 +37,7 @@
 }
 
 .adm-chave input:checked {
-  background: var(--success);
+  background: var(--success-strong);
 }
 
 .adm-chave input:checked::after {

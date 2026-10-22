@@ -11,6 +11,7 @@ import useMenuKeyboard from '../utils/useMenuKeyboard';
 import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
 import { CaretDown, CaretRight, GearSix, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
+import BotaoTema from './BotaoTema';
 
 /* Faixa do topo quando o admin ainda nao configurou a sua. So fatos que o
    sistema cumpre: o fallback antigo anunciava "Até 10x sem juros" e "5% OFF no
@@ -176,6 +177,7 @@ export default function Header() {
 
           {/* Header Actions */}
           <div className="header-actions">
+            <BotaoTema />
             {user && isAdmin() && (
               <Link to="/admin" className="admin-panel-btn" onClick={closeMenu}>
                 <GearSix className="admin-badge" size={18} aria-hidden="true" /> Painel admin

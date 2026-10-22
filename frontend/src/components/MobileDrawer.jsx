@@ -5,6 +5,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import useCategories from '../utils/useCategories';
 import { resolveAxis } from '../utils/useSwipe';
+import BotaoTema from './BotaoTema';
 import './MobileDrawer.css';
 
 const NAV_ITEMS = [
@@ -464,6 +465,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
 
         {/* Footer */}
         <footer className="mobile-drawer-footer">
+          <BotaoTema comTexto />
           {user && (
             <button className="mobile-drawer-logout-btn" onClick={handleLogout}>
               <SignOut />

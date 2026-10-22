@@ -14,7 +14,7 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--bg-secondary);
+  background: var(--bg-galeria);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
@@ -318,7 +318,7 @@
   position: absolute;
   top: -8px;
   right: -8px;
-  background: var(--danger);
+  background: var(--danger-strong);
   color: var(--text-inverse);
   border: 2px solid white;
   width: 28px;
@@ -339,7 +339,7 @@
 }
 
 .delete-thumbnail:hover {
-  background: var(--danger);
+  background: var(--danger-strong);
   transform: scale(1.1);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }

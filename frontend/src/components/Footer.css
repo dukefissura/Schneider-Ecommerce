@@ -114,19 +114,19 @@
   padding-top: 16px;
   text-align: center;
   /* Branco a 38% dava 3,54:1 sobre o fundo escuro. */
-  color: var(--text-light);
+  color: var(--text-on-dark-muted);
   font-size: 12px;
 }
 
 .footer-dev-credit {
   margin-top: 8px;
   font-size: 12px;
-  color: var(--primary-border);
+  color: var(--primary-on-dark);
 }
 
 .footer-dev-credit a {
   margin-left: 4px;
-  color: var(--primary-border);
+  color: var(--primary-on-dark);
   text-decoration: none;
   font-weight: 600;
 }

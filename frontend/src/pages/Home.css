@@ -47,7 +47,7 @@
   margin: 0;
   font-size: var(--text-lg);
   line-height: var(--leading-normal);
-  color: var(--text-light);
+  color: var(--text-on-dark-muted);
 }
 
 .home-hero-actions {

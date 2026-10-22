@@ -5,7 +5,10 @@
     <link rel="icon" type="image/png" href="/logo-ferragem-schneider.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)" />
+    <!-- Antes de qualquer CSS: aplica o tema salvo sem piscar (public/tema.js). -->
+    <script src="/tema.js"></script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <!-- Título e description aqui são só o fallback do `npm run dev`. Em
          produção o Express substitui este bloco por tags específicas da rota,

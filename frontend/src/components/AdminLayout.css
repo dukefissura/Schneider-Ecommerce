@@ -168,7 +168,7 @@
   align-items: center;
   gap: 10px;
   padding: 12px 18px;
-  color: var(--border-light);
+  color: var(--text-on-dark);
   text-decoration: none;
   font-size: 14px;
   font-weight: 500;
@@ -233,8 +233,8 @@
 
 /* Sobre o fundo escuro da barra, o vermelho claro (danger-border) passa de
    4,5:1; o --danger escuro e o rgba de antes não passavam. */
-.admin-logout-btn { color: var(--danger-border) !important; }
-.admin-logout-btn:hover { background: color-mix(in srgb, var(--danger) 18%, transparent) !important; color: var(--danger-bg) !important; }
+.admin-logout-btn { color: var(--danger-on-dark) !important; }
+.admin-logout-btn:hover { background: color-mix(in srgb, var(--danger-strong) 30%, transparent) !important; color: var(--text-on-dark) !important; }
 
 /* Overlay mobile */
 .admin-overlay {
