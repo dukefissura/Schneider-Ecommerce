@@ -38,8 +38,11 @@ export function pixPercentFor(product, storePercent = 0) {
 
 /** Preco a vista no PIX, ja arredondado ao centavo. */
 export function pixPriceFor(price, percent) {
-  const base = parseFloat(price) || 0;
-  return round2(base * (1 - (percent || 0) / 100));
+  // Preço menos o desconto de uma unidade, na mesma conta em centavos do
+  // carrinho e do servidor: o card não pode mostrar um centavo diferente do
+  // que o PIX cobra.
+  const centavos = Math.round((parseFloat(price) || 0) * 100);
+  return (centavos - Math.round((centavos * (percent || 0)) / 100)) / 100;
 }
 
 /**
@@ -52,17 +55,18 @@ export function pixPriceFor(price, percent) {
 export function pixDiscountForItems(items, storePercent = 0) {
   if (!Array.isArray(items)) return 0;
 
-  const total = items.reduce((soma, item) => {
-    const price = parseFloat(item?.price) || 0;
+  // Centavos inteiros, por linha, com a mesma formula do servidor
+  // (backend/src/utils/precoPix.js). Em reais o ponto flutuante separava as
+  // duas contas em um centavo; src/test/contrato-preco.test.js confere.
+  const totalEmCentavos = items.reduce((soma, item) => {
     const qty = parseInt(item?.quantity, 10) || 0;
     const percent = pixPercentFor(item, storePercent);
     if (percent <= 0 || qty < 1) return soma;
-    // Arredonda por linha, igual ao servidor, para os dois chegarem ao
-    // mesmo centavo em carrinhos com varios itens.
-    return soma + round2((price * qty * percent) / 100);
+    const linhaEmCentavos = Math.round((parseFloat(item?.price) || 0) * 100) * qty;
+    return soma + Math.round((linhaEmCentavos * percent) / 100);
   }, 0);
 
-  return round2(total);
+  return totalEmCentavos / 100;
 }
 
 /**

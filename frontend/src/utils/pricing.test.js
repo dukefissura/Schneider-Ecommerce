@@ -9,9 +9,10 @@ describe('pricing (espelho do valor cobrado)', () => {
     expect(pixPercentFor({ pixDiscountPercent: '10.00' }, 5)).toBe(10);
   });
 
-  it('preço no PIX arredonda ao centavo', () => {
+  it('preço no PIX é o preço menos o desconto arredondado ao centavo, como o servidor cobra', () => {
     expect(pixPriceFor('389.00', 5)).toBe(369.55);
-    expect(pixPriceFor('12.50', 5)).toBe(11.88);
+    // Desconto de 62,5 centavos vira 63: o servidor cobra 11,87, não 11,88.
+    expect(pixPriceFor('12.50', 5)).toBe(11.87);
   });
 
   it('desconto do carrinho arredonda por linha, como o servidor', () => {

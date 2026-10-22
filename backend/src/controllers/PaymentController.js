@@ -3,6 +3,7 @@ const { MercadoPagoConfig, Payment, Preference } = require('mercadopago');
 const { Order, OrderItem, Product, User, StoreSetting } = require('../models');
 const EmailService = require('../services/EmailService');
 const logger = require('../utils/logger');
+const { MAX_PARCELAS, descontoPixDosItens } = require('../utils/precoPix');
 
 /**
  * Verifies the Mercado Pago webhook signature.
@@ -91,20 +92,10 @@ async function resolvePixAmount(order) {
   const storeRow = await StoreSetting.findOne({ where: { key: 'pixDiscount' } });
   const storePercent = parseFloat(storeRow && storeRow.value) || 0;
 
-  let discount = 0;
-  for (const item of items) {
-    const raw = item.Product ? item.Product.pixDiscountPercent : null;
-    const definido = raw !== null && raw !== undefined && raw !== '';
-    const percent = definido ? parseFloat(raw) : storePercent;
-    if (!Number.isFinite(percent) || percent <= 0) continue;
-
-    const lineTotal = parseFloat(item.subtotal) || 0;
-    // Arredonda por linha, igual ao frontend, para os dois chegarem ao
-    // mesmo centavo em carrinhos com varios itens.
-    discount += Math.round(lineTotal * percent) / 100;
-  }
-
-  discount = Math.round(discount * 100) / 100;
+  const discount = descontoPixDosItens(
+    items.map((item) => ({ subtotal: item.subtotal, pixDiscountPercent: item.Product ? item.Product.pixDiscountPercent : null })),
+    storePercent,
+  );
 
   const total = parseFloat(order.totalPrice) || 0;
   // O desconto nunca pode zerar nem inverter a cobranca: um percentual mal
@@ -223,7 +214,7 @@ exports.createPreference = async (req, res) => {
           },
         ],
         payment_methods: {
-          installments: 12,
+          installments: MAX_PARCELAS,
           excluded_payment_types: [],
         },
         back_urls: {
