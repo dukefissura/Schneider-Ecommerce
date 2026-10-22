@@ -24,6 +24,8 @@ import { Breadcrumb } from '../components/ui/Navigation';
 import { toast } from '../components/ui/feedback';
 import './ProductDetail.css';
 import { caminhoDoProduto, idDoSlug } from '../utils/slug';
+import { registrarVisto } from '../utils/vistos';
+import VistosRecentemente from '../components/VistosRecentemente';
 import {
   ArrowCounterClockwise,
   ArrowsLeftRight,
@@ -123,6 +125,10 @@ export default function ProductDetail() {
   const { settings } = useStoreSettings();
 
   useDocumentTitle(product?.name || null);
+
+  useEffect(() => {
+    if (product?.id) registrarVisto(product.id);
+  }, [product?.id]);
 
   // Endereço antigo ou com o nome desatualizado vira o atual, sem entrada
   // nova no histórico (o servidor faz o mesmo com 301 na primeira carga).
@@ -446,6 +452,8 @@ export default function ProductDetail() {
             </div>
           </section>
         )}
+
+        <VistosRecentemente excluir={product.id} />
 
         <ReviewForm
           productId={product.id}

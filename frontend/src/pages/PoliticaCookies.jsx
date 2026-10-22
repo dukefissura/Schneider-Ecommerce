@@ -10,7 +10,7 @@ import LegalPage from '../components/LegalPage';
  *   - nenhum cabeçalho Set-Cookie vindo do servidor
  *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
  *   - localStorage: `token`, `user`, `cart_guest`, `cart_<id>`,
- *     `cart_pending_<id>` e `frete_cep`
+ *     `cart_pending_<id>`, `frete_cep` e `vistos`
  *   - sessionStorage: `login_destino` (so durante o login social)
  *
  * Por isso NÃO existe banner de consentimento: os itens usados são
@@ -32,7 +32,7 @@ export default function PoliticaCookies() {
     <LegalPage
       eyebrow="Cookies"
       title="Política de Cookies e Armazenamento Local"
-      updatedAt="21 de outubro de 2026"
+      updatedAt="22 de outubro de 2026"
       sections={SECOES}
     >
       <section id="resumo">
@@ -50,9 +50,10 @@ export default function PoliticaCookies() {
           </p>
         </div>
         <p>
-          É por isso que você não encontra aqui aquele aviso de cookies: como
-          não há rastreamento nem itens dispensáveis, não existe consentimento
-          a pedir. Preferimos não exibir um banner que não corresponderia ao
+          É por isso que você não encontra aqui aquele aviso de cookies: não há
+          rastreamento, e o único item que não é indispensável — a lista de
+          produtos vistos — nunca sai do seu navegador e se apaga com um
+          clique. Preferimos não exibir um banner que não corresponderia ao
           que realmente fazemos.
         </p>
       </section>
@@ -111,6 +112,11 @@ export default function PoliticaCookies() {
                 <td>Até você limpar os dados do site</td>
               </tr>
               <tr>
+                <td><code>vistos</code></td>
+                <td>Os números dos últimos 12 produtos que você abriu neste aparelho, para a seção “Vistos por você”. Não sai do seu navegador: preço e foto são buscados na hora.</td>
+                <td>Até você clicar em “Limpar” na seção ou limpar os dados do site</td>
+              </tr>
+              <tr>
                 <td><code>login_destino</code> <small>(sessão)</small></td>
                 <td>Durante o login com Google ou Facebook, lembra a página de onde você saiu (por exemplo, o checkout) para voltar a ela.</td>
                 <td>Até o login terminar ou a aba ser fechada</td>
@@ -129,9 +135,9 @@ export default function PoliticaCookies() {
           </table>
         </div>
         <p>
-          Todos servem a algo que você pediu — manter a sessão, montar o
-          pedido, lembrar o CEP — e nenhum é usado para publicidade ou
-          perfilamento.
+          Servem a funções da loja — manter a sessão, montar o pedido, lembrar
+          o CEP, mostrar o que você viu — e nenhum é usado para publicidade ou
+          perfilamento. Nenhum é enviado a terceiros.
         </p>
       </section>
 
@@ -172,6 +178,10 @@ export default function PoliticaCookies() {
           <li>
             <strong>Esvaziar o carrinho</strong> apaga os itens do carrinho,
             neste aparelho e na sua conta.
+          </li>
+          <li>
+            <strong>Limpar</strong>, na seção “Vistos por você” da página de
+            um produto, apaga a lista de produtos vistos.
           </li>
           <li>
             <strong>Limpar os dados do site</strong> pelo navegador remove
