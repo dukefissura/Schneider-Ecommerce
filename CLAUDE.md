@@ -130,6 +130,19 @@ idempotentes mas não registram o que foi aplicado — migrar para umzug está
 planejado. Coluna nova = uma linha lá **e** no model; um atributo que existe só
 no model é descartado em silêncio pelo Sequelize no `save()`.
 
+**Rota nova precisa de esquema e de lista.** Corpo de requisição passa por
+`validar(E.x)` (`routes/esquemas.js`), e `routes/__tests__/autorizacao.test.js`
+falha se aparecer rota sem `adminOnly` fora das listas de públicas e de
+cliente — rota aberta entra lá de propósito.
+
+**Desconto PIX é contado em centavos inteiros**, com a mesma fórmula em
+`frontend/src/utils/pricing.js` e `backend/src/utils/precoPix.js`. O teste de
+contrato (`frontend/src/test/contrato-preco.test.js`) sorteia milhares de
+carrinhos e falha com um centavo de diferença.
+
+**Endereço do produto é `/produto/<slug>-<id>`** (`utils/slug.js`, igual nos
+dois lados). O servidor redireciona `/products/:id` e slug velho com 301.
+
 **Rotas com `/:id` vêm depois das rotas literais.** `DELETE /users/me` precisa
 ser registrada antes de `DELETE /users/:id`, senão o Express casa `"me"` como id.
 
@@ -147,16 +160,22 @@ avaliações, pedidos) filtram por `userId` do token no `where`. Nunca
 
 ```
 backend/src/
-  controllers/   21 controllers, um por recurso
-  models/        21 models Sequelize; associações em index.js
-  routes/        um arquivo por grupo, montados em server.js
-  services/      EmailService, WhatsAppService, OrderService, PrivacyService
-  middleware/    auth (JWT + revogação), rateLimiter, errorHandler
+  controllers/   23 controllers, um por recurso
+  models/        23 models Sequelize; associações e hooks em index.js
+  routes/        um arquivo por grupo, montados em server.js;
+                 esquemas.js = formato do corpo de cada rota (validar)
+  services/      Email, WhatsApp, Order, Privacy, Seo, Shipping, Stock,
+                 Coupon, Cep, AvisoDeEstoque
+  middleware/    auth (JWT + revogação), rateLimiter, errorHandler,
+                 validar, cachePublico, requestId, auditoria
+  utils/         logger (JSON, sem dado pessoal), precoPix, slug
 frontend/src/
-  components/    Header/Footer (desktop) e MobileTopBar/Drawer/BottomNav
-  pages/         loja + 14 telas de admin
+  components/    Header/Footer (desktop) e MobileTopBar/Drawer/BottomNav;
+                 ui/ (base) e admin/ (DataTable, Graficos, Formulário...)
+  pages/         loja + 15 telas de admin
   context/       os três providers
-  utils/         pricing, imageOptimization, useIsMobile, useSwipe
+  services/      api.js sobre http.js (cliente próprio)
+  utils/         pricing, slug, imageOptimization, csv, tema, vistos...
 ```
 
 Mobile e desktop têm shells de navegação separados (`useIsMobile`, breakpoint
