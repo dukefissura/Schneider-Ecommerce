@@ -4,6 +4,7 @@ const ReportController = require('../controllers/ReportController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
 
 // Admin routes
+router.get('/painel', authenticateToken, adminOnly, ReportController.getPainel);
 router.get('/dashboard', authenticateToken, adminOnly, ReportController.getDashboardStats);
 router.get('/sales', authenticateToken, adminOnly, ReportController.getSalesReport);
 router.get('/top-products', authenticateToken, adminOnly, ReportController.getTopProducts);

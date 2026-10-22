@@ -1,0 +1,157 @@
+.gr-area {
+  position: relative;
+  border-radius: var(--radius-md);
+}
+
+.gr-area:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.gr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Grade e eixos recessivos: linha fina, contínua, um passo fora da superfície. */
+.gr-grade {
+  stroke: var(--border);
+  stroke-width: 1;
+  shape-rendering: crispEdges;
+}
+
+.gr-eixo {
+  fill: var(--text-secondary);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-barra {
+  fill: var(--chart-1);
+  transition: opacity var(--dur-1) var(--ease-out);
+}
+
+.gr-area:hover .gr-barra:not(.is-ativo),
+.gr-area:focus-visible .gr-barra:not(.is-ativo) {
+  opacity: 0.55;
+}
+
+.gr-foco {
+  fill: var(--bg-secondary);
+}
+
+.gr-tooltip {
+  position: absolute;
+  top: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  box-shadow: var(--shadow-md);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: var(--z-dropdown);
+}
+
+.gr-tooltip strong {
+  font-size: var(--text-base);
+  color: var(--text-primary);
+}
+
+.gr-tooltip span {
+  font-size: var(--text-xs);
+  color: var(--text-secondary);
+}
+
+.gr-tabela {
+  margin-top: var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.gr-tabela summary {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  color: var(--primary-text);
+  font-weight: var(--weight-semibold);
+  cursor: pointer;
+}
+
+.gr-tabela table {
+  width: 100%;
+  margin-top: var(--space-2);
+  border-collapse: collapse;
+}
+
+.gr-tabela th,
+.gr-tabela td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-tabela th {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+/* Ranking em barras horizontais */
+.gr-barras {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gr-barras li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.gr-barras-nome {
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  line-height: var(--leading-snug);
+}
+
+.gr-barras-nome small {
+  margin-left: var(--space-2);
+  color: var(--text-secondary);
+}
+
+.gr-barras-linha {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.gr-barras-barra {
+  height: 12px;
+  border-radius: 0 4px 4px 0;
+  background: var(--chart-1);
+}
+
+.gr-barras-valor {
+  flex-shrink: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.gr-vazio {
+  margin: 0;
+  padding: var(--space-6) 0;
+  color: var(--text-secondary);
+  text-align: center;
+}

@@ -113,6 +113,50 @@ async function resolvePixAmount(order) {
   return { discount: Math.round((total - charged) * 100) / 100, charged };
 }
 
+/**
+ * Forma de pagamento como o Mercado Pago informa no pagamento aprovado. Antes
+ * so o PIX gravava "pix", na hora de gerar o codigo: quem pagava no cartao ou
+ * boleto ficava sem forma registrada, e quem gerava o PIX e depois pagava no
+ * cartao ficava marcado como PIX.
+ */
+function formaDePagamento(payment) {
+  if (payment.payment_method_id === 'pix') return 'pix';
+  const porTipo = { credit_card: 'credit_card', debit_card: 'debit_card', ticket: 'boleto', account_money: 'account_money' };
+  return porTipo[payment.payment_type_id] || payment.payment_type_id || null;
+}
+
+/**
+ * Da o pedido por pago a partir de um pagamento aprovado do Mercado Pago.
+ * Webhook e consulta de status passam por aqui: a consulta marcava o pedido
+ * como pago sem conferir o valor, que so o webhook conferia.
+ *
+ * @returns {Promise<boolean>} true se o pedido passou a pago agora
+ */
+async function confirmarPagamento(order, payment) {
+  if (order.paymentStatus === 'completed') return false;
+
+  /* `status: approved` sozinho nao diz QUANTO entrou — um pagamento parcial,
+     ou em outra moeda, marcaria o pedido como quitado do mesmo jeito. */
+  const expected = parseFloat(order.amountCharged != null ? order.amountCharged : order.totalPrice) || 0;
+  const paid = Number(payment.transaction_amount);
+  const currencyOk = !payment.currency_id || payment.currency_id === 'BRL';
+  // Tolerancia de um centavo para arredondamento do gateway.
+  if (!currencyOk || !Number.isFinite(paid) || Math.abs(paid - expected) > 0.01) {
+    console.error('[Pagamento] Valor divergente — pedido NAO marcado como pago:', {
+      orderId: order.id, expected, paid, currency: payment.currency_id,
+    });
+    return false;
+  }
+
+  order.paymentStatus = 'completed';
+  order.mercadoPagoId = String(payment.id);
+  order.paymentMethod = formaDePagamento(payment) || order.paymentMethod;
+  order.status = 'processing';
+  await order.save();
+  setImmediate(() => { sendOrderConfirmationEmail(order.id); });
+  return true;
+}
+
 function canAccessOrder(reqUser, order) {
   if (!reqUser || !order) return false;
   if (reqUser.role === 'admin') return true;
@@ -302,20 +346,12 @@ exports.getPaymentStatus = async (req, res) => {
     const mpStatusMap = { approved: 'completed', rejected: 'failed', cancelled: 'failed' };
     const internalStatus = mpStatusMap[payment.status] || 'pending';
 
-    if (internalStatus === 'completed') {
-      if (order.paymentStatus !== 'completed') {
-        order.paymentStatus = 'completed';
-        order.mercadoPagoId = String(payment.id);
-        order.status = 'processing';
-        await order.save();
+    // Valor divergente: o pedido nao vira pago, e a tela segue esperando.
+    const pago = internalStatus === 'completed'
+      ? (await confirmarPagamento(order, payment)) || order.paymentStatus === 'completed'
+      : false;
 
-        setImmediate(() => {
-          sendOrderConfirmationEmail(order.id);
-        });
-      }
-    }
-
-    res.json({ paymentId: payment.id, status: payment.status, internalStatus });
+    res.json({ paymentId: payment.id, status: payment.status, internalStatus: internalStatus === 'completed' && !pago ? 'pending' : internalStatus });
   } catch (error) {
     console.error('[PaymentController] getPaymentStatus error:', error?.message);
     res.status(500).json({ message: 'Erro ao consultar pagamento.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
@@ -346,34 +382,7 @@ exports.handleWebhook = async (req, res) => {
       if (!order) { res.sendStatus(200); return; }
 
       if (payment.status === 'approved') {
-        /* Confere o valor antes de dar o pedido por pago. `status: approved`
-           sozinho nao diz QUANTO entrou — um pagamento parcial, ou em outra
-           moeda, marcaria o pedido como quitado do mesmo jeito. */
-        const expected = parseFloat(order.amountCharged != null ? order.amountCharged : order.totalPrice) || 0;
-        const paid = Number(payment.transaction_amount);
-        const currencyOk = !payment.currency_id || payment.currency_id === 'BRL';
-        // Tolerancia de um centavo para arredondamento do gateway.
-        if (!currencyOk || !Number.isFinite(paid) || Math.abs(paid - expected) > 0.01) {
-          console.error('[Webhook] Valor divergente — pedido NAO marcado como pago:', {
-            orderId: order.id,
-            expected,
-            paid,
-            currency: payment.currency_id,
-          });
-          res.sendStatus(200);
-          return;
-        }
-
-        if (order.paymentStatus !== 'completed') {
-          order.paymentStatus = 'completed';
-          order.mercadoPagoId = String(payment.id);
-          order.status = 'processing';
-          await order.save();
-
-          setImmediate(() => {
-            sendOrderConfirmationEmail(order.id);
-          });
-        }
+        await confirmarPagamento(order, payment);
       } else if (['rejected', 'cancelled'].includes(payment.status)) {
         order.paymentStatus = 'failed';
         await order.save();
@@ -386,3 +395,7 @@ exports.handleWebhook = async (req, res) => {
     res.sendStatus(200); // Always 200 to prevent MP retries
   }
 };
+
+// Exposto para teste.
+exports._confirmarPagamento = confirmarPagamento;
+exports._formaDePagamento = formaDePagamento;
