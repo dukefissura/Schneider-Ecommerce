@@ -1,10 +1,11 @@
-const { Product, StoreSetting } = require('../../models');
+const { Product, Category, StoreSetting, Review } = require('../../models');
 const SeoService = require('../SeoService');
 
 jest.mock('../../models', () => ({
   Product: { findByPk: jest.fn(), findAll: jest.fn() },
-  Category: { findAll: jest.fn() },
+  Category: { findAll: jest.fn(), findByPk: jest.fn() },
   StoreSetting: { findAll: jest.fn() },
+  Review: { findOne: jest.fn(), sequelize: { fn: jest.fn(), col: jest.fn() } },
 }));
 
 const BASE = 'https://ferragemschneider.com.br';
@@ -17,6 +18,43 @@ beforeEach(() => {
     { key: 'store_name', value: 'Ferragem Schneider' },
     { key: 'store_description', value: 'Ferragens em Uruguaiana.' },
   ]);
+});
+
+describe('SeoService — listagens, notas e índice', () => {
+  it('nota média só com avaliação publicada', async () => {
+    Product.findByPk.mockResolvedValue({ id: 12, name: 'Furadeira', description: '', price: '10.00', stock: 1, active: true, Category: null });
+    Review.findOne.mockResolvedValueOnce({ total: 3, media: '4.333' });
+    const com = (await SeoService.tagsParaRota('/produto/furadeira-12', BASE)).join('');
+    expect(com).toContain('"aggregateRating":{"@type":"AggregateRating","ratingValue":4.3,"reviewCount":3');
+
+    Review.findOne.mockResolvedValueOnce({ total: 0, media: null });
+    expect((await SeoService.tagsParaRota('/produto/furadeira-12', BASE)).join('')).not.toContain('aggregateRating');
+  });
+
+  it('imagem do Cloudinary sai em 1200×630 para o compartilhamento', async () => {
+    Product.findByPk.mockResolvedValue({ id: 12, name: 'Furadeira', description: '', price: '10.00', stock: 1, active: true, Category: null, image: 'https://res.cloudinary.com/x/image/upload/v1/f.jpg' });
+    Review.findOne.mockResolvedValue({ total: 0 });
+    const tags = (await SeoService.tagsParaRota('/produto/furadeira-12', BASE)).join('');
+    expect(tags).toContain('og:image" content="https://res.cloudinary.com/x/image/upload/c_pad,w_1200,h_630,b_white,f_jpg,q_auto/v1/f.jpg"');
+  });
+
+  it('departamento tem título e canonical próprios; ordenação aponta para ele; busca não indexa', async () => {
+    Category.findByPk.mockResolvedValue({ id: 2, name: 'Ferramentas', description: null, image: null });
+    const cat = (await SeoService.resolverRota('/products', BASE, { categoryId: '2', sortBy: 'price-asc', page: '3' })).tags.join('');
+    expect(cat).toContain('<title>Ferramentas | Ferragem Schneider</title>');
+    expect(cat).toContain(`<link rel="canonical" href="${BASE}/products?categoryId=2" />`);
+
+    const busca = (await SeoService.resolverRota('/products', BASE, { search: 'torneira' })).tags.join('');
+    expect(busca).toContain('noindex, follow');
+  });
+
+  it('carrinho e telas de conta: 200 com noindex', async () => {
+    for (const rota of ['/cart', '/login', '/register', '/forgot-password']) {
+      const { status, tags } = await SeoService.resolverRota(rota, BASE);
+      expect(status).toBe(200);
+      expect(tags.join('')).toContain('noindex');
+    }
+  });
 });
 
 describe('SeoService', () => {

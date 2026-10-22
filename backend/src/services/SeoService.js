@@ -1,5 +1,5 @@
 const { Op } = require('sequelize');
-const { Product, Category, StoreSetting } = require('../models');
+const { Product, Category, StoreSetting, Review } = require('../models');
 const { caminhoDoProduto, idDoCaminho } = require('../utils/slug');
 
 /**
@@ -53,7 +53,7 @@ async function getStoreInfo() {
   if (settingsCache && Date.now() - settingsAt < SETTINGS_TTL_MS) return settingsCache;
 
   const rows = await StoreSetting.findAll({
-    where: { key: { [Op.in]: ['store_name', 'store_description', 'header_logo_url'] } },
+    where: { key: { [Op.in]: ['store_name', 'store_description', 'header_logo_url', 'store_phone'] } },
   });
   const mapa = {};
   rows.forEach((r) => { mapa[r.key] = r.value; });
@@ -62,6 +62,7 @@ async function getStoreInfo() {
     nome: mapa.store_name || 'Ferragem Schneider',
     descricao: mapa.store_description || 'Ferragens e materiais de construção em Uruguaiana.',
     logo: mapa.header_logo_url || '/logo-ferragem-schneider.png',
+    telefone: mapa.store_phone || null,
   };
   settingsAt = Date.now();
   return settingsCache;
@@ -72,6 +73,28 @@ const absolutizar = (baseUrl, caminho) => {
   if (/^https?:\/\//i.test(caminho)) return caminho;
   return `${baseUrl}${caminho.startsWith('/') ? '' : '/'}${caminho}`;
 };
+
+/* Imagem de compartilhamento em 1200×630, o formato que WhatsApp e Facebook
+   mostram grande. A foto do produto é quadrada; sem isto o preview cortava o
+   produto. Fundo branco em volta, sem cortar nada. Só no Cloudinary. */
+const imagemDeCompartilhamento = (url) => (url && /res\.cloudinary\.com/i.test(url) && url.includes('/upload/')
+  ? url.replace('/upload/', '/upload/c_pad,w_1200,h_630,b_white,f_jpg,q_auto/')
+  : url);
+
+/** Nota média e total só das avaliações publicadas. Sem avaliação, nada. */
+async function notaDoProduto(productId) {
+  if (!Review || typeof Review.findOne !== 'function') return null;
+  const linha = await Review.findOne({
+    where: { productId, approved: true },
+    attributes: [
+      [Review.sequelize.fn('COUNT', Review.sequelize.col('id')), 'total'],
+      [Review.sequelize.fn('AVG', Review.sequelize.col('rating')), 'media'],
+    ],
+    raw: true,
+  });
+  const total = Number(linha?.total) || 0;
+  return total > 0 ? { total, media: Math.round(Number(linha.media) * 10) / 10 } : null;
+}
 
 /** Monta as tags comuns a qualquer pagina. */
 function tagsBase({ titulo, descricao, url, imagem, tipo = 'website', nomeLoja }) {
@@ -111,7 +134,8 @@ const jsonLd = (objeto) =>
 async function tagsDeProduto(product, baseUrl) {
   const loja = await getStoreInfo();
   const url = `${baseUrl}${caminhoDoProduto(product)}`;
-  const imagem = absolutizar(baseUrl, product.image);
+  const imagem = imagemDeCompartilhamento(absolutizar(baseUrl, product.image));
+  const nota = await notaDoProduto(product.id).catch(() => null);
   const preco = Number(parseFloat(product.price) || 0).toFixed(2);
   const descricao = toPlainText(product.description) || `${product.name} na ${loja.nome}.`;
   const categoria = product.Category ? product.Category.name : null;
@@ -133,6 +157,9 @@ async function tagsDeProduto(product, baseUrl) {
     ...(imagem ? { image: [imagem] } : {}),
     ...(product.sku ? { sku: product.sku } : {}),
     ...(categoria ? { category: categoria } : {}),
+    // Só com avaliação publicada de verdade: nota inventada é exatamente o
+    // que o Google pune (e o que a loja não faz).
+    ...(nota ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: nota.media, reviewCount: nota.total, bestRating: 5, worstRating: 1 } } : {}),
     offers: {
       '@type': 'Offer',
       url,
@@ -196,6 +223,10 @@ async function tagsPadrao(caminho, baseUrl) {
       description: loja.descricao,
       url: baseUrl,
       image: absolutizar(baseUrl, loja.logo),
+      // Telefone do cadastro da loja. Horário de funcionamento fica de fora
+      // enquanto não houver campo para ele: horário inventado no Google é
+      // cliente batendo na porta fechada.
+      ...(loja.telefone ? { telephone: loja.telefone } : {}),
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Rua Cabo Luís Quevedo, 4475',
@@ -224,6 +255,46 @@ const ROTAS_PUBLICAS = new Set([
 
 const TAG_NOINDEX = '<meta name="robots" content="noindex" />';
 
+// Públicas, mas sem nada a indexar: carrinho e telas de conta. Saem com 200
+// (a SPA desenha a tela) e noindex — no índice só confundiriam a busca.
+const SEM_INDICE = new Set(['/cart', '/login', '/register', '/forgot-password']);
+
+/**
+ * Listagem de produtos. Cada departamento tem título, descrição e canonical
+ * próprios (antes toda listagem era "Produtos"); ordenação, página e faixa
+ * de preço apontam o canonical para o departamento, que é o conteúdo; busca
+ * não entra no índice — vira página infinita de resultados repetidos.
+ */
+async function tagsDaListagem(query, baseUrl) {
+  const loja = await getStoreInfo();
+  const base = tagsBase({
+    titulo: `Produtos | ${loja.nome}`,
+    descricao: `Catálogo de ferragens e materiais de construção da ${loja.nome}.`,
+    url: `${baseUrl}/products`,
+    imagem: absolutizar(baseUrl, loja.logo),
+    nomeLoja: loja.nome,
+  });
+  if (query.search) {
+    return [...tagsBase({
+      titulo: `Busca: ${String(query.search).slice(0, 60)} | ${loja.nome}`,
+      descricao: `Resultados da busca na ${loja.nome}.`,
+      url: `${baseUrl}/products`,
+      nomeLoja: loja.nome,
+    }), '<meta name="robots" content="noindex, follow" />'];
+  }
+  const id = Number.parseInt(query.categoryId, 10);
+  if (!Number.isInteger(id) || id <= 0) return base;
+  const categoria = await Category.findByPk(id, { attributes: ['id', 'name', 'description', 'image'] });
+  if (!categoria) return base;
+  return tagsBase({
+    titulo: `${categoria.name} | ${loja.nome}`,
+    descricao: toPlainText(categoria.description) || `${categoria.name} na ${loja.nome}, em Uruguaiana — RS. Compre online e retire na loja ou receba em casa.`,
+    url: `${baseUrl}/products?categoryId=${categoria.id}`,
+    imagem: imagemDeCompartilhamento(absolutizar(baseUrl, categoria.image)) || absolutizar(baseUrl, loja.logo),
+    nomeLoja: loja.nome,
+  });
+}
+
 /** Normaliza a barra final: "/sobre/" e "/sobre" sao a mesma pagina. */
 const semBarraFinal = (caminho) => (caminho.length > 1 ? caminho.replace(/\/+$/, '') : caminho);
 
@@ -232,7 +303,7 @@ const semBarraFinal = (caminho) => (caminho.length > 1 ? caminho.replace(/\/+$/,
  *
  * @returns {Promise<{status: number, tags: string[]}>}
  */
-async function resolverRota(caminhoBruto, baseUrl) {
+async function resolverRota(caminhoBruto, baseUrl, query = {}) {
   const caminho = semBarraFinal(caminhoBruto);
 
   if (PREFIXOS_PRIVADOS.some((p) => caminho === p || caminho.startsWith(`${p}/`))) {
@@ -257,6 +328,14 @@ async function resolverRota(caminhoBruto, baseUrl) {
     if (caminho !== canonico) return { status: 301, redirecionar: canonico, tags: [] };
 
     return { status: 200, tags: await tagsDeProduto(product, baseUrl) };
+  }
+
+  if (caminho === '/products') {
+    return { status: 200, tags: await tagsDaListagem(query, baseUrl) };
+  }
+
+  if (SEM_INDICE.has(caminho)) {
+    return { status: 200, tags: [...(await tagsPadrao(caminho, baseUrl)), TAG_NOINDEX] };
   }
 
   if (ROTAS_PUBLICAS.has(caminho)) {

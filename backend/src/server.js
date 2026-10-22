@@ -402,7 +402,7 @@ if (fs.existsSync(distPath)) {
        normalmente, só sem SEO naquela requisição. */
     try {
       const { resolverRota, injetarNoHead } = require('./services/SeoService');
-      const { status, tags, redirecionar } = await resolverRota(req.path, publicBaseUrl());
+      const { status, tags, redirecionar } = await resolverRota(req.path, publicBaseUrl(), req.query);
       if (redirecionar) {
         const busca = req.originalUrl.includes('?') ? req.originalUrl.slice(req.originalUrl.indexOf('?')) : '';
         return res.redirect(301, redirecionar + busca);
