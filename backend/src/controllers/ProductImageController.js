@@ -269,6 +269,14 @@ exports.reorderImages = async (req, res) => {
       order: [['displayOrder', 'ASC']],
     });
 
+    // A primeira da ordem e a foto do card e da busca (products.image). Antes
+    // reordenar mudava so a galeria, e o card seguia com a foto antiga.
+    if (images[0]) {
+      await ProductImage.update({ isPrimary: false }, { where: { productId } });
+      await images[0].update({ isPrimary: true });
+      await Product.update({ image: images[0].imageUrl }, { where: { id: productId } });
+    }
+
     res.json({
       message: 'Images reordered successfully',
       images,

@@ -534,6 +534,13 @@ const corrigirPromessasNaoCumpridas = async () => {
       }
     }
 
+    // Etiqueta "MAIS VENDIDO" era escolhida a mao no cadastro, sem venda
+    // contada por tras. A home agora mostra os mais vendidos de verdade
+    // (unitsSold); a etiqueta manual sai do produto e da lista do admin.
+    const { Product } = require('./models');
+    const [semEtiqueta] = await Product.update({ promoLabel: null }, { where: { promoLabel: 'MAIS VENDIDO' } });
+    if (semEtiqueta > 0) console.log(`🧾 Etiqueta "MAIS VENDIDO" manual removida de ${semEtiqueta} produto(s)`);
+
     for (const [key, pares] of Object.entries(substituicoes)) {
       const row = await StoreSetting.findOne({ where: { key } });
       if (!row || !row.value) continue;
