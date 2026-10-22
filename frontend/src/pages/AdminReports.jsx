@@ -93,7 +93,7 @@ export default function AdminReports() {
   };
 
   return (
-    <AdminLayout title="Relatorios e Analises">
+    <AdminLayout title="Relatórios">
 
       <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 16 }}>
         <button className="btn-admin secondary" onClick={exportCSV} disabled={!salesData.length}>

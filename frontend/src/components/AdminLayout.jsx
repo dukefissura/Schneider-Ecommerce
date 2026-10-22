@@ -3,6 +3,7 @@ import { List } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './AdminLayout.css';
+import useDocumentTitle from '../utils/useDocumentTitle';
 
 const Icon = ({ d, size = 18 }) => (
   <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -74,6 +75,7 @@ const navItems = [
 ];
 
 export default function AdminLayout({ children, title }) {
+  useDocumentTitle(title ? `${title} — Admin` : 'Admin');
   const location  = useLocation();
   const navigate  = useNavigate();
   const { logout } = useAuth();

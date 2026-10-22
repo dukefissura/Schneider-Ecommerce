@@ -120,7 +120,7 @@ export default function AdminBanners() {
   };
 
   return (
-    <AdminLayout title="Banners da Home">
+    <AdminLayout title="Banners da home">
       {success && <div className="admin-toast success">{success}</div>}
 
       <div className="admin-section">

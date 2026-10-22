@@ -50,7 +50,7 @@ export default function AdminReviews() {
   };
 
   return (
-    <AdminLayout title="Avaliacoes de Produtos">
+    <AdminLayout title="Avaliações de produtos">
       {success && <div className="admin-toast success">{success}</div>}
 
       <div className="admin-section">

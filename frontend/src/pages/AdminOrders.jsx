@@ -105,7 +105,7 @@ export default function AdminOrders() {
   });
 
   return (
-    <AdminLayout title="Gerenciar Pedidos">
+    <AdminLayout title="Pedidos">
       {error && <div className="admin-error">{error} <button onClick={fetchOrders} className="btn-admin secondary sm" style={{ marginLeft: 8 }}>Tentar novamente</button></div>}
 
       <div className="admin-section">

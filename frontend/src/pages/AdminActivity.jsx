@@ -33,7 +33,7 @@ export default function AdminActivity() {
   };
 
   return (
-    <AdminLayout title="Log de Atividades">
+    <AdminLayout title="Registro de atividades">
       <div className="admin-section">
         <div className="admin-section-header">
           <h2 className="admin-section-title">Atividades Administrativas ({total})</h2>

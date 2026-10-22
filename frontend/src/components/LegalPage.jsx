@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useStoreSettings } from '../context/StoreSettingsContext';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import '../pages/Legal.css';
 
 /**
@@ -15,6 +16,7 @@ import '../pages/Legal.css';
  */
 export default function LegalPage({ eyebrow, title, updatedAt, sections = [], children }) {
   const { settings } = useStoreSettings();
+  useDocumentTitle(title);
 
   // Documento longo: entrar no meio da página seria desorientador — a não
   // ser que o link aponte uma seção (#arrependimento, vindo do checkout).

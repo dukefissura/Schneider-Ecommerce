@@ -240,7 +240,7 @@ export default function AdminSettings() {
   };
 
   return (
-    <AdminLayout title="Configurações da Loja">
+    <AdminLayout title="Configurações da loja">
       {success && <div className="admin-toast success">{success}</div>}
 
       <form onSubmit={handleSave}>

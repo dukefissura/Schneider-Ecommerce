@@ -45,7 +45,7 @@ export default function AdminManagers() {
   const customers = filtered.filter(u => u.role !== 'admin');
 
   return (
-    <AdminLayout title="Gestao de Administradores">
+    <AdminLayout title="Administradores">
       {success && <div className="admin-toast success">{success}</div>}
       {error   && <div className="admin-toast error">{error}</div>}
 

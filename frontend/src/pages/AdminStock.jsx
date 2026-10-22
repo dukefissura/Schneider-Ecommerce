@@ -62,7 +62,7 @@ export default function AdminStock() {
   };
 
   return (
-    <AdminLayout title="Gestao de Estoque">
+    <AdminLayout title="Estoque">
       {success && <div className="admin-toast success">{success}</div>}
 
       <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>

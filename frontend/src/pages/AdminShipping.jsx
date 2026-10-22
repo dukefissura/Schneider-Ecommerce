@@ -197,7 +197,7 @@ export default function AdminShipping() {
   };
 
   return (
-    <AdminLayout title="Configurações de Frete">
+    <AdminLayout title="Frete">
       {/* Success toast */}
       {success && (
         <div className="admin-toast success">{success}</div>

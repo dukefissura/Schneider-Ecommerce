@@ -93,13 +93,13 @@ export default function AdminDashboard() {
   };
 
   if (loading) return (
-    <AdminLayout title="Dashboard">
+    <AdminLayout title="Painel">
       <div className="admin-loading"><div className="admin-spinner"></div></div>
     </AdminLayout>
   );
 
   return (
-    <AdminLayout title="Dashboard">
+    <AdminLayout title="Painel">
       {/* Stats */}
       <div className="admin-stats-grid">
         <div className="admin-stat-card">

@@ -287,14 +287,14 @@ export default function AdminProducts() {
 
   if (loading) {
     return (
-      <AdminLayout title="Gerenciar Produtos">
+      <AdminLayout title="Produtos">
         <div className="admin-loading"><div className="admin-spinner"></div></div>
       </AdminLayout>
     );
   }
 
   return (
-    <AdminLayout title="Gerenciar Produtos">
+    <AdminLayout title="Produtos">
       <div className="admin-section" style={{ marginBottom: 20 }}>
         <div className="admin-section-header">
           <div>

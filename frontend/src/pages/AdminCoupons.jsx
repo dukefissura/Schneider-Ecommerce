@@ -97,7 +97,7 @@ export default function AdminCoupons() {
   };
 
   return (
-    <AdminLayout title="Cupons de Desconto">
+    <AdminLayout title="Cupons de desconto">
       <div className="admin-section">
         <div className="admin-section-header">
           <h2 className="admin-section-title">Cupons ({coupons.length})</h2>

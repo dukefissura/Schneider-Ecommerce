@@ -2,9 +2,11 @@ import './SobreNos.css';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 import { whatsappLink } from '../utils/whatsapp';
 import { Envelope, MapPin, Phone } from '@phosphor-icons/react';
+import useDocumentTitle from '../utils/useDocumentTitle';
 
 export default function SobreNos() {
   const { settings } = useStoreSettings();
+  useDocumentTitle('Sobre a loja');
   const whatsapp = whatsappLink(settings);
   const avaliacoes = [
     { nome: 'Leandro Rodrigues', texto: 'Excelente atendimento, Parabéns a toda equipe.' },
