@@ -30,8 +30,10 @@ const espera = () => new Promise((r) => setTimeout(r, 0));
 describe('criarCliente', () => {
   it('monta a URL com params (sem os vazios) e devolve o JSON já lido', async () => {
     const api = criarCliente({ baseURL: '/api' });
+    api.defaults.headers['Content-Type'] = 'application/json';
     const p = api.get('/products', { params: { q: 'torneira', page: 2, categoria: undefined, ids: [1, 2] } });
     await espera();
+    expect(ultimo.cabecalhos['Content-Type']).toBeUndefined();
     expect(ultimo.metodo).toBe('GET');
     expect(ultimo.url).toBe('/api/products?q=torneira&page=2&ids%5B%5D=1&ids%5B%5D=2');
     ultimo.responder(200, { data: [1] });

@@ -147,7 +147,8 @@ module.exports = {
   cupomNovo: cupom(true),
   cupomEdicao: cupom(false),
 
-  cotacao: { cep: r.cep({ obrigatorio: true, rotulo: 'CEP' }), items: itens() },
+  // CEP opcional: o checkout cota só com os itens (retirada e frete grátis).
+  cotacao: { cep: r.cep({ rotulo: 'CEP' }), items: itens() },
   freteGratis: { free_shipping_threshold: r.decimal({ min: 0, max: 1000000, rotulo: 'Frete grátis a partir de' }) },
   metodoNovo: metodoDeEntrega(true),
   metodoEdicao: metodoDeEntrega(false),

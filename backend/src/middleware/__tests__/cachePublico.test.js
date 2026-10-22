@@ -12,10 +12,10 @@ const resposta = () => {
 };
 
 describe('cachePublico', () => {
-  it('leitura anônima fica em cache público com revalidação', () => {
+  it('leitura anônima fica em cache público curto, sem servir cópia vencida', () => {
     const res = resposta();
     cachePublico()({ method: 'GET', headers: {} }, res, jest.fn());
-    expect(res.headers['cache-control']).toBe('public, max-age=60, stale-while-revalidate=300');
+    expect(res.headers['cache-control']).toBe('public, max-age=30');
   });
 
   it('erro não fica em cache', () => {

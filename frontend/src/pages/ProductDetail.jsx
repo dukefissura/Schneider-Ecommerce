@@ -134,10 +134,13 @@ export default function ProductDetail() {
   // Endereço antigo ou com o nome desatualizado vira o atual, sem entrada
   // nova no histórico (o servidor faz o mesmo com 301 na primeira carga).
   useEffect(() => {
-    if (!product) return;
+    // Só com o produto DESTA URL carregado: ao ir de um produto a outro pelo
+    // site, o anterior ainda está no estado por um instante, e corrigir a URL
+    // com ele mandava o cliente de volta.
+    if (!product || String(product.id) !== String(id)) return;
     const canonico = caminhoDoProduto(product);
     if (location.pathname !== canonico) navigate(`${canonico}${location.search}${location.hash}`, { replace: true });
-  }, [product, location.pathname, location.search, location.hash, navigate]);
+  }, [product, id, location.pathname, location.search, location.hash, navigate]);
 
   // As buscas mudam so com o `id`. Ficam em useCallback porque fetchReviews
   // tambem e passada aos componentes de avaliacao para recarregar a lista

@@ -9,12 +9,12 @@ describe('logger', () => {
       email: 'ana@exemplo.com',
       cpf: '123.456.789-09',
       password: 'segredo',
-      pedido: { id: 7, obs: 'cliente ana@exemplo.com, CPF 12345678909' },
+      pedido: { id: 7, obs: 'cliente ana@exemplo.com, CPF 123.456.789-09, pagamento 12345678901' },
       headers: { authorization: 'Bearer abc' },
     });
     expect(limpo).toEqual({
       email: '[oculto]', cpf: '[oculto]', password: '[oculto]',
-      pedido: { id: 7, obs: 'cliente a***@exemplo.com, CPF [cpf]' },
+      pedido: { id: 7, obs: 'cliente a***@exemplo.com, CPF [cpf], pagamento 12345678901' },
       headers: { authorization: '[oculto]' },
     });
   });

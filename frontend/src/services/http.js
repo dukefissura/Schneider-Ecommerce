@@ -55,6 +55,10 @@ function enviar(config) {
       delete cabecalhos['Content-Type'];
     } else if (corpo !== undefined && corpo !== null && typeof corpo !== 'string') {
       corpo = JSON.stringify(corpo);
+    } else if (corpo === undefined || corpo === null) {
+      // Sem corpo, sem Content-Type (como o axios): GET com esse cabeçalho
+      // vira requisição "não simples" e paga um preflight de CORS.
+      delete cabecalhos['Content-Type'];
     }
     Object.entries(cabecalhos).forEach(([k, v]) => {
       if (v !== undefined && v !== null && v !== '') xhr.setRequestHeader(k, v);

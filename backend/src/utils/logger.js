@@ -28,7 +28,10 @@ const nivelAtual = () => {
 
 const CAMPOS_SENSIVEIS = /^(e-?mail|cpf|cnpj|phone|telefone|celular|whatsapp|password|senha|newpassword|currentpassword|token|accesstoken|refreshtoken|authorization|cookie|secret|code)$/i;
 const EMAIL = /([A-Za-z0-9._%+-])[A-Za-z0-9._%+-]*@([A-Za-z0-9.-]+\.[A-Za-z]{2,})/g;
-const CPF = /\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g;
+// Só o CPF formatado: 11 dígitos soltos também são id de pagamento do
+// Mercado Pago, e mascará-los apagaria o rastro. Campo chamado cpf já sai
+// oculto pelo nome.
+const CPF = /\b\d{3}\.\d{3}\.\d{3}-\d{2}\b/g;
 
 const mascararTexto = (s) => s.replace(EMAIL, '$1***@$2').replace(CPF, '[cpf]');
 

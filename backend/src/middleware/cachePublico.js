@@ -3,10 +3,11 @@
  * banners, configurações). Toda página da loja busca essas rotas; sem cache,
  * cada navegação refazia as mesmas consultas.
  *
- * - 60 s de validade e mais 5 min servindo a cópia enquanto revalida: um
- *   preço alterado no admin aparece na loja em até um minuto. Não arrisca
- *   cobrança errada — preço, frete e total são recalculados no servidor no
- *   pedido, e o carrinho avisa quando o preço mudou.
+ * - 30 s de validade, sem servir cópia vencida: um preço alterado no admin
+ *   aparece na loja em até 30 s. (Com stale-while-revalidate o navegador
+ *   mostrava a cópia velha por minutos — preço exibido diferente do
+ *   cobrado.) Mesmo nesse intervalo o valor cobrado é o do servidor e o
+ *   carrinho avisa quando o preço mudou.
  * - O ETag fraco do Express responde 304 quando nada mudou.
  * - Resposta de erro nunca fica em cache (um 500 passageiro ficaria um
  *   minuto na tela).
@@ -16,11 +17,11 @@
  *   Authorization` impede o navegador de servir a cópia anônima a quem
  *   entrou na conta. O grosso do tráfego da loja é anônimo.
  */
-module.exports = function cachePublico({ segundos = 60, revalidar = 300 } = {}) {
+module.exports = function cachePublico({ segundos = 30 } = {}) {
   return (req, res, next) => {
     if (req.method !== 'GET') return next();
     res.vary('Authorization');
-    res.setHeader('Cache-Control', req.headers.authorization ? 'private, no-store' : `public, max-age=${segundos}, stale-while-revalidate=${revalidar}`);
+    res.setHeader('Cache-Control', req.headers.authorization ? 'private, no-store' : `public, max-age=${segundos}`);
 
     const writeHead = res.writeHead;
     res.writeHead = function (...args) {
