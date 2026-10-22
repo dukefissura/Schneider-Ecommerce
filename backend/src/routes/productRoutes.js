@@ -3,6 +3,7 @@ const router = express.Router();
 const ProductController = require('../controllers/ProductController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
 const cachePublico = require('../middleware/cachePublico');
+const { avisoLimiter } = require('../middleware/rateLimiter');
 const { validar } = require('../middleware/validar');
 const E = require('./esquemas');
 
@@ -16,6 +17,7 @@ router.get('/admin/export.csv', authenticateToken, adminOnly, ProductController.
 router.post('/bulk', authenticateToken, adminOnly, ProductController.bulkUpdate);
 router.post('/import', authenticateToken, adminOnly, ProductController.importCsv);
 router.get('/:id', cachePublico(), ProductController.getProductById);
+router.post('/:id/aviso', avisoLimiter, validar(E.aviso), require('../controllers/AvisoDeEstoqueController').inscrever);
 
 // Admin routes
 router.post('/', authenticateToken, adminOnly, validar(E.produtoNovo), ProductController.createProduct);

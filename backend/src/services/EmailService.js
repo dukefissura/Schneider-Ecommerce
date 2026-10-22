@@ -162,6 +162,29 @@ class EmailService {
       this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body));
   }
 
+  /**
+   * "Chegou": o produto que a pessoa pediu para ser avisada voltou ao
+   * estoque. Diz só o que é verdade agora (tem estoque) — não promete
+   * reserva, porque não há.
+   */
+  async sendAvisoDeEstoque(email, produto) {
+    const { caminhoDoProduto } = require('../utils/slug');
+    const base = process.env.FRONTEND_URL || '';
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Chegou</p>
+      <h1 style="margin:0;font-size:24px;font-weight:700;color:#fff;">${escapeHtml(produto.name)}</h1>`;
+    const body = `
+      <p style="margin:0 0 20px;font-size:15px;color:#374151;">O produto que você pediu para ser avisado voltou ao estoque da loja. O estoque não fica reservado: vale para quem comprar primeiro.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;"><tr><td align="center">
+        <a href="${base}${caminhoDoProduto(produto)}"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Ver o produto
+        </a>
+      </td></tr></table>
+      <p style="margin:0;font-size:12px;color:#6b7280;">Você recebe este aviso uma vez só: seu e-mail já saiu da lista deste produto.</p>`;
+    return this.send(email, `Chegou: ${produto.name}`, this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body));
+  }
+
   async sendOrderCancellation(order, customerEmail, customerName) {
     try {
       const subject = `Pedido #${order.orderNumber || order.id} Cancelado`;

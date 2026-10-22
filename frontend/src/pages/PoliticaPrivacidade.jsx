@@ -34,7 +34,7 @@ export default function PoliticaPrivacidade() {
     <LegalPage
       eyebrow="Privacidade"
       title="Política de Privacidade"
-      updatedAt="21 de outubro de 2026"
+      updatedAt="22 de outubro de 2026"
       sections={SECOES}
     >
       <section id="quem-somos">
@@ -97,6 +97,10 @@ export default function PoliticaPrivacidade() {
                 <td>Nome, e-mail e CPF são enviados ao Mercado Pago. <strong>Dados de cartão não passam por nós nem são armazenados em nossos servidores</strong></td>
               </tr>
               <tr>
+                <td>Ao pedir “Avise-me quando chegar”</td>
+                <td>O e-mail informado e o produto, usados só para mandar um aviso quando o produto voltar ao estoque</td>
+              </tr>
+              <tr>
                 <td>Ao avaliar um produto</td>
                 <td>Nota, título e comentário, exibidos publicamente junto ao seu nome</td>
               </tr>
@@ -124,6 +128,7 @@ export default function PoliticaPrivacidade() {
           <li><strong>Processar pedidos e pagamentos</strong>, calcular frete e emitir a cobrança.</li>
           <li><strong>Comunicar o andamento</strong> por e-mail: confirmação de pedido, envio, entrega e cancelamento.</li>
           <li><strong>Verificar seu e-mail</strong> no cadastro e permitir a recuperação de senha.</li>
+          <li><strong>Avisar que um produto voltou</strong>, quando você pede o aviso na página de um produto esgotado — um e-mail só.</li>
           <li><strong>Exibir avaliações</strong> de produtos, identificando as compras verificadas.</li>
           <li><strong>Prevenir fraudes e abusos</strong>, por meio de limites de tentativas e registros de acesso.</li>
           <li><strong>Cumprir obrigações legais</strong>, como a guarda de registros fiscais e de acesso.</li>
@@ -161,6 +166,10 @@ export default function PoliticaPrivacidade() {
               <tr>
                 <td>Prevenção a fraude e segurança da conta</td>
                 <td>Legítimo interesse (art. 7º, IX)</td>
+              </tr>
+              <tr>
+                <td>Aviso de volta ao estoque</td>
+                <td>Consentimento (art. 7º, I), dado ao pedir o aviso</td>
               </tr>
               <tr>
                 <td>Avaliações públicas de produtos</td>
@@ -245,8 +254,9 @@ export default function PoliticaPrivacidade() {
           <p>
             <strong>Esta loja não utiliza cookies.</strong> Usamos apenas o
             armazenamento local do navegador, e somente para funções da loja:
-            manter você conectado, preservar o carrinho e lembrar o CEP da
-            última cotação de entrega.
+            manter você conectado, preservar o carrinho, lembrar o CEP da
+            última cotação de entrega e mostrar os produtos que você viu
+            (essa lista não sai do seu navegador).
           </p>
         </div>
         <p>
@@ -274,6 +284,11 @@ export default function PoliticaPrivacidade() {
           <li>
             <strong>Registros de acesso:</strong> por 6 meses, conforme o art.
             15 do Marco Civil da Internet (Lei nº 12.965/2014).
+          </li>
+          <li>
+            <strong>Pedido de aviso de estoque:</strong> apagado quando o aviso
+            é enviado, quando você o cancela ou, se o produto não voltar, depois
+            de 6 meses. Também é apagado se você excluir sua conta.
           </li>
           <li>
             <strong>Avaliações publicadas:</strong> permanecem visíveis

@@ -155,11 +155,6 @@
   color: var(--danger);
 }
 
-.purchase-out-hint {
-  margin: 0;
-  color: var(--text-secondary);
-}
-
 .purchase-row {
   display: flex;
   gap: var(--space-3);

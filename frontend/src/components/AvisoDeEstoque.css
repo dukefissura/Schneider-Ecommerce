@@ -1,0 +1,71 @@
+.aviso {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+.aviso-titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.aviso-linha {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.aviso-linha > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Alinha o botão com o campo, não com o rótulo acima dele. */
+.aviso-linha > button {
+  margin-top: calc(1.5em + var(--space-1));
+}
+
+.aviso--feito {
+  flex-direction: row;
+  align-items: flex-start;
+}
+
+.aviso--feito p {
+  margin: 0;
+}
+
+.aviso-cancelar {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--text-secondary);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.aviso-cancelar:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 480px) {
+  .aviso-linha {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .aviso-linha > button {
+    margin-top: 0;
+  }
+}

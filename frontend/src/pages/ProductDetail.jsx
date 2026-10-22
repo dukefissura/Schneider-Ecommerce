@@ -26,6 +26,7 @@ import './ProductDetail.css';
 import { caminhoDoProduto, idDoSlug } from '../utils/slug';
 import { registrarVisto } from '../utils/vistos';
 import VistosRecentemente from '../components/VistosRecentemente';
+import AvisoDeEstoque from '../components/AvisoDeEstoque';
 import {
   ArrowCounterClockwise,
   ArrowsLeftRight,
@@ -352,9 +353,7 @@ export default function ProductDetail() {
                 {textoEstoque(estoque)}
               </p>
               {esgotado ? (
-                <p className="purchase-out-hint">
-                  Pergunte pelo WhatsApp quando ele volta — às vezes temos na loja física.
-                </p>
+                <AvisoDeEstoque productId={product.id} />
               ) : (
                 <div className="purchase-row">
                   <QuantityStepper value={quantity} onChange={setQuantity} max={estoque} size="lg" />

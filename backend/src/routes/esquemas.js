@@ -137,6 +137,7 @@ module.exports = {
   },
   publicacao: { approved: r.booleano({ obrigatorio: true }) },
   favorito: { productId: r.id({ obrigatorio: true, rotulo: 'Produto' }) },
+  aviso: { email: r.email({ obrigatorio: true, rotulo: 'E-mail' }) },
 
   validarCupom: {
     code: r.texto({ obrigatorio: true, max: 50, rotulo: 'Cupom' }),

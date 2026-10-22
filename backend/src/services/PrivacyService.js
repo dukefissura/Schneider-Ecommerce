@@ -2,7 +2,7 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const {
   User, Address, Favorite, Notification, Review, ReviewVote,
-  OAuthExchangeCode, ActivityLog, CartItem,
+  OAuthExchangeCode, ActivityLog, CartItem, AvisoDeEstoque,
 } = require('../models');
 const { sequelize } = require('../config/database');
 
@@ -70,6 +70,8 @@ async function anonymizeUser(userId) {
       // O IP e dado pessoal e a politica promete 6 meses — na exclusao,
       // some junto.
       ActivityLog.destroy({ where: { userId }, transaction }),
+      // Pedidos de "avise-me quando chegar" ficam pelo e-mail, não pela conta.
+      AvisoDeEstoque.destroy({ where: { email: user.email }, transaction }),
     ]);
 
     await user.update({

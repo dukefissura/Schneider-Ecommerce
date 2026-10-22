@@ -295,6 +295,7 @@ app.use('/api/banners', bannerRoutes);
 app.use('/api/activity-logs', activityLogRoutes);
 app.use('/api/stock', stockRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/avisos', require('./routes/avisoRoutes'));
 
 // Health check
 //
@@ -676,6 +677,9 @@ const runPurgeActivityLogs = async () => {
     if (removidos > 0) {
       logger.info(`🧹 Retenção: ${removidos} registro(s) de acesso além do prazo removidos`);
     }
+    // Pedidos de "avise-me" que o produto não atendeu em 6 meses.
+    const avisos = await require('./services/AvisoDeEstoqueService').purgarAntigos();
+    if (avisos > 0) logger.info(`🧹 Retenção: ${avisos} pedido(s) de aviso de estoque antigos removidos`);
   } catch (err) {
     logger.warn('⚠️  Falha no expurgo de registros de acesso:', err.message);
   }
