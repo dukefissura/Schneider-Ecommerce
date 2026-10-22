@@ -122,7 +122,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transition-property: var(--transition-interactive);
+  transition: var(--dur-2) var(--ease-out); transition-property: var(--transition-interactive);
   z-index: 10;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -130,8 +130,6 @@
 
 .gallery-nav:hover {
   background: rgba(28, 16, 6, 0.85);
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.3);
 }
 
 .gallery-nav:active {
@@ -275,17 +273,12 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
+/* Sem levitar nem dar zoom: a borda já marca a miniatura sob o mouse. */
 .thumbnail:hover {
   border-color: var(--primary);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(28, 16, 6, 0.11);
-}
-
-.thumbnail:hover img {
-  transform: scale(1.08);
 }
 
 .thumbnail.active {
@@ -378,7 +371,7 @@
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  transition: 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); transition-property: var(--transition-interactive);
+  transition: var(--dur-2) var(--ease-out); transition-property: var(--transition-interactive);
   box-shadow: 0 4px 12px rgba(28, 16, 6, 0.14);
 }
 

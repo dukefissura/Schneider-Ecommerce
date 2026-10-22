@@ -52,7 +52,6 @@ export default function NotFound() {
     <div className="not-found">
       <div className="container">
         <section className="not-found-hero" aria-labelledby="nf-titulo">
-          <p className="not-found-code">Erro 404</p>
           <h1 id="nf-titulo">Não encontramos esta página</h1>
           <p className="not-found-lead">
             O endereço pode ter mudado ou o produto saiu do catálogo. Procure pelo nome

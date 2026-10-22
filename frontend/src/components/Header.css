@@ -1,8 +1,6 @@
 .header {
   --header-surface: var(--bg-primary);
   background: var(--header-surface);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
   border-bottom: 1px solid var(--border);
   box-shadow: 0 2px 16px rgba(28, 16, 6, 0.06), 0 1px 0 rgba(28, 16, 6, 0.04);
   position: fixed;
@@ -306,15 +304,12 @@
 }
 
 .admin-panel-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 16px rgba(28, 16, 6, 0.14);
   border-color: rgba(255, 255, 255, 0.3);
 }
 
 .admin-badge {
   font-size: 16px;
   display: inline-block;
-  animation: spin 3s linear infinite;
 }
 
 /* ===== SEARCH BAR ===== */

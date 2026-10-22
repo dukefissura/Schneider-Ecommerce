@@ -20,13 +20,9 @@
   align-items: stretch;
   justify-content: space-around;
 
-  /* Vidro: equivalente ao `bg-background/30 backdrop-blur-xl` do original.
-     A saturação evita que o conteúdo por trás fique acinzentado no blur. */
-  /* 94%, não 72%: com o rodapé escuro passando por trás no fim da página,
-     os rótulos ficavam com contraste 2,6:1. */
-  background: color-mix(in srgb, var(--bg-primary) 94%, transparent);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  /* Fundo sólido. O "vidro" desfocado vinha de um template e, com o rodapé
+     escuro passando por trás, ainda derrubava o contraste dos rótulos. */
+  background: var(--bg-primary);
 
   border: 1px solid rgba(28, 16, 6, 0.08);
   border-radius: 22px;
@@ -80,17 +76,9 @@
   height: 38px;
   border-radius: 50%;
 
-  /* Perolado: claro em cima, levemente mais fechado embaixo — sugere uma
-     luz vinda de cima, coerente com as sombras do resto do site. */
-  background: linear-gradient(180deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
-  border: 1px solid rgba(28, 16, 6, 0.07);
-  box-shadow:
-    /* brilho interno no topo, dá o aspecto de vidro */
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    /* sombra curta: o disco assenta sobre a barra */
-    0 1px 3px rgba(28, 16, 6, 0.10),
-    /* halo tênue na cor da marca, amarra o disco ao laranja do ícone */
-    0 0 0 5px rgba(254, 137, 23, 0.07);
+  /* Disco liso: sem degradê "perolado", brilho interno nem halo laranja. */
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
 }
 
 /* Ocupa a altura do rótulo para o círculo centralizar no ícone, e não no

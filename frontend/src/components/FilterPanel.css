@@ -108,7 +108,6 @@
   font-weight: 600;
   cursor: pointer;
   transition: 0.3s ease; transition-property: var(--transition-interactive);
-  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.15);
 }
 
 .btn-apply:hover {

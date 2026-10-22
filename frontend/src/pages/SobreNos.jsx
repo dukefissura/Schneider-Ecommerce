@@ -1,23 +1,20 @@
 import './SobreNos.css';
 import { useStoreSettings } from '../context/StoreSettingsContext';
-import { whatsappLink } from '../utils/whatsapp';
-import { Envelope, MapPin, Phone } from '@phosphor-icons/react';
+import { formatarTelefone, numeroWhatsapp, whatsappLink } from '../utils/whatsapp';
 import useDocumentTitle from '../utils/useDocumentTitle';
 
 export default function SobreNos() {
   const { settings } = useStoreSettings();
   useDocumentTitle('Sobre a loja');
   const whatsapp = whatsappLink(settings);
-  const avaliacoes = [
-    { nome: 'Leandro Rodrigues', texto: 'Excelente atendimento, Parabéns a toda equipe.' },
-    { nome: 'Marina Martinelli', texto: 'Estabelecimento nota 10. Ambiente limpo. Gostei.' },
-    { nome: 'Osvaldo Muller', texto: 'Ótimo lugar muito bem atendido funcionários ótimos.' },
-    { nome: 'Maria Fernanda Salgado Gonsalez', texto: 'ÓTIMO ATENDIMENTO SUPER RECOMENDO!!' },
-  ];
+  // Contato do cadastro da loja (Configurações), o mesmo do rodapé. Antes
+  // a página tinha telefone e e-mail escritos à mão, diferentes do cadastro.
+  const instagram = (settings.store_instagram || 'ferragemschneider').replace('@', '');
+  const facebook = settings.store_facebook || 'ferragemschneider';
 
   // Logos recortadas e reduzidas a 160px de altura (o dobro do exibido), em
-  // WebP: eram PNGs de 1080×1080, 2,1 MB numa faixa de 80px. `largura` vai
-  // no <img> para a faixa não pular enquanto as imagens chegam.
+  // WebP: eram PNGs de 1080×1080, 2,1 MB. `largura` vai no <img> para a
+  // grade não pular enquanto as imagens chegam.
   const marcas = [
     { nome: 'Votorantim Cimentos', logo: '/marcas/votorantim-cimentos.webp', largura: 665 },
     { nome: 'Tramontina', logo: '/marcas/tramontina.webp', largura: 407 },
@@ -73,15 +70,10 @@ export default function SobreNos() {
         </div>
         <div className="sobre-quem-images">
           <div className="sobre-imagem-top">
-            <img src="/loja/loja-fachada.webp" alt="Fachada da Ferragem Schneider" width="700" height="1244" loading="lazy" decoding="async" />
-          </div>
-          <div className="sobre-quem-since">
-            <p>Desde</p>
-            <h2>2011</h2>
-            <p>em Uruguaiana</p>
+            <img src="/loja/loja-equipe.webp" alt="Equipe da Ferragem Schneider em frente à loja" width="700" height="1244" loading="lazy" decoding="async" />
           </div>
           <div className="sobre-imagem-bottom">
-            <img src="/loja/loja-equipe.webp" alt="Equipe da Ferragem Schneider" width="800" height="1067" loading="lazy" decoding="async" />
+            <img src="/loja/loja-fachada.webp" alt="Fachada da loja" width="800" height="1067" loading="lazy" decoding="async" />
           </div>
         </div>
       </section>
@@ -89,74 +81,64 @@ export default function SobreNos() {
       {/* Marcas */}
       <section className="sobre-marcas">
         <h2>Marcas que vendemos</h2>
-        <hr className="marcas-divider" />
-        <div className="marcas-track-wrap">
-          <div className="marcas-track">
-            {/* A lista vai duas vezes para o laço não ter emenda; a cópia é
-                só visual — o leitor de tela lê cada marca uma vez. */}
-            {[...marcas, ...marcas].map((m, i) => (
-              <div key={i} className="marca-item" aria-hidden={i >= marcas.length || undefined}>
-                <img src={m.logo} alt={i >= marcas.length ? '' : m.nome} width={m.largura} height="160" loading="lazy" decoding="async" />
-              </div>
-            ))}
-          </div>
-        </div>
+        {/* Grade parada, não faixa rolando em laço: dá para ler cada marca no
+            próprio ritmo, e o movimento contínuo era enfeite de template. */}
+        <ul className="marcas-grade">
+          {marcas.map((m) => (
+            <li key={m.nome}>
+              <img src={m.logo} alt={m.nome} width={m.largura} height="160" loading="lazy" decoding="async" />
+            </li>
+          ))}
+        </ul>
       </section>
 
-      {/* Avaliações */}
-      <section className="sobre-avaliacoes">
-        <div className="sobre-avaliacoes-inner">
-          <div className="avaliacoes-left">
-            <span className="avaliacoes-label">Avaliações no Google</span>
-            <h2>O que dizem os clientes</h2>
-            <a
-              href="https://www.google.com/search?q=Ferragem+Schneider+Uruguaiana#lrd=0x945344ccda867199:0xab4d8525fc3664ef,1,,,,"
-              target="_blank"
-              rel="noreferrer"
-              className="sobre-hero-btn"
-            >
-              Ver todas no Google
-            </a>
-          </div>
-          <div className="avaliacoes-cards">
-            {avaliacoes.map((av, i) => (
-              <div key={i} className={`avaliacao-card avaliacao-card-${i}`}>
-                <span className="avaliacao-quote" aria-hidden="true">&ldquo;</span>
-                <p>{av.texto}</p>
-                <strong>{av.nome}</strong>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Contato */}
-      <section className="sobre-contato">
-        <h2>Fale com a loja</h2>
+      {/* Contato. Os depoimentos que ficavam aqui estavam escritos no código,
+          sem como conferir; quem quiser ler avaliações vai direto ao Google. */}
+      <section className="sobre-contato" aria-labelledby="sobre-contato-titulo">
+        <h2 id="sobre-contato-titulo">Fale com a loja</h2>
         <p>Dúvida sobre um produto, orçamento para obra ou andamento de pedido: chame no WhatsApp ou ligue.</p>
-        <div className="contato-cards">
-          <div className="contato-card">
-            <MapPin className="contato-icon" />
-            <h4>Endereço</h4>
-            <p>Rua Cabo Luiz Quevedo, 4475, Uruguaiana-RS</p>
+        <dl className="contato-lista">
+          <div>
+            <dt>Endereço</dt>
+            <dd>
+              {settings.store_address || 'Rua Cabo Luís Quevedo, 4475, Uruguaiana — RS'}
+              {' · '}
+              <a href="https://maps.app.goo.gl/TJdA3ykbUNfq1rKN6" target="_blank" rel="noreferrer">Como chegar</a>
+            </dd>
           </div>
-          <div className="contato-card">
-            <Phone className="contato-icon" />
-            <h4>Telefone</h4>
-            <p>Tel: (55) 3411-5076<br />Cel: (55) 9 9966-8178</p>
+          {settings.store_phone && (
+            <div>
+              <dt>Telefone</dt>
+              <dd><a href={`tel:+${numeroWhatsapp(settings.store_phone)}`}>{settings.store_phone}</a></dd>
+            </div>
+          )}
+          <div>
+            <dt>WhatsApp</dt>
+            <dd><a href={whatsapp} target="_blank" rel="noreferrer">{formatarTelefone(settings.store_whatsapp)}</a></dd>
           </div>
-          <div className="contato-card">
-            <Envelope className="contato-icon" />
-            <h4>E-mail</h4>
-            <p>financeiro@ferragemschneider.com</p>
+          {settings.store_email && (
+            <div>
+              <dt>E-mail</dt>
+              <dd><a href={`mailto:${settings.store_email}`}>{settings.store_email}</a></dd>
+            </div>
+          )}
+          <div>
+            <dt>Redes</dt>
+            <dd>
+              <a href={`https://www.instagram.com/${instagram}/`} target="_blank" rel="noreferrer">Instagram</a>
+              {' · '}
+              <a href={`https://www.facebook.com/${facebook}`} target="_blank" rel="noreferrer">Facebook</a>
+              {' · '}
+              <a
+                href="https://www.google.com/search?q=Ferragem+Schneider+Uruguaiana#lrd=0x945344ccda867199:0xab4d8525fc3664ef,1,,,,"
+                target="_blank"
+                rel="noreferrer"
+              >
+                Avaliações no Google
+              </a>
+            </dd>
           </div>
-        </div>
-        <div className="contato-social">
-          <a href="https://www.facebook.com/ferragemschneider" target="_blank" rel="noreferrer">Facebook</a>
-          <a href="https://www.instagram.com/ferragemschneider/" target="_blank" rel="noreferrer">Instagram</a>
-          <a href={whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>
-          <a href="https://maps.app.goo.gl/TJdA3ykbUNfq1rKN6" target="_blank" rel="noreferrer">Ver no Maps</a>
-        </div>
+        </dl>
       </section>
 
     </div>

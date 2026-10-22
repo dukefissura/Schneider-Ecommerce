@@ -40,14 +40,13 @@
 }
 
 /* ─── Cabeçalho ──────────────────────────────────── */
-/* Rótulo de seção, não botão: sem pílula, só a sobrelinha do título. */
+/* Departamento acima do nome, em texto comum: a sobrelinha laranja em
+   caixa alta com espaçamento era o enfeite padrão de página gerada. */
 .product-category-badge {
   margin: 0 0 var(--space-2);
-  color: var(--primary-text);
-  font-size: var(--text-xs);
-  font-weight: var(--weight-bold);
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
 }
 
 .product-header .product-name {

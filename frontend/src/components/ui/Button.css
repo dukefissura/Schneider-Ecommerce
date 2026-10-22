@@ -81,8 +81,6 @@
 }
 .ui-btn--primary:hover:not(:disabled):not([aria-disabled='true']) {
   background: var(--primary-dark);
-  box-shadow: var(--shadow-orange);
-  transform: translateY(-1px);
 }
 
 .ui-btn--secondary {

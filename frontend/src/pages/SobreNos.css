@@ -1,731 +1,202 @@
-/* ===== SOBRE NÓS PAGE ===== */
+/* Página Sobre. Texto alinhado à esquerda e laranja só no botão de ação:
+   a versão anterior abria com uma faixa laranja de ponta a ponta, tudo
+   centralizado, fotos com sombra e uma faixa de logos rolando em laço —
+   o molde de página gerada, não o de uma loja de balcão. */
 
 .sobre-page {
   width: 100%;
-  background: var(--bg-primary);
-}
-
-/* Hero */
-.sobre-hero {
-  background: var(--primary);
-  color: var(--on-primary);
-  padding: 80px 40px;
-  text-align: center;
-}
-
-.sobre-hero-content {
-  max-width: 800px;
+  max-width: 1120px;
   margin: 0 auto;
+  padding: var(--space-10) var(--space-6) var(--space-12);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  color: var(--text-primary);
+}
+
+.sobre-page h1,
+.sobre-page h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+
+.sobre-page h2 {
+  font-size: var(--text-2xl);
+  font-weight: var(--weight-bold);
+}
+
+.sobre-page p {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--text-secondary);
+}
+
+/* Abertura */
+.sobre-hero-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
 }
 
 .sobre-hero h1 {
-  font-size: 36px;
-  font-weight: 900;
-  margin-bottom: 20px;
-  line-height: 1.2;
-}
-
-.sobre-hero p {
-  font-size: 16px;
-  line-height: 1.7;
-  margin-bottom: 30px;
-  opacity: 0.95;
+  max-width: 20ch;
+  font-size: var(--text-4xl);
+  font-weight: var(--weight-extrabold);
 }
 
 .sobre-hero-btn {
-  display: inline-block;
-  background: var(--bg-primary);
-  color: var(--primary-text);
-  font-weight: 700;
-  padding: 14px 36px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  border-radius: var(--radius-md);
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: var(--weight-semibold);
   text-decoration: none;
-  font-size: 15px;
-  transition: background 0.2s, color 0.2s;
+  transition: background-color var(--dur-2) var(--ease-out);
 }
 
 .sobre-hero-btn:hover {
-  background: var(--bg-dark);
-  color: var(--text-inverse);
-}
-
-/* Diferenciais */
-.sobre-diferenciais {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  max-width: 1200px;
-  margin: 60px auto;
-  padding: 0 40px;
-}
-
-.diferencial-card {
-  text-align: center;
-  padding: 40px 30px;
-  border-radius: 12px;
-  box-shadow: 0 4px 20px rgba(28, 16, 6, 0.08);
-}
-
-.diferencial-icon {
-  font-size: 48px;
-  display: block;
-  margin-bottom: 16px;
-}
-
-.diferencial-card h3 {
-  font-size: 16px;
-  font-weight: 800;
-  color: var(--primary-text);
-  margin-bottom: 12px;
-}
-
-.diferencial-card p {
-  color: var(--text-secondary);
-  line-height: 1.6;
-  font-size: 14px;
-}
-
-/* Marcas */
-.sobre-marcas {
-  padding: 60px 40px;
-  background: var(--bg-secondary);
-  text-align: center;
-}
-
-.sobre-marcas h2 {
-  font-size: 26px;
-  font-weight: 900;
-  color: var(--text-primary);
-  margin-bottom: 20px;
-  line-height: 1.3;
-}
-
-.marcas-divider {
-  width: 60px;
-  border: none;
-  border-top: 2px solid var(--border);
-  margin: 0 auto 40px;
-}
-
-.marcas-track-wrap {
-  overflow: hidden;
-  width: 100%;
-}
-
-.marcas-track {
-  display: flex;
-  gap: 60px;
-  align-items: center;
-  width: max-content;
-  animation: marcas-scroll 18s linear infinite;
-}
-
-.marcas-track:hover {
-  animation-play-state: paused;
-}
-
-.marca-item img {
-  height: 80px;
-  width: auto;
-  object-fit: contain;
-  filter: grayscale(40%);
-  transition: filter 0.3s;
-}
-
-.marca-item img:hover {
-  filter: grayscale(0%);
-}
-
-/* Específica: a faixa de marcas anda em laço. Pausa no hover e no foco; com "reduzir movimento" a regra global a congela. */
-@keyframes marcas-scroll {
-  0%   { transform: translateX(0); }
-  100% { transform: translateX(-50%); }
-}
-
-/* Quem Somos */
-.sobre-quem {
-  background: var(--bg-primary);
-  padding: 80px 40px;
-  display: flex;
-  gap: 60px;
-  max-width: 1200px;
-  margin: 0 auto 60px;
-  align-items: flex-start;
-}
-
-.sobre-quem-text {
-  flex: 1;
-}
-
-.sobre-quem-text h2 {
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--text-primary);
-  margin-bottom: 20px;
-  line-height: 1.3;
-}
-
-.sobre-quem-text p {
-  color: var(--text-secondary);
-  line-height: 1.8;
-  margin-bottom: 16px;
-  font-size: 15px;
-}
-
-
-
-
-
-
-
-.sobre-quem-since {
-  text-align: center;
-  padding: 40px 30px;
-  background: var(--primary);
-  color: var(--on-primary);
-  border-radius: 16px;
-  min-width: 200px;
-  align-self: center;
-}
-
-.sobre-quem-since p {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  margin: 0;
-}
-
-.sobre-quem-since h2 {
-  font-size: 64px;
-  font-weight: 900;
-  margin: 8px 0;
-  color: var(--on-primary);
-}
-
-.sobre-quem-images {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  align-items: center;
-  position: relative;
-  padding: 0 20px;
-}
-
-.sobre-imagem-top {
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.15);
-  height: 320px;
-  position: relative;
-  z-index: 1;
-}
-
-.sobre-imagem-top img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-.sobre-quem-images .sobre-quem-since {
-  position: absolute;
-  top: -80px;
-  right: -60px;
-  z-index: 10;
-  margin: 0;
-  box-shadow: 0 12px 32px rgba(28, 16, 6, 0.25);
-  padding: 40px 30px;
-  min-width: 200px;
-}
-
-.sobre-imagem-bottom {
-  width: 100%;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.15);
-  height: 420px;
-  position: relative;
-  z-index: 2;
-  margin-top: 20px;
-}
-
-.sobre-imagem-bottom img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-
-/* Avaliações */
-.sobre-avaliacoes {
-  padding: 80px 40px;
-  background: rgba(28, 16, 6, 0.72),
-    url('https://ferragemschneider.com.br/wp-content/uploads/2024/11/fundo-avaliacoes.jpg') center/cover no-repeat;
-  background-color: var(--bg-dark);
-  min-height: 420px;
-  position: relative;
-}
-
-.sobre-avaliacoes-inner {
-  display: flex;
-  align-items: flex-start;
-  gap: 44px;
-  max-width: 1200px;
-  margin: 0 auto;
-}
-
-.avaliacoes-left {
-  flex: 0 0 320px;
-  max-width: 320px;
-  color: var(--text-inverse);
-}
-
-.avaliacoes-label {
-  display: block;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 3px;
-  /* Sobre o fundo escuro da seção o laranja da marca passa (7:1). */
-  color: var(--primary);
-  margin-bottom: 12px;
-  position: relative;
-  padding-top: 20px;
-}
-
-.avaliacoes-label::before {
-  content: '';
-  position: absolute;
-  top: 8px;
-  left: 0;
-  width: 40px;
-  height: 2px;
-  background: var(--primary);
-}
-
-.avaliacoes-left h2 {
-  font-size: 32px;
-  font-weight: 900;
-  color: var(--text-inverse);
-  margin-bottom: 28px;
-  line-height: 1.2;
-}
-
-.avaliacoes-cards {
-  flex: 1;
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  align-items: start;
-}
-
-.avaliacao-card {
-  background: var(--bg-primary);
-  border-radius: 12px;
-  padding: 18px 16px;
-  border: 1px solid var(--border-light);
-  box-shadow: 0 6px 18px rgba(28, 16, 6, 0.2);
-  text-align: left;
-  position: relative;
-  min-height: 140px;
-}
-
-.avaliacao-card-0 { margin-top: 0; }
-.avaliacao-card-1 { margin-top: 0; }
-.avaliacao-card-2 { margin-top: 0; }
-.avaliacao-card-3 { margin-top: 0; }
-
-.avaliacao-quote {
-  display: block;
-  font-size: 34px;
-  color: var(--primary-text);
-  font-weight: 900;
-  line-height: 0.85;
-  margin-bottom: 8px;
-  /* Aspas tipográficas: o desenho serifado é o que as torna reconhecíveis
-     como aspas em tamanho grande; é o único uso de serifa no site. */
-  font-family: var(--font-quote);
-}
-
-.avaliacao-card p {
-  color: var(--text-secondary);
-  font-size: 13px;
-  line-height: 1.45;
-  margin-bottom: 10px;
-  font-style: italic;
-}
-
-.avaliacao-card strong {
-  color: var(--text-primary);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-@media (max-width: 768px) {
-  .sobre-avaliacoes {
-    padding: 60px 24px;
-  }
-
-  .sobre-avaliacoes-inner {
-    flex-direction: column;
-    gap: 24px;
-  }
-
-  .avaliacoes-left {
-    max-width: 100%;
-    flex: 1;
-  }
-
-  .avaliacoes-cards {
-    grid-template-columns: 1fr;
-  }
-  .avaliacao-card-0,
-  .avaliacao-card-1,
-  .avaliacao-card-2,
-  .avaliacao-card-3 {
-    margin-top: 0;
-  }
-  
-  .sobre-quem {
-    flex-direction: column;
-    gap: 40px;
-    padding: 60px 24px;
-  }
-  
-  .sobre-quem-text h2 {
-    font-size: 24px;
-  }
-  
-  .sobre-quem-text p {
-    font-size: 14px;
-  }
-  
-  .sobre-quem-images {
-    align-items: stretch;
-    padding: 0;
-  }
-  
-  .sobre-imagem-top {
-    height: 280px;
-  }
-  
-  .sobre-imagem-bottom {
-    height: 320px;
-    margin-top: 0;
-  }
-  
-  .sobre-quem-images .sobre-quem-since {
-    position: absolute;
-    top: 15px;
-    right: 15px;
-    padding: 20px 16px;
-    min-width: 140px;
-  }
-  
-  .sobre-quem-since h2 {
-    font-size: 48px;
-    margin: 4px 0;
-  }
-  
-  .sobre-quem-since p {
-    font-size: 11px;
-    letter-spacing: 1px;
-  }
-}
-
-/* Contato */
-.sobre-contato {
-  padding: 80px 40px;
-  max-width: 1200px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-.sobre-contato h2 {
-  font-size: 28px;
-  font-weight: 900;
-  color: var(--text-primary);
-  margin-bottom: 12px;
-}
-
-.sobre-contato > p {
-  color: var(--text-secondary);
-  font-size: 15px;
-  margin-bottom: 40px;
-}
-
-.contato-cards {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin-bottom: 40px;
-}
-
-.contato-card {
-  background: var(--primary-subtle);
-  border-radius: 12px;
-  padding: 30px 20px;
-  border: 2px solid var(--primary-border);
-  transition: border-color 0.3s, box-shadow 0.3s, transform 0.3s;
-  text-align: center;
-}
-
-.contato-card:hover {
-  border-color: var(--primary);
-  box-shadow: 0 8px 24px rgba(255, 140, 0, 0.15);
-  transform: translateY(-4px);
-}
-
-.contato-card span {
-  font-size: 36px;
-  display: block;
-  margin: 0 auto 12px;
-}
-
-.contato-icon {
-  font-size: 42px;
-  color: var(--primary-text);
-  display: block;
-  margin: 0 auto 16px;
-  transition: transform 0.3s, color 0.3s;
-}
-
-.contato-card:hover .contato-icon {
-  transform: scale(1.15);
-  color: var(--primary-text);
-}
-
-.contato-card h4 {
-  font-size: 14px;
-  font-weight: 800;
-  color: var(--primary-text);
-  margin-bottom: 8px;
-}
-
-.contato-card p {
-  color: var(--text-secondary);
-  font-size: 14px;
-  line-height: 1.6;
-}
-
-.contato-social {
-  display: flex;
-  gap: 16px;
-  justify-content: center;
-  flex-wrap: wrap;
-}
-
-.contato-social a {
-  background: var(--primary);
-  color: var(--on-primary);
-  padding: 10px 24px;
-  border-radius: 6px;
-  text-decoration: none;
-  font-weight: 700;
-  font-size: 14px;
-  transition: background 0.2s;
-}
-
-.contato-social a:hover {
   background: var(--primary-dark);
 }
 
-@media (max-width: 768px) {
-  .sobre-diferenciais,
-  .contato-cards,
-  .avaliacoes-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .sobre-quem {
-    flex-direction: column;
-  }
-  
-  .sobre-hero {
-    padding: 60px 24px;
-  }
-  
-  .sobre-hero h1 {
-    font-size: 24px;
-    margin-bottom: 16px;
-  }
-  
-  .sobre-hero p {
-    font-size: 14px;
-    margin-bottom: 24px;
-  }
-  
-  .sobre-contato {
-    padding: 60px 24px;
-  }
-  
-  .sobre-contato h2 {
-    font-size: 22px;
-    margin-bottom: 12px;
-  }
-  
-  .sobre-contato > p {
-    font-size: 14px;
-    margin-bottom: 32px;
-  }
-  
-  .contato-cards {
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-  
-  .contato-card {
-    padding: 24px 16px;
-    border-radius: 8px;
-  }
-  
-  .contato-icon {
-    font-size: 36px;
-    margin: 0 auto 12px;
-  }
-  
-  .contato-card h4 {
-    font-size: 13px;
-    margin-bottom: 8px;
-  }
-  
-  .contato-card p {
-    font-size: 13px;
-    line-height: 1.5;
-  }
-  
-  .sobre-marcas {
-    padding: 60px 24px;
-  }
-  
-  .sobre-marcas h2 {
-    font-size: 20px;
-    margin-bottom: 16px;
-  }
-  
-  .marca-item img {
-    height: 60px;
-  }
-  
-  .contato-social {
-    gap: 12px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  
-  .contato-social a {
-    padding: 10px 16px;
-    font-size: 13px;
-  }
-  
-  
+.sobre-hero-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
 }
-/* Extra small screens */
-@media (max-width: 480px) {
-  .sobre-hero {
-    padding: 40px 16px;
+
+/* Quem somos: texto e as duas fotos lado a lado */
+.sobre-quem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-10);
+  align-items: start;
+}
+
+.sobre-quem-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.sobre-quem-images {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.sobre-quem-images img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  background: var(--bg-secondary);
+}
+
+/* Marcas: grade parada. Fundo claro atrás de cada logo nos dois temas — as
+   logos são feitas para fundo branco. */
+.sobre-marcas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.marcas-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.marcas-grade li {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 88px;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-foto);
+}
+
+.marcas-grade img {
+  max-width: 100%;
+  max-height: 48px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Contato: uma lista de dados, não três cards iguais com ícone. */
+.sobre-contato {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.contato-lista {
+  margin: var(--space-2) 0 0;
+  max-width: 720px;
+  border-top: 1px solid var(--border);
+}
+
+.contato-lista > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.contato-lista dt {
+  color: var(--text-secondary);
+  font-weight: var(--weight-medium);
+}
+
+.contato-lista dd {
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.contato-lista a {
+  color: var(--primary-text);
+  font-weight: var(--weight-semibold);
+  text-underline-offset: 3px;
+}
+
+.contato-lista a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 768px) {
+  .sobre-page {
+    padding: var(--space-6) var(--space-4) var(--space-10);
+    gap: var(--space-10);
   }
-  
+
   .sobre-hero h1 {
-    font-size: 20px;
+    font-size: var(--text-3xl);
   }
-  
-  .sobre-hero p {
-    font-size: 13px;
-  }
-  
+
   .sobre-quem {
-    gap: 24px;
-    padding: 40px 16px;
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
   }
-  
-  .sobre-quem-text h2 {
-    font-size: 20px;
-    margin-bottom: 16px;
-    line-height: 1.2;
-  }
-  
-  .sobre-quem-text p {
-    font-size: 13px;
-    margin-bottom: 12px;
-  }
-  
-  .sobre-imagem-top {
-    height: 320px;
-    margin-bottom: 0;
-  }
-  
-  .sobre-imagem-bottom {
-    height: 360px;
-    margin-top: 0;
-  }
-  
-  .sobre-quem-images {
-    position: relative;
-    width: 100%;
-    padding-top: 80px;
-  }
-  
-  .sobre-quem-images .sobre-quem-since {
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    margin: 0;
-    padding: 24px 24px;
-    min-width: 160px;
-    text-align: center;
-    z-index: 10;
-  }
-  
-  .sobre-quem-since h2 {
-    font-size: 42px;
-    margin: 6px 0;
-  }
-  
-  .sobre-quem-since p {
-    font-size: 12px;
-    letter-spacing: 1.5px;
-  }
-  
-  
-  .contato-cards {
-    gap: 12px;
-  }
-  
-  .contato-card {
-    padding: 20px 12px;
-  }
-  
-  .contato-icon {
-    font-size: 32px;
-    margin: 0 auto 10px;
-  }
-  
-  .contato-card h4 {
-    font-size: 12px;
-  }
-  
-  .contato-card p {
-    font-size: 12px;
-  }
-  
-  .sobre-contato h2 {
-    font-size: 20px;
-  }
-  
-  .sobre-contato > p {
-    font-size: 13px;
-  }
-  
-  .marca-item img {
-    height: 50px;
-  }
-  
-  .contato-social a {
-    padding: 8px 12px;
-    font-size: 12px;
+
+  .contato-lista > div {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
   }
 }

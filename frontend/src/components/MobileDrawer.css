@@ -149,15 +149,7 @@
   margin: 12px 12px 4px;
   padding: 16px;
   border-radius: var(--radius-lg);
-  /* Gradiente radial curto no canto: dá volume ao bloco sem recorrer a
-     borda + sombra, que deixariam o painel com caixa dentro de caixa. */
-  background: radial-gradient(
-      120% 100% at 100% 0%,
-      rgba(254, 137, 23, 0.16) 0%,
-      rgba(254, 137, 23, 0.04) 55%,
-      transparent 100%
-    ),
-    var(--bg-secondary);
+  background: var(--bg-secondary);
   flex-shrink: 0;
 }
 .mobile-drawer-guest-text span {
