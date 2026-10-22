@@ -86,66 +86,6 @@
 }
 
 /* Collapsed logo — hide text */
-.sidebar-collapsed .admin-logo-text {
-  display: none;
-}
-.sidebar-collapsed .admin-logo-link {
-  justify-content: center;
-}
-.sidebar-collapsed .admin-sidebar-logo {
-  justify-content: center;
-  padding: 14px 0;
-}
-.sidebar-collapsed .admin-sidebar-close {
-  display: none;
-}
-
-.admin-sidebar-logo {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px 16px;
-  border-bottom: 1px solid rgba(255,255,255,0.08);
-}
-
-.admin-logo-link {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-decoration: none;
-}
-
-.admin-logo-f {
-  background: var(--primary);
-  color: var(--on-primary);
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 900;
-  font-size: 16px;
-  flex-shrink: 0;
-}
-
-.admin-logo-text {
-  color: var(--text-inverse);
-  font-size: 12px;
-  letter-spacing: 0.5px;
-  line-height: 1.3;
-}
-.admin-logo-text strong { color: var(--primary-text); }
-
-.admin-sidebar-close {
-  background: none;
-  border: none;
-  color: rgba(255,255,255,0.4);
-  font-size: 16px;
-  cursor: pointer;
-  display: none;
-  padding: 4px;
-}
 
 /* Nav */
 .admin-nav {
@@ -290,16 +230,6 @@
 
 .admin-topbar-right { display: flex; align-items: center; gap: 12px; }
 
-.admin-badge-admin {
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 11px;
-  font-weight: 700;
-  padding: 3px 10px;
-  border-radius: 50px;
-  letter-spacing: 0.5px;
-}
-
 /* Content */
 .admin-content {
   padding: 28px 32px;
@@ -310,31 +240,6 @@
 }
 
 /* Cards de stats */
-.admin-stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 20px;
-  margin-bottom: 28px;
-}
-
-.admin-stat-card {
-  background: var(--bg-primary);
-  border-radius: 14px;
-  padding: 24px 28px;
-  box-shadow: 0 1px 4px rgba(28, 16, 6, 0.06);
-  /* Sem a faixa colorida à esquerda. Eram quatro cores (laranja, verde,
-     azul, roxo) atribuídas por posição, não por significado — nada dizia
-     que "receita" é verde ou "produtos" é roxo. O card branco com o número
-     em destaque já se sustenta. */
-  border: 1px solid var(--border);
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.admin-stat-label { font-size: 11px; color: var(--text-secondary); font-weight: 700; text-transform: none; letter-spacing: 0; }
-.admin-stat-value { font-size: 32px; font-weight: 800; color: var(--text-primary); line-height: 1.1; }
-.admin-stat-sub   { font-size: 12px; color: var(--text-tertiary); }
 
 /* Seção com card */
 .admin-section {
@@ -345,88 +250,9 @@
   overflow: hidden;
 }
 
-.admin-section-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border-light);
-}
-
-.admin-section-title { font-size: 15px; font-weight: 700; color: var(--text-primary); margin: 0; }
-
 /* Dashboard quick actions */
-.admin-dashboard-bottom-grid {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 24px;
-  align-items: start;
-}
-
-.admin-quick-actions-list {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 16px;
-}
-
-.admin-quick-action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  box-sizing: border-box;
-  text-decoration: none;
-}
-
-.admin-quick-action-left {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-}
-
-.admin-quick-action-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 11px;
-  font-weight: 800;
-  flex-shrink: 0;
-}
-
-.admin-quick-action-icon svg {
-  width: 13px;
-  height: 13px;
-}
-
-.admin-quick-action-icon.primary {
-  background: rgba(255,255,255,0.22);
-  color: var(--text-inverse);
-}
-
-.admin-quick-action-icon.secondary {
-  background: var(--border);
-  color: var(--text-secondary);
-}
-
-.admin-quick-action-label {
-  text-align: left;
-}
-
-.admin-quick-action-arrow {
-  font-size: 12px;
-  font-weight: 800;
-  opacity: 0.7;
-  line-height: 1;
-  flex-shrink: 0;
-}
 
 /* Tabela */
-.admin-table-wrap { overflow-x: auto; }
 
 .admin-table {
   width: 100%;
@@ -455,302 +281,56 @@
 .admin-table tr:hover td { background: var(--bg-secondary); }
 
 /* Botões */
-.btn-admin {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 16px;
-  border-radius: 8px;
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  border: none;
-  transition: opacity 0.15s, transform 0.1s;
-}
-.btn-admin:hover { opacity: 0.88; }
-.btn-admin:active { transform: scale(0.97); }
-.btn-admin.primary  { background: var(--primary); color: var(--on-primary); }
-.btn-admin.secondary{ background: var(--border-light); color: var(--text-secondary); }
 /* O vermelho FICA aqui, de propósito. Esta classe veste os botões
    "Excluir" e "Deletar" — ação irreversível. Aqui a cor não destaca um
    estado: é aviso de perigo antes de um clique que não tem volta, no meio
    de uma fileira de botões parecidos. Tirá-la seria trocar estética por
    risco de operação. */
-.btn-admin.danger   { background: var(--danger-bg); color: var(--danger); }
-.btn-admin.success  { background: var(--border-light); color: var(--text-secondary); }
-.btn-admin.sm { padding: 5px 10px; font-size: 12px; }
 /* :disabled vem depois de :hover e tem a mesma especificidade, entao ja vence
    a cascata sozinho — nao precisa de :disabled:hover. O :active precisa da
    regra propria porque :disabled nao declara transform.
    O foco visivel tambem nao aparece aqui: `button:focus-visible` no index.css
    ja aplica exatamente este contorno a todo botao, e .btn-admin sempre veste
    um <button>. */
-.btn-admin:disabled { opacity: 0.4; cursor: not-allowed; }
-.btn-admin:disabled:active { transform: none; }
 
 /* Paginação das listagens do admin. Botões e indicador compartilham a mesma
    altura e são centrados pelo flex — antes o texto do meio usava um
    line-height fixo de 32px que não batia com a altura real dos botões. */
-.admin-pagination {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
-}
-
-.admin-pagination .btn-admin,
-.admin-pagination-info {
-  min-height: 34px;
-}
-
-.admin-pagination-info {
-  display: inline-flex;
-  align-items: center;
-  font-size: 13px;
-  line-height: 1;
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
 
 /* Status badge */
 /* Sem pilula colorida por estado — o rotulo ja diz qual e. Eram sete pares
    cor/fundo (ambar, azul, roxo, verde, vermelho, cinza) na mesma tabela. */
-.status-badge.pending,
-.status-badge.processing,
-.status-badge.shipped,
-.status-badge.delivered,
-.status-badge.cancelled,
-.status-badge.completed,
-.status-badge.failed,
-.status-badge.active,
-.status-badge.inactive { background: none; color: var(--text-secondary); }
-
-.status-badge {
-  display: inline-block;
-  padding: 3px 10px;
-  border-radius: 50px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  white-space: nowrap;
-}
-
-
-
-
-
-
-
-
-
 
 /* Payment status select in orders table */
-.status-badge-select {
-  border: none;
-  border-radius: 50px;
-  padding: 3px 10px;
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.3px;
-  cursor: pointer;
-  appearance: none;
-  -webkit-appearance: none;
-  outline: none;
-}
-.status-badge-select.pay-pending   { background: var(--warning-bg); color: var(--warning-text); }
-.status-badge-select.pay-completed { background: var(--success-bg); color: var(--success-text); }
-.status-badge-select.pay-failed    { background: var(--danger-bg); color: var(--danger); }
 
 /* Form elements */
-.admin-form-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 16px;
-  padding: 20px;
-}
-
-.admin-form-group { display: flex; flex-direction: column; gap: 6px; }
-.admin-form-group.full { grid-column: 1 / -1; }
-
-.admin-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
-
-.admin-input, .admin-select, .admin-textarea {
-  padding: 9px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14px;
-  color: var(--text-primary);
-  background: var(--bg-primary);
-  transition: border-color 0.15s;
-  outline: none;
-  width: 100%;
-  box-sizing: border-box;
-}
-.admin-input:focus, .admin-select:focus, .admin-textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(254,137,23,0.1); }
-
-.admin-textarea { resize: vertical; min-height: 80px; }
 
 /* Toast notification */
-.admin-toast {
-  position: fixed; top: 20px; right: 24px; z-index: var(--z-toast);
-  padding: 12px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
-  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.15); animation: slide-in-right 0.25s ease;
-}
 /* Superfície neutra para as duas variantes. O toast é `position: fixed` e
    flutua sobre conteúdo qualquer — sem fundo ele ficaria ilegível, então
    aqui a caixa permanece; o que sai é a COR. A própria mensagem diz se deu
    certo ou não ("Banner criado" x "Erro ao salvar"). */
-.admin-toast.success,
-.admin-toast.error {
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  border: 1px solid var(--border);
-  border-left: 1px solid var(--border);
-}
 /* Shipping page */
-.shipping-settings-form { padding: 20px 0 0; }
-.shipping-settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
 
 /* Generic form helpers */
-.form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
-.form-label { font-size: 12px; font-weight: 700; color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
-.form-control {
-  padding: 9px 12px; border: 1px solid var(--border); border-radius: 8px;
-  font-size: 14px; color: var(--text-primary); background: var(--bg-primary); outline: none; width: 100%; box-sizing: border-box;
-}
-.form-control:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(254,137,23,0.1); }
-.form-hint { font-size: 11px; color: var(--text-tertiary); }
-.form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
 /* Badge status (clickable) */
-.badge-status {
-  display: inline-block; padding: 3px 10px; border-radius: 50px;
-  font-size: 11px; font-weight: 700; white-space: nowrap;
-}
-.badge-status.active  { background: var(--success-bg); color: var(--success-text); }
-.badge-status.inactive{ background: var(--border-light); color: var(--text-secondary); }
 
 /* Admin section helpers */
-.admin-hint-text { font-size: 12px; color: var(--text-tertiary); margin-bottom: 14px; }
-.admin-loading  { padding: 40px; text-align: center; color: var(--text-tertiary); }
-.admin-empty    { padding: 40px; text-align: center; color: var(--text-tertiary); font-size: 14px; }
-.admin-alert.error { background: var(--danger-bg); color: var(--danger); padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
 
 /* Modal */
-.admin-modal-overlay {
-  position: fixed;
-  inset: 0;
-  background: rgba(28, 16, 6, 0.45);
-  z-index: var(--z-modal);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-}
-.admin-modal {
-  background: var(--bg-primary);
-  border-radius: 14px;
-  width: 100%;
-  max-width: 560px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 20px 60px rgba(28, 16, 6, 0.15);
-}
-.admin-modal-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 18px 20px;
-  border-bottom: 1px solid var(--border-light);
-}
-.admin-modal-title { font-size: 16px; font-weight: 700; color: var(--text-primary); margin: 0; }
-.admin-modal-close {
-  background: none;
-  border: none;
-  font-size: 18px;
-  color: var(--text-tertiary);
-  cursor: pointer;
-  padding: 4px;
-  line-height: 1;
-}
-.admin-modal-close:hover { color: var(--text-secondary); }
-
-.admin-modal-footer {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 14px 20px;
-  border-top: 1px solid var(--border-light);
-}
 
 /* Search / filter bar */
-.admin-filter-bar {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 14px 20px;
-  border-bottom: 1px solid var(--border-light);
-  flex-wrap: wrap;
-}
 
 /* O estilo global (index.css) da margin-bottom: 10px a todo input, select e
    textarea. Nesta barra os controles dividem a linha com botoes, e o
    align-items:center centraliza a caixa COM a margem — cada campo ficava
    ~5px acima do botao ao lado. */
-.admin-filter-bar input,
-.admin-filter-bar select,
-.admin-filter-bar textarea {
-  margin: 0;
-}
-
-.admin-search {
-  flex: 1;
-  min-width: 160px;
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 13px;
-  outline: none;
-  background: var(--bg-secondary);
-}
-.admin-search:focus { border-color: var(--primary); background: var(--bg-primary); }
 
 /* Empty state */
-.admin-empty {
-  text-align: center;
-  padding: 48px 20px;
-  color: var(--text-tertiary);
-}
-.admin-empty-icon { font-size: 40px; margin-bottom: 12px; }
-.admin-empty p { font-size: 14px; margin: 0; }
 
 /* Loading */
-.admin-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 48px;
-}
-.admin-spinner {
-  width: 32px;
-  height: 32px;
-  border: 3px solid var(--border-light);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin 0.7s linear infinite;
-}
 /* Error */
-.admin-error {
-  background: var(--danger-bg);
-  border: 1px solid var(--danger-border);
-  border-radius: 10px;
-  padding: 16px;
-  color: var(--danger);
-  font-size: 14px;
-  margin-bottom: 16px;
-}
 
 /* REMOVIDO: um segundo bloco .admin-pagination vivia aqui, com
    justify-content: space-between, padding e border-top. Mesma especificidade
@@ -788,7 +368,6 @@
   .admin-sidebar-toggle {
     display: none;
   }
-  .admin-sidebar-close { display: block; }
   .admin-overlay { display: block; }
   .admin-main { margin-left: 0; }
   .admin-main {
@@ -822,11 +401,6 @@
     text-overflow: ellipsis;
   }
 
-  .admin-badge-admin {
-    font-size: 10px;
-    padding: 3px 8px;
-  }
-
   .admin-content {
     padding: 12px;
     min-height: auto;
@@ -835,44 +409,6 @@
   .admin-section {
     border-radius: 12px;
     margin-bottom: 14px;
-  }
-
-  .admin-section-header {
-    padding: 12px 14px;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: flex-start;
-  }
-
-  .admin-section-title {
-    font-size: 14px;
-    line-height: 1.3;
-  }
-
-  .btn-admin {
-    min-height: 38px;
-    padding: 8px 12px;
-  }
-
-  .admin-pagination .btn-admin,
-  .admin-pagination-info {
-    min-height: 38px;
-  }
-
-  .admin-form-grid,
-  .settings-grid,
-  .shipping-settings-grid,
-  .form-row-2 {
-    grid-template-columns: 1fr;
-  }
-
-  .admin-filter-bar {
-    padding: 10px 12px;
-    gap: 8px;
-  }
-
-  .admin-search {
-    min-width: 100%;
   }
 
   .admin-table th,
@@ -884,17 +420,6 @@
   .admin-nav-item {
     min-height: 44px;
     padding: 11px 14px;
-  }
-
-  .admin-stats-grid { grid-template-columns: repeat(2, 1fr); }
-
-  .admin-dashboard-bottom-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-
-  .admin-quick-actions-list {
-    padding: 12px;
   }
 }
 
@@ -918,78 +443,12 @@
     font-size: 15px;
   }
 
-  .admin-badge-admin {
-    display: none;
-  }
-
   .admin-content {
     padding: 10px;
     min-height: auto;
   }
 
-  .admin-stats-grid {
-    grid-template-columns: 1fr;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-
-  .admin-stat-card {
-    padding: 14px;
-    border-radius: 10px;
-    gap: 4px;
-  }
-
-  .admin-stat-value {
-    font-size: 24px;
-  }
-
-  .admin-modal-overlay {
-    padding: 8px;
-  }
-
-  .admin-modal {
-    max-height: 94vh;
-    border-radius: 10px;
-  }
-
-  .admin-modal-header,
-  .admin-modal-footer {
-    padding: 12px;
-  }
-
-  .admin-pagination {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .admin-quick-actions-list {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .admin-quick-action-btn {
-    min-height: 40px;
-    font-size: 12px;
-    line-height: 1.2;
-    white-space: normal;
-    text-align: left;
-    padding: 10px 12px;
-  }
-
-  .admin-quick-action-left {
-    gap: 8px;
-  }
-
-  .admin-quick-action-icon {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
-  }
-
   /* Mobile: convert tables into stacked cards */
-  .admin-table-wrap {
-    overflow: visible;
-  }
 
   .admin-table {
     width: 100%;
@@ -1055,13 +514,6 @@
 /* A regra colorida que existia aqui foi removida: ela vinha DEPOIS da
    definição neutra lá em cima e, com a mesma especificidade, venceria por
    ordem de cascata — o toast de erro continuaria vermelho. */
-.settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; padding: 4px 0 16px; }
-.period-tab { padding: 6px 14px; border-radius: 6px; border: 1.5px solid var(--border); background: var(--bg-primary); color: var(--text-secondary); cursor: pointer; font-size: 13px; font-weight: 500; transition: 0.15s; transition-property: var(--transition-interactive); }
-.period-tab:hover { border-color: var(--primary); color: var(--primary-text); }
-.period-tab.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
-.badge-role { display: inline-block; padding: 2px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; }
-.badge-role.admin    { background: #ede9fe; color: #7c3aed; }
-.badge-role.customer { background: var(--border-light); color: var(--text-secondary); }
 
 /* Busca global e atalhos (useAtalhosAdmin) */
 .admin-topbar {
