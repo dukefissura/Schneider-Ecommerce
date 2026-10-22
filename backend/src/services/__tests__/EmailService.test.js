@@ -196,3 +196,35 @@ describe('EmailService', () => {
     });
   });
 });
+
+describe('EmailService.send — nova tentativa', () => {
+  const comCliente = (respostas) => {
+    const send = jest.fn();
+    respostas.forEach((r) => (r instanceof Error ? send.mockRejectedValueOnce(r) : send.mockResolvedValueOnce(r)));
+    jest.spyOn(EmailService, 'getResend').mockReturnValue({ configured: true, client: { emails: { send } } });
+    return send;
+  };
+  afterEach(() => jest.restoreAllMocks());
+
+  it('repete a falha passageira e entrega na terceira', async () => {
+    const send = comCliente([
+      new Error('ECONNRESET'),
+      { data: null, error: { name: 'rate_limit_exceeded', message: 'devagar', statusCode: 429 } },
+      { data: { id: 'ok-1' }, error: null },
+    ]);
+    await expect(EmailService.send('a@b.com', 'Pedido', '<p>oi</p>', { espera: 1 })).resolves.toEqual({ id: 'ok-1' });
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+
+  it('não repete erro do próprio e-mail', async () => {
+    const send = comCliente([{ data: null, error: { name: 'validation_error', message: 'to inválido', statusCode: 422 } }]);
+    await expect(EmailService.send('x', 'Pedido', '<p>oi</p>', { espera: 1 })).rejects.toThrow('to inválido');
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('desiste depois de 3 tentativas', async () => {
+    const send = comCliente([new Error('rede'), new Error('rede'), new Error('rede')]);
+    await expect(EmailService.send('a@b.com', 'Pedido', '<p>oi</p>', { espera: 1 })).rejects.toThrow('rede');
+    expect(send).toHaveBeenCalledTimes(3);
+  });
+});

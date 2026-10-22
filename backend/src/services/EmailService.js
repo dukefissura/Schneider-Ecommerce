@@ -188,29 +188,46 @@ class EmailService {
   }
 
   /**
-   * Método privado para enviar email
+   * Envia pelo Resend, com até 3 tentativas quando a falha é passageira
+   * (rede, limite de taxa, erro 5xx do provedor): um soluço do Resend fazia
+   * o cliente ficar sem a confirmação do pedido. Erro do próprio e-mail
+   * (endereço inválido, remetente não verificado) não adianta repetir.
+   * Espera 1 s e 3 s entre as tentativas.
    */
-  async send(to, subject, html) {
+  async send(to, subject, html, { tentativas = 3, espera = 1000 } = {}) {
     const { client, configured } = this.getResend();
     if (!configured || !client) {
       throw new Error('Email not configured. Set RESEND_API_KEY.');
     }
 
-    const { data, error } = await client.emails.send({
-      from: `Ferragem Schneider <${this.fromEmail}>`,
-      to,
-      subject,
-      html,
-      text: this.stripHtml(html),
-    });
+    for (let tentativa = 1; ; tentativa += 1) {
+      let erro;
+      try {
+        const { data, error } = await client.emails.send({
+          from: `Ferragem Schneider <${this.fromEmail}>`,
+          to,
+          subject,
+          html,
+          text: this.stripHtml(html),
+        });
+        if (!error) {
+          logger.info(`✓ Email enviado: ${subject}`, { id: data?.id, tentativa });
+          return data;
+        }
+        erro = Object.assign(new Error(error.message), { name: error.name, statusCode: error.statusCode });
+      } catch (falhaDeRede) {
+        erro = falhaDeRede;
+      }
 
-    if (error) {
-      logger.error(`✗ Erro ao enviar email para ${to}:`, error.message);
-      throw new Error(error.message);
+      const passageira = !erro.statusCode || erro.statusCode >= 500 || erro.statusCode === 429
+        || ['rate_limit_exceeded', 'internal_server_error', 'application_error'].includes(erro.name);
+      if (!passageira || tentativa >= tentativas) {
+        logger.error(`[EMAIL_FAILURE] ${subject}`, { tentativa, erro });
+        throw erro;
+      }
+      logger.warn(`E-mail falhou, nova tentativa: ${subject}`, { tentativa, mensagem: erro.message });
+      await new Promise((ok) => setTimeout(ok, espera * 3 ** (tentativa - 1)));
     }
-
-    logger.info(`✓ Email enviado para ${to}: ${subject} (id: ${data.id})`);
-    return data;
   }
 
   /**
