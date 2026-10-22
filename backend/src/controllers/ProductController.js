@@ -49,6 +49,14 @@ exports.getAllProducts = async (req, res) => {
       where.categoryId = categoryId;
     }
 
+    // Lista de ids (produtos fixados na home). Antes a home baixava 200
+    // produtos para escolher os fixados no navegador.
+    if (req.query.ids) {
+      const ids = [...new Set(String(req.query.ids).split(',').map((v) => parseInt(v, 10)).filter((n) => Number.isInteger(n) && n > 0))].slice(0, 48);
+      if (ids.length === 0) return res.json({ total: 0, pages: 0, currentPage: 1, data: [] });
+      where.id = { [Op.in]: ids };
+    }
+
     // Filtro por busca (nome ou descrição)
     if (search) {
       const escapedSearch = escapeLikeString(search);

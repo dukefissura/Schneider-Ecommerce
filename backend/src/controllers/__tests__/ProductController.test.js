@@ -293,3 +293,20 @@ describe('ProductController', () => {
     });
   });
 });
+
+describe('getAllProducts com ids', () => {
+  it('filtra pelos ids validos e ignora lixo', async () => {
+    Product.findAndCountAll.mockResolvedValue({ count: 0, rows: [] });
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+    await ProductController.getAllProducts({ query: { ids: '3,abc,1,3,-2' } }, res);
+    const where = Product.findAndCountAll.mock.calls[0][0].where;
+    expect(where.id[require('sequelize').Op.in]).toEqual([3, 1]);
+  });
+
+  it('ids sem nenhum valido devolve lista vazia sem consultar', async () => {
+    const res = { json: jest.fn(), status: jest.fn().mockReturnThis() };
+    await ProductController.getAllProducts({ query: { ids: 'x,y' } }, res);
+    expect(Product.findAndCountAll).not.toHaveBeenCalled();
+    expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ data: [] }));
+  });
+});

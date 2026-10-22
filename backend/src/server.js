@@ -507,6 +507,28 @@ const corrigirPromessasNaoCumpridas = async () => {
       }
     }
 
+    // Banners da home que vieram com o codigo e prometem o que o sistema nao
+    // mede ("retire em ate 1 hora", "entrega rapida", "atendimento 100%
+    // humanizado", "ofertas especiais" sem oferta). Sai so o item com uma
+    // dessas imagens; banner enviado pelo lojista nao e tocado.
+    const BANNERS_SEM_LASTRO = [
+      '/banners/prancheta-1.png', '/banners/prancheta-3.png', '/banners/prancheta-4.png',
+      '/banners/banner-medio-1.png', '/banners/banner-medio-3.png', '/banners/banner-medio-4.png',
+      '/banners/banner-ofertas-especiais.png', '/banners/banner-novidades.png',
+    ];
+    for (const key of ['home_mini_banners', 'home_medium_banners']) {
+      const row = await StoreSetting.findOne({ where: { key } });
+      if (!row || !row.value) continue;
+      let lista;
+      try { lista = JSON.parse(row.value); } catch { continue; }
+      if (!Array.isArray(lista)) continue;
+      const limpa = lista.filter((b) => !BANNERS_SEM_LASTRO.includes(b?.image || b?.slides?.[0]?.image));
+      if (limpa.length !== lista.length) {
+        await row.update({ value: JSON.stringify(limpa) });
+        console.log(`🧾 Banners sem lastro removidos de store_settings.${key}`);
+      }
+    }
+
     for (const [key, pares] of Object.entries(substituicoes)) {
       const row = await StoreSetting.findOne({ where: { key } });
       if (!row || !row.value) continue;

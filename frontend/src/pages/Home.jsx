@@ -1,358 +1,254 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight, CreditCard, MapPin, Storefront, Truck, WhatsappLogo,
+} from '@phosphor-icons/react';
+import api from '../services/api';
 import HeroCarousel from '../components/HeroCarousel';
 import Reveal from '../components/Reveal';
-import { SkeletonGrid } from '../components/ui/Skeleton';
-import { Link } from 'react-router-dom';
-import api from '../services/api';
-import useAddToCart from '../utils/useAddToCart';
 import ProductCard from '../components/ProductCard';
+import Button from '../components/ui/Button';
+import { SkeletonGrid } from '../components/ui/Skeleton';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import useAddToCart from '../utils/useAddToCart';
+import useCategories from '../utils/useCategories';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import { getOptimizedImageUrl } from '../utils/imageOptimization';
+import { whatsappLink, formatarTelefone } from '../utils/whatsapp';
 import './Home.css';
 
+const POR_SECAO = 8;
+
+const parseLista = (raw) => {
+  if (!raw) return [];
+  try {
+    const v = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+};
+
+const safeHref = (value, fallback = '/products') => {
+  if (!value || typeof value !== 'string') return fallback;
+  const v = value.trim();
+  if (v.startsWith('/') && !v.startsWith('//')) return v;
+  try {
+    const url = new URL(v);
+    return url.protocol === 'http:' || url.protocol === 'https:' ? v : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+/** Banners que o admin cadastrou nas configurações da home (sem padrão). */
+function BannersDaLoja({ itens, className }) {
+  if (itens.length === 0) return null;
+  return (
+    <Reveal className={className}>
+      {itens.map((b, i) => {
+        const href = safeHref(b.link);
+        const imagem = (
+          <img
+            src={getOptimizedImageUrl(b.image, { width: 720 })}
+            alt={b.alt || b.title || ''}
+            loading="lazy"
+            decoding="async"
+          />
+        );
+        return href.startsWith('/')
+          ? <Link key={i} to={href} className="home-banner">{imagem}</Link>
+          : <a key={i} href={href} className="home-banner" rel="noopener noreferrer">{imagem}</a>;
+      })}
+    </Reveal>
+  );
+}
+
+function SecaoProdutos({ id, titulo, link, produtos, carregando, onAdd, prioridade = false }) {
+  if (!carregando && produtos.length === 0) return null;
+  return (
+    <section className="home-section" aria-labelledby={id}>
+      <div className="home-section-head">
+        <h2 id={id}>{titulo}</h2>
+        {link && <Link to={link} className="home-section-link">Ver todos <ArrowRight size={16} aria-hidden="true" /></Link>}
+      </div>
+      {carregando ? (
+        <SkeletonGrid count={4} />
+      ) : (
+        <div className="home-grid">
+          {produtos.map((p, i) => (
+            <ProductCard key={p.id} product={p} onAddToCart={onAdd} priority={prioridade && i < 4} />
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Home() {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [siteSettings, setSiteSettings] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [dbBanners, setDbBanners] = useState([]);
+  const { settings } = useStoreSettings();
+  const { categorias } = useCategories();
   const adicionarAoCarrinho = useAddToCart();
+  const [banners, setBanners] = useState([]);
+  const [secoes, setSecoes] = useState({ carregando: true, maisVendidos: [], destaques: [], novidades: [] });
 
-  const defaultMiniCarousels = [
-    {
-      title: 'Torneiras & Duchas',
-      link: '/products',
-      slides: [
-        { image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' },
-      ]
-    },
-    {
-      title: 'Tomadas & Interruptores',
-      link: '/products',
-      slides: [
-        { image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' },
-      ]
-    },
-    {
-      title: 'Ofertas Especiais',
-      link: '/products',
-      slides: [
-        { image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas Especiais' },
-      ]
-    },
-    {
-      title: 'Novidades',
-      link: '/products',
-      slides: [
-        { image: '/banners/banner-novidades.png', alt: 'Novidades' },
-      ]
-    },
-  ];
-
-  const banners = dbBanners;
-
-  const defaultMediumBanners = [
-    {
-      id: 1,
-      image: '/banners/prancheta-1.png',
-      alt: 'Compre no site e retire na loja',
-      link: '/products'
-    },
-    {
-      id: 2,
-      image: '/banners/prancheta-2.png',
-      alt: 'Parcele suas compras',
-      link: '/products'
-    },
-    {
-      id: 3,
-      image: '/banners/prancheta-3.png',
-      alt: 'Entrega rápida e flexível',
-      link: '/products'
-    },
-    {
-      id: 4,
-      image: '/banners/prancheta-4.png',
-      alt: 'Atendimento 100% humanizado',
-      link: '/products'
-    }
-  ];
-
-  const parseSettingsArray = (raw, fallback) => {
-    if (!raw) return fallback;
-    try {
-      const parsed = JSON.parse(raw);
-      return Array.isArray(parsed) && parsed.length > 0 ? parsed : fallback;
-    } catch {
-      return fallback;
-    }
-  };
-
-  const safeHref = (value, fallback = '/products') => {
-    if (!value || typeof value !== 'string') return fallback;
-    const trimmed = value.trim();
-    if (trimmed.startsWith('/')) return trimmed;
-
-    try {
-      const url = new URL(trimmed);
-      if (url.protocol === 'http:' || url.protocol === 'https:') {
-        return trimmed;
-      }
-      return fallback;
-    } catch {
-      return fallback;
-    }
-  };
-
-  const safeInternalRoute = (value, fallback = '/products') => {
-    if (!value || typeof value !== 'string') return fallback;
-    const trimmed = value.trim();
-    return trimmed.startsWith('/') ? trimmed : fallback;
-  };
-
-  const settingsMini = parseSettingsArray(siteSettings.home_mini_banners, [])
-    .slice(0, 4)
-    .map((item) => ({
-      title: item?.title || '',
-      link: item?.link || '/products',
-      slides: [{
-        image: item?.image || item?.slides?.[0]?.image || '',
-        alt: item?.alt || item?.slides?.[0]?.alt || item?.title || 'Banner',
-      }],
-    }))
-    .filter((item) => item.slides[0].image);
-
-  const miniCarousels = settingsMini.length > 0 ? settingsMini : defaultMiniCarousels;
-
-  const settingsMedium = parseSettingsArray(siteSettings.home_medium_banners, [])
-    .slice(0, 4)
-    .map((item, idx) => ({
-      id: item?.id || idx + 1,
-      image: item?.image || '',
-      alt: item?.alt || `Banner medio ${idx + 1}`,
-      link: item?.link || '/products',
-    }))
-    .filter((item) => item.image);
-
-  const mediumBanners = settingsMedium.length > 0 ? settingsMedium : defaultMediumBanners;
+  useDocumentTitle(null);
 
   useEffect(() => {
-    const fetchInitialData = async () => {
-      try {
-        setLoading(true);
-
-        // Etapa 1: categorias + settings + banners em PARALELO (antes: sequencial ~600ms)
-        const [categoriesRes, settingsRes, bannersRes] = await Promise.allSettled([
-          api.get('/categories'),
-          api.get('/store-settings'),
-          api.get('/banners'),
-        ]);
-
-        // Categorias
-        if (categoriesRes.status === 'fulfilled') {
-          const raw = categoriesRes.value.data;
-          const data = Array.isArray(raw) ? raw : (raw?.data || []);
-          setCategories(data.slice(0, 7));
-        }
-
-        // Settings
-        const settingsData = settingsRes.status === 'fulfilled'
-          ? (settingsRes.value.data || {})
-          : {};
-        setSiteSettings(settingsData);
-
-        // Banners
-        if (bannersRes.status === 'fulfilled') {
-          const raw = bannersRes.value.data;
-          const list = Array.isArray(raw) ? raw : (raw?.banners || []);
-          const active = list.filter(b => b.isActive).sort((a, b) => a.position - b.position);
-          if (active.length > 0) setDbBanners(active);
-        }
-
-        // Etapa 2: produtos (pode depender de settings para IDs fixados)
-        let allProducts = [];
-        try {
-          const pinnedIds = JSON.parse(settingsData.home_featured_product_ids || '[]');
-          if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
-            const pinnedRes = await api.get(`/products?limit=200`);
-            const all = pinnedRes.data?.data || [];
-            const ordered = pinnedIds
-              .map(id => all.find(p => p.id === id || p.id === Number(id)))
-              .filter(Boolean);
-            allProducts = ordered.length > 0 ? ordered : all.slice(0, 24);
-          } else {
-            const productsResponse = await api.get('/products?limit=24');
-            allProducts = productsResponse.data?.data || [];
-          }
-        } catch {
-          const productsResponse = await api.get('/products?limit=24');
-          allProducts = productsResponse.data?.data || [];
-        }
-        setProducts(allProducts);
-
-      } catch (error) {
-        console.error('Error fetching data:', error);
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchInitialData();
-
+    api.get('/banners')
+      .then((r) => {
+        const lista = Array.isArray(r.data) ? r.data : (r.data?.banners || []);
+        setBanners(lista.filter((b) => b.isActive).sort((a, b) => a.position - b.position));
+      })
+      .catch(() => setBanners([]));
   }, []);
 
-  const handleAddToCart = (product, quantidade, origem) => (
-    adicionarAoCarrinho({ ...product, image: product.ProductImages?.[0]?.imageUrl || product.image }, quantidade, origem)
-  );
+  // Fixados pelo admin + mais vendidos + novidades, sem repetir produto entre
+  // as seções. Antes as três seções eram fatias da mesma lista de 24.
+  const fixadosRaw = settings.home_featured_product_ids;
+  useEffect(() => {
+    let ativo = true;
+    const fixados = parseLista(fixadosRaw).map(Number).filter((n) => Number.isInteger(n) && n > 0);
+    Promise.all([
+      api.get('/products', { params: { sortBy: 'bestsellers', limit: POR_SECAO }, semProgresso: true }).catch(() => null),
+      fixados.length
+        ? api.get('/products', { params: { ids: fixados.join(','), limit: fixados.length }, semProgresso: true }).catch(() => null)
+        : Promise.resolve(null),
+      api.get('/products', { params: { sortBy: 'newest', limit: POR_SECAO * 3 }, semProgresso: true }).catch(() => null),
+    ]).then(([vendidosRes, fixadosRes, novosRes]) => {
+      if (!ativo) return;
+      // "Mais vendidos" só com venda contada: produto sem venda não entra
+      // num selo que diz que vendeu.
+      const maisVendidos = (vendidosRes?.data?.data || []).filter((p) => Number(p.unitsSold) > 0);
+      const porId = new Map((fixadosRes?.data?.data || []).map((p) => [p.id, p]));
+      const destaques = fixados.map((id) => porId.get(id)).filter(Boolean);
+      const vistos = new Set([...maisVendidos, ...destaques].map((p) => p.id));
+      const novidades = (novosRes?.data?.data || []).filter((p) => !vistos.has(p.id)).slice(0, POR_SECAO);
+      setSecoes({ carregando: false, maisVendidos, destaques, novidades });
+    });
+    return () => { ativo = false; };
+  }, [fixadosRaw]);
 
-  // Dividir produtos em seções
-  const promoProducts = products.slice(0, 8);
-  const novosProducts = products.slice(8, 16);
-  const middleProducts = novosProducts.length > 0 ? novosProducts : promoProducts;
-  const maisProducts = products.slice(16, 24);
+  const mini = parseLista(settings.home_mini_banners)
+    .map((b) => ({ image: b?.image || b?.slides?.[0]?.image, alt: b?.alt || b?.slides?.[0]?.alt || b?.title, link: b?.link }))
+    .filter((b) => b.image)
+    .slice(0, 4);
+  const medios = parseLista(settings.home_medium_banners).filter((b) => b?.image).slice(0, 4);
+
+  const telefone = formatarTelefone(settings.store_whatsapp);
+  const linkWhats = whatsappLink(settings, 'Olá! Vim pelo site da loja.');
+  const { carregando, maisVendidos, destaques, novidades } = secoes;
 
   return (
     <div className="home-page">
-      <HeroCarousel
-        slides={banners.map((b) => ({
-          id: b.id,
-          image: b.imageUrl || b.image,
-          alt: b.title || b.alt || 'Banner da loja',
-          href: safeHref(b.linkUrl || b.link, '/products'),
-        }))}
-      />
+      {banners.length > 0 && (
+        <>
+          {/* Carrossel some abaixo de 1025px (banner largo fica ilegivel);
+              ali a abertura em texto toma o lugar. No desktop o titulo da
+              pagina fica so para leitor de tela. */}
+          <h1 className="visually-hidden home-h1-desktop">Ferragem Schneider — ferragens e material de construção em Uruguaiana</h1>
+          <HeroCarousel
+            slides={banners.map((b) => ({
+              id: b.id,
+              image: b.imageUrl || b.image,
+              alt: b.title || b.alt || 'Destaque da loja',
+              href: safeHref(b.linkUrl || b.link),
+            }))}
+          />
+        </>
+      )}
+      {/* Sem banner cadastrado, um titulo que diz o que e a loja, em vez de
+          uma imagem padrao com promessa que ninguem mede. */}
+      <section className={`home-hero${banners.length > 0 ? ' home-hero--celular' : ''}`} aria-labelledby="home-hero-titulo">
+        <div className="home-container">
+          {/* Sempre h1: com banners, este e o h1 escondido do desktop
+              nunca aparecem juntos (display: none tira da leitura). */}
+          <h1 id="home-hero-titulo" className="home-hero-title">Ferragens e material de construção em Uruguaiana</h1>
+          <p>Compre pelo site e retire na loja, ou receba em casa. Preço e frete aparecem antes de pagar.</p>
+          <div className="home-hero-actions">
+            <Button as={Link} to="/products" size="lg">Ver produtos</Button>
+            <Button as="a" href={linkWhats} target="_blank" rel="noopener noreferrer" variant="secondary" size="lg" iconLeft={<WhatsappLogo size={20} />}>
+              Perguntar no WhatsApp
+            </Button>
+          </div>
+        </div>
+      </section>
 
-      {/* Mini Carrosséis */}
-      <section className="mini-carousels-section">
-        <div className="mini-carousels-track">
-          {[...miniCarousels, ...miniCarousels].map((mc, i) => (
-            <div key={i} className="mini-carousel">
-              <div className="mini-carousel-wrapper">
-                {/* O título ficava como legenda visível abaixo da imagem; o
-                    próprio banner já comunica a categoria. Vira aria-label
-                    para o link não ficar sem nome acessível — o alt da imagem
-                    tem fallback genérico ("Banner") quando o banner não traz
-                    texto alternativo próprio. */}
-                <a
-                  href={safeHref(mc.link, '/products')}
-                  className="mini-carousel-img-wrap"
-                  aria-label={mc.title || mc.slides[0].alt}
-                >
-                  <img
-                    src={getOptimizedImageUrl(mc.slides[0].image, { width: 520 })}
-                    alt={mc.slides[0].alt}
-                    className="mini-carousel-img"
-                    loading="lazy"
-                    decoding="async"
-                    fetchPriority="low"
-                  />
-                </a>
-              </div>
+      <div className="home-container">
+        {/* Só o que o sistema faz de fato: retirada grátis (o pedido cobra
+            zero), até 12x (a preferência do Mercado Pago aceita 12 parcelas),
+            frete calculado antes de pagar, e o WhatsApp da loja. */}
+        <ul className="home-facts" aria-label="Como comprar">
+          <li><Storefront size={24} aria-hidden="true" /><span><strong>Retirada grátis</strong> na loja em Uruguaiana</span></li>
+          <li><Truck size={24} aria-hidden="true" /><span><strong>Frete calculado</strong> antes de pagar</span></li>
+          <li><CreditCard size={24} aria-hidden="true" /><span><strong>PIX ou cartão</strong> em até 12x pelo Mercado Pago</span></li>
+          <li>
+            <WhatsappLogo size={24} aria-hidden="true" />
+            <span><strong>Dúvidas</strong> no <a href={linkWhats} target="_blank" rel="noopener noreferrer">WhatsApp {telefone}</a></span>
+          </li>
+        </ul>
+
+        {categorias.length > 0 && (
+          <section className="home-section" aria-labelledby="home-departamentos">
+            <div className="home-section-head">
+              <h2 id="home-departamentos">{settings.home_departments_title || 'Departamentos'}</h2>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* Seção de Promoções */}
-      <section className="products-section">
-        <div className="section-header">
-          <h2>{siteSettings.home_promo_title || 'Chegaram agora'}</h2>
-        </div>
-
-        {loading ? (
-          <SkeletonGrid count={4} />
-        ) : promoProducts.length === 0 ? (
-          <div className="no-products">
-            <p>Nenhum produto em promoção no momento</p>
-          </div>
-        ) : (
-          <div className="products-grid">
-            {promoProducts.map((product) => (
-              <ProductCard key={product.id} product={product} onAddToCart={handleAddToCart} priority />
-            ))}
-          </div>
+            <ul className="home-departments">
+              {categorias.map((c) => {
+                // Foto da categoria quando cadastrada. Icones por departamento
+                // custavam ~3,4 kB cada no JS inicial (o Phosphor embute os
+                // seis pesos em cada icone) — a home e carregada de cara.
+                return (
+                  <li key={c.id}>
+                    <Link to={`/products?categoryId=${c.id}`} className={`home-department${c.image ? ' has-image' : ''}`}>
+                      {c.image && <img src={getOptimizedImageUrl(c.image, { width: 160 })} alt="" width={64} height={64} loading="lazy" />}
+                      <span>{c.name}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
         )}
-      </section>
 
-      {/* Banners Médios */}
-      <Reveal className="medium-banners-section">
-        <div className="medium-banners-grid">
-          {mediumBanners.map((banner) => (
-            <Link key={banner.id} to={safeInternalRoute(banner.link, '/products')} className="medium-banner-card">
-              <img
-                src={getOptimizedImageUrl(banner.image, { width: 720 })}
-                alt={banner.alt}
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-              />
-            </Link>
-          ))}
-        </div>
-      </Reveal>
+        <BannersDaLoja itens={mini} className="home-banners home-banners--mini" />
 
-      {/* Seção de Produtos no Meio */}
-      <Reveal className="middle-products-section">
-        <div className="section-header middle-products-header">
-          <h2>{siteSettings.home_middle_products_title || 'Mais produtos'}</h2>
-          <Link to="/products" className="middle-products-link">Ver mais produtos</Link>
-        </div>
-
-        {loading ? (
-          <SkeletonGrid count={4} />
-        ) : middleProducts.length === 0 ? (
-          <div className="no-products">
-            <p>Nenhum produto disponível no momento</p>
-          </div>
-        ) : (
-          <div className="products-grid middle-products-grid reveal-stagger">
-            {middleProducts.map((product) => (
-              <ProductCard key={`middle-${product.id}`} product={product} onAddToCart={handleAddToCart} />
-            ))}
-          </div>
+        {destaques.length > 0 && (
+          <SecaoProdutos id="home-destaques" titulo={settings.home_promo_title || 'Destaques da loja'} produtos={destaques} carregando={false} onAdd={adicionarAoCarrinho} prioridade />
         )}
-      </Reveal>
 
-      {/* CTA Final */}
-      <Reveal className="cta-section">
-        <h2>{siteSettings.home_cta_title || 'Não achou o que procura?'}</h2>
-        <p>{siteSettings.home_cta_text || 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.'}</p>
-        <Link to="/products" className="btn-primary btn-large">
-          {siteSettings.home_cta_button_text || 'Ver todos os produtos'}
-        </Link>
-      </Reveal>
+        <SecaoProdutos
+          id="home-vendidos"
+          titulo="Mais vendidos"
+          link="/products?sortBy=bestsellers"
+          produtos={maisVendidos}
+          carregando={carregando}
+          onAdd={adicionarAoCarrinho}
+          prioridade={destaques.length === 0}
+        />
 
-      {/* Seção Mais Produtos */}
-      {maisProducts.length > 0 && (
-        <Reveal className="products-section">
-          <div className="section-header">
-            <h2 className="section-title">{siteSettings.home_section3_title || 'Outros produtos'}</h2>
-            <Link to="/products" className="section-link">Ver todos →</Link>
-          </div>
-          <div className="products-grid">
-            {maisProducts.map((product) => (
-              <ProductCard key={`mais-${product.id}`} product={product} onAddToCart={handleAddToCart} />
-            ))}
+        <BannersDaLoja itens={medios} className="home-banners" />
+
+        <SecaoProdutos
+          id="home-novidades"
+          // O titulo configurado ("Chegaram agora" por padrao) nomeava a
+          // primeira secao: os fixados, quando existem, ou as novidades.
+          titulo={destaques.length > 0 ? 'Chegaram agora' : (settings.home_promo_title || 'Chegaram agora')}
+          link="/products"
+          produtos={novidades}
+          carregando={carregando}
+          onAdd={adicionarAoCarrinho}
+        />
+
+        <Reveal className="home-cta">
+          <h2>{settings.home_cta_title || 'Não achou o que procura?'}</h2>
+          <p>{settings.home_cta_text || 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.'}</p>
+          <div className="home-hero-actions">
+            <Button as="a" href={linkWhats} target="_blank" rel="noopener noreferrer" iconLeft={<WhatsappLogo size={20} />}>Perguntar no WhatsApp</Button>
+            <Button as={Link} to="/sobre" variant="secondary" iconLeft={<MapPin size={20} />}>Endereço da loja</Button>
           </div>
         </Reveal>
-      )}
-
-      {/* Categorias */}
-      <Reveal className="categories-section">
-        <div className="categories-header">
-          <h2>{siteSettings.home_departments_title || 'Departamentos'}</h2>
-        </div>
-        <div className="categories-grid reveal-stagger">
-          {categories.map((category) => (
-            <Link 
-              key={category.id} 
-              to={`/products?categoryId=${category.id}`}
-              className="category-card"
-            >
-              {category.name}
-            </Link>
-          ))}
-        </div>
-      </Reveal>
+      </div>
     </div>
   );
 }

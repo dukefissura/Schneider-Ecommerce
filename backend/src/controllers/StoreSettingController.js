@@ -34,17 +34,18 @@ const DEFAULTS = {
   home_cta_title: 'Não achou o que procura?',
   home_cta_text: 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.',
   home_cta_button_text: 'Ver todos os produtos',
+  // Banners padrao so com o que o sistema cumpre. Os antigos, desenhados
+  // como imagem, prometiam "retire na loja em ate 1 hora", "entrega rapida",
+  // "atendimento 100% humanizado" e "ofertas especiais" sem filtro de oferta
+  // nenhum. Os gravados com esses arquivos sao limpos no boot
+  // (corrigirPromessasNaoCumpridas em server.js).
   home_mini_banners: JSON.stringify([
-    { title: 'Torneiras & Duchas', link: '/products', slides: [{ image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' }] },
-    { title: 'Tomadas & Interruptores', link: '/products', slides: [{ image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' }] },
-    { title: 'Ofertas Especiais', link: '/products', slides: [{ image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas Especiais' }] },
-    { title: 'Novidades', link: '/products', slides: [{ image: '/banners/banner-novidades.png', alt: 'Novidades' }] },
+    { title: 'Torneiras & Duchas', link: '/products', slides: [{ image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras e duchas' }] },
+    { title: 'Tomadas & Interruptores', link: '/products', slides: [{ image: '/banners/banner-interruptores.png', alt: 'Tomadas e interruptores' }] },
   ]),
+  // "Parcele em ate 12x": a preferencia do Mercado Pago aceita 12 parcelas.
   home_medium_banners: JSON.stringify([
-    { id: 1, image: '/banners/prancheta-1.png', alt: 'Compre no site e retire na loja', link: '/products' },
-    { id: 2, image: '/banners/prancheta-2.png', alt: 'Parcele suas compras', link: '/products' },
-    { id: 3, image: '/banners/prancheta-3.png', alt: 'Entrega rápida e flexível', link: '/products' },
-    { id: 4, image: '/banners/prancheta-4.png', alt: 'Atendimento 100% humanizado', link: '/products' },
+    { id: 1, image: '/banners/prancheta-2.png', alt: 'Parcele suas compras em até 12x nos cartões', link: '/products' },
   ]),
   trust_indicators: JSON.stringify([
     // Sem promessa de frete gratis enquanto o limite nao for definido: o

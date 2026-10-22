@@ -2,19 +2,29 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 
+// Espacos vazios em vez dos banners antigos, que prometiam retirada "em ate
+// 1 hora", "entrega rapida" e "atendimento 100% humanizado" — nada disso o
+// sistema mede. Banner sem imagem nao aparece na home.
+const VAZIO_MINI = { title: '', link: '/products', image: '', alt: '' };
+const VAZIO_MEDIO = { image: '', alt: '', link: '/products' };
+
 const DEFAULT_MINI_BANNERS = [
-  { title: 'Torneiras & Duchas', link: '/products', image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras & Duchas' },
-  { title: 'Tomadas & Interruptores', link: '/products', image: '/banners/banner-interruptores.png', alt: 'Tomadas & Interruptores' },
-  { title: 'Ofertas Especiais', link: '/products', image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas Especiais' },
-  { title: 'Novidades', link: '/products', image: '/banners/banner-novidades.png', alt: 'Novidades' },
+  { title: 'Torneiras & Duchas', link: '/products', image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras e duchas' },
+  { title: 'Tomadas & Interruptores', link: '/products', image: '/banners/banner-interruptores.png', alt: 'Tomadas e interruptores' },
+  VAZIO_MINI,
+  VAZIO_MINI,
 ];
 
 const DEFAULT_MEDIUM_BANNERS = [
-  { image: '/banners/banner-medio-1.png', alt: 'Banner medio 1', link: '/products' },
-  { image: '/banners/banner-medio-2.png', alt: 'Banner medio 2', link: '/products' },
-  { image: '/banners/banner-medio-3.png', alt: 'Banner medio 3', link: '/products' },
-  { image: '/banners/banner-medio-4.png', alt: 'Banner medio 4', link: '/products' },
+  { image: '/banners/banner-medio-2.png', alt: 'Parcele suas compras em até 12x nos cartões', link: '/products' },
+  VAZIO_MEDIO,
+  VAZIO_MEDIO,
+  VAZIO_MEDIO,
 ];
+
+// Sempre quatro espacos no editor: com menos itens gravados, o admin nao
+// tinha onde cadastrar um banner novo.
+const completarQuatro = (lista, padrao) => [...lista, ...padrao.slice(lista.length)].slice(0, 4);
 
 // Estes textos sao promessas comerciais: so entram aqui os que o codigo
 // sustenta. "Ate 10x sem juros" saiu porque o parcelamento e fixado em 12 no
@@ -90,8 +100,7 @@ export default function AdminSettings() {
       const data = r.data || {};
       setForm(data);
 
-      const parsedMini = parseJsonArray(data.home_mini_banners, DEFAULT_MINI_BANNERS)
-        .slice(0, 4)
+      const parsedMini = completarQuatro(parseJsonArray(data.home_mini_banners, DEFAULT_MINI_BANNERS), DEFAULT_MINI_BANNERS)
         .map((item, idx) => ({
           title: item?.title || DEFAULT_MINI_BANNERS[idx].title,
           link: item?.link || '/products',
@@ -99,8 +108,7 @@ export default function AdminSettings() {
           alt: item?.alt || item?.slides?.[0]?.alt || DEFAULT_MINI_BANNERS[idx].alt,
         }));
 
-      const parsedMedium = parseJsonArray(data.home_medium_banners, DEFAULT_MEDIUM_BANNERS)
-        .slice(0, 4)
+      const parsedMedium = completarQuatro(parseJsonArray(data.home_medium_banners, DEFAULT_MEDIUM_BANNERS), DEFAULT_MEDIUM_BANNERS)
         .map((item, idx) => ({
           image: item?.image || DEFAULT_MEDIUM_BANNERS[idx].image,
           alt: item?.alt || DEFAULT_MEDIUM_BANNERS[idx].alt,
@@ -386,7 +394,7 @@ export default function AdminSettings() {
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Mini banners rolantes</h2>
+            <h2 className="admin-section-title">Home - Mini banners (imagem vazia = não aparece)</h2>
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
             {miniBanners.map((banner, idx) => (
@@ -420,7 +428,7 @@ export default function AdminSettings() {
 
         <div className="admin-section" style={{ marginBottom: 20 }}>
           <div className="admin-section-header">
-            <h2 className="admin-section-title">Home - Banners médios</h2>
+            <h2 className="admin-section-title">Home - Banners médios (imagem vazia = não aparece)</h2>
           </div>
           <div style={{ display: 'grid', gap: 14 }}>
             {mediumBanners.map((banner, idx) => (
