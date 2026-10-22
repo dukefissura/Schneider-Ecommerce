@@ -9,7 +9,7 @@ import Modal from '../components/ui/Modal';
 import { Input, Select } from '../components/ui/Field';
 import { Pagination } from '../components/ui/Navigation';
 import { toast, confirmar } from '../components/ui/feedback';
-import { mensagemDeErro } from '../utils/apiError';
+import { camposDoErro, mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import './AdminCoupons.css';
 
@@ -77,6 +77,7 @@ function FormCupom({ cupom, onFechar, onSalvo }) {
       onSalvo();
     } catch (err) {
       toast.error(mensagemDeErro(err, 'Não foi possível salvar o cupom.'));
+      setErros(camposDoErro(err));
       setSalvando(false);
     }
   };

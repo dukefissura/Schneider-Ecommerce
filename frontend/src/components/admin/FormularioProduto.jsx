@@ -7,7 +7,7 @@ import { toast } from '../ui/feedback';
 import ProductCard from '../ProductCard';
 import RichTextEditor from '../RichTextEditor';
 import GerenciadorDeFotos from './GerenciadorDeFotos';
-import { mensagemDeErro } from '../../utils/apiError';
+import { camposDoErro, mensagemDeErro } from '../../utils/apiError';
 
 const VAZIO = {
   name: '', description: '', price: '', stock: '', categoryId: '', sku: '',
@@ -118,6 +118,7 @@ export default function FormularioProduto({ produto, categorias, onFechar, onSal
       onSalvo();
     } catch (err) {
       toast.error(mensagemDeErro(err, 'Não foi possível salvar o produto.'));
+      setErros(camposDoErro(err));
       setSalvando(false);
       setEnviando(null);
     }

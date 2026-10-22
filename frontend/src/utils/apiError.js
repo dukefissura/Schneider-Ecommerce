@@ -16,3 +16,13 @@ export function mensagemDeErro(err, padrao = 'Algo deu errado. Tente de novo.') 
   }
   return padrao;
 }
+
+/**
+ * Erros por campo devolvidos pela validação do servidor
+ * (`error.fields`, middleware/validar.js), no formato que os formulários
+ * guardam em `erros`: { cep: 'CEP com 8 dígitos.' }. Vazio se não houver.
+ */
+export function camposDoErro(err) {
+  const campos = err?.response?.data?.error?.fields;
+  return campos && typeof campos === 'object' ? campos : {};
+}

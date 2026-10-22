@@ -3,6 +3,8 @@ const router = express.Router();
 const ProductController = require('../controllers/ProductController');
 const { authenticateToken, adminOnly } = require('../middleware/auth');
 const cachePublico = require('../middleware/cachePublico');
+const { validar } = require('../middleware/validar');
+const E = require('./esquemas');
 
 // Public routes
 router.get('/', cachePublico(), ProductController.getAllProducts);
@@ -16,8 +18,8 @@ router.post('/import', authenticateToken, adminOnly, ProductController.importCsv
 router.get('/:id', cachePublico(), ProductController.getProductById);
 
 // Admin routes
-router.post('/', authenticateToken, adminOnly, ProductController.createProduct);
-router.put('/:id', authenticateToken, adminOnly, ProductController.updateProduct);
+router.post('/', authenticateToken, adminOnly, validar(E.produtoNovo), ProductController.createProduct);
+router.put('/:id', authenticateToken, adminOnly, validar(E.produtoEdicao), ProductController.updateProduct);
 router.delete('/:id', authenticateToken, adminOnly, ProductController.deleteProduct);
 router.post('/:id/duplicate', authenticateToken, adminOnly, ProductController.duplicateProduct);
 

@@ -8,7 +8,7 @@ import PasswordField from '../components/PasswordField';
 import SocialLogin from '../components/SocialLogin';
 import { validatePassword } from '../utils/passwordValidator';
 import { cpfValido } from '../utils/masks';
-import { mensagemDeErro } from '../utils/apiError';
+import { camposDoErro, mensagemDeErro } from '../utils/apiError';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import './Auth.css';
 
@@ -68,6 +68,7 @@ export default function Register() {
       setEmailSent(form.email.trim());
     } catch (err) {
       setError(mensagemDeErro(err, 'Não foi possível criar a conta. Tente de novo.'));
+      setErros(camposDoErro(err));
       setEmailEmUso(err.response?.data?.code === 'EMAIL_EM_USO');
     } finally {
       setLoading(false);

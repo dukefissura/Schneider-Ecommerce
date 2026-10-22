@@ -4,6 +4,7 @@ import api from '../services/api';
 import Button from './ui/Button';
 import { Input } from './ui/Field';
 import { Checkbox } from './ui/Choice';
+import { camposDoErro, mensagemDeErro } from '../utils/apiError';
 import './AddressForm.css';
 
 const ENDERECO_VAZIO = {
@@ -89,7 +90,8 @@ export default function AddressForm({ onSalvo, onCancelar, podeCancelar, inicial
       const r = await api.post('/addresses', { ...form, state: form.state.trim().toUpperCase() });
       onSalvo(r.data);
     } catch (err) {
-      setErros({ geral: err.response?.data?.message || 'Não foi possível salvar o endereço. Tente de novo.' });
+      // Campo recusado pelo servidor fica marcado nele mesmo, não só no topo.
+      setErros({ ...camposDoErro(err), geral: mensagemDeErro(err, 'Não foi possível salvar o endereço. Tente de novo.') });
     } finally {
       setSalvando(false);
     }
