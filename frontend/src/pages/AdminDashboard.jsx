@@ -158,18 +158,19 @@ export default function AdminDashboard() {
           <section className="ad-cartao ad-inteiro" aria-labelledby="ad-estoque">
             <div className="ad-titulo-linha">
               <h2 id="ad-estoque" className="ad-titulo">Estoque baixo</h2>
-              <span className="ad-sub">{dados.estoqueBaixo.total} {dados.estoqueBaixo.total === 1 ? 'produto ativo' : 'produtos ativos'} com {dados.estoqueBaixo.limite} unidades ou menos</span>
+              <span className="ad-sub">{dados.estoqueBaixo.total} {dados.estoqueBaixo.total === 1 ? 'produto ativo chegou' : 'produtos ativos chegaram'} ao estoque mínimo</span>
             </div>
             {dados.estoqueBaixo.produtos.length === 0 ? (
               <p className="ad-sub">Nenhum produto ativo com estoque baixo.</p>
             ) : (
               <table className="ad-tabela">
-                <thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col" className="is-right">Estoque</th></tr></thead>
+                <thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col" className="is-right">Mínimo</th><th scope="col" className="is-right">Estoque</th></tr></thead>
                 <tbody>
                   {dados.estoqueBaixo.produtos.map((p) => (
                     <tr key={p.id}>
                       <td>{p.name}</td>
                       <td>{p.sku || '—'}</td>
+                      <td className="is-right">{p.minStock ?? dados.estoqueBaixo.padrao}</td>
                       <td className="is-right">
                         {/* Estado com ícone e texto, nunca só cor. */}
                         <span className={`ad-estoque${p.stock === 0 ? ' is-zero' : ''}`}>
@@ -181,7 +182,7 @@ export default function AdminDashboard() {
                 </tbody>
               </table>
             )}
-            <Link to="/admin/stock" className="ad-link">Ir para o estoque</Link>
+            <Link to="/admin/stock?filtro=repor" className="ad-link">Ver tudo o que precisa repor</Link>
           </section>
         </div>
       )}

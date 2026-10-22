@@ -130,6 +130,37 @@ class EmailService {
     }
   }
 
+  /**
+   * Lista diaria de produtos para repor, aos administradores.
+   * @param {string[]} destinos
+   * @param {Array<{nome:string, sku:string, estoque:number, minimo:number}>} produtos
+   */
+  async sendLowStockAlert(destinos, produtos) {
+    const linhas = produtos.map((p) => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#111827;">${escapeHtml(p.nome)}${p.sku ? `<br><span style="font-size:12px;color:#6b7280;">${escapeHtml(p.sku)}</span>` : ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#111827;text-align:right;"><strong>${p.estoque <= 0 ? 'Esgotado' : p.estoque}</strong></td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;text-align:right;">${p.minimo}</td>
+      </tr>`).join('');
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Estoque</p>
+      <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">${produtos.length} ${produtos.length === 1 ? 'produto para repor' : 'produtos para repor'}</h1>`;
+    const body = `
+      <p style="margin:0 0 16px;font-size:15px;color:#374151;">Estes produtos ativos chegaram ao estoque mínimo:</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border-collapse:collapse;">
+        <tr><th style="padding:8px;text-align:left;font-size:12px;color:#6b7280;">Produto</th><th style="padding:8px;text-align:right;font-size:12px;color:#6b7280;">Estoque</th><th style="padding:8px;text-align:right;font-size:12px;color:#6b7280;">Mínimo</th></tr>
+        ${linhas}
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+        <a href="${process.env.FRONTEND_URL}/admin/stock?filtro=repor"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Abrir o estoque
+        </a>
+      </td></tr></table>`;
+    return this.send(destinos, `Estoque: ${produtos.length} ${produtos.length === 1 ? 'produto' : 'produtos'} para repor`,
+      this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body));
+  }
+
   async sendOrderCancellation(order, customerEmail, customerName) {
     try {
       const subject = `Pedido #${order.orderNumber || order.id} Cancelado`;

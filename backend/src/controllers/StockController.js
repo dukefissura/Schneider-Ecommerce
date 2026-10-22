@@ -1,18 +1,24 @@
 const { Product, StockMovement } = require('../models');
 const { sequelize } = require('../config/database');
-const { Op } = require('sequelize');
+const { Op, literal } = require('sequelize');
+const { ESTOQUE_MINIMO_PADRAO, whereParaRepor } = require('../services/StockService');
 
 // Mesmos valores do ENUM do model StockMovement.
 const TIPOS_VALIDOS = ['in', 'out', 'adjustment'];
 
 exports.getStock = async (req, res) => {
   try {
-    const { filter } = req.query; // 'low' | 'out' | all
+    // 'repor': ativos no minimo ou abaixo (inclui zerados) | 'low': no minimo
+    // mas ainda com estoque | 'out': zerados | sem filtro: todos.
+    const { filter } = req.query;
     let where = {};
-    if (filter === 'low')  where = { stock: { [Op.gt]: 0, [Op.lte]: 5 } };
-    if (filter === 'out')  where = { stock: { [Op.lte]: 0 } };
-    const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'price', 'active'] });
-    res.json(products);
+    if (filter === 'repor') where = whereParaRepor();
+    if (filter === 'low') {
+      where = { stock: { [Op.gt]: 0 }, [Op.and]: [literal(`\`Product\`.\`stock\` <= COALESCE(\`Product\`.\`minStock\`, ${ESTOQUE_MINIMO_PADRAO})`)] };
+    }
+    if (filter === 'out') where = { stock: { [Op.lte]: 0 } };
+    const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'minStock', 'price', 'active'] });
+    res.json({ padrao: ESTOQUE_MINIMO_PADRAO, produtos: products });
   } catch (err) {
     console.error('Erro ao buscar estoque:', err);
     res.status(500).json({ message: 'Erro ao buscar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
@@ -75,6 +81,24 @@ exports.adjustStock = async (req, res) => {
     await transaction.rollback();
     console.error('Erro ao ajustar estoque:', err);
     res.status(500).json({ message: 'Erro ao ajustar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
+  }
+};
+
+/** PATCH /api/stock/:id/min — estoque minimo do produto (null = padrao). */
+exports.setMinStock = async (req, res) => {
+  const bruto = req.body?.minStock;
+  const minimo = bruto === null || bruto === '' || bruto === undefined ? null : Number(bruto);
+  if (minimo !== null && (!Number.isInteger(minimo) || minimo < 0 || minimo > 100000)) {
+    return res.status(400).json({ message: 'O mínimo deve ser um número inteiro de 0 a 100000, ou vazio para usar o padrão.' });
+  }
+  try {
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return res.status(404).json({ message: 'Produto não encontrado' });
+    await product.update({ minStock: minimo });
+    res.json({ id: product.id, minStock: product.minStock, padrao: ESTOQUE_MINIMO_PADRAO });
+  } catch (err) {
+    console.error('Erro ao salvar estoque mínimo:', err);
+    res.status(500).json({ message: 'Erro ao salvar o estoque mínimo' });
   }
 };
 

@@ -619,6 +619,18 @@ const purgeExpiredTokens = async () => {
  * nenhum: a retencao real era infinita, contradizendo o documento publicado
  * no proprio site.
  */
+// Alerta diario de reposicao aos administradores (StockService explica a
+// regra de um envio por dia).
+const runAlertaDeEstoque = async () => {
+  try {
+    const { enviarAlertaDiario } = require('./services/StockService');
+    const r = await enviarAlertaDiario();
+    if (r.enviado) console.log(`📦 Alerta de estoque enviado: ${r.produtos} produto(s) para ${r.destinos} admin(s)`);
+  } catch (err) {
+    console.warn('⚠️  Falha no alerta de estoque:', err.message);
+  }
+};
+
 const runPurgeActivityLogs = async () => {
   try {
     const { purgeOldActivityLogs } = require('./services/PrivacyService');
@@ -673,6 +685,7 @@ sequelize.sync({ alter: false }).then(async () => {
   await garantirStatusDoPedido();
 
   const { DataTypes } = require('sequelize');
+  await addColumnIfMissing('products', 'minStock',              { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'compareAtPrice',        { type: DataTypes.DECIMAL(10, 2), allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'pixDiscountPercent',    { type: DataTypes.DECIMAL(5,  2), allowNull: true, defaultValue: null });
   await addColumnIfMissing('products', 'maxInstallments',       { type: DataTypes.INTEGER,        allowNull: true, defaultValue: null });
@@ -745,6 +758,11 @@ sequelize.sync({ alter: false }).then(async () => {
   await runPurgeActivityLogs();
   const activityTimer = setInterval(runPurgeActivityLogs, PURGE_INTERVAL_MS);
   activityTimer.unref();
+
+  // Confere a cada hora; o envio em si acontece uma vez por dia, depois das 8h.
+  await runAlertaDeEstoque();
+  const estoqueTimer = setInterval(runAlertaDeEstoque, 60 * 60 * 1000);
+  estoqueTimer.unref();
 
   // Devolve ao catalogo o estoque de pedidos abandonados no checkout. Roda com
   // mais frequencia que o expurgo de tokens porque cada hora parada e produto

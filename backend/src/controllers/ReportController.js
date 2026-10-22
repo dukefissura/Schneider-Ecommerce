@@ -12,7 +12,7 @@ const VALOR_SQL = 'COALESCE(o.amountCharged, o.totalPrice)';
 // verao desde 2019). Sem o ajuste, venda das 21h entrava no dia seguinte.
 const FUSO_HORAS = 3;
 const DIA_LOCAL_SQL = `DATE(DATE_SUB(o.createdAt, INTERVAL ${FUSO_HORAS} HOUR))`;
-const LIMITE_ESTOQUE_BAIXO = 5;
+const { ESTOQUE_MINIMO_PADRAO, whereParaRepor } = require('../services/StockService');
 
 const centavos = (v) => Math.round((parseFloat(v) || 0) * 100) / 100;
 
@@ -56,7 +56,6 @@ exports.getPainel = async (req, res) => {
     const inicio = new Date(amanha.getTime() - dias * 86400e3);
     const inicioAnterior = new Date(inicio.getTime() - dias * 86400e3);
     const recorte = { replacements: { inicio, fim: amanha } };
-    const estoqueBaixo = { active: true, stock: { [Sequelize.Op.lte]: LIMITE_ESTOQUE_BAIXO } };
 
     const [diaAtual, diaAnterior, periodo, periodoAnterior, porDia, top, formas, acao, produtosBaixos, totalBaixo] = await Promise.all([
       somaVendas(hoje, amanha),
@@ -88,8 +87,8 @@ exports.getPainel = async (req, res) => {
            SUM(o.paymentStatus = 'pending' AND o.status = 'pending') AS aguardandoPagamento
          FROM orders o`,
       ).then(([[l]]) => l),
-      Product.findAll({ where: estoqueBaixo, attributes: ['id', 'name', 'stock', 'sku'], order: [['stock', 'ASC'], ['name', 'ASC']], limit: 8 }),
-      Product.count({ where: estoqueBaixo }),
+      Product.findAll({ where: whereParaRepor(), attributes: ['id', 'name', 'stock', 'sku', 'minStock'], order: [['stock', 'ASC'], ['name', 'ASC']], limit: 8 }),
+      Product.count({ where: whereParaRepor() }),
     ]);
 
     res.json({
@@ -106,7 +105,7 @@ exports.getPainel = async (req, res) => {
         prontosParaRetirada: Number(acao?.prontosParaRetirada) || 0,
         aguardandoPagamento: Number(acao?.aguardandoPagamento) || 0,
       },
-      estoqueBaixo: { limite: LIMITE_ESTOQUE_BAIXO, total: totalBaixo, produtos: produtosBaixos },
+      estoqueBaixo: { padrao: ESTOQUE_MINIMO_PADRAO, total: totalBaixo, produtos: produtosBaixos },
     });
   } catch (error) {
     console.error('Erro no painel:', error);

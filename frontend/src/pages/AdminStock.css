@@ -1,0 +1,122 @@
+.as-abas {
+  display: flex;
+  gap: var(--space-1);
+  margin-bottom: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.as-aba {
+  min-height: 40px;
+  padding: 0 var(--space-4);
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-weight: var(--weight-semibold);
+}
+
+.as-aba.is-active {
+  border-bottom-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.as-barra {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) 0;
+}
+
+.as-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.as-filtro {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-full);
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.as-filtro.is-active {
+  background: var(--text-primary);
+  border-color: var(--text-primary);
+  color: var(--bg-primary);
+}
+
+.as-nota {
+  margin: 0;
+  padding: var(--space-2) var(--space-4) var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.as-barra .as-nota {
+  padding: 0;
+}
+
+.as-nome {
+  display: flex;
+  flex-direction: column;
+  font-weight: var(--weight-semibold);
+}
+
+.as-nome small {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.as-qtd {
+  font-size: var(--text-base);
+  font-variant-numeric: tabular-nums;
+}
+
+.as-minimo {
+  width: 72px;
+  min-height: 36px;
+  padding: 0 var(--space-2);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font: inherit;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.as-minimo:focus-visible {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+.as-sit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.as-sit.is-ok { color: var(--success-text); }
+.as-sit.is-baixo { color: var(--warning-text); }
+.as-sit.is-zero { color: var(--danger-text); }
+
+.as-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.as-form .ui-field {
+  margin: 0;
+}
