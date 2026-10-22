@@ -199,7 +199,11 @@ No frontend, só `VITE_*` chega ao bundle — nunca prefixe um segredo assim.
 
 As três páginas legais são promessas verificáveis: se o comportamento do código
 mudar, o texto muda junto. Hoje o código sustenta o que elas dizem — sem
-analytics nem pixel (por isso não há banner de consentimento), retenção de
+pixel nem analytics com cookie (por isso não há banner de consentimento); a
+única estatística é o Cloudflare Web Analytics, que a Cloudflare injeta no
+HTML (liberado na CSP do `server.js`), sem cookie nem localStorage e citado
+nas duas políticas. Trocar por ferramenta que grave no navegador exige
+banner e texto novos. Retenção de
 registros de acesso em 6 meses (`PrivacyService.purgeOldActivityLogs`), e
 exclusão pelo titular via `DELETE /api/users/me`, que **anonimiza** preservando
 os pedidos exigidos pela legislação fiscal.

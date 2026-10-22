@@ -106,7 +106,7 @@ export default function PoliticaPrivacidade() {
               </tr>
               <tr>
                 <td>Ao navegar</td>
-                <td>Registros técnicos de acesso (endereço IP e data/hora), gerados automaticamente pelo servidor</td>
+                <td>Registros técnicos de acesso (endereço IP e data/hora), gerados automaticamente pelo servidor; e estatísticas de visita do Cloudflare Web Analytics: página visitada (sem os parâmetros da URL), site de origem, navegador, sistema, tipo de aparelho, país e tempos de carregamento — sem cookies e sem identificar você</td>
               </tr>
             </tbody>
           </table>
@@ -116,7 +116,10 @@ export default function PoliticaPrivacidade() {
           <p>
             <strong>Não fazemos rastreamento publicitário.</strong> A loja não
             utiliza Google Analytics, pixel do Facebook nem qualquer ferramenta
-            de perfilamento ou publicidade comportamental.
+            de perfilamento ou publicidade comportamental. Para contar visitas
+            e medir a velocidade das páginas usamos o Cloudflare Web Analytics,
+            que não grava cookies nem nada no seu navegador e não acompanha
+            você em outros sites.
           </p>
         </div>
       </section>
@@ -130,6 +133,7 @@ export default function PoliticaPrivacidade() {
           <li><strong>Verificar seu e-mail</strong> no cadastro e permitir a recuperação de senha.</li>
           <li><strong>Avisar que um produto voltou</strong>, quando você pede o aviso na página de um produto esgotado — um e-mail só.</li>
           <li><strong>Exibir avaliações</strong> de produtos, identificando as compras verificadas.</li>
+          <li><strong>Medir o uso do site</strong> em números agregados — quantas visitas, quais páginas, quanto tempo levam para carregar — para melhorar a loja.</li>
           <li><strong>Prevenir fraudes e abusos</strong>, por meio de limites de tentativas e registros de acesso.</li>
           <li><strong>Cumprir obrigações legais</strong>, como a guarda de registros fiscais e de acesso.</li>
         </ul>
@@ -166,6 +170,10 @@ export default function PoliticaPrivacidade() {
               <tr>
                 <td>Prevenção a fraude e segurança da conta</td>
                 <td>Legítimo interesse (art. 7º, IX)</td>
+              </tr>
+              <tr>
+                <td>Estatísticas de visita (Cloudflare Web Analytics)</td>
+                <td>Legítimo interesse (art. 7º, IX): números agregados, sem cookies e sem identificar quem visita</td>
               </tr>
               <tr>
                 <td>Aviso de volta ao estoque</td>
@@ -211,6 +219,11 @@ export default function PoliticaPrivacidade() {
                 <td>Google e Meta (Facebook)</td>
                 <td>Login social, quando você escolhe essa opção</td>
                 <td>A autenticação ocorre no provedor; recebemos nome e e-mail</td>
+              </tr>
+              <tr>
+                <td>Cloudflare</td>
+                <td>Entregar o site e contar as visitas (Web Analytics)</td>
+                <td>O acesso ao site passa pela rede dela, com o endereço IP. As estatísticas de visita guardam página (sem os parâmetros da URL), site de origem, navegador, sistema, tipo de aparelho, país e tempos de carregamento, sem cookies</td>
               </tr>
               <tr>
                 <td>Railway</td>

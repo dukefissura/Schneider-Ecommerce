@@ -8,14 +8,19 @@ import LegalPage from '../components/LegalPage';
  * produção:
  *   - `document.cookie`: 0 ocorrências no frontend
  *   - nenhum cabeçalho Set-Cookie vindo do servidor
- *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
+ *   - nenhum script de rastreamento (GA, GTM, Pixel, Hotjar...). O único
+ *     de estatística é o Cloudflare Web Analytics, injetado pela Cloudflare
+ *     (configuração automática, liberado na CSP do server.js): segundo a
+ *     documentação dela, não usa cookies nem localStorage e não registra a
+ *     query string da URL.
  *   - localStorage: `token`, `user`, `cart_guest`, `cart_<id>`,
  *     `cart_pending_<id>`, `frete_cep`, `vistos` e `tema`
  *   - sessionStorage: `login_destino` (so durante o login social)
  *
  * Por isso NÃO existe banner de consentimento: os itens usados são
  * estritamente necessários e não dependem de consentimento prévio. Se um dia
- * entrar analytics ou pixel de anúncio, este documento e a ausência do banner
+ * entrar ferramenta que grave no navegador ou rastreie entre sites (analytics
+ * com cookie, pixel de anúncio), este documento e a ausência do banner
  * precisam ser revistos.
  */
 
@@ -39,9 +44,10 @@ export default function PoliticaCookies() {
         <h2>Resumo</h2>
         <div className="legal-callout">
           <p>
-            <strong>Esta loja não usa cookies e não rastreia sua navegação.</strong>{' '}
+            <strong>Esta loja não usa cookies e não rastreia você entre sites.</strong>{' '}
             Não há Google Analytics, pixel do Facebook nem qualquer ferramenta
-            de publicidade ou perfilamento.
+            de publicidade ou perfilamento. Contamos as visitas com o
+            Cloudflare Web Analytics, que não grava nada no seu navegador.
           </p>
           <p>
             Guardamos poucos itens no armazenamento local do seu navegador,
@@ -51,7 +57,8 @@ export default function PoliticaCookies() {
         </div>
         <p>
           É por isso que você não encontra aqui aquele aviso de cookies: não há
-          rastreamento, e o único item que não é indispensável — a lista de
+          rastreamento de pessoas (a contagem de visitas não grava nada no
+          navegador nem identifica quem visita), e o único item que não é indispensável — a lista de
           produtos vistos — nunca sai do seu navegador e se apaga com um
           clique. Preferimos não exibir um banner que não corresponderia ao
           que realmente fazemos.
@@ -163,6 +170,13 @@ export default function PoliticaCookies() {
           </li>
           <li>
             <strong>Cloudinary</strong> — entrega as imagens dos produtos.
+          </li>
+          <li>
+            <strong>Cloudflare Web Analytics</strong> — conta as visitas e mede
+            a velocidade das páginas: página visitada (sem os parâmetros da
+            URL), site de origem, navegador, sistema, tipo de aparelho, país e
+            tempos de carregamento. Não usa cookies nem armazenamento no
+            navegador e não acompanha você em outros sites.
           </li>
         </ul>
         <p>

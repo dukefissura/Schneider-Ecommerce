@@ -196,6 +196,11 @@ app.use((req, res, next) => {
       // Sem 'unsafe-inline': o Vite gera bundles com hash e o index.html nao
       // tem script inline. Manter a diretiva anularia a CSP como defesa
       // contra XSS, que e justamente o cenario que ela deveria conter.
+      // static.cloudflareinsights.com: beacon do Cloudflare Web Analytics, que
+      // a Cloudflare injeta no HTML (configuração automática). Os dados vão
+      // para /cdn-cgi/rum no próprio domínio. Está nas Políticas de
+      // Privacidade e de Cookies — tirar daqui ou trocar a ferramenta muda
+      // o texto delas.
       "script-src 'self' https://static.cloudflareinsights.com",
       // style-src mantem 'unsafe-inline': React aplica estilos inline via
       // prop `style` em varios componentes.
