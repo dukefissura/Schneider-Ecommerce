@@ -48,7 +48,12 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
   literal. Há ~618 valores hardcoded herdados que duplicam tokens existentes
   (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
   O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
-- Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+- Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS. **Única
+  exceção:** os componentes shadcn do admin em `frontend/src/components/shadcn`,
+  com Tailwind sem preflight, prefixo `sh:` e tema (`tema.css`) que só aponta
+  para os tokens do `:root`. A loja não importa nada dali (teste `admin-guarda`).
+  `npx shadcn add` escreve paleta própria no `tema.css`, instala `lucide-react`
+  e `cn` e importa de `"cn"`: limpe os quatro depois de cada `add`.
 - **Tema escuro:** os tokens do `:root` são redefinidos em
   `prefers-color-scheme: dark` e em `[data-theme="dark"]` (`index.css`;
   `public/tema.js` aplica a escolha salva antes da pintura). Por isso cada

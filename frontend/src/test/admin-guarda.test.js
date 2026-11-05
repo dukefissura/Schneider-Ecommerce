@@ -75,6 +75,7 @@ describe('recursos do admin', () => {
 
 const cssDoAdmin = () => [
   'components/AdminLayout.css',
+  'components/shadcn/tema.css',
   ...readdirSync(join(SRC, 'components/admin')).filter((f) => f.endsWith('.css')).map((f) => `components/admin/${f}`),
   ...readdirSync(join(SRC, 'pages')).filter((f) => /^Admin.*\.css$/.test(f)).map((f) => `pages/${f}`),
 ];
@@ -85,5 +86,32 @@ describe('cores do admin', () => {
     expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
     expect(css).not.toMatch(/\b(rgba?|hsla?)\(/);
     expect(css).not.toMatch(/Segoe UI/);
+  });
+});
+
+const jsxDoShadcn = () => readdirSync(join(SRC, 'components/shadcn')).filter((f) => f.endsWith('.jsx')).map((f) => `components/shadcn/${f}`);
+
+// O `npx shadcn add` traz de volta tudo isto; a guarda avisa antes do commit.
+describe('shadcn dentro das regras do projeto', () => {
+  it.each(jsxDoShadcn())('%s não traz o que o projeto recusa', (arquivo) => {
+    const jsx = ler(arquivo);
+    expect(jsx).not.toMatch(/lucide-react/);
+    expect(jsx).not.toMatch(/from ['"]cn['"]/);
+    expect(jsx).not.toMatch(/document\.cookie\s*=/);
+    expect(jsx).not.toMatch(/sh:dark:/);
+    expect(jsx).not.toMatch(/sh:[\w:\-[\]=&>]*shadow-(?:2?xs|sm|md|lg|xl)/);
+    // Opacidade sobre cor cria um tom que não existe nos tokens.
+    expect(jsx).not.toMatch(/sh:[\w:\-[\]=&>]*(?:bg|text|border|ring|fill|outline)-[a-z-]+\/\d+/);
+  });
+
+  it('o tema não traz o reset global do Tailwind', () => {
+    expect(ler('components/shadcn/tema.css')).not.toMatch(/@import ['"]tailwindcss(?:['"]|\/preflight)/);
+  });
+
+  it('só o admin usa o shadcn, para o Tailwind não entrar na loja', () => {
+    const arquivos = readdirSync(SRC, { recursive: true }).map((f) => String(f).replace(/\\/g, '/')).filter((f) => /\.jsx?$/.test(f));
+    const doAdmin = (f) => /^(components\/shadcn\/|components\/admin\/|components\/AdminLayout|pages\/Admin|test\/)/.test(f);
+    const fora = arquivos.filter((f) => !doAdmin(f) && /shadcn\//.test(ler(f)));
+    expect(fora).toEqual([]);
   });
 });

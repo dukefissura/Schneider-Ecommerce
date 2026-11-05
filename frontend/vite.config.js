@@ -1,10 +1,17 @@
+import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import tailwindcss from '@tailwindcss/vite'
 import pesosPhosphor from './scripts/pesos-phosphor.js'
 
 export default defineConfig({
   // Ícones só com os pesos usados (ver scripts/pesos-phosphor.js).
-  plugins: [react(), pesosPhosphor()],
+  // O Tailwind só processa o tema do shadcn, importado pelo admin.
+  plugins: [react(), pesosPhosphor(), tailwindcss()],
+  // Os componentes do shadcn importam entre si por este apelido.
+  resolve: {
+    alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
+  },
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -18,8 +25,16 @@ export default defineConfig({
         // seis pesos (thin a duotone), e o chunk unico com todos os icones
         // usados no site chegou a 193 kB, baixado em toda pagina. Sem a
         // regra, cada icone vai junto da pagina que o usa.
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
+        //
+        // Por caminho, e não pela lista de pacotes: a lista puxa junto as
+        // dependências de cada pacote. O jsx-runtime iria para o admin-ui, e a
+        // entrada da loja passaria a baixar o chunk inteiro. O `npm run size`
+        // acusa se isso voltar.
+        manualChunks(id) {
+          if (/node_modules\/(react|react-dom|react-router|react-router-dom|scheduler|cookie|set-cookie-parser)\//.test(id)) return 'vendor';
+          // Só as telas de admin pedem este chunk.
+          if (/node_modules\/(radix-ui|@radix-ui|@floating-ui|class-variance-authority|clsx|react-remove-scroll|react-remove-scroll-bar|react-style-singleton|use-callback-ref|use-sidecar|aria-hidden|get-nonce|detect-node-es|tslib)\//.test(id)) return 'admin-ui';
+          return undefined;
         },
       },
     },

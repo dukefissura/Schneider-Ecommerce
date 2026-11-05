@@ -2,14 +2,29 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { CaretDoubleLeft, CaretDoubleRight, List } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+// O tema vem antes: em empate de especificidade, o CSS da moldura vence.
+import './shadcn/tema.css';
 import './AdminLayout.css';
 import './admin/admin-comum.css';
 import useDocumentTitle from '../utils/useDocumentTitle';
 import useAvisoPedidoPago, { atualizarTitulo, marcarPedidosComoVistos } from '../utils/useAvisoPedidoPago';
 import useAtalhosAdmin, { ATALHOS } from '../utils/useAtalhosAdmin';
-import useIsMobile from '../utils/useIsMobile';
 import BuscaGlobal from './admin/BuscaGlobal';
 import Modal from './ui/Modal';
+import { Button } from '@/components/shadcn/button';
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarGroupLabel,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarProvider,
+  useSidebar,
+} from '@/components/shadcn/sidebar';
 
 const Icon = ({ d, size = 18 }) => (
   <svg aria-hidden="true" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -88,38 +103,24 @@ const GRUPOS = [
 ];
 const itemPorCaminho = Object.fromEntries(navItems.map((i) => [i.path, i]));
 
-export default function AdminLayout({ children, title }) {
+// useSidebar só funciona abaixo do provider, por isso a moldura é um componente à parte.
+export default function AdminLayout(props) {
+  return (
+    <SidebarProvider className="admin-layout">
+      <MolduraAdmin {...props} />
+    </SidebarProvider>
+  );
+}
+
+function MolduraAdmin({ children, title }) {
   useDocumentTitle(title ? `${title} — Admin` : 'Admin');
   const location  = useLocation();
   const navigate  = useNavigate();
   const { logout } = useAuth();
-  // collapsed = sidebar retraída (só ícones), mobileOpen = gaveta mobile
-  const [collapsed, setCollapsed]   = useState(false);
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const contentRef = useRef(null);
-  const isMobile = useIsMobile();
+  const { state, open, isMobile, openMobile, setOpenMobile, toggleSidebar, gatilhoMobileRef } = useSidebar();
   // Na gaveta o menu sempre mostra os nomes: "recolhido" só existe no desktop.
-  const recolhido = collapsed && !isMobile;
-  const abrirMenuRef = useRef(null);
-  const menuRef = useRef(null);
-
-  // A gaveta se comporta como diálogo: Esc fecha, o foco entra e volta ao botão.
-  useEffect(() => {
-    if (!mobileOpen) return undefined;
-    const botao = abrirMenuRef.current;
-    menuRef.current?.querySelector('a, button')?.focus();
-    const aoTeclar = (e) => { if (e.key === 'Escape') setMobileOpen(false); };
-    window.addEventListener('keydown', aoTeclar);
-    return () => {
-      window.removeEventListener('keydown', aoTeclar);
-      // Só depois de o React tirar o `inert`, senão o foco não pousa no botão.
-      requestAnimationFrame(() => botao?.focus());
-    };
-  }, [mobileOpen]);
-
-  // Girar o tablet para além de 768px esconde a gaveta; sem isto o conteúdo
-  // ficaria `inert`, sem nenhum jeito visível de sair.
-  useEffect(() => { if (!isMobile) setMobileOpen(false); }, [isMobile]);
+  const recolhido = state === 'collapsed' && !isMobile;
+  const contentRef = useRef(null);
 
   const buscaRef = useRef(null);
   const [ajuda, setAjuda] = useState(false);
@@ -177,69 +178,77 @@ export default function AdminLayout({ children, title }) {
   const handleLogout = () => { logout(); navigate('/login'); };
 
   return (
-    <div className={`admin-layout${recolhido ? ' sidebar-collapsed' : ''}`}>
-      {mobileOpen && <div className="admin-overlay" onClick={() => setMobileOpen(false)} />}
-
-      <aside ref={menuRef} className={`admin-sidebar ${mobileOpen ? 'mobile-open' : ''}`}>
-        <div className="admin-sidebar-topo">
+    <>
+      <Sidebar tituloMobile="Menu do painel">
+        <SidebarHeader>
           {!recolhido && <span className="admin-marca">Schneider</span>}
-          <button
-            type="button"
-            className="admin-sidebar-toggle"
-            onClick={() => setCollapsed((c) => !c)}
-            aria-label={recolhido ? 'Expandir menu' : 'Retrair menu'}
-            aria-expanded={!recolhido}
-            title={recolhido ? 'Expandir menu' : 'Retrair menu'}
-          >
-            {recolhido ? <CaretDoubleRight size={16} aria-hidden="true" /> : <CaretDoubleLeft size={16} aria-hidden="true" />}
-          </button>
-        </div>
+          {!isMobile && (
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={toggleSidebar}
+              aria-label={recolhido ? 'Expandir menu' : 'Retrair menu'}
+              aria-expanded={open}
+              title={recolhido ? 'Expandir menu' : 'Retrair menu'}
+            >
+              {recolhido ? <CaretDoubleRight size={16} aria-hidden="true" /> : <CaretDoubleLeft size={16} aria-hidden="true" />}
+            </Button>
+          )}
+        </SidebarHeader>
 
-        <nav className="admin-nav" aria-label="Menu do painel">
-          {GRUPOS.map((grupo) => (
-            <div key={grupo.rotulo} className="admin-nav-grupo" role="group" aria-label={grupo.rotulo}>
-              {!recolhido && <p className="admin-nav-label" aria-hidden="true">{grupo.rotulo}</p>}
-              {grupo.caminhos.map((c) => itemPorCaminho[c]).map((item) => (
-                <Link
-                  key={item.path}
-                  to={item.path}
-                  className={`admin-nav-item ${isActive(item) ? 'active' : ''}`}
-                  aria-current={isActive(item) ? 'page' : undefined}
-                  aria-label={recolhido ? item.label : undefined}
-                  onClick={() => setMobileOpen(false)}
-                  title={recolhido ? item.label : undefined}
-                >
-                  <span className="admin-nav-icon">{item.icon}</span>
-                  {!recolhido && <span className="admin-nav-label-text">{item.label}</span>}
+        <SidebarContent>
+          <nav aria-label="Menu do painel">
+            {GRUPOS.map((grupo) => (
+              <SidebarGroup key={grupo.rotulo} role="group" aria-label={grupo.rotulo}>
+                <SidebarGroupLabel aria-hidden="true">{grupo.rotulo}</SidebarGroupLabel>
+                <SidebarMenu>
+                  {grupo.caminhos.map((c) => itemPorCaminho[c]).map((item) => (
+                    <SidebarMenuItem key={item.path}>
+                      <SidebarMenuButton asChild isActive={isActive(item)} tooltip={item.label}>
+                        <Link to={item.path} onClick={() => setOpenMobile(false)}>
+                          <span className="admin-nav-icon">{item.icon}</span>
+                          <span>{item.label}</span>
+                        </Link>
+                      </SidebarMenuButton>
+                    </SidebarMenuItem>
+                  ))}
+                </SidebarMenu>
+              </SidebarGroup>
+            ))}
+          </nav>
+        </SidebarContent>
+
+        <SidebarFooter>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild tooltip="Ver loja">
+                <Link to="/">
+                  <span className="admin-nav-icon"><Icon d={['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z']} /></span>
+                  <span>Ver loja</span>
                 </Link>
-              ))}
-            </div>
-          ))}
-        </nav>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton type="button" onClick={handleLogout} tooltip="Sair">
+                <span className="admin-nav-icon"><Icon d={['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9']} /></span>
+                <span>Sair</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        </SidebarFooter>
+      </Sidebar>
 
-        <div className="admin-sidebar-footer">
-          <Link to="/" className="admin-nav-item" aria-label={recolhido ? 'Ver loja' : undefined} title={recolhido ? 'Ver loja' : undefined}>
-            <span className="admin-nav-icon">
-              <Icon d={['M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z']} />
-            </span>
-            {!recolhido && <span className="admin-nav-label-text">Ver loja</span>}
-          </Link>
-          <button type="button" className="admin-nav-item" onClick={handleLogout} aria-label={recolhido ? 'Sair' : undefined} title={recolhido ? 'Sair' : undefined}>
-            <span className="admin-nav-icon">
-              <Icon d={['M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4', 'M16 17l5-5-5-5', 'M21 12H9']} />
-            </span>
-            {!recolhido && <span className="admin-nav-label-text">Sair</span>}
-          </button>
-        </div>
-      </aside>
-
-      <div className="admin-main" inert={mobileOpen || undefined}>
+      <div className="admin-main">
         <header className="admin-topbar">
-          <button ref={abrirMenuRef} type="button" className="admin-menu-toggle" onClick={() => setMobileOpen(true)} aria-label="Abrir menu" aria-expanded={mobileOpen}><List size={20} aria-hidden="true" /></button>
+          {isMobile && (
+            <Button ref={gatilhoMobileRef} variant="ghost" size="icon" onClick={() => setOpenMobile(true)} aria-label="Abrir menu" aria-expanded={openMobile}>
+              <List size={20} aria-hidden="true" />
+            </Button>
+          )}
           <h1 className="admin-page-title">{title}</h1>
           <BuscaGlobal ref={buscaRef} />
           <div className="admin-topbar-right">
-            <button type="button" className="admin-atalhos" onClick={mostrarAjuda} aria-label="Atalhos de teclado" title="Atalhos de teclado (?)">?</button>
+            <Button variant="outline" size="icon" className="admin-atalhos" onClick={mostrarAjuda} aria-label="Atalhos de teclado" title="Atalhos de teclado (?)">?</Button>
           </div>
         </header>
 
@@ -259,6 +268,6 @@ export default function AdminLayout({ children, title }) {
           </dl>
         </Modal>
       </div>
-    </div>
+    </>
   );
 }

@@ -38,18 +38,34 @@ describe('AdminLayout', () => {
     expect(screen.getByRole('button', { name: 'Expandir menu' })).toHaveAttribute('aria-expanded', 'false');
   });
 
-  it('fecha a gaveta com Esc, devolve o foco e libera o conteúdo', async () => {
+  it('fecha a gaveta com Esc e devolve o foco', async () => {
     tela(390);
     abrir();
     const botao = screen.getByRole('button', { name: 'Abrir menu' });
     expect(botao).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(botao);
+    const gaveta = await screen.findByRole('dialog', { name: 'Menu do painel' });
     expect(botao).toHaveAttribute('aria-expanded', 'true');
-    expect(document.querySelector('.admin-main')).toHaveAttribute('inert');
-    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(gaveta).toContainElement(document.activeElement));
+    fireEvent.keyDown(gaveta, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(botao).toHaveAttribute('aria-expanded', 'false');
-    expect(document.querySelector('.admin-main')).not.toHaveAttribute('inert');
     await waitFor(() => expect(botao).toHaveFocus());
+  });
+
+  it('fecha a gaveta ao escolher um item', async () => {
+    tela(390);
+    abrir();
+    fireEvent.click(screen.getByRole('button', { name: 'Abrir menu' }));
+    const gaveta = await screen.findByRole('dialog', { name: 'Menu do painel' });
+    fireEvent.click(within(gaveta).getByRole('link', { name: 'Produtos' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('não grava cookie ao recolher o menu', () => {
+    abrir();
+    fireEvent.click(screen.getByRole('button', { name: 'Retrair menu' }));
+    expect(document.cookie).toBe('');
   });
 
   it('na gaveta mostra os nomes mesmo se o menu estava recolhido', () => {
