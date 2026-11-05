@@ -111,30 +111,6 @@
   color: var(--text-secondary);
 }
 
-/* Seletor com a cor da situação: lê-se a lista sem abrir cada pedido. */
-.ao-select {
-  min-height: 36px;
-  padding: 0 var(--space-2);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg-primary);
-  color: var(--text-primary);
-  font: inherit;
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-}
-
-.ao-select[data-tone='warning'] { background: var(--warning-bg); border-color: var(--warning-border); color: var(--warning-text); }
-.ao-select[data-tone='success'] { background: var(--success-bg); border-color: var(--success-border); color: var(--success-text); }
-.ao-select[data-tone='danger'] { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
-.ao-select[data-tone='info'] { background: var(--info-bg); color: var(--info-text); }
-.ao-select[data-tone='primary'] { background: var(--primary-subtle); color: var(--primary-text); }
-
-.ao-select:disabled {
-  opacity: 0.8;
-  cursor: not-allowed;
-}
-
 .ao-icone {
   display: inline-flex;
   align-items: center;
