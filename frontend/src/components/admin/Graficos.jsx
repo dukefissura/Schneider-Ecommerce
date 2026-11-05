@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
 import './Graficos.css';
 
 /*
@@ -11,7 +12,7 @@ import './Graficos.css';
 
 const LARGURA_INICIAL = 640;
 const ALTURA = 220;
-const MARGEM = { topo: 12, direita: 8, base: 26, esquerda: 52 };
+const MARGEM = { topo: 12, direita: 8, base: 26, esquerda: 60 };
 
 /** Teto "redondo" para o eixo: 1, 2, 2,5 ou 5 × potência de 10. */
 function tetoRedondo(max) {
@@ -21,7 +22,9 @@ function tetoRedondo(max) {
   return passo * pot;
 }
 
-const compacto = (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mil` : v.toLocaleString('pt-BR'));
+// Duas casas: com teto de 2.500, a marca do meio é 1.250, e uma casa só a
+// escreveria "1,3 mil", um valor que a linha não representa.
+const compacto = (v) => (v >= 1000 ? `${(v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 2 })} mil` : v.toLocaleString('pt-BR'));
 
 const diaCurto = (iso) => { const [, m, d] = iso.split('-'); return `${d}/${m}`; };
 const diaLongo = (iso) => new Date(`${iso}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
@@ -83,6 +86,9 @@ export function ColunasPorDia({ dados, formatarValor, rotulo, periodo = {} }) {
   };
 
   const d = ativo !== null ? dados[ativo] : null;
+  // Nas pontas o tooltip abre para dentro: centralizado, saía da tela no celular.
+  const posicao = d ? (MARGEM.esquerda + (ativo + 0.5) * banda) / LARGURA : 0;
+  const lado = posicao < 0.2 ? 'inicio' : posicao > 0.8 ? 'fim' : 'meio';
 
   return (
     <div className="gr">
@@ -125,7 +131,7 @@ export function ColunasPorDia({ dados, formatarValor, rotulo, periodo = {} }) {
           })}
         </svg>
         {d && (
-          <div className="gr-tooltip" style={{ left: `${((MARGEM.esquerda + (ativo + 0.5) * banda) / LARGURA) * 100}%` }}>
+          <div className="gr-tooltip" data-lado={lado} style={{ left: `${posicao * 100}%` }}>
             <strong>{formatarValor(d.valor)}</strong>
             <span>{longo(d.dia)} · {d.pedidos} {d.pedidos === 1 ? 'pedido' : 'pedidos'}</span>
           </div>
@@ -136,39 +142,55 @@ export function ColunasPorDia({ dados, formatarValor, rotulo, periodo = {} }) {
       </p>
       <details className="gr-tabela">
         <summary>Ver os números em tabela</summary>
-        <table>
-          <thead><tr><th scope="col">{coluna}</th><th scope="col">Pedidos</th><th scope="col">Valor</th></tr></thead>
-          <tbody>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead scope="col">{coluna}</TableHead>
+              <TableHead scope="col" className="adm-num">Pedidos</TableHead>
+              <TableHead scope="col" className="adm-num">Valor</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {dados.map((p) => (
-              <tr key={p.dia}><td>{completo(p.dia)}</td><td>{p.pedidos}</td><td>{formatarValor(p.valor)}</td></tr>
+              <TableRow key={p.dia}>
+                <TableCell>{completo(p.dia)}</TableCell>
+                <TableCell className="adm-num">{p.pedidos}</TableCell>
+                <TableCell className="adm-num">{formatarValor(p.valor)}</TableCell>
+              </TableRow>
             ))}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </details>
     </div>
   );
 }
 
 /**
- * Barras horizontais ordenadas (ranking). O valor fica na ponta da barra, em
- * cor de texto; o nome fica acima, inteiro, sem cortar.
+ * Barras horizontais ordenadas (ranking). Nome e valor na mesma linha, com a
+ * barra fina embaixo: o valor em coluna à direita deixa comparar os números
+ * sem seguir a ponta de cada barra.
  *
  * @param {Array<{chave:string, nome:string, valor:number, detalhe?:string}>} itens
+ * @param {number} [total] só quando as linhas somam mesmo esse valor
  */
-export function BarrasHorizontais({ itens, formatarValor, vazio = 'Sem dados no período.' }) {
+export function BarrasHorizontais({ itens, formatarValor, vazio = 'Sem dados no período.', total }) {
   if (itens.length === 0) return <p className="gr-vazio">{vazio}</p>;
   const max = Math.max(...itens.map((i) => i.valor), 0) || 1;
   return (
-    <ol className="gr-barras">
-      {itens.map((i) => (
-        <li key={i.chave}>
-          <span className="gr-barras-nome">{i.nome}{i.detalhe && <small>{i.detalhe}</small>}</span>
-          <span className="gr-barras-linha">
-            <span className="gr-barras-barra" style={{ width: `${Math.max(1, (i.valor / max) * 100)}%` }} />
-            <span className="gr-barras-valor">{formatarValor(i.valor)}</span>
-          </span>
-        </li>
-      ))}
-    </ol>
+    <>
+      <ol className="gr-barras">
+        {itens.map((i) => (
+          <li key={i.chave}>
+            <span className="gr-barras-nome">{i.nome}{i.detalhe && <small>{i.detalhe}</small>}</span>
+            <span className="gr-barras-linha">
+              <span className="gr-barras-barra" style={{ width: `${Math.max(1, (i.valor / max) * 100)}%` }} />
+              <span className="gr-barras-valor">{formatarValor(i.valor)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {/* Fio duplo só aqui: é a marca de que a linha é mesmo uma soma. */}
+      {total !== undefined && <p className="gr-total"><span>Total</span><strong>{formatarValor(total)}</strong></p>}
+    </>
   );
 }

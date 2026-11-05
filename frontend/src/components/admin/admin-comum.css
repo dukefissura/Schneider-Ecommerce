@@ -37,6 +37,7 @@ html:has(.main-content--admin) {
 }
 
 .adm-codigo {
+  white-space: nowrap;
   font-family: var(--font-mono);
   font-size: 0.95em;
 }
@@ -246,4 +247,38 @@ html:has(.main-content--admin) {
 
 .adm-titulo-secao--solto {
   padding: 0;
+}
+
+/* Número em coluna: à direita e com algarismos de mesma largura, para as casas
+   se alinharem de uma linha para a outra. */
+.adm-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Linha de nota: rótulo, pontilhado, valor. O pontilhado é decorativo e vem de
+   --text-light; quem liga o par é o alinhamento, não ele. */
+.adm-linha {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.adm-linha > :first-child {
+  order: 0;
+  min-width: 0;
+}
+
+.adm-linha > :last-child {
+  order: 2;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.adm-linha::before {
+  content: '';
+  order: 1;
+  flex: 1;
+  min-width: var(--space-4);
+  border-bottom: 1px dotted var(--text-light);
 }

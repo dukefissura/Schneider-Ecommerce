@@ -1,5 +1,305 @@
-/* Painel do admin. Substitui o painel antigo de ícones desenhados à mão e
-   cores hex soltas. */
+/* Painel em folha contínua. Ao fim do arquivo, as classes antigas que Relatórios
+   ainda usa até ganhar o mesmo desenho. */
+
+.ad-periodos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.ad-erro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: var(--text-primary);
+}
+
+.ad-erro > svg {
+  flex-shrink: 0;
+  color: var(--danger);
+}
+
+.ad-erro-acao {
+  padding-inline: var(--space-3);
+}
+
+/* Duas colunas de leitura: o trabalho principal à esquerda, o que pede ação e
+   o que se confere de relance à direita. */
+.ad-folha {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr);
+  transition: opacity var(--dur-2) var(--ease-out);
+}
+
+.ad-folha.is-loading {
+  opacity: 0.55;
+}
+
+.ad-s {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.ad-s--inteira {
+  grid-column: 1 / -1;
+}
+
+.ad-s--lado {
+  border-left: 1px solid var(--border);
+}
+
+.ad-sk-titulo {
+  width: 30%;
+  height: 20px;
+}
+
+.ad-sk-linha {
+  height: 16px;
+}
+
+.ad-sk-grafico {
+  height: 220px;
+}
+
+.ad-titulo {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-md);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.ad-titulo-linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* Em 1158px de folha, a coluna de valor largada no meio afastava o número do
+   rótulo; a primeira coluna fica estreita e a comparação leva a sobra. */
+.ad-resumo tbody th {
+  width: 12rem;
+  color: var(--text-primary);
+  font-size: var(--adm-texto-denso);
+  font-weight: var(--weight-regular);
+}
+
+/* Só em coluna: no celular a linha vira ficha, e esta largura a quebraria. */
+@media (min-width: 769px) {
+  .ad-resumo td:nth-child(2),
+  .ad-resumo td:nth-child(3),
+  .ad-resumo thead th:nth-child(2),
+  .ad-resumo thead th:nth-child(3) {
+    width: 9rem;
+  }
+
+  /* Número alinhado à direita colado em texto alinhado à esquerda se lê como
+     uma coisa só. */
+  .ad-resumo td:last-child,
+  .ad-resumo thead th:last-child {
+    padding-left: var(--space-8);
+  }
+}
+
+.ad-resumo .is-forte th,
+.ad-resumo .is-forte td.adm-num {
+  font-size: var(--text-md);
+  font-weight: var(--weight-bold);
+}
+
+.ad-anterior {
+  display: block;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.ad-resumo .ad-calculo {
+  color: var(--text-secondary);
+}
+
+.ad-sub,
+.ad-nota {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--adm-texto-denso);
+}
+
+.ad-nota {
+  font-size: var(--text-xs);
+}
+
+/* Direção na seta, texto em tinta: mesma regra dos estados do admin. A seta
+   também muda de forma, então o sentido não depende da cor. */
+.ad-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-primary);
+  font-weight: var(--weight-medium);
+}
+
+.ad-delta.is-up svg {
+  color: var(--success);
+}
+
+.ad-delta.is-down svg {
+  color: var(--danger);
+}
+
+.ad-acao {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ad-acao li {
+  align-items: center;
+  min-height: var(--adm-linha);
+}
+
+.ad-acao a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--adm-controle);
+  color: var(--text-primary);
+  font-size: var(--adm-texto-denso);
+  text-decoration: none;
+}
+
+.ad-acao a:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.ad-acao a svg {
+  color: var(--text-secondary);
+}
+
+.ad-acao a:focus-visible,
+.ad-link:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
+}
+
+.ad-acao strong {
+  font-size: var(--text-md);
+  color: var(--text-primary);
+}
+
+.ad-link {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--adm-controle);
+  color: var(--primary-text);
+  font-size: var(--adm-texto-denso);
+  font-weight: var(--weight-semibold);
+}
+
+@media (max-width: 1024px) {
+  .ad-folha {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ad-s--lado {
+    border-left: 0;
+  }
+}
+
+/* No celular as linhas do resumo viram fichas com pontilhado. */
+@media (max-width: 768px) {
+  /* Três períodos cabem numa linha a partir de 390px; abaixo disso, quebram. */
+  .ad-periodos {
+    gap: 0;
+    padding-inline: var(--space-1);
+  }
+
+  .ad-periodos [data-slot='toggle'] {
+    flex: 1;
+    padding-inline: var(--space-1);
+  }
+
+  .ad-resumo thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .ad-resumo,
+  .ad-resumo tbody,
+  .ad-resumo tr,
+  .ad-resumo tbody th,
+  .ad-resumo td {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .ad-resumo tr {
+    padding-block: var(--space-2);
+  }
+
+  .ad-resumo tbody th,
+  .ad-resumo td {
+    padding: var(--space-1) 0;
+  }
+
+  .ad-resumo tbody th {
+    font-weight: var(--weight-bold);
+  }
+
+  .ad-resumo .ad-so-largo {
+    display: none;
+  }
+
+  .ad-resumo td[data-label] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: flex-end;
+    gap: var(--space-1) var(--space-2);
+    text-align: right;
+  }
+
+  .ad-resumo td[data-label]::before {
+    content: attr(data-label);
+    order: -2;
+    color: var(--text-secondary);
+    font-size: var(--text-xs);
+    font-weight: var(--weight-semibold);
+  }
+
+  .ad-resumo td[data-label]::after {
+    content: '';
+    order: -1;
+    flex: 1;
+    min-width: var(--space-4);
+    border-bottom: 1px dotted var(--text-light);
+  }
+
+  .ad-anterior {
+    width: 100%;
+  }
+}
+
+/* ── Só Relatórios, até a tela dele mudar ── */
 
 .ad-filtro {
   display: flex;
@@ -27,15 +327,6 @@
   background: var(--text-primary);
   border-color: var(--text-primary);
   color: var(--bg-primary);
-}
-
-.ad-erro {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin: 0;
-  padding: var(--space-3) var(--space-4);
-  color: var(--danger-text);
 }
 
 .ad-grade {
@@ -77,29 +368,13 @@
   grid-column: 1 / -1;
 }
 
-.ad-rotulo,
-.ad-titulo {
+.ad-rotulo {
   margin: 0;
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);
   color: var(--text-secondary);
 }
 
-.ad-titulo {
-  font-size: var(--text-base);
-  color: var(--text-primary);
-}
-
-.ad-titulo-linha {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
-/* Número principal: um só por tela, na mesma fonte do resto. Algarismos
-   proporcionais em tamanho grande (tabulares só em coluna). */
 .ad-hero-valor {
   margin: 0;
   font-size: clamp(2.25rem, 1.6rem + 2vw, 3rem);
@@ -113,128 +388,6 @@
   font-size: var(--text-2xl);
   font-weight: var(--weight-bold);
   color: var(--text-primary);
-}
-
-.ad-sub,
-.ad-nota {
-  margin: 0;
-  font-size: var(--text-sm);
-  color: var(--text-secondary);
-}
-
-.ad-nota {
-  font-size: var(--text-xs);
-}
-
-.ad-delta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-size: var(--text-sm);
-  font-weight: var(--weight-semibold);
-  color: var(--text-secondary);
-}
-
-.ad-delta.is-up {
-  color: var(--success-text);
-}
-
-.ad-delta.is-down {
-  color: var(--danger-text);
-}
-
-.ad-acao ul {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.ad-acao li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  min-height: 44px;
-  border-bottom: 1px solid var(--border);
-}
-
-.ad-acao li:last-child {
-  border-bottom: 0;
-}
-
-.ad-acao a {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  color: var(--text-primary);
-  font-size: var(--text-sm);
-  text-decoration: none;
-}
-
-.ad-acao a:hover {
-  color: var(--primary-text);
-  text-decoration: underline;
-}
-
-.ad-acao a svg {
-  color: var(--text-secondary);
-}
-
-.ad-acao strong {
-  font-size: var(--text-lg);
-  color: var(--text-primary);
-  font-variant-numeric: tabular-nums;
-}
-
-.ad-tabela {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: var(--text-sm);
-}
-
-.ad-tabela th,
-.ad-tabela td {
-  padding: var(--space-2);
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  color: var(--text-primary);
-}
-
-.ad-tabela th {
-  font-size: var(--text-xs);
-  color: var(--text-secondary);
-}
-
-.ad-tabela .is-right {
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.ad-estoque {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-weight: var(--weight-semibold);
-  color: var(--warning-text);
-}
-
-.ad-estoque.is-zero {
-  color: var(--danger-text);
-}
-
-.ad-link {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  min-height: 36px;
-  color: var(--primary-text);
-  font-weight: var(--weight-semibold);
-}
-
-.ad-carregando {
-  padding: var(--space-8) 0;
 }
 
 @media (max-width: 1024px) {
