@@ -8,16 +8,15 @@ const logger = require('../utils/logger');
 // Subqueries correlacionadas de avaliacao, declaradas uma unica vez para que
 // o SELECT e o filtro por nota nao possam divergir.
 //
-// NOTA: 'reviews' em minusculas, como no banco de producao (o model declara
-// tableName 'Reviews', mas a tabela existente e minuscula — o MySQL do
-// Railway roda com lower_case_table_names). Mudar a grafia aqui quebraria a
-// query num servidor com nomes de tabela case-sensitive.
+// NOTA: 'Reviews' com a grafia do model. O MySQL de producao diferencia
+// maiusculas e tem tambem uma tabela `reviews`, vazia: a grafia errada nao da
+// erro, so devolve nota zero para sempre (models/__tests__/nomes-de-tabela).
 //
-// Custo: dependem do indice `reviews_product_id_idx` em reviews(productId),
+// Custo: dependem do indice `reviews_product_id_idx` em Reviews(productId),
 // criado na migracao aditiva do boot — sem ele, cada linha de produto dispara
 // uma varredura completa da tabela de avaliacoes.
-const AVG_RATING_SQL = '(SELECT COALESCE(AVG(r.rating), 0) FROM reviews r WHERE r.productId = `Product`.`id`)';
-const REVIEW_COUNT_SQL = '(SELECT COUNT(*) FROM reviews r WHERE r.productId = `Product`.`id`)';
+const AVG_RATING_SQL = '(SELECT COALESCE(AVG(r.rating), 0) FROM Reviews r WHERE r.productId = `Product`.`id`)';
+const REVIEW_COUNT_SQL = '(SELECT COUNT(*) FROM Reviews r WHERE r.productId = `Product`.`id`)';
 
 // Unidades vendidas em pedidos PAGOS. "Mais vendidos" ordenava por estoque
 // (`stock DESC`): o produto encalhado aparecia como campeao de vendas. Conta

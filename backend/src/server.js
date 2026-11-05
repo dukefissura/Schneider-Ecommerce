@@ -549,6 +549,7 @@ const corrigirPromessasNaoCumpridas = async () => {
         ['Até 10x sem juros no cartão', 'Parcele no cartão em até 12x'],
         ['5% OFF no PIX', 'Desconto no PIX'],
         ['Entrega garantida para todo o Brasil', 'Retire grátis na loja em Uruguaiana'],
+        ['Entrega rápida e segura', 'Retire grátis na loja em Uruguaiana'],
         ['Compra 100% segura', 'Pagamento pelo Mercado Pago'],
       ],
     };
@@ -783,7 +784,7 @@ const iniciarBanco = async () => {
 
   // Indices para as subqueries de avaliacao e para os joins de pedido —
   // sem eles cada calculo de nota media faz varredura completa da tabela.
-  await addIndexIfMissing('reviews',     ['productId'], 'reviews_product_id_idx');
+  await addIndexIfMissing('Reviews',     ['productId'], 'reviews_product_id_idx');
   await addIndexIfMissing('order_items', ['orderId'],   'order_items_order_id_idx');
   await addIndexIfMissing('order_items', ['productId'], 'order_items_product_id_idx');
   await addIndexIfMissing('orders',      ['userId'],    'orders_user_id_idx');

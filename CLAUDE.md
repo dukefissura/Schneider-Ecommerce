@@ -143,6 +143,12 @@ carrinhos e falha com um centavo de diferença.
 **Endereço do produto é `/produto/<slug>-<id>`** (`utils/slug.js`, igual nos
 dois lados). O servidor redireciona `/products/:id` e slug velho com 301.
 
+**Nome de tabela diferencia maiúsculas em produção.** O banco tem pares como
+`Reviews`/`reviews` e `StoreSettings`/`storesettings`, que são tabelas distintas.
+SQL escrito à mão usa o `tableName` do model: com a outra grafia não há erro, só
+dado vazio, e no Windows nem isso aparece. `models/__tests__/nomes-de-tabela.test.js`
+acusa.
+
 **Rotas com `/:id` vêm depois das rotas literais.** `DELETE /users/me` precisa
 ser registrada antes de `DELETE /users/:id`, senão o Express casa `"me"` como id.
 
