@@ -4,14 +4,16 @@ import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input, Select } from '../components/ui/Field';
-import { Pagination } from '../components/ui/Navigation';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input, Select } from '../components/admin/Campo';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { camposDoErro, mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import './AdminCoupons.css';
+import { Switch } from '@/components/shadcn/switch';
+import { Toggle } from '@/components/shadcn/toggle';
 
 const FILTROS = [
   { value: '', label: 'Todos' },
@@ -185,7 +187,7 @@ export default function AdminCoupons() {
     {
       key: 'ativo', label: 'Ativo', render: (c) => (
         <label className="adm-chave">
-          <input type="checkbox" role="switch" checked={c.isActive} onChange={() => alternar(c)} aria-label={`Cupom ${c.code} ativo`} />
+          <Switch checked={c.isActive} onCheckedChange={() => alternar(c)} aria-label={`Cupom ${c.code} ativo`} />
           <span aria-hidden="true">{c.isActive ? 'Sim' : 'Não'}</span>
         </label>
       ),
@@ -193,8 +195,8 @@ export default function AdminCoupons() {
     {
       key: 'acoes', label: '', render: (c) => (
         <span className="adm-acoes">
-          <button type="button" className="adm-icone" onClick={() => setEditando(c)} aria-label={`Editar cupom ${c.code}`}><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir cupom ${c.code}`}><Trash size={18} aria-hidden="true" /></button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => setEditando(c)} aria-label={`Editar cupom ${c.code}`}><PencilSimple size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir cupom ${c.code}`}><Trash size={18} aria-hidden="true" /></Button>
         </span>
       ),
     },
@@ -206,14 +208,14 @@ export default function AdminCoupons() {
         <div className="ac-topo">
           <div className="adm-filtros" role="group" aria-label="Filtrar cupons">
             {FILTROS.map((f) => (
-              <button key={f.value || 'todos'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ situacao: f.value })}>{f.label}</button>
+              <Toggle key={f.value || 'todos'} pressed={filtro === f.value} onPressedChange={() => mudar({ situacao: f.value })}>{f.label}</Toggle>
             ))}
           </div>
           <Button iconLeft={<Plus size={18} />} onClick={() => setEditando({})}>Novo cupom</Button>
         </div>
         <DataTable caption="Cupons" columns={colunas} rows={dados.lista} loading={dados.carregando} empty={filtro ? 'Nenhum cupom com esse filtro.' : 'Nenhum cupom cadastrado.'} />
         <div className="adm-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'cupom' : 'cupons'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'cupom' : 'cupons'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

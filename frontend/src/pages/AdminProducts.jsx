@@ -5,16 +5,18 @@ import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
 import FormularioProduto from '../components/admin/FormularioProduto';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input } from '../components/ui/Field';
-import { Pagination } from '../components/ui/Navigation';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input } from '../components/admin/Campo';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { getOptimizedImageUrl } from '../utils/imageOptimization';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import { lerCsv } from '../utils/csv';
 import './AdminProducts.css';
+import { Switch } from '@/components/shadcn/switch';
+import { NativeSelect } from '@/components/shadcn/native-select';
 
 const POR_PAGINA = 25;
 
@@ -82,11 +84,11 @@ function AcaoEmMassa({ acao, ids, categorias, onFechar, onFeito }) {
       {acao.id === 'categoria' && (
         <label className="apr-campo">
           <span>Nova categoria</span>
-          <select className="ui-input ui-select" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
+          <NativeSelect variante="campo" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
             <option value="">Escolha</option>
             <option value="sem">Sem categoria</option>
             {categorias.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-          </select>
+          </NativeSelect>
         </label>
       )}
       {acao.id === 'reajuste' && !previa && (
@@ -352,15 +354,16 @@ export default function AdminProducts() {
     {
       key: 'ativo', label: 'Na loja', render: (p) => (
         <label className="adm-chave">
-          <input type="checkbox" role="switch" checked={p.active} onChange={() => alternarAtivo(p)} aria-label={`${p.name} na loja`} />
+          <Switch checked={p.active} onCheckedChange={() => alternarAtivo(p)} aria-label={`${p.name} na loja`} />
           <span aria-hidden="true">{p.active ? 'Sim' : 'Não'}</span>
         </label>
       ),
     },
     {
       key: 'home', label: 'Destaque', render: (p) => (
-        <button
-          type="button"
+        <Button
+          variant="ghost"
+          size="icon"
           className={`adm-icone${destaques.includes(p.id) ? ' is-on' : ''}`}
           aria-pressed={destaques.includes(p.id)}
           onClick={() => alternarDestaque(p)}
@@ -368,15 +371,15 @@ export default function AdminProducts() {
           title="Destaque na home"
         >
           <House size={18} weight={destaques.includes(p.id) ? 'fill' : 'regular'} aria-hidden="true" />
-        </button>
+        </Button>
       ),
     },
     {
       key: 'acoes', label: '', render: (p) => (
         <span className="adm-acoes">
-          <button type="button" className="adm-icone" onClick={() => setEditando(p)} aria-label={`Editar ${p.name}`} title="Editar"><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone" onClick={() => duplicar(p)} aria-label={`Duplicar ${p.name}`} title="Duplicar"><Copy size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(p)} aria-label={`Excluir ${p.name}`} title="Excluir"><Trash size={18} aria-hidden="true" /></button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => setEditando(p)} aria-label={`Editar ${p.name}`} title="Editar"><PencilSimple size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => duplicar(p)} aria-label={`Duplicar ${p.name}`} title="Duplicar"><Copy size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(p)} aria-label={`Excluir ${p.name}`} title="Excluir"><Trash size={18} aria-hidden="true" /></Button>
         </span>
       ),
     },
@@ -411,11 +414,11 @@ export default function AdminProducts() {
           <Input label="Buscar" type="search" placeholder="Nome ou código" value={termo} onChange={(e) => setTermo(e.target.value)} className="apr-busca" />
           <label className="apr-campo">
             <span>Categoria</span>
-            <select className="ui-input ui-select" value={categoria} onChange={(e) => mudar({ categoria: e.target.value })}>
+            <NativeSelect variante="campo" value={categoria} onChange={(e) => mudar({ categoria: e.target.value })}>
               <option value="">Todas</option>
               <option value="sem">Sem categoria</option>
               {categorias.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
-            </select>
+            </NativeSelect>
           </label>
         </div>
 
@@ -441,7 +444,7 @@ export default function AdminProducts() {
         />
 
         <div className="adm-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'produto' : 'produtos'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'produto' : 'produtos'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

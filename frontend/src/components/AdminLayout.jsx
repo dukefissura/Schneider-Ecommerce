@@ -10,7 +10,8 @@ import useDocumentTitle from '../utils/useDocumentTitle';
 import useAvisoPedidoPago, { atualizarTitulo, marcarPedidosComoVistos } from '../utils/useAvisoPedidoPago';
 import useAtalhosAdmin, { ATALHOS } from '../utils/useAtalhosAdmin';
 import BuscaGlobal from './admin/BuscaGlobal';
-import Modal from './ui/Modal';
+import Confirmacao from './admin/Confirmacao';
+import Modal from './admin/Janela';
 import { Button } from '@/components/shadcn/button';
 import {
   Sidebar,
@@ -120,7 +121,6 @@ function MolduraAdmin({ children, title }) {
   const { state, open, isMobile, openMobile, setOpenMobile, toggleSidebar, gatilhoMobileRef } = useSidebar();
   // Na gaveta o menu sempre mostra os nomes: "recolhido" só existe no desktop.
   const recolhido = state === 'collapsed' && !isMobile;
-  const contentRef = useRef(null);
 
   const buscaRef = useRef(null);
   const [ajuda, setAjuda] = useState(false);
@@ -136,41 +136,6 @@ function MolduraAdmin({ children, title }) {
     if (location.pathname === '/admin/orders') marcarPedidosComoVistos();
     else atualizarTitulo();
   }, [location.pathname, title]);
-
-  useEffect(() => {
-    const root = contentRef.current;
-    if (!root) return;
-
-    const applyMobileTableLabels = () => {
-      const tables = root.querySelectorAll('.admin-table');
-
-      tables.forEach((table) => {
-        const headers = Array.from(table.querySelectorAll('thead th')).map((th) =>
-          (th.textContent || '').trim() || 'Campo'
-        );
-
-        table.querySelectorAll('tbody tr').forEach((row) => {
-          Array.from(row.children).forEach((cell, index) => {
-            if (cell.tagName === 'TD') {
-              cell.setAttribute('data-label', headers[index] || `Campo ${index + 1}`);
-            }
-          });
-        });
-      });
-    };
-
-    applyMobileTableLabels();
-
-    const observer = new MutationObserver(() => {
-      applyMobileTableLabels();
-    });
-
-    observer.observe(root, { childList: true, subtree: true });
-
-    return () => {
-      observer.disconnect();
-    };
-  }, [location.pathname]);
 
   const isActive = (item) =>
     item.exact ? location.pathname === item.path : location.pathname.startsWith(item.path);
@@ -253,9 +218,12 @@ function MolduraAdmin({ children, title }) {
         </header>
 
         {/* div, não <main>: o App já envolve tudo num <main id="conteudo">. */}
-        <div className="admin-content" ref={contentRef}>
+        <div className="admin-content">
           {children}
         </div>
+
+        {/* A vitrine mostra os componentes como a loja os vê, inclusive a confirmação. */}
+        {location.pathname !== '/admin/ui' && <Confirmacao />}
 
         <Modal open={ajuda} onClose={() => setAjuda(false)} size="sm" title="Atalhos de teclado">
           <dl className="admin-atalhos-lista">

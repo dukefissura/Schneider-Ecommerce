@@ -3,13 +3,14 @@ import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input } from '../components/ui/Field';
-import { Checkbox } from '../components/ui/Choice';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input } from '../components/admin/Campo';
+import { Checkbox } from '../components/admin/Escolha';
 import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
+import { Switch } from '@/components/shadcn/switch';
 
 /*
  * Só o que entra no valor cobrado: as opções de entrega (preço fixo por
@@ -151,7 +152,7 @@ export default function AdminShipping() {
     {
       key: 'ativo', label: 'No checkout', render: (m) => (
         <label className="adm-chave">
-          <input type="checkbox" role="switch" checked={m.isActive} onChange={() => alternar(m)} aria-label={`${m.name} no checkout`} />
+          <Switch checked={m.isActive} onCheckedChange={() => alternar(m)} aria-label={`${m.name} no checkout`} />
           <span aria-hidden="true">{m.isActive ? 'Sim' : 'Não'}</span>
         </label>
       ),
@@ -159,8 +160,8 @@ export default function AdminShipping() {
     {
       key: 'acoes', label: '', render: (m) => (
         <span className="adm-acoes">
-          <button type="button" className="adm-icone" onClick={() => setEditando(m)} aria-label={`Editar ${m.name}`}><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(m)} aria-label={`Excluir ${m.name}`}><Trash size={18} aria-hidden="true" /></button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => setEditando(m)} aria-label={`Editar ${m.name}`}><PencilSimple size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(m)} aria-label={`Excluir ${m.name}`}><Trash size={18} aria-hidden="true" /></Button>
         </span>
       ),
     },

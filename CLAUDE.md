@@ -76,7 +76,10 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
 - **Componentes base em `frontend/src/components/ui`** (Button, Input, Modal,
   `toast`, `confirmar`, Price…), vitrine em `/admin/ui`. Nada de `alert()` ou
   `window.confirm()` — a confirmação nomeia o que vai sair ("Excluir o produto
-  “X”?") e diz se dá para desfazer.
+  “X”?") e diz se dá para desfazer. No admin, as telas importam de
+  `components/admin` (`Botao`, `Campo`, `Janela`, `Escolha`, `Paginacao`), com os
+  mesmos parâmetros, sobre o shadcn: a janela do Radix trava o que está fora
+  dela, e um `Modal` da loja aberto por cima ficaria sem clique.
 
 ## Texto e visual da loja
 

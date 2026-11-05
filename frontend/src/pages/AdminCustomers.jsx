@@ -4,11 +4,12 @@ import { CheckCircle, Clock, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import { Input } from '../components/ui/Field';
-import { Pagination } from '../components/ui/Navigation';
+import { Input } from '../components/admin/Campo';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarTelefone } from '../utils/masks';
+import Button from '../components/admin/Botao';
 
 export default function AdminCustomers() {
   const [params, setParams] = useSearchParams();
@@ -72,9 +73,9 @@ export default function AdminCustomers() {
     { key: 'pedidos', label: '', render: (c) => <Link to={`/admin/orders?q=${encodeURIComponent(c.email)}`} className="adm-link">Ver pedidos</Link> },
     {
       key: 'acoes', label: '', render: (c) => (
-        <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir a conta de ${c.name}`}>
+        <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir a conta de ${c.name}`}>
           <Trash size={18} aria-hidden="true" />
-        </button>
+        </Button>
       ),
     },
   ];
@@ -87,7 +88,7 @@ export default function AdminCustomers() {
         </div>
         <DataTable caption="Clientes" columns={colunas} rows={dados.lista} loading={dados.carregando} empty={busca ? 'Nenhum cliente com essa busca.' : 'Nenhum cliente cadastrado.'} />
         <div className="adm-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'cliente' : 'clientes'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'cliente' : 'clientes'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

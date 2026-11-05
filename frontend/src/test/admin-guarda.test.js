@@ -104,6 +104,25 @@ describe('shadcn dentro das regras do projeto', () => {
     expect(jsx).not.toMatch(/sh:[\w:\-[\]=&>]*(?:bg|text|border|ring|fill|outline)-[a-z-]+\/\d+/);
   });
 
+  // A janela do Radix trava o que está fora dela: um Modal ou uma confirmação da
+  // loja aberta por cima ficaria sem clique e sem foco. A vitrine /admin/ui fica
+  // de fora porque mostra justamente os componentes da loja.
+  it('as telas do admin usam os adaptadores, não os controles da loja', () => {
+    const doAdmin = [
+      'components/AdminLayout.jsx',
+      ...readdirSync(join(SRC, 'components/admin')).filter((f) => f.endsWith('.jsx') && !f.includes('.test.')).map((f) => `components/admin/${f}`),
+      ...readdirSync(join(SRC, 'pages')).filter((f) => /^Admin.*\.jsx$/.test(f) && f !== 'AdminUI.jsx').map((f) => `pages/${f}`),
+    ];
+    const proibido = /from ['"][^'"]*ui\/(Button|Modal|Field|Choice|ConfirmHost)['"]/;
+    expect(doAdmin.filter((f) => proibido.test(ler(f)))).toEqual([]);
+    expect(doAdmin.filter((f) => /ui-(input|select|field)/.test(ler(f)))).toEqual([]);
+  });
+
+  it('só o host da loja fora do admin: dois responderiam à mesma confirmação', () => {
+    expect(ler('App.jsx')).toMatch(/\{!isAdmin && <Suspense fallback=\{null\}><ConfirmHost \/>/);
+    expect(ler('components/AdminLayout.jsx')).toMatch(/<Confirmacao \/>/);
+  });
+
   it('o tema não traz o reset global do Tailwind', () => {
     expect(ler('components/shadcn/tema.css')).not.toMatch(/@import ['"]tailwindcss(?:['"]|\/preflight)/);
   });

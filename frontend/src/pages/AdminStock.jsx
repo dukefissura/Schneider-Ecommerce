@@ -4,13 +4,15 @@ import { ArrowClockwise, CheckCircle, WarningCircle, XCircle } from '@phosphor-i
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input, Select } from '../components/ui/Field';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input, Select } from '../components/admin/Campo';
 import { toast } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import './AdminStock.css';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/shadcn/tabs';
+import { Toggle } from '@/components/shadcn/toggle';
 
 const FILTROS = [
   { value: '', label: 'Todos' },
@@ -178,19 +180,20 @@ export default function AdminStock() {
 
   return (
     <AdminLayout title="Estoque">
-      <div className="as-abas" role="tablist" aria-label="Estoque">
-        <button type="button" role="tab" aria-selected={aba === 'estoque'} className={`as-aba${aba === 'estoque' ? ' is-active' : ''}`} onClick={() => mudar({ aba: '' })}>Estoque</button>
-        <button type="button" role="tab" aria-selected={aba === 'historico'} className={`as-aba${aba === 'historico' ? ' is-active' : ''}`} onClick={() => mudar({ aba: 'historico' })}>Histórico</button>
-      </div>
+      <Tabs value={aba} onValueChange={(v) => mudar({ aba: v === 'historico' ? v : '' })}>
+        <TabsList className="as-abas" aria-label="Estoque">
+          <TabsTrigger value="estoque">Estoque</TabsTrigger>
+          <TabsTrigger value="historico">Histórico</TabsTrigger>
+        </TabsList>
 
-      {aba === 'estoque' ? (
+        <TabsContent value="estoque">
         <section className="admin-section" aria-label="Produtos e estoque">
           <div className="as-barra">
             <div className="adm-filtros" role="group" aria-label="Filtrar">
               {FILTROS.map((f) => (
-                <button key={f.value || 'todos'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ filtro: f.value })}>
+                <Toggle key={f.value || 'todos'} pressed={filtro === f.value} onPressedChange={() => mudar({ filtro: f.value })}>
                   {f.label}
-                </button>
+                </Toggle>
               ))}
             </div>
             <Button variant="secondary" size="sm" iconLeft={<ArrowClockwise size={16} />} onClick={carregarEstoque} loading={estoque.carregando}>Atualizar</Button>
@@ -207,7 +210,9 @@ export default function AdminStock() {
             empty={filtro === 'repor' ? 'Nada para repor agora.' : filtro === 'out' ? 'Nenhum produto esgotado.' : 'Nenhum produto cadastrado.'}
           />
         </section>
-      ) : (
+        </TabsContent>
+
+        <TabsContent value="historico">
         <section className="admin-section" aria-label="Histórico de movimentações">
           <div className="as-barra">
             <span className="as-nota">As 100 movimentações mais recentes, inclusive vendas e cancelamentos.</span>
@@ -215,7 +220,8 @@ export default function AdminStock() {
           </div>
           <DataTable caption="Histórico de movimentações" columns={colunasHistorico} rows={movimentos.lista} loading={movimentos.carregando} empty="Nenhuma movimentação registrada." />
         </section>
-      )}
+        </TabsContent>
+      </Tabs>
 
       {ajustando && (
         <AjustarEstoque

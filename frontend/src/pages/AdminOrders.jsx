@@ -5,16 +5,17 @@ import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
 import Selo, { SeletorComSelo } from '../components/admin/Selo';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input, Textarea } from '../components/ui/Field';
-import { Pagination } from '../components/ui/Navigation';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input, Textarea } from '../components/admin/Campo';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { printInvoice } from '../components/PrintInvoice';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import { eRetirada } from '../utils/pedidos';
 import './AdminOrders.css';
+import { NativeSelect } from '@/components/shadcn/native-select';
 
 const POR_PAGINA = 20;
 
@@ -308,10 +309,10 @@ export default function AdminOrders() {
           />
           <label className="ao-filtro-pag">
             <span>Pagamento</span>
-            <select className="ui-input ui-select" value={pagamento} onChange={(e) => mudar({ pagamento: e.target.value })}>
+            <NativeSelect variante="campo" value={pagamento} onChange={(e) => mudar({ pagamento: e.target.value })}>
               <option value="">Todos</option>
               {PAGAMENTO.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-            </select>
+            </NativeSelect>
           </label>
           <Button variant="secondary" iconLeft={<ArrowClockwise size={18} />} onClick={carregar} loading={dados.carregando}>Atualizar</Button>
         </div>
@@ -329,7 +330,7 @@ export default function AdminOrders() {
         )}
 
         <div className="ao-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'pedido' : 'pedidos'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'pedido' : 'pedidos'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

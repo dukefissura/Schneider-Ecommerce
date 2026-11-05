@@ -18,7 +18,7 @@
   width: 112px;
   padding: var(--space-1);
   border: 2px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-primary);
   cursor: grab;
 }
@@ -78,8 +78,7 @@
 }
 
 .gf-acoes .gf-remover:hover {
-  background: var(--danger-bg);
-  color: var(--danger);
+  color: var(--danger-text);
 }
 
 .gf-zona {
@@ -88,8 +87,8 @@
   align-items: center;
   gap: var(--space-1);
   padding: var(--space-6) var(--space-4);
-  border: 2px dashed var(--border);
-  border-radius: var(--radius-lg);
+  border: 1px dashed var(--text-tertiary);
+  border-radius: var(--radius-sm);
   background: var(--bg-secondary);
   color: var(--text-secondary);
   text-align: center;
@@ -133,4 +132,21 @@
   display: block;
   margin-top: var(--space-2);
   color: var(--text-secondary);
+}
+
+/* No celular os botões da foto chegam a 44px, e a miniatura cresce junto para
+   caberem os três na mesma linha. */
+@media (max-width: 768px) {
+  .gf-item {
+    width: 148px;
+  }
+
+  .gf-acoes button {
+    width: var(--adm-controle);
+    height: var(--adm-controle);
+  }
+
+  .gf-escolher {
+    min-height: var(--adm-controle);
+  }
 }

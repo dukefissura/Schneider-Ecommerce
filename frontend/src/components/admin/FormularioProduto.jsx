@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import api from '../../services/api';
-import Modal from '../ui/Modal';
-import Button from '../ui/Button';
-import { Input, Select } from '../ui/Field';
+import Modal from './Janela';
+import Button from './Botao';
+import { Input, Select } from './Campo';
 import { toast } from '../ui/feedback';
 import ProductCard from '../ProductCard';
 import RichTextEditor from '../RichTextEditor';
@@ -170,8 +170,8 @@ export default function FormularioProduto({ produto, categorias, onFechar, onSal
             />
             <Input id="pf-sku" label="Código (SKU)" optional value={form.sku} onChange={mudar('sku')} hint={editando ? undefined : 'Vazio gera um automático.'} />
           </div>
-          <div className="ui-field">
-            <span className="ui-field-label" id="pf-desc-rotulo">Descrição</span>
+          <div className="adm-campo">
+            <span className="adm-rotulo" id="pf-desc-rotulo">Descrição</span>
             <RichTextEditor key={produto?.id || 'novo'} value={form.description} onChange={(html) => setForm((f) => ({ ...f, description: html }))} ariaLabelledBy="pf-desc-rotulo" />
           </div>
         </fieldset>

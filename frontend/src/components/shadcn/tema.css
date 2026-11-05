@@ -52,6 +52,11 @@
   --color-warning: var(--warning);
   --color-danger: var(--danger);
   --color-info: var(--info);
+  /* Texto de erro e fundo sólido de estado: os tokens que passam nos dois temas. */
+  --color-danger-text: var(--danger-text);
+  --color-danger-strong: var(--danger-strong);
+  --color-success-strong: var(--success-strong);
+  --color-inverse: var(--text-inverse);
 
   --color-sidebar: var(--bg-tertiary);
   --color-sidebar-foreground: var(--text-secondary);

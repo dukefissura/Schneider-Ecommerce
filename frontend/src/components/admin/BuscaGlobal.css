@@ -15,12 +15,12 @@
 
 .bg-campo {
   width: 100%;
-  min-height: 40px;
+  min-height: var(--adm-controle);
   margin: 0;
   padding: 0 var(--space-8) 0 calc(var(--space-3) + 26px);
-  border: 1.5px solid var(--border);
-  border-radius: var(--radius-full);
-  background: var(--bg-secondary);
+  border: 1px solid var(--text-tertiary);
+  border-radius: var(--radius-sm);
+  background: var(--bg-primary);
   color: var(--text-primary);
   font: inherit;
   font-size: var(--text-sm);
@@ -28,9 +28,8 @@
 
 .bg-campo:focus-visible {
   outline: none;
-  border-color: var(--primary);
-  background: var(--bg-primary);
-  box-shadow: 0 0 0 3px var(--ring);
+  border-color: var(--text-primary);
+  box-shadow: var(--focus-ring);
 }
 
 .bg-kbd {
@@ -64,9 +63,8 @@
   padding: var(--space-1);
   overflow-y: auto;
   border: 1px solid var(--border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
   background: var(--bg-primary);
-  box-shadow: var(--shadow-lg);
   list-style: none;
 }
 

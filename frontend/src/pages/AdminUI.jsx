@@ -6,6 +6,7 @@ import {
   Price, QuantityStepper, RadioGroup, Rating, Select, Skeleton, SkeletonCard, Spinner, Tabs, Tag, Textarea,
   Tooltip, confirmar, toast,
 } from '../components/ui';
+import ConfirmHost from '../components/ui/ConfirmHost';
 import './AdminUI.css';
 
 /* Vitrine viva dos componentes base.
@@ -146,6 +147,7 @@ export default function AdminUI() {
         <Drawer open={drawer} onClose={() => setDrawer(false)} title="Filtros">
           <p>Painel lateral para filtros e carrinho rápido.</p>
         </Drawer>
+        <ConfirmHost />
       </div>
     </AdminLayout>
   );

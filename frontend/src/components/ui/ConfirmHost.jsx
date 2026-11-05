@@ -4,7 +4,8 @@ import Button from './Button';
 import { assinar, lerEstado, responderConfirmacao } from './feedback';
 
 /**
- * Desenha a confirmacao pedida por `confirmar()`. Montado uma vez no App.
+ * Desenha a confirmacao pedida por `confirmar()` na loja: o App monta fora do
+ * admin, onde quem desenha e o admin/Confirmacao. A vitrine /admin/ui monta o seu.
  *
  * O foco inicial vai para "Cancelar" quando a acao e destrutiva: um Enter
  * reflexo nao apaga nada.

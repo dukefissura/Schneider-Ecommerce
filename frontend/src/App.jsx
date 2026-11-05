@@ -186,9 +186,10 @@ function AppShell() {
       {!isAdmin && <Footer />}
       {!isAdmin && isMobile && <MobileBottomNav />}
       {!isAdmin && <WhatsAppWidget />}
-      {/* Avisos e confirmacoes da loja e do painel (components/ui/feedback). */}
+      {/* Avisos da loja e do painel (components/ui/feedback). A confirmacao do
+          painel e desenhada pelo AdminLayout: dois hosts responderiam a mesma pergunta. */}
       <Toaster />
-      <Suspense fallback={null}><ConfirmHost /></Suspense>
+      {!isAdmin && <Suspense fallback={null}><ConfirmHost /></Suspense>}
     </div>
   );
 }

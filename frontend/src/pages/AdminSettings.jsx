@@ -4,9 +4,9 @@ import { ArrowDown, ArrowUp, X } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import CampoImagem from '../components/admin/CampoImagem';
-import Button from '../components/ui/Button';
-import { Input, Select, Textarea } from '../components/ui/Field';
-import { Checkbox } from '../components/ui/Choice';
+import Button from '../components/admin/Botao';
+import { Input, Select, Textarea } from '../components/admin/Campo';
+import { Checkbox } from '../components/admin/Escolha';
 import { toast } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
@@ -292,9 +292,9 @@ export default function AdminSettings() {
                   <li key={id}>
                     <span className="adm-pessoa"><strong>{nome}</strong><small>{p ? formatarMoeda(p.price) : 'fora da loja ou excluído — não aparece'}</small></span>
                     <span className="adm-acoes">
-                      <button type="button" className="adm-icone" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir “${nome}”`}><ArrowUp size={16} aria-hidden="true" /></button>
-                      <button type="button" className="adm-icone" onClick={() => mover(i, 1)} disabled={i === cfg.destaques.length - 1} aria-label={`Descer “${nome}”`}><ArrowDown size={16} aria-hidden="true" /></button>
-                      <button type="button" className="adm-icone adm-perigo" onClick={() => setCfg((c) => ({ ...c, destaques: c.destaques.filter((x) => x !== id) }))} aria-label={`Tirar “${nome}” dos destaques`}><X size={16} aria-hidden="true" /></button>
+                      <Button variant="ghost" size="icon" className="adm-icone" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir “${nome}”`}><ArrowUp size={16} aria-hidden="true" /></Button>
+                      <Button variant="ghost" size="icon" className="adm-icone" onClick={() => mover(i, 1)} disabled={i === cfg.destaques.length - 1} aria-label={`Descer “${nome}”`}><ArrowDown size={16} aria-hidden="true" /></Button>
+                      <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => setCfg((c) => ({ ...c, destaques: c.destaques.filter((x) => x !== id) }))} aria-label={`Tirar “${nome}” dos destaques`}><X size={16} aria-hidden="true" /></Button>
                     </span>
                   </li>
                 );
