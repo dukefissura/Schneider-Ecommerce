@@ -618,15 +618,19 @@ label {
 
 .main-content--admin {
   padding: 0;
-  background: var(--bg-dark);
+  background: var(--bg-secondary);
   animation: none;
   display: flex;
   flex-direction: column;
 }
 
+/* clip, não o hidden da regra global: com html e body em hidden, o body vira
+   um contêiner de rolagem que nunca rola, e todo sticky do admin (topbar,
+   menu, barra de salvar) se prende a ele e não fica preso a nada. */
 body:has(.main-content--admin) {
   padding-top: 0 !important;
-  background: var(--bg-dark);
+  overflow-x: clip;
+  background: var(--bg-secondary);
 }
 
 

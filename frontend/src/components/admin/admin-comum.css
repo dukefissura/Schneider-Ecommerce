@@ -2,6 +2,45 @@
    filtros em pílula, rodapé com paginação). Carregado pelo AdminLayout:
    antes viviam no CSS de uma tela e só existiam depois de abri-la. */
 
+/* Tokens do admin: só espaçamento e tipografia. Cor vem sempre do :root do
+   index.css. Ficam aqui, e não no index.css, para não pesar no CSS da loja. */
+:root {
+  --adm-menu: 208px;
+  --adm-menu-recolhido: 56px;
+  --adm-topbar: 52px;
+  --adm-texto-denso: 0.8125rem;
+  --adm-controle: 36px;
+  --adm-linha: 40px;
+  --adm-fio-duplo: 3px double var(--text-primary);
+}
+
+@media (max-width: 768px) {
+  :root {
+    --adm-controle: 44px;
+    --adm-topbar: 56px;
+  }
+}
+
+/* Com a topbar presa de verdade, ir a um campo com erro pelo teclado não pode
+   deixá-lo escondido embaixo dela. */
+html:has(.main-content--admin) {
+  scroll-padding-block: calc(var(--adm-topbar) + var(--space-3)) calc(var(--adm-controle) + var(--space-8));
+}
+
+/* A folha: seções contínuas, separadas por fio. Sem cartão nem sombra. */
+.admin-section {
+  border-bottom: 1px solid var(--border);
+}
+
+.admin-section:last-child {
+  border-bottom: 0;
+}
+
+.adm-codigo {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
 /* Chave liga/desliga: o checkbox nativo continua sendo o controle. */
 .adm-chave {
   display: inline-flex;

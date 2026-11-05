@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import process from 'node:process';
 import { describe, expect, it } from 'vitest';
 
 /*
@@ -69,5 +70,20 @@ describe('recursos do admin', () => {
   it('as 15 rotas seguem protegidas por papel de admin', () => {
     const rotas = [...ler('App.jsx').matchAll(/<Route path="(\/admin[^"]*)" element=\{<PrivateRoute requiredRole="admin">/g)].map((m) => m[1]);
     expect(rotas).toHaveLength(15);
+  });
+});
+
+const cssDoAdmin = () => [
+  'components/AdminLayout.css',
+  ...readdirSync(join(SRC, 'components/admin')).filter((f) => f.endsWith('.css')).map((f) => `components/admin/${f}`),
+  ...readdirSync(join(SRC, 'pages')).filter((f) => /^Admin.*\.css$/.test(f)).map((f) => `pages/${f}`),
+];
+
+describe('cores do admin', () => {
+  it.each(cssDoAdmin())('%s só usa tokens', (arquivo) => {
+    const css = ler(arquivo).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/\b(rgba?|hsla?)\(/);
+    expect(css).not.toMatch(/Segoe UI/);
   });
 });
