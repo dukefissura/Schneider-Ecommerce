@@ -1,0 +1,73 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+
+/*
+ * O redesign do admin só pode mudar a aparência. O admin não tem teste de
+ * tela, então esta trava lê o código: se uma chamada de API, rota, modal,
+ * paginação ou upload sumir, ela acusa. Mudou de propósito? Atualize aqui,
+ * no mesmo commit, dizendo por quê.
+ */
+const SRC = join(process.cwd(), 'src');
+const ler = (arquivo) => readFileSync(join(SRC, arquivo), 'utf8');
+const chamadas = (texto) => [...new Set(
+  [...texto.matchAll(/api\.(get|post|put|patch|delete)\(\s*[`']([^`']+)[`']/g)].map((m) => `${m[1]} ${m[2]}`),
+)].sort();
+const conta = (texto, padrao) => (texto.match(padrao) || []).length;
+
+const API = {
+  'pages/AdminDashboard.jsx': ['get /reports/painel'],
+  'pages/AdminOrders.jsx': ['get /orders', 'put /orders/${pedido.id}/payment-status', 'put /orders/${pedido.id}/status', 'put /orders/${pedido.id}/tracking'],
+  'pages/AdminProducts.jsx': ['delete /products/${p.id}', 'get /categories', 'get /products/admin', 'get /products/admin/export.csv', 'get /store-settings', 'post /products/${p.id}/duplicate', 'post /products/bulk', 'post /products/import', 'put /products/${p.id}', 'put /store-settings'],
+  'pages/AdminCategories.jsx': ['delete /categories/${c.id}', 'get /categories', 'post /categories', 'put /categories/${categoria.id}'],
+  'pages/AdminCustomers.jsx': ['delete /users/${c.id}', 'get /users'],
+  'pages/AdminCoupons.jsx': ['delete /coupons/${c.id}', 'get /coupons', 'post /coupons', 'put /coupons/${c.id}', 'put /coupons/${cupom.id}'],
+  'pages/AdminShipping.jsx': ['delete /shipping/methods/${m.id}', 'get /shipping/methods/all', 'get /shipping/settings', 'post /shipping/methods', 'put /shipping/methods/${m.id}', 'put /shipping/methods/${metodo.id}', 'put /shipping/settings'],
+  'pages/AdminStock.jsx': ['get /stock', 'get /stock/movements', 'patch /stock/${produto.id}/min', 'post /stock/adjust'],
+  'pages/AdminBanners.jsx': ['delete /banners/${b.id}', 'get /banners', 'post /banners', 'put /banners/${b.id}', 'put /banners/${banner.id}'],
+  'pages/AdminReviews.jsx': ['delete /reviews/${r.id}', 'get /reviews', 'patch /reviews/${r.id}/approval'],
+  'pages/AdminReports.jsx': ['get /reports/relatorio'],
+  'pages/AdminSettings.jsx': ['get /categories', 'get /products', 'get /store-settings', 'put /store-settings'],
+  'pages/AdminManagers.jsx': ['get /users', 'patch /users/${u.id}/role'],
+  'pages/AdminActivity.jsx': ['get /activity-logs'],
+  'components/admin/FormularioProduto.jsx': ['delete /products/${id}/images/${f.id}', 'get /products/${produto.id}/images', 'post /products', 'post /products/${id}/images', 'post /products/${id}/images/reorder', 'put /products/${produto.id}'],
+  'components/admin/CampoImagem.jsx': ['post /upload/image'],
+  'components/admin/BuscaGlobal.jsx': ['get /admin/search'],
+};
+
+// [modais, confirmações, paginações, impressões]
+const RECURSOS = {
+  'pages/AdminOrders.jsx': [2, 1, 1, 2],
+  'pages/AdminProducts.jsx': [2, 1, 1, 0],
+  'pages/AdminCategories.jsx': [1, 1, 0, 0],
+  'pages/AdminCustomers.jsx': [0, 1, 1, 0],
+  'pages/AdminCoupons.jsx': [1, 1, 1, 0],
+  'pages/AdminShipping.jsx': [1, 1, 0, 0],
+  'pages/AdminStock.jsx': [1, 0, 0, 0],
+  'pages/AdminBanners.jsx': [1, 1, 0, 0],
+  'pages/AdminReviews.jsx': [0, 1, 1, 0],
+  'pages/AdminManagers.jsx': [0, 1, 0, 0],
+  'pages/AdminActivity.jsx': [0, 0, 1, 0],
+};
+
+describe('recursos do admin', () => {
+  it.each(Object.entries(API))('%s mantém as chamadas de API', (arquivo, esperado) => {
+    expect(chamadas(ler(arquivo))).toEqual([...esperado].sort());
+  });
+
+  it.each(Object.entries(RECURSOS))('%s mantém modais, confirmações, paginação e impressão', (arquivo, esperado) => {
+    const t = ler(arquivo);
+    expect([conta(t, /<Modal\b/g), conta(t, /confirmar\(/g), conta(t, /<Pagination\b/g), conta(t, /printInvoice\(/g)]).toEqual(esperado);
+  });
+
+  it('uploads continuam nos três pontos de entrada de arquivo', () => {
+    expect(ler('pages/AdminProducts.jsx')).toMatch(/type="file"/);
+    expect(ler('components/admin/GerenciadorDeFotos.jsx')).toMatch(/type="file"/);
+    expect(ler('components/admin/CampoImagem.jsx')).toMatch(/type="file"/);
+  });
+
+  it('as 15 rotas seguem protegidas por papel de admin', () => {
+    const rotas = [...ler('App.jsx').matchAll(/<Route path="(\/admin[^"]*)" element=\{<PrivateRoute requiredRole="admin">/g)].map((m) => m[1]);
+    expect(rotas).toHaveLength(15);
+  });
+});
