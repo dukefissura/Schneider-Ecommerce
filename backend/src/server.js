@@ -93,6 +93,15 @@ const cartRoutes = require('./routes/cartRoutes');
 
 const { apiLimiter } = require('./middleware/rateLimiter');
 
+const { criarPortaoSemBanco, esperarBanco } = require('./middleware/semBanco');
+
+// Modo sem banco, ligado de propósito: sobe sem MySQL e mostra a página de
+// manutenção até ele voltar. Só por variável: sem ela, banco fora derruba a
+// subida e o deploy falha no healthcheck, o que protege contra colocar no ar
+// uma versão com o banco mal configurado.
+const modoSemBanco = process.env.MODO_SEM_BANCO === 'true';
+let bancoPronto = !modoSemBanco;
+
 const app = express();
 // Corrige erro de X-Forwarded-For/express-rate-limit em ambiente com proxy (Railway, Vercel, etc)
 app.set('trust proxy', 1);
@@ -250,6 +259,9 @@ if (fs.existsSync(distPath)) {
   }));
   // index.html e outros: nunca cachear
   app.use(express.static(distPath, {
+    // Sem index: "/" segue para o catch-all, como as demais páginas. Servido
+    // aqui, sairia sem as tags de SEO da home e sem passar pelo modo sem banco.
+    index: false,
     setHeaders: (res, filePath) => {
       // sw.js tambem: o navegador so troca o service worker quando baixa
       // um arquivo diferente, e um sw.js em cache prenderia a versao velha.
@@ -263,6 +275,11 @@ if (fs.existsSync(distPath)) {
   app.use(express.static(path.join(__dirname, '../frontend/public')));
   logger.warn(`⚠️  Frontend dist not found at: ${distPath} — using fallback public folder`);
 }
+
+app.use(criarPortaoSemBanco({
+  bancoPronto: () => bancoPronto,
+  paginaManutencao: path.join(distPath, 'manutencao.html'),
+}));
 
 // Auditoria das alteracoes de admin (middleware/auditoria.js): precisa vir
 // antes das rotas para ouvir o fim de cada resposta.
@@ -314,6 +331,11 @@ app.get('/api/health', async (req, res) => {
     commit: appCommit,
     service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
   };
+
+  // Desligado de propósito: 200 para o deploy concluir, dizendo que está sem banco.
+  if (!bancoPronto) {
+    return res.json({ ...payload, message: 'Modo sem banco', database: 'down', modo: 'sem-banco' });
+  }
 
   // Com o banco travado (e não recusando), authenticate() esperava o timeout
   // do driver, mais longo que o do healthcheck: o Railway via "sem resposta"
@@ -690,7 +712,11 @@ const runPurgeActivityLogs = async () => {
   }
 };
 
-sequelize.sync({ alter: false }).then(async () => {
+const timers = [];
+
+/** Schema, seeds, correções de dados e jobs: tudo que depende do banco. */
+const iniciarBanco = async () => {
+  await sequelize.sync({ alter: false });
   await createDirectories();
 
   // ── Migração aditiva: adiciona colunas ao products sem dropar nada ──────
@@ -825,7 +851,10 @@ sequelize.sync({ alter: false }).then(async () => {
   const expiryTimer = setInterval(runExpirePendingOrders, EXPIRY_INTERVAL_MS);
   expiryTimer.unref();
 
+  timers.push(purgeTimer, activityTimer, estoqueTimer, expiryTimer);
+};
 
+const subirServidor = () => {
   const servidor = app.listen(PORT, () => {
     logger.info(`✅ Server running on http://localhost:${PORT}`);
     logger.info(`📊 Database: ${process.env.DB_NAME}`);
@@ -837,7 +866,6 @@ sequelize.sync({ alter: false }).then(async () => {
      webhook do Mercado Pago sendo gravado). Agora para de aceitar conexões,
      deixa as abertas terminarem, fecha o pool do MySQL e sai. Se algo
      travar, sai à força em 10 s — antes que o Railway mate com SIGKILL. */
-  const timers = [purgeTimer, activityTimer, estoqueTimer, expiryTimer];
   let desligando = false;
   const desligar = (sinal) => {
     if (desligando) return;
@@ -854,7 +882,20 @@ sequelize.sync({ alter: false }).then(async () => {
   };
   process.on('SIGTERM', () => desligar('SIGTERM'));
   process.on('SIGINT', () => desligar('SIGINT'));
-}).catch(err => {
-  logger.error('❌ Database connection failed:', err);
-  process.exit(1);
-});
+};
+
+if (modoSemBanco) {
+  logger.warn('MODO_SEM_BANCO ligado: a loja mostra a página de manutenção até o MySQL responder.');
+  subirServidor();
+  esperarBanco(iniciarBanco, {
+    aoFalhar: (err) => logger.warn('Banco ainda indisponível; nova tentativa em 1 minuto.', { mensagem: err.message }),
+  }).then(() => {
+    bancoPronto = true;
+    logger.info('Banco disponível: loja de volta ao ar.');
+  });
+} else {
+  iniciarBanco().then(subirServidor).catch(err => {
+    logger.error('❌ Database connection failed:', err);
+    process.exit(1);
+  });
+}

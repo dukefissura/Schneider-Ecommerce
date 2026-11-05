@@ -193,6 +193,12 @@ o webhook é **rejeitado** em produção), `FRONTEND_URL`, `BACKEND_URL`,
 `GOOGLE_*`, `FACEBOOK_*`, `PENDING_ORDER_TTL_HOURS` (24),
 `ACTIVITY_LOG_RETENTION_MONTHS` (6), `ALLOW_RAILWAY_PREVIEW_ORIGINS`.
 
+`MODO_SEM_BANCO=true` sobe o servidor sem MySQL: `/api/health` responde 200, o
+resto da API responde 503 e as páginas mostram `public/manutencao.html`. O
+servidor tenta o banco a cada minuto e a loja volta sozinha quando ele
+responde. Desligue a variável depois: sem ela, banco fora faz o deploy falhar,
+que é a proteção normal contra subir com o banco mal configurado.
+
 No frontend, só `VITE_*` chega ao bundle — nunca prefixe um segredo assim.
 
 ## LGPD
