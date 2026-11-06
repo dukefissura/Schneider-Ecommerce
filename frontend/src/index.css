@@ -618,7 +618,7 @@ label {
 
 .main-content--admin {
   padding: 0;
-  background: var(--bg-dark);
+  background: var(--bg-secondary);
   animation: none;
   display: flex;
   flex-direction: column;
@@ -626,7 +626,7 @@ label {
 
 body:has(.main-content--admin) {
   padding-top: 0 !important;
-  background: var(--bg-dark);
+  background: var(--bg-secondary);
 }
 
 

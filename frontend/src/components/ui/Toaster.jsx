@@ -63,8 +63,12 @@ function ItemToast({ item }) {
 /** Pilha de avisos. Montado uma vez no App. */
 export default function Toaster() {
   const { toasts } = useSyncExternalStore(assinar, lerEstado, lerEstado);
+  // aria-live="off" não anuncia nada: quem anuncia é o role de cada mensagem. O
+  // atributo existe porque a janela do admin (Radix) esconde do leitor de tela
+  // tudo o que está fora dela, menos o que tem aria-live. Sem ele, um erro ao
+  // salvar com a janela aberta não seria lido.
   return (
-    <ol className="ui-toaster" aria-label="Avisos">
+    <ol className="ui-toaster" aria-label="Avisos" aria-live="off">
       {toasts.map((t) => <ItemToast key={t.id} item={t} />)}
     </ol>
   );

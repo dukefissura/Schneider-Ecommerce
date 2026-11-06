@@ -5,9 +5,9 @@ import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
 import CampoImagem from '../components/admin/CampoImagem';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input, Textarea } from '../components/ui/Field';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input, Textarea } from '../components/admin/Campo';
 import { toast, confirmar } from '../components/ui/feedback';
 import { invalidarCategorias } from '../utils/useCategories';
 import { mensagemDeErro } from '../utils/apiError';
@@ -104,8 +104,8 @@ export default function AdminCategories() {
     {
       key: 'acoes', label: '', render: (c) => (
         <span className="adm-acoes">
-          <button type="button" className="adm-icone" onClick={() => setEditando(c)} aria-label={`Editar ${c.name}`}><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir ${c.name}`}><Trash size={18} aria-hidden="true" /></button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => setEditando(c)} aria-label={`Editar ${c.name}`}><PencilSimple size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir ${c.name}`}><Trash size={18} aria-hidden="true" /></Button>
         </span>
       ),
     },

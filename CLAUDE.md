@@ -48,7 +48,12 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
   literal. Há ~618 valores hardcoded herdados que duplicam tokens existentes
   (`#e8e2d9` = `--border`, `#1a1714` = `--text-primary`); não adicione mais.
   O laranja da marca é `--primary: #fe8917` — `#ff8c00` está errado.
-- Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS.
+- Um `.css` por componente/página. Sem Tailwind, sem CSS-in-JS. **Única
+  exceção:** os componentes shadcn do admin em `frontend/src/components/shadcn`,
+  com Tailwind sem preflight, prefixo `sh:` e tema (`tema.css`) que só aponta
+  para os tokens do `:root`. A loja não importa nada dali (teste `admin-guarda`).
+  `npx shadcn add` escreve paleta própria no `tema.css`, instala `lucide-react`
+  e `cn` e importa de `"cn"`: limpe os quatro depois de cada `add`.
 - **Tema escuro:** os tokens do `:root` são redefinidos em
   `prefers-color-scheme: dark` e em `[data-theme="dark"]` (`index.css`;
   `public/tema.js` aplica a escolha salva antes da pintura). Por isso cada
@@ -71,7 +76,10 @@ o CSS global e cada chunk sob demanda; os tetos são o tamanho atual com folga
 - **Componentes base em `frontend/src/components/ui`** (Button, Input, Modal,
   `toast`, `confirmar`, Price…), vitrine em `/admin/ui`. Nada de `alert()` ou
   `window.confirm()` — a confirmação nomeia o que vai sair ("Excluir o produto
-  “X”?") e diz se dá para desfazer.
+  “X”?") e diz se dá para desfazer. No admin, as telas importam de
+  `components/admin` (`Botao`, `Campo`, `Janela`, `Escolha`, `Paginacao`), com os
+  mesmos parâmetros, sobre o shadcn: a janela do Radix trava o que está fora
+  dela, e um `Modal` da loja aberto por cima ficaria sem clique.
 
 ## Texto e visual da loja
 

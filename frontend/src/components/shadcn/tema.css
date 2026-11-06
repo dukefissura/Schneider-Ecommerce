@@ -1,0 +1,84 @@
+/*
+ * Tema do shadcn no admin. Só o admin importa este arquivo, pelo AdminLayout,
+ * então nada disto entra no pacote da primeira visita à loja.
+ *
+ * - Sem preflight: o reset do Tailwind é global e mudaria a loja inteira.
+ * - Prefixo `sh`: `.flex` ou `.hidden` sem prefixo colidiriam com classes da
+ *   loja, e `--text-sm` do tema com o `--text-sm` do :root.
+ * - Utilitários fora de @layer: CSS em camada perde para qualquer regra sem
+ *   camada, e o `button {}` global do index.css apagaria fundo e borda.
+ * - Lê só esta pasta: telas seguem com um .css próprio.
+ *
+ * `npx shadcn add` acrescenta aqui uma paleta própria e um `.dark`. Apague os
+ * dois depois de cada `add`: o teste admin-guarda reprova cor fora de token.
+ */
+@import 'tailwindcss/theme.css' prefix(sh);
+@import 'tailwindcss/utilities.css' source(none);
+
+@source './';
+
+/*
+ * O reset de cada grupo tira do build o que o projeto não usa: sem paleta do
+ * Tailwind, uma classe como `bg-slate-500` simplesmente não gera CSS; sem
+ * escala de sombra, `shadow-lg` também não. A regra de só usar tokens vale
+ * por construção, e `inline` faz o utilitário apontar direto para o token,
+ * que já muda sozinho no tema escuro.
+ */
+@theme inline {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --font-*: initial;
+  --breakpoint-*: initial;
+  --radius-*: initial;
+
+  --color-background: var(--bg-primary);
+  --color-foreground: var(--text-primary);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-dark);
+  --color-primary-foreground: var(--on-primary);
+  --color-primary-text: var(--primary-text);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--bg-secondary);
+  --color-accent-foreground: var(--text-primary);
+  --color-border: var(--border);
+  /* --border dá 1,29:1 no branco; campo precisa de 3:1 para ser percebido. */
+  --color-input: var(--text-tertiary);
+  --color-ring: var(--focus-color);
+  --color-overlay: var(--overlay);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+  /* Texto de erro e fundo sólido de estado: os tokens que passam nos dois temas. */
+  --color-danger-text: var(--danger-text);
+  --color-danger-strong: var(--danger-strong);
+  --color-success-strong: var(--success-strong);
+  --color-inverse: var(--text-inverse);
+
+  --color-sidebar: var(--bg-tertiary);
+  --color-sidebar-foreground: var(--text-secondary);
+  --color-sidebar-primary: var(--primary);
+  --color-sidebar-accent: var(--bg-secondary);
+  --color-sidebar-accent-foreground: var(--text-primary);
+  --color-sidebar-border: var(--border);
+  --color-sidebar-ring: var(--focus-color);
+
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-mono: var(--font-mono);
+
+  /* Mesmos cortes do projeto: `md:` começa em 769px, logo depois do 768 do
+     useIsMobile. Os padrões do Tailwind (640, 768, 1024) cairiam fora disso. */
+  --breakpoint-sm: 481px;
+  --breakpoint-md: 769px;
+  --breakpoint-lg: 1025px;
+  --breakpoint-xl: 1281px;
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-sm);
+  --radius-lg: var(--radius-sm);
+  --radius-xl: var(--radius-sm);
+}

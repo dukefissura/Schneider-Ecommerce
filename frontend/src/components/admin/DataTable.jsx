@@ -1,15 +1,18 @@
-import { useEffect, useRef } from 'react';
 import { CaretDown, CaretUp, CaretUpDown } from '@phosphor-icons/react';
-import Spinner from '../ui/Spinner';
+import { Checkbox } from '@/components/shadcn/checkbox';
+import { Skeleton } from '@/components/shadcn/skeleton';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/shadcn/table';
 import './DataTable.css';
 
+const LINHAS_ESQUELETO = 6;
+
 /**
- * Tabela do admin. Paginação, busca e filtros ficam no servidor: a tabela só
- * desenha a página atual e avisa quem a usa (ordenar, selecionar). Antes cada
- * tela tinha sua tabela, e a de pedidos filtrava no navegador só os 10 que o
- * servidor mandava por padrão.
+ * Tabela do admin, sobre a Table do shadcn. Paginação, busca e filtros ficam no
+ * servidor: a tabela só desenha a página atual e avisa quem a usa (ordenar,
+ * selecionar). Antes cada tela tinha sua tabela, e a de pedidos filtrava no
+ * navegador só os 10 que o servidor mandava por padrão.
  *
- * No celular cada linha vira um cartão com o rótulo de cada campo
+ * No celular cada linha vira uma ficha, com rótulo e valor ligados por pontilhado
  * (`data-label`), em vez de uma tabela larga com rolagem lateral.
  *
  * @param {Array<{key:string, label:string, render?:(row)=>React.ReactNode,
@@ -24,12 +27,7 @@ export default function DataTable({
   const selecionavel = Boolean(selected && onSelectionChange);
   const ids = rows.map(rowKey);
   const marcados = ids.filter((id) => selected?.has(id)).length;
-  const todosRef = useRef(null);
-
-  // "Alguns marcados" não existe em HTML; só por propriedade.
-  useEffect(() => {
-    if (todosRef.current) todosRef.current.indeterminate = marcados > 0 && marcados < ids.length;
-  }, [marcados, ids.length]);
+  const carregandoDoZero = loading && rows.length === 0;
 
   const alternarTodos = () => {
     const novo = new Set(selected);
@@ -57,58 +55,70 @@ export default function DataTable({
     );
   };
 
+  const classeDe = (col) => [col.align === 'right' ? 'adm-num' : '', col.className || ''].filter(Boolean).join(' ') || undefined;
+
+  const todos = marcados > 0 && marcados < ids.length ? 'indeterminate' : ids.length > 0 && marcados === ids.length;
+
   return (
+    <>
+    {/* Fora do aria-busy: o leitor de tela pode segurar o que muda dentro dele
+        até o carregamento acabar, e o aviso de carregando nunca seria lido. */}
+    {carregandoDoZero && <p role="status" className="visually-hidden">Carregando</p>}
     <div className={`dt-wrap${loading ? ' is-loading' : ''}`} aria-busy={loading || undefined}>
-      <table className="dt">
+      <Table className="dt">
         {caption && <caption className="visually-hidden">{caption}</caption>}
-        <thead>
-          <tr>
+        <TableHeader>
+          <TableRow>
             {selecionavel && (
-              <th className="dt-check">
-                <input
-                  ref={todosRef}
-                  type="checkbox"
-                  checked={ids.length > 0 && marcados === ids.length}
-                  onChange={alternarTodos}
+              <TableHead className="dt-check">
+                <Checkbox
+                  checked={todos}
+                  onCheckedChange={alternarTodos}
                   aria-label="Selecionar todos desta página"
                   disabled={ids.length === 0}
                 />
-              </th>
+              </TableHead>
             )}
             {columns.map((col) => (
-              <th
+              <TableHead
                 key={col.key}
                 scope="col"
-                className={`${col.align === 'right' ? 'is-right' : ''} ${col.className || ''}`}
+                className={classeDe(col)}
                 aria-sort={sort?.key === col.key ? (sort.dir === 'asc' ? 'ascending' : 'descending') : undefined}
               >
                 {cabecalho(col)}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => {
             const id = rowKey(row);
             return (
-              <tr key={id} className={selected?.has(id) ? 'is-selected' : undefined}>
+              <TableRow key={id} className={selected?.has(id) ? 'is-selected' : undefined}>
                 {selecionavel && (
-                  <td className="dt-check">
-                    <input type="checkbox" checked={selected.has(id)} onChange={() => alternar(id)} aria-label={`Selecionar ${rowLabel(row)}`} />
-                  </td>
+                  <TableCell className="dt-check">
+                    <Checkbox checked={selected.has(id)} onCheckedChange={() => alternar(id)} aria-label={`Selecionar ${rowLabel(row)}`} />
+                  </TableCell>
                 )}
                 {columns.map((col) => (
-                  <td key={col.key} data-label={col.label} className={`${col.align === 'right' ? 'is-right' : ''} ${col.className || ''}`}>
+                  <TableCell key={col.key} data-label={col.label} className={classeDe(col)}>
                     {col.render ? col.render(row) : row[col.key]}
-                  </td>
+                  </TableCell>
                 ))}
-              </tr>
+              </TableRow>
             );
           })}
-        </tbody>
-      </table>
-      {loading && rows.length === 0 && <div className="dt-state"><Spinner label="Carregando" /></div>}
+          {carregandoDoZero && Array.from({ length: LINHAS_ESQUELETO }, (_, i) => (
+            <TableRow key={`esqueleto-${i}`} className="dt-esqueleto" aria-hidden="true">
+              {selecionavel && <TableCell className="dt-check" />}
+              {columns.map((col) => <TableCell key={col.key} className={classeDe(col)}><Skeleton className="dt-barra" /></TableCell>)}
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
       {!loading && rows.length === 0 && <p className="dt-state">{empty}</p>}
     </div>
+    </>
   );
 }

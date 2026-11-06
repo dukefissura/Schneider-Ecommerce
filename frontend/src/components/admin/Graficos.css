@@ -1,6 +1,6 @@
 .gr-area {
   position: relative;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-sm);
 }
 
 .gr-area:focus-visible {
@@ -24,7 +24,7 @@
 
 .gr-eixo {
   fill: var(--text-secondary);
-  font-size: 11px;
+  font-size: var(--text-xs);
   font-variant-numeric: tabular-nums;
 }
 
@@ -42,6 +42,7 @@
   fill: var(--bg-secondary);
 }
 
+/* Mesma leitura do tooltip do menu: tinta invertida, sem sombra difusa. */
 .gr-tooltip {
   position: absolute;
   top: 0;
@@ -49,60 +50,53 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--bg-primary);
-  box-shadow: var(--shadow-md);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--text-primary);
   pointer-events: none;
   white-space: nowrap;
   z-index: var(--z-dropdown);
 }
 
+.gr-tooltip[data-lado='inicio'] {
+  transform: translate(0, -100%);
+}
+
+.gr-tooltip[data-lado='fim'] {
+  transform: translate(-100%, -100%);
+}
+
 .gr-tooltip strong {
-  font-size: var(--text-base);
-  color: var(--text-primary);
+  font-size: var(--adm-texto-denso);
+  color: var(--bg-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .gr-tooltip span {
   font-size: var(--text-xs);
-  color: var(--text-secondary);
+  color: var(--bg-primary);
 }
 
 .gr-tabela {
   margin-top: var(--space-2);
-  font-size: var(--text-sm);
+  font-size: var(--adm-texto-denso);
 }
 
 .gr-tabela summary {
   display: inline-flex;
   align-items: center;
-  min-height: 36px;
+  min-height: var(--adm-controle);
   color: var(--primary-text);
   font-weight: var(--weight-semibold);
   cursor: pointer;
 }
 
-.gr-tabela table {
-  width: 100%;
-  margin-top: var(--space-2);
-  border-collapse: collapse;
+.gr-tabela summary:focus-visible {
+  outline: 2px solid var(--focus-color);
+  outline-offset: 2px;
 }
 
-.gr-tabela th,
-.gr-tabela td {
-  padding: var(--space-1) var(--space-2);
-  border-bottom: 1px solid var(--border);
-  text-align: left;
-  font-variant-numeric: tabular-nums;
-}
-
-.gr-tabela th {
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-}
-
-/* Ranking em barras horizontais */
+/* Ranking: a barra é fina porque o número já diz o valor; ela só dá a proporção. */
 .gr-barras {
   display: flex;
   flex-direction: column;
@@ -113,45 +107,64 @@
 }
 
 .gr-barras li {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  column-gap: var(--space-3);
+  row-gap: var(--space-1);
+  align-items: baseline;
 }
 
 .gr-barras-nome {
-  font-size: var(--text-sm);
-  color: var(--text-primary);
+  font-size: var(--adm-texto-denso);
   line-height: var(--leading-snug);
+  color: var(--text-primary);
 }
 
 .gr-barras-nome small {
-  margin-left: var(--space-2);
+  display: block;
   color: var(--text-secondary);
+  font-size: var(--text-xs);
 }
 
 .gr-barras-linha {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.gr-barras-barra {
-  height: 12px;
-  border-radius: 0 4px 4px 0;
-  background: var(--chart-1);
+  display: contents;
 }
 
 .gr-barras-valor {
-  flex-shrink: 0;
-  font-size: var(--text-sm);
+  grid-column: 2;
+  grid-row: 1;
+  font-size: var(--adm-texto-denso);
   font-weight: var(--weight-semibold);
   color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.gr-barras-barra {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 4px;
+  border-radius: 0 2px 2px 0;
+  background: var(--chart-1);
+}
+
+.gr-total {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin: var(--space-1) 0 0;
+  padding-top: var(--space-2);
+  border-top: var(--adm-fio-duplo);
+  font-size: var(--adm-texto-denso);
+  color: var(--text-primary);
+}
+
+.gr-total strong {
   font-variant-numeric: tabular-nums;
 }
 
 .gr-vazio {
   margin: 0;
-  padding: var(--space-6) 0;
   color: var(--text-secondary);
-  text-align: center;
+  font-size: var(--adm-texto-denso);
 }

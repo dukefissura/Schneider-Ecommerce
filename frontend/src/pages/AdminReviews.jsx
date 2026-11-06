@@ -4,13 +4,14 @@ import { CheckCircle, EyeSlash, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import Button from '../components/ui/Button';
+import Button from '../components/admin/Botao';
 import Rating from '../components/ui/Rating';
-import { Pagination } from '../components/ui/Navigation';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import { caminhoDoProduto } from '../utils/slug';
 import './AdminReviews.css';
+import { Toggle } from '@/components/shadcn/toggle';
 
 // Avaliação nova já sai publicada (Review.approved = true por padrão); aqui a
 // loja oculta o que não deve aparecer. A tela antiga lia `data.reviews`, mas
@@ -106,9 +107,9 @@ export default function AdminReviews() {
       key: 'acoes', label: '', render: (r) => (
         <span className="adm-acoes">
           <Button size="sm" variant="secondary" onClick={() => publicar(r, !r.approved)}>{r.approved ? 'Ocultar' : 'Publicar'}</Button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(r)} aria-label={`Excluir avaliação de ${r.user?.name || 'cliente'}`}>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(r)} aria-label={`Excluir avaliação de ${r.user?.name || 'cliente'}`}>
             <Trash size={18} aria-hidden="true" />
-          </button>
+          </Button>
         </span>
       ),
     },
@@ -120,14 +121,14 @@ export default function AdminReviews() {
         <div className="adm-barra">
           <div className="adm-filtros" role="group" aria-label="Filtrar avaliações">
             {FILTROS.map((f) => (
-              <button key={f.value || 'todas'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ situacao: f.value })}>{f.label}</button>
+              <Toggle key={f.value || 'todas'} pressed={filtro === f.value} onPressedChange={() => mudar({ situacao: f.value })}>{f.label}</Toggle>
             ))}
           </div>
         </div>
         <p className="adm-nota">Avaliações novas aparecem na loja na hora. Oculte as que não devem ficar públicas.</p>
         <DataTable caption="Avaliações" columns={colunas} rows={dados.lista} loading={dados.carregando} empty="Nenhuma avaliação com esse filtro." />
         <div className="adm-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'avaliação' : 'avaliações'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'avaliação' : 'avaliações'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

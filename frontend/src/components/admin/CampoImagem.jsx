@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { ImageSquare, Trash } from '@phosphor-icons/react';
 import api from '../../services/api';
-import Button from '../ui/Button';
+import Button from './Botao';
 import { mensagemDeErro } from '../../utils/apiError';
 import './CampoImagem.css';
 
@@ -61,8 +61,8 @@ export default function CampoImagem({ label, value, onChange, dica, obrigatorio 
 
   return (
     <div className="ci">
-      <span className="ui-field-label" id={`${id}-rotulo`}>
-        {label}{!obrigatorio && <span className="ui-field-optional"> (opcional)</span>}
+      <span className="adm-rotulo" id={`${id}-rotulo`}>
+        {label}{!obrigatorio && <span className="adm-opcional"> (opcional)</span>}
       </span>
       <div
         className={`ci-area${sobre ? ' is-sobre' : ''}`}
@@ -86,7 +86,7 @@ export default function CampoImagem({ label, value, onChange, dica, obrigatorio 
         </div>
         <input ref={inputRef} type="file" accept={TIPOS.join(',')} hidden onChange={(e) => { enviar(e.target.files?.[0]); e.target.value = ''; }} />
       </div>
-      {erro && <p className="ui-field-error" role="alert">{erro}</p>}
+      {erro && <p className="adm-erro" role="alert">{erro}</p>}
     </div>
   );
 }

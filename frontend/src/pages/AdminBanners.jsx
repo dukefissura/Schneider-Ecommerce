@@ -4,13 +4,14 @@ import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
 import CampoImagem from '../components/admin/CampoImagem';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input } from '../components/ui/Field';
-import { Checkbox } from '../components/ui/Choice';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input } from '../components/admin/Campo';
+import { Checkbox } from '../components/admin/Escolha';
 import { toast, confirmar } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
 import './AdminBanners.css';
+import { Switch } from '@/components/shadcn/switch';
 
 // Banner largo: estreito demais fica ilegível no carrossel do desktop.
 const validarBanner = ({ largura, altura }) => {
@@ -80,7 +81,7 @@ function FormBanner({ banner, total, onFechar, onSalvo }) {
           validar={validarBanner}
           dica="Largura 3 a 7 vezes a altura, altura de pelo menos 300px (ex.: 1920×350). Aparece só no computador; no celular a loja mostra um título em texto."
         />
-        {erros.imageUrl && <p className="ui-field-error" role="alert">{erros.imageUrl}</p>}
+        {erros.imageUrl && <p className="adm-erro" role="alert">{erros.imageUrl}</p>}
         <Input label="Descrição da imagem" value={form.title} onChange={(e) => setForm((f) => ({ ...f, title: e.target.value }))} error={erros.title} hint="O que o banner diz, em texto. É o que o leitor de tela lê e o que aparece se a imagem não carregar." required />
         <Input label="Link" optional value={form.linkUrl} onChange={(e) => setForm((f) => ({ ...f, linkUrl: e.target.value }))} error={erros.linkUrl} placeholder="/products?categoryId=2" hint="Para onde vai quem clicar. Vazio leva aos produtos." />
         <Checkbox label="Aparece na loja" checked={form.isActive} onChange={(e) => setForm((f) => ({ ...f, isActive: e.target.checked }))} />
@@ -157,8 +158,8 @@ export default function AdminBanners() {
         const i = dados.lista.indexOf(b);
         return (
           <span className="adm-acoes">
-            <button type="button" className="adm-icone" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir “${b.title}”`}><ArrowUp size={16} aria-hidden="true" /></button>
-            <button type="button" className="adm-icone" onClick={() => mover(i, 1)} disabled={i === dados.lista.length - 1} aria-label={`Descer “${b.title}”`}><ArrowDown size={16} aria-hidden="true" /></button>
+            <Button variant="ghost" size="icon" className="adm-icone" onClick={() => mover(i, -1)} disabled={i === 0} aria-label={`Subir “${b.title}”`}><ArrowUp size={16} aria-hidden="true" /></Button>
+            <Button variant="ghost" size="icon" className="adm-icone" onClick={() => mover(i, 1)} disabled={i === dados.lista.length - 1} aria-label={`Descer “${b.title}”`}><ArrowDown size={16} aria-hidden="true" /></Button>
           </span>
         );
       },
@@ -168,7 +169,7 @@ export default function AdminBanners() {
     {
       key: 'ativo', label: 'Na loja', render: (b) => (
         <label className="adm-chave">
-          <input type="checkbox" role="switch" checked={b.isActive} onChange={() => alternar(b)} aria-label={`“${b.title}” na loja`} />
+          <Switch checked={b.isActive} onCheckedChange={() => alternar(b)} aria-label={`“${b.title}” na loja`} />
           <span aria-hidden="true">{b.isActive ? 'Sim' : 'Não'}</span>
         </label>
       ),
@@ -176,8 +177,8 @@ export default function AdminBanners() {
     {
       key: 'acoes', label: '', render: (b) => (
         <span className="adm-acoes">
-          <button type="button" className="adm-icone" onClick={() => setEditando(b)} aria-label={`Editar “${b.title}”`}><PencilSimple size={18} aria-hidden="true" /></button>
-          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(b)} aria-label={`Excluir “${b.title}”`}><Trash size={18} aria-hidden="true" /></button>
+          <Button variant="ghost" size="icon" className="adm-icone" onClick={() => setEditando(b)} aria-label={`Editar “${b.title}”`}><PencilSimple size={18} aria-hidden="true" /></Button>
+          <Button variant="ghost" size="icon" className="adm-icone adm-perigo" onClick={() => excluir(b)} aria-label={`Excluir “${b.title}”`}><Trash size={18} aria-hidden="true" /></Button>
         </span>
       ),
     },

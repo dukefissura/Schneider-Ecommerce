@@ -1,37 +1,41 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ArrowClockwise, Printer, Storefront, Truck } from '@phosphor-icons/react';
+import { ArrowClockwise, Check, Clock, Package, Printer, Storefront, Truck, X } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import Button from '../components/ui/Button';
-import Modal from '../components/ui/Modal';
-import { Input, Textarea } from '../components/ui/Field';
-import { Pagination } from '../components/ui/Navigation';
+import Selo, { SeletorComSelo } from '../components/admin/Selo';
+import Button from '../components/admin/Botao';
+import Modal from '../components/admin/Janela';
+import { Input, Textarea } from '../components/admin/Campo';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast, confirmar } from '../components/ui/feedback';
 import { printInvoice } from '../components/PrintInvoice';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import { eRetirada } from '../utils/pedidos';
 import './AdminOrders.css';
+import { NativeSelect } from '@/components/shadcn/native-select';
 
 const POR_PAGINA = 20;
 
 const STATUS = [
-  { value: 'pending', label: 'Pendente', tone: 'warning' },
-  { value: 'processing', label: 'Em separação', tone: 'info' },
-  { value: 'ready_for_pickup', label: 'Pronto para retirada', tone: 'primary' },
-  { value: 'shipped', label: 'Enviado', tone: 'primary' },
-  { value: 'delivered', label: 'Entregue', tone: 'success' },
-  { value: 'cancelled', label: 'Cancelado', tone: 'danger' },
+  { value: 'pending', label: 'Pendente', tone: 'warning', Icone: Clock },
+  { value: 'processing', label: 'Em separação', tone: 'info', Icone: Package },
+  { value: 'ready_for_pickup', label: 'Pronto para retirada', tone: 'primary', Icone: Storefront },
+  { value: 'shipped', label: 'Enviado', tone: 'primary', Icone: Truck },
+  { value: 'delivered', label: 'Entregue', tone: 'success', Icone: Check },
+  { value: 'cancelled', label: 'Cancelado', tone: 'danger', Icone: X },
 ];
-const rotulo = (v) => STATUS.find((s) => s.value === v)?.label || v;
+const deStatus = (v) => STATUS.find((s) => s.value === v);
+const rotulo = (v) => deStatus(v)?.label || v;
 
 const PAGAMENTO = [
-  { value: 'pending', label: 'Aguardando', tone: 'warning' },
-  { value: 'completed', label: 'Pago', tone: 'success' },
-  { value: 'failed', label: 'Falhou', tone: 'danger' },
+  { value: 'pending', label: 'Aguardando', tone: 'warning', Icone: Clock },
+  { value: 'completed', label: 'Pago', tone: 'success', Icone: Check },
+  { value: 'failed', label: 'Falhou', tone: 'danger', Icone: X },
 ];
+const dePagamento = (v) => PAGAMENTO.find((p) => p.value === v);
 
 // O que o cliente recebe em cada mudança (OrderController.updateOrderStatus).
 const AVISO_AO_CLIENTE = {
@@ -75,8 +79,8 @@ function DetalheDoPedido({ pedido, onFechar, onSalvo }) {
       <dl className="ao-resumo">
         <div><dt>Cliente</dt><dd>{pedido.User?.name || '—'}<small>{pedido.User?.email}</small></dd></div>
         <div><dt>Feito em</dt><dd>{new Date(pedido.createdAt).toLocaleString('pt-BR')}</dd></div>
-        <div><dt>Situação</dt><dd>{rotulo(pedido.status)}</dd></div>
-        <div><dt>Pagamento</dt><dd>{PAGAMENTO.find((p) => p.value === pedido.paymentStatus)?.label}{pedido.paymentMethod ? ` · ${pedido.paymentMethod}` : ''}</dd></div>
+        <div><dt>Situação</dt><dd><Selo tone={deStatus(pedido.status)?.tone} Icone={deStatus(pedido.status)?.Icone}>{rotulo(pedido.status)}</Selo></dd></div>
+        <div><dt>Pagamento</dt><dd><Selo tone={dePagamento(pedido.paymentStatus)?.tone} Icone={dePagamento(pedido.paymentStatus)?.Icone}>{dePagamento(pedido.paymentStatus)?.label}</Selo>{pedido.paymentMethod ? ` · ${pedido.paymentMethod}` : ''}</dd></div>
         <div className="ao-resumo-largo"><dt>{eRetirada(pedido) ? 'Retirada' : 'Entregar em'}</dt><dd>{pedido.shippingAddress}</dd></div>
       </dl>
 
@@ -242,30 +246,30 @@ export default function AdminOrders() {
     { key: 'total', label: 'Total', align: 'right', render: (o) => formatarMoeda(o.totalPrice) },
     {
       key: 'pagamento', label: 'Pagamento', render: (o) => (
-        <select
-          className="ao-select"
+        <SeletorComSelo
           value={o.paymentStatus || 'pending'}
           onChange={(e) => mudarPagamento(o, e.target.value)}
           aria-label={`Pagamento do pedido ${o.orderNumber || o.id}`}
-          data-tone={PAGAMENTO.find((p) => p.value === o.paymentStatus)?.tone || 'warning'}
+          tone={dePagamento(o.paymentStatus)?.tone || 'warning'}
+          Icone={dePagamento(o.paymentStatus)?.Icone || Clock}
         >
           {PAGAMENTO.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-        </select>
+        </SeletorComSelo>
       ),
     },
     {
       key: 'status', label: 'Situação', render: (o) => (
-        <select
-          className="ao-select"
+        <SeletorComSelo
           value={o.status || 'pending'}
           onChange={(e) => setMudanca({ pedido: o, status: e.target.value })}
           // Cancelado não reabre (o estoque já voltou); o servidor também recusa.
           disabled={o.status === 'cancelled'}
           aria-label={`Situação do pedido ${o.orderNumber || o.id}`}
-          data-tone={STATUS.find((s) => s.value === o.status)?.tone || 'neutral'}
+          tone={deStatus(o.status)?.tone || 'neutral'}
+          Icone={deStatus(o.status)?.Icone || Clock}
         >
           {STATUS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
-        </select>
+        </SeletorComSelo>
       ),
     },
     {
@@ -305,10 +309,10 @@ export default function AdminOrders() {
           />
           <label className="ao-filtro-pag">
             <span>Pagamento</span>
-            <select className="ui-input ui-select" value={pagamento} onChange={(e) => mudar({ pagamento: e.target.value })}>
+            <NativeSelect variante="campo" value={pagamento} onChange={(e) => mudar({ pagamento: e.target.value })}>
               <option value="">Todos</option>
               {PAGAMENTO.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
-            </select>
+            </NativeSelect>
           </label>
           <Button variant="secondary" iconLeft={<ArrowClockwise size={18} />} onClick={carregar} loading={dados.carregando}>Atualizar</Button>
         </div>
@@ -326,7 +330,7 @@ export default function AdminOrders() {
         )}
 
         <div className="ao-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'pedido' : 'pedidos'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'pedido' : 'pedidos'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

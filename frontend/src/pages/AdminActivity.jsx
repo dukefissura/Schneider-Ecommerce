@@ -3,9 +3,10 @@ import { useSearchParams } from 'react-router-dom';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import DataTable from '../components/admin/DataTable';
-import { Pagination } from '../components/ui/Navigation';
+import { Pagination } from '../components/admin/Paginacao';
 import { toast } from '../components/ui/feedback';
 import { mensagemDeErro } from '../utils/apiError';
+import { Toggle } from '@/components/shadcn/toggle';
 
 const FILTROS = [
   { value: '', label: 'Tudo' },
@@ -80,7 +81,7 @@ export default function AdminActivity() {
         <div className="adm-barra">
           <div className="adm-filtros" role="group" aria-label="Filtrar registro">
             {FILTROS.map((f) => (
-              <button key={f.value || 'tudo'} type="button" className={`adm-filtro${tipo === f.value ? ' is-active' : ''}`} aria-pressed={tipo === f.value} onClick={() => mudar({ tipo: f.value })}>{f.label}</button>
+              <Toggle key={f.value || 'tudo'} pressed={tipo === f.value} onPressedChange={() => mudar({ tipo: f.value })}>{f.label}</Toggle>
             ))}
           </div>
         </div>
@@ -90,7 +91,7 @@ export default function AdminActivity() {
         </p>
         <DataTable caption="Registro de atividades" columns={colunas} rows={dados.lista} loading={dados.carregando} empty="Nada registrado ainda." />
         <div className="adm-rodape">
-          <span>{dados.total} {dados.total === 1 ? 'registro' : 'registros'}</span>
+          {!(dados.carregando && dados.total === 0) && <span>{dados.total} {dados.total === 1 ? 'registro' : 'registros'}</span>}
           <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
         </div>
       </section>

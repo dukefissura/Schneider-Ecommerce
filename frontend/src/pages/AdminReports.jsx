@@ -3,7 +3,7 @@ import { DownloadSimple, WarningCircle } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
 import { BarrasHorizontais, ColunasPorDia } from '../components/admin/Graficos';
-import Button from '../components/ui/Button';
+import Button from '../components/admin/Botao';
 import { mensagemDeErro } from '../utils/apiError';
 import { formatarMoeda } from '../utils/format';
 import { STATUS_PEDIDO } from '../utils/pedidos';

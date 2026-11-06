@@ -110,7 +110,17 @@
   color: var(--warning-text);
 }
 
+/* O aviso sobe acima da barra presa: ele apareceria justo sobre Salvar e
+   Desfazer, os botões que a pessoa acabou de usar ou vai usar em seguida. */
+body:has(.as-form .as-barra) .ui-toaster {
+  bottom: calc(var(--adm-controle) + var(--space-6));
+}
+
 @media (max-width: 768px) {
+  body:has(.as-form .as-barra) .ui-toaster {
+    bottom: calc(var(--adm-controle) + var(--space-12) + var(--space-6));
+  }
+
   .as-banners {
     grid-template-columns: 1fr;
   }

@@ -32,11 +32,7 @@
   gap: var(--space-4);
 }
 
-.ac-form .ui-field {
-  margin: 0;
-}
-
-.ac-codigo .ui-input {
+.ac-codigo input {
   font-family: var(--font-mono);
   text-transform: uppercase;
 }

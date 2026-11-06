@@ -1,24 +1,5 @@
 .as-abas {
-  display: flex;
-  gap: var(--space-1);
   margin-bottom: var(--space-4);
-  border-bottom: 1px solid var(--border);
-}
-
-.as-aba {
-  min-height: 40px;
-  padding: 0 var(--space-4);
-  border-bottom: 3px solid transparent;
-  /* Sem o raio global do botão: com ele o sublinhado entortava nas pontas. */
-  border-radius: 0;
-  background: none;
-  color: var(--text-secondary);
-  font-weight: var(--weight-semibold);
-}
-
-.as-aba.is-active {
-  border-bottom-color: var(--primary);
-  color: var(--text-primary);
 }
 
 .as-barra {
@@ -96,6 +77,3 @@
   gap: var(--space-3);
 }
 
-.as-form .ui-field {
-  margin: 0;
-}
