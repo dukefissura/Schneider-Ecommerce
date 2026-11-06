@@ -23,6 +23,10 @@ const KB = 1000;
 const TETO_JS_INICIAL = 350 * KB; // hoje ~340 kB (index + vendor)
 const TETO_CSS_GLOBAL = 60 * KB; // hoje ~55 kB
 const TETO_CHUNK = 80 * KB; // qualquer chunk sob demanda; o maior (ProductDetail) tem ~64 kB
+// Exceções com teto próprio, pelo prefixo do nome. O admin-ui junta o Radix
+// por trás dos componentes shadcn (hoje ~102 kB) e só as telas do admin o
+// pedem; se um dia entrar no index.html, o teto do JS inicial acusa.
+const TETOS_POR_CHUNK = { 'admin-ui-': 110 * KB };
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const assets = join(dist, 'assets');
@@ -61,7 +65,9 @@ conferir(`CSS global (${iniciaisCss.join(', ')})`, iniciaisCss.reduce((s, a) => 
 
 // Chunks sob demanda: só os que estouram aparecem.
 for (const a of arquivos.filter((n) => n.endsWith('.js') && !iniciaisJs.includes(n))) {
-  if (tamanho(a) > TETO_CHUNK) conferir(`chunk ${a}`, tamanho(a), TETO_CHUNK);
+  const prefixo = Object.keys(TETOS_POR_CHUNK).find((p) => a.startsWith(p));
+  const teto = prefixo ? TETOS_POR_CHUNK[prefixo] : TETO_CHUNK;
+  if (prefixo || tamanho(a) > teto) conferir(`chunk ${a}`, tamanho(a), teto);
 }
 
 if (estourou) {
