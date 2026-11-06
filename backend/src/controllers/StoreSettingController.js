@@ -33,18 +33,22 @@ const DEFAULTS = {
   home_departments_title: 'Departamentos',
   home_cta_title: 'Não achou o que procura?',
   home_cta_text: 'Use a busca ou escolha um departamento. Se mesmo assim não encontrar, pergunte no WhatsApp se temos na loja.',
-  // Banners padrao so com o que o sistema cumpre. Os antigos, desenhados
-  // como imagem, prometiam "retire na loja em ate 1 hora", "entrega rapida",
-  // "atendimento 100% humanizado" e "ofertas especiais" sem filtro de oferta
-  // nenhum. Os gravados com esses arquivos sao limpos no boot
-  // (corrigirPromessasNaoCumpridas em server.js).
+  // Os cards dividem as secoes de produto da home: 4 pequenos numa fileira e
+  // 4 medios em grade 2x2. A auditoria de 10/2026 tirou os que tinham
+  // promessa (entrega, atendimento, retirada em 1 hora) e o dono da loja
+  // pediu de volta: sem eles a home ficou com linhas pela metade. A frase de
+  // cada um e decisao comercial dele; os textos alt repetem a imagem.
   home_mini_banners: JSON.stringify([
     { title: 'Torneiras & Duchas', link: '/products', slides: [{ image: '/banners/banner-torneiras-duchas.png', alt: 'Torneiras e duchas' }] },
     { title: 'Tomadas & Interruptores', link: '/products', slides: [{ image: '/banners/banner-interruptores.png', alt: 'Tomadas e interruptores' }] },
+    { title: 'Ofertas Especiais', link: '/products', slides: [{ image: '/banners/banner-ofertas-especiais.png', alt: 'Ofertas especiais' }] },
+    { title: 'Novidades', link: '/products', slides: [{ image: '/banners/banner-novidades.png', alt: 'Novidades' }] },
   ]),
-  // "Parcele em ate 12x": a preferencia do Mercado Pago aceita 12 parcelas.
   home_medium_banners: JSON.stringify([
-    { id: 1, image: '/banners/prancheta-2.png', alt: 'Parcele suas compras em até 12x nos cartões', link: '/products' },
+    { id: 1, image: '/banners/prancheta-1.png', alt: 'Compre no site e retire na loja em até uma hora', link: '/products' },
+    { id: 2, image: '/banners/prancheta-2.png', alt: 'Parcele suas compras em até 12x nos cartões', link: '/products' },
+    { id: 3, image: '/banners/prancheta-3.png', alt: 'Entrega rápida e flexível', link: '/products' },
+    { id: 4, image: '/banners/prancheta-4.png', alt: 'Atendimento humanizado', link: '/products' },
   ]),
   trust_indicators: JSON.stringify([
     // Sem promessa de frete gratis enquanto o limite nao for definido: o
@@ -144,3 +148,4 @@ exports.updateSettings = async (req, res) => {
 // Semeadura no boot (ver server.js). Sai do caminho da requisição: eram ~40
 // findOrCreate por page load do site.
 exports.ensureDefaults = ensureDefaults;
+exports.DEFAULTS = DEFAULTS;

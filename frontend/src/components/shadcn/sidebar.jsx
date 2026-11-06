@@ -180,11 +180,12 @@ function SidebarMenuItem({ className, ...props }) {
   return <li data-slot="sidebar-menu-item" className={cn('sh:relative', className)} {...props} />;
 }
 
-// Item ativo: uma aba da mesma cor da folha, encostada nela. O estado não
-// depende do laranja: fundo, peso e aria-current dizem o mesmo. Recolhido, o
-// nome vira sr-only: continua sendo o nome acessível e o tooltip o mostra.
+// Item ativo só em negrito e na cor de texto mais forte, sem fundo nem
+// barra: o dono da loja achou a aba branca pesada. O aria-current diz o
+// mesmo para leitor de tela. Recolhido, o nome vira sr-only: continua sendo
+// o nome acessível e o tooltip o mostra.
 const sidebarMenuButtonVariants = cva(
-  'sh:relative sh:flex sh:min-h-(--adm-controle) sh:w-full sh:items-center sh:gap-2 sh:overflow-hidden sh:rounded-none sh:bg-transparent sh:px-4 sh:py-0 sh:text-left sh:text-sm sh:font-medium sh:text-sidebar-foreground sh:no-underline sh:hover:bg-sidebar-accent sh:hover:text-sidebar-accent-foreground sh:focus-visible:outline-2 sh:focus-visible:-outline-offset-2 sh:focus-visible:outline-sidebar-ring sh:data-[active=true]:bg-background sh:data-[active=true]:font-bold sh:data-[active=true]:text-foreground sh:data-[active=true]:before:absolute sh:data-[active=true]:before:inset-y-0 sh:data-[active=true]:before:left-0 sh:data-[active=true]:before:w-[3px] sh:data-[active=true]:before:bg-sidebar-primary sh:group-data-[collapsible=icon]:justify-center sh:group-data-[collapsible=icon]:px-0 sh:[&>span:last-child]:truncate sh:group-data-[collapsible=icon]:[&>span:last-child]:sr-only',
+  'sh:relative sh:flex sh:min-h-(--adm-controle) sh:w-full sh:items-center sh:gap-2 sh:overflow-hidden sh:rounded-none sh:bg-transparent sh:px-4 sh:py-0 sh:text-left sh:text-sm sh:font-medium sh:text-sidebar-foreground sh:no-underline sh:hover:bg-sidebar-accent sh:hover:text-sidebar-accent-foreground sh:focus-visible:outline-2 sh:focus-visible:-outline-offset-2 sh:focus-visible:outline-sidebar-ring sh:data-[active=true]:font-bold sh:data-[active=true]:text-foreground sh:group-data-[collapsible=icon]:justify-center sh:group-data-[collapsible=icon]:px-0 sh:[&>span:last-child]:truncate sh:group-data-[collapsible=icon]:[&>span:last-child]:sr-only',
 );
 
 function SidebarMenuButton({ asChild = false, isActive = false, tooltip, className, ...props }) {

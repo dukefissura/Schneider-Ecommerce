@@ -107,6 +107,8 @@ const app = express();
 app.set('trust proxy', 1);
 // Primeiro da cadeia: todo log da requisição sai com o mesmo id.
 app.use(require('./middleware/requestId'));
+// Antes de tudo que gera resposta: www é só um apelido do domínio principal.
+app.use(require('./middleware/redirecionarWww'));
 const packageJson = require('../package.json');
 const appVersion = packageJson.version || 'unknown';
 const appCommit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_ID || process.env.GITHUB_SHA || 'local';
@@ -532,6 +534,40 @@ const seedAdmin = async () => {
  * nao sobrescrever nada que o admin tenha customizado. Depois da primeira
  * execucao as strings nao existem mais e a funcao vira no-op.
  */
+/**
+ * Devolve os cards da home que o boot de 06/11/2026 tirou (Ofertas
+ * Especiais, Novidades e tres banners medios). Eles dividem as secoes de
+ * produto, e o dono da loja pediu de volta.
+ *
+ * Roda uma vez so, marcada por uma linha interna em store_settings (fora dos
+ * DEFAULTS, entao a rota publica nao a serve): se o lojista excluir um card
+ * pelo admin depois, o boot seguinte nao o traz de volta. Mantem na ordem
+ * original o que ja estava gravado, inclusive edicoes do lojista, e poe no
+ * fim o que ele tiver acrescentado.
+ */
+const MARCA_BANNERS_RESTAURADOS = '_interno_banners_restaurados_2026_11';
+const restaurarBannersDaHome = async () => {
+  const { StoreSetting } = require('./models');
+  const { DEFAULTS } = require('./controllers/StoreSettingController');
+  if (await StoreSetting.findOne({ where: { key: MARCA_BANNERS_RESTAURADOS } })) return;
+
+  const { mesclarBanners } = require('./utils/mesclarBanners');
+  for (const key of ['home_mini_banners', 'home_medium_banners']) {
+    const row = await StoreSetting.findOne({ where: { key } });
+    if (!row) continue;
+    let atual;
+    try { atual = JSON.parse(row.value || '[]'); } catch { continue; }
+    if (!Array.isArray(atual)) continue;
+
+    const nova = mesclarBanners(atual, JSON.parse(DEFAULTS[key]));
+    if (nova.length !== atual.length) {
+      await row.update({ value: JSON.stringify(nova) });
+      logger.info(`🧾 Cards da home restaurados em store_settings.${key} (${atual.length} → ${nova.length})`);
+    }
+  }
+  await StoreSetting.create({ key: MARCA_BANNERS_RESTAURADOS, value: new Date().toISOString() });
+};
+
 const corrigirPromessasNaoCumpridas = async () => {
   try {
     const { StoreSetting, ShippingSetting } = require('./models');
@@ -572,27 +608,7 @@ const corrigirPromessasNaoCumpridas = async () => {
       }
     }
 
-    // Banners da home que vieram com o codigo e prometem o que o sistema nao
-    // mede ("retire em ate 1 hora", "entrega rapida", "atendimento 100%
-    // humanizado", "ofertas especiais" sem oferta). Sai so o item com uma
-    // dessas imagens; banner enviado pelo lojista nao e tocado.
-    const BANNERS_SEM_LASTRO = [
-      '/banners/prancheta-1.png', '/banners/prancheta-3.png', '/banners/prancheta-4.png',
-      '/banners/banner-medio-1.png', '/banners/banner-medio-3.png', '/banners/banner-medio-4.png',
-      '/banners/banner-ofertas-especiais.png', '/banners/banner-novidades.png',
-    ];
-    for (const key of ['home_mini_banners', 'home_medium_banners']) {
-      const row = await StoreSetting.findOne({ where: { key } });
-      if (!row || !row.value) continue;
-      let lista;
-      try { lista = JSON.parse(row.value); } catch { continue; }
-      if (!Array.isArray(lista)) continue;
-      const limpa = lista.filter((b) => !BANNERS_SEM_LASTRO.includes(b?.image || b?.slides?.[0]?.image));
-      if (limpa.length !== lista.length) {
-        await row.update({ value: JSON.stringify(limpa) });
-        logger.info(`🧾 Banners sem lastro removidos de store_settings.${key}`);
-      }
-    }
+    await restaurarBannersDaHome();
 
     // Etiqueta "MAIS VENDIDO" era escolhida a mao no cadastro, sem venda
     // contada por tras. A home agora mostra os mais vendidos de verdade
