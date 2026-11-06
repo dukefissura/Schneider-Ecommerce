@@ -107,6 +107,8 @@ const app = express();
 app.set('trust proxy', 1);
 // Primeiro da cadeia: todo log da requisição sai com o mesmo id.
 app.use(require('./middleware/requestId'));
+// Antes de tudo que gera resposta: www é só um apelido do domínio principal.
+app.use(require('./middleware/redirecionarWww'));
 const packageJson = require('../package.json');
 const appVersion = packageJson.version || 'unknown';
 const appCommit = process.env.RAILWAY_GIT_COMMIT_SHA || process.env.RAILWAY_GIT_COMMIT_ID || process.env.GITHUB_SHA || 'local';
