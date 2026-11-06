@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from '../components/LegalPage';
 
@@ -9,12 +8,19 @@ import LegalPage from '../components/LegalPage';
  * produção:
  *   - `document.cookie`: 0 ocorrências no frontend
  *   - nenhum cabeçalho Set-Cookie vindo do servidor
- *   - nenhum script de analytics/rastreamento (GA, GTM, Pixel, Hotjar...)
- *   - localStorage: apenas `token`, `user` e `cart_<id>`
+ *   - nenhum script de rastreamento (GA, GTM, Pixel, Hotjar...). O único
+ *     de estatística é o Cloudflare Web Analytics, injetado pela Cloudflare
+ *     (configuração automática, liberado na CSP do server.js): segundo a
+ *     documentação dela, não usa cookies nem localStorage e não registra a
+ *     query string da URL.
+ *   - localStorage: `token`, `user`, `cart_guest`, `cart_<id>`,
+ *     `cart_pending_<id>`, `frete_cep`, `vistos` e `tema`
+ *   - sessionStorage: `login_destino` (so durante o login social)
  *
  * Por isso NÃO existe banner de consentimento: os itens usados são
  * estritamente necessários e não dependem de consentimento prévio. Se um dia
- * entrar analytics ou pixel de anúncio, este documento e a ausência do banner
+ * entrar ferramenta que grave no navegador ou rastreie entre sites (analytics
+ * com cookie, pixel de anúncio), este documento e a ausência do banner
  * precisam ser revistos.
  */
 
@@ -31,27 +37,30 @@ export default function PoliticaCookies() {
     <LegalPage
       eyebrow="Cookies"
       title="Política de Cookies e Armazenamento Local"
-      updatedAt="28 de julho de 2026"
+      updatedAt="22 de outubro de 2026"
       sections={SECOES}
     >
       <section id="resumo">
         <h2>Resumo</h2>
         <div className="legal-callout">
           <p>
-            <strong>Esta loja não usa cookies e não rastreia sua navegação.</strong>{' '}
+            <strong>Esta loja não usa cookies e não rastreia você entre sites.</strong>{' '}
             Não há Google Analytics, pixel do Facebook nem qualquer ferramenta
-            de publicidade ou perfilamento.
+            de publicidade ou perfilamento. Contamos as visitas com o
+            Cloudflare Web Analytics, que não grava nada no seu navegador.
           </p>
           <p>
-            Guardamos apenas três itens no armazenamento local do seu
-            navegador, todos indispensáveis para a loja funcionar — e nenhum
-            deles nos permite acompanhar você em outros sites.
+            Guardamos poucos itens no armazenamento local do seu navegador,
+            todos ligados a funções que você usa na loja — e nenhum deles nos
+            permite acompanhar você em outros sites.
           </p>
         </div>
         <p>
-          É por isso que você não encontra aqui aquele aviso de cookies: como
-          não há rastreamento nem itens dispensáveis, não existe consentimento
-          a pedir. Preferimos não exibir um banner que não corresponderia ao
+          É por isso que você não encontra aqui aquele aviso de cookies: não há
+          rastreamento de pessoas (a contagem de visitas não grava nada no
+          navegador nem identifica quem visita), e o único item que não é indispensável — a lista de
+          produtos vistos — nunca sai do seu navegador e se apaga com um
+          clique. Preferimos não exibir um banner que não corresponderia ao
           que realmente fazemos.
         </p>
       </section>
@@ -74,7 +83,7 @@ export default function PoliticaCookies() {
 
       <section id="o-que-guardamos">
         <h2>O que guardamos</h2>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -90,21 +99,57 @@ export default function PoliticaCookies() {
                 <td>Até você sair da conta</td>
               </tr>
               <tr>
-                <td><code>user</code></td>
-                <td>Guarda seu nome e e-mail para exibir na interface sem uma nova consulta ao servidor.</td>
-                <td>Até você sair da conta</td>
+                <td><code>cart_guest</code></td>
+                <td>Carrinho de quem ainda não entrou na conta. Ao entrar, os itens passam para a conta e este item é apagado.</td>
+                <td>Até entrar na conta, esvaziar o carrinho ou finalizar a compra</td>
               </tr>
               <tr>
                 <td><code>cart_&lt;id&gt;</code></td>
-                <td>Preserva os itens do carrinho, para você não perder a seleção ao fechar a aba.</td>
+                <td>Cópia do carrinho da sua conta, para a página abrir sem esperar o servidor.</td>
                 <td>Até esvaziar o carrinho ou finalizar a compra</td>
+              </tr>
+              <tr>
+                <td><code>cart_pending_&lt;id&gt;</code></td>
+                <td>Marca que uma alteração no carrinho ainda não chegou ao servidor (por exemplo, sem internet), para enviá-la na próxima visita.</td>
+                <td>Até o servidor confirmar a alteração</td>
+              </tr>
+              <tr>
+                <td><code>frete_cep</code></td>
+                <td>O último CEP que você usou para calcular a entrega, para não precisar digitá-lo de novo. Só é gravado quando você calcula.</td>
+                <td>Até você limpar os dados do site</td>
+              </tr>
+              <tr>
+                <td><code>vistos</code></td>
+                <td>Os números dos últimos 12 produtos que você abriu neste aparelho, para a seção “Vistos por você”. Não sai do seu navegador: preço e foto são buscados na hora.</td>
+                <td>Até você clicar em “Limpar” na seção ou limpar os dados do site</td>
+              </tr>
+              <tr>
+                <td><code>tema</code></td>
+                <td>Se você escolheu o tema claro ou o escuro no botão do cabeçalho. Sem escolha, o site segue o do seu aparelho e nada é gravado.</td>
+                <td>Até você limpar os dados do site</td>
+              </tr>
+              <tr>
+                <td><code>login_destino</code> <small>(sessão)</small></td>
+                <td>Durante o login com Google ou Facebook, lembra a página de onde você saiu (por exemplo, o checkout) para voltar a ela.</td>
+                <td>Até o login terminar ou a aba ser fechada</td>
+              </tr>
+              <tr>
+                <td><code>rolagem:&lt;endereço&gt;</code> <small>(sessão)</small></td>
+                <td>Na lista de produtos, a posição em que você estava, para o “voltar” do navegador devolver você ao mesmo ponto.</td>
+                <td>Até a aba ser fechada</td>
+              </tr>
+              <tr>
+                <td>Cache do site <small>(service worker)</small></td>
+                <td>Arquivos do próprio site (código e estilos) e a página “Sem conexão”, para abrir mais rápido e avisar quando a internet cair. Não guarda nenhum dado seu.</td>
+                <td>Até a próxima versão do site ou você limpar os dados do site</td>
               </tr>
             </tbody>
           </table>
         </div>
         <p>
-          Todos se enquadram como <strong>estritamente necessários</strong>:
-          sem eles, não é possível manter a sessão nem montar um pedido.
+          Servem a funções da loja — manter a sessão, montar o pedido, lembrar
+          o CEP e o tema, mostrar o que você viu — e nenhum é usado para
+          publicidade ou perfilamento. Nenhum é enviado a terceiros.
         </p>
       </section>
 
@@ -124,10 +169,14 @@ export default function PoliticaCookies() {
             Google ou Facebook. A autenticação acontece no site do provedor.
           </li>
           <li>
-            <strong>Google Fonts</strong> — carrega as fontes usadas no site.
+            <strong>Cloudinary</strong> — entrega as imagens dos produtos.
           </li>
           <li>
-            <strong>Cloudinary</strong> — entrega as imagens dos produtos.
+            <strong>Cloudflare Web Analytics</strong> — conta as visitas e mede
+            a velocidade das páginas: página visitada (sem os parâmetros da
+            URL), site de origem, navegador, sistema, tipo de aparelho, país e
+            tempos de carregamento. Não usa cookies nem armazenamento no
+            navegador e não acompanha você em outros sites.
           </li>
         </ul>
         <p>
@@ -146,8 +195,12 @@ export default function PoliticaCookies() {
             servidor.
           </li>
           <li>
-            <strong>Esvaziar o carrinho</strong> apaga o item{' '}
-            <code>cart_&lt;id&gt;</code>.
+            <strong>Esvaziar o carrinho</strong> apaga os itens do carrinho,
+            neste aparelho e na sua conta.
+          </li>
+          <li>
+            <strong>Limpar</strong>, na seção “Vistos por você” da página de
+            um produto, apaga a lista de produtos vistos.
           </li>
           <li>
             <strong>Limpar os dados do site</strong> pelo navegador remove

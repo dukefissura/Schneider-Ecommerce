@@ -26,6 +26,13 @@ const Product = sequelize.define('Product', {
     type: DataTypes.INTEGER,
     defaultValue: 0,
   },
+  // Estoque minimo para o alerta de reposicao; null = padrao da loja
+  // (StockService.ESTOQUE_MINIMO_PADRAO). Coluna criada no boot (server.js).
+  minStock: {
+    type: DataTypes.INTEGER,
+    allowNull: true,
+    defaultValue: null,
+  },
   categoryId: {
     type: DataTypes.INTEGER,
     references: {

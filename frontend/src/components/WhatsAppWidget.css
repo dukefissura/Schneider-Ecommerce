@@ -1,393 +1,54 @@
-/* ===== WHATSAPP WIDGET ===== */
 .whatsapp-widget {
   position: fixed;
-  bottom: 20px;
-  right: 20px;
-  z-index: 999;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  right: var(--space-5);
+  bottom: var(--space-5);
+  z-index: var(--z-sticky);
 }
 
-/* Floating Button */
+/* Sem pulso: a animação infinita disputava a atenção com o conteúdo o tempo
+   todo e animava box-shadow em laço (repintura a cada quadro). */
 .whatsapp-button {
-  width: 60px;
-  height: 60px;
-  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-  border: none;
-  border-radius: 50%;
-  color: white;
-  font-size: 28px;
-  cursor: pointer;
-  box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.3s ease;
-  animation: pulse 2s ease-in-out infinite;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--radius-full);
+  background: var(--whatsapp-strong);
+  color: var(--text-inverse);
+  font-size: 30px;
+  box-shadow: var(--shadow-lg);
+  transition-property: transform, box-shadow, background-color;
+  transition-duration: var(--dur-2);
+  transition-timing-function: var(--ease-out);
 }
 
 .whatsapp-button:hover {
-  transform: scale(1.1);
-  box-shadow: 0 6px 30px rgba(37, 211, 102, 0.6);
+  color: var(--text-inverse);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-xl);
 }
 
 .whatsapp-button:active {
   transform: scale(0.95);
 }
 
-@keyframes pulse {
-  0%, 100% {
-    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.4);
-  }
-  50% {
-    box-shadow: 0 4px 20px rgba(37, 211, 102, 0.8);
-  }
+.whatsapp-button:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring), var(--shadow-lg);
 }
 
-/* Chat Box */
-.whatsapp-box {
-  position: absolute;
-  bottom: 80px;
-  right: 0;
-  width: 380px;
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 5px 40px rgba(28, 16, 6, 0.16);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: slideUp 0.3s ease;
-  max-height: 600px;
-}
-
-@keyframes slideUp {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Header */
-.whatsapp-header {
-  background: linear-gradient(135deg, #25d366 0%, #128c7e 100%);
-  color: white;
-  padding: 16px 20px;
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.header-info {
-  flex: 1;
-}
-
-.company-badge {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-weight: 700;
-  font-size: 14px;
-  margin-bottom: 4px;
-}
-
-.header-status {
-  font-size: 12px;
-  opacity: 0.9;
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.close-btn {
-  background: rgba(255, 255, 255, 0.2);
-  border: none;
-  color: white;
-  width: 30px;
-  height: 30px;
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: all 0.2s ease;
-  font-size: 16px;
-}
-
-.close-btn:hover {
-  background: rgba(255, 255, 255, 0.3);
-}
-
-/* Tabs */
-.whatsapp-tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  border-bottom: 1px solid #e5e5e5;
-  background: #f5f5f5;
-}
-
-.whatsapp-tabs .tab {
-  padding: 12px 16px;
-  background: none;
-  border: none;
-  cursor: pointer;
-  font-weight: 600;
-  color: #666;
-  transition: all 0.2s ease;
-  font-size: 13px;
-  border-bottom: 3px solid transparent;
-}
-
-.whatsapp-tabs .tab:hover {
-  color: #25d366;
-  background: rgba(37, 211, 102, 0.05);
-}
-
-.whatsapp-tabs .tab.active {
-  color: #25d366;
-  border-bottom-color: #25d366;
-}
-
-/* Content */
-.whatsapp-content {
-  flex: 1;
-  overflow-y: auto;
-  padding: 20px;
-  max-height: 400px;
-}
-
-.whatsapp-content::-webkit-scrollbar {
-  width: 6px;
-}
-
-.whatsapp-content::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
-
-.whatsapp-content::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 3px;
-}
-
-.whatsapp-content::-webkit-scrollbar-thumb:hover {
-  background: #999;
-}
-
-/* Contact Section */
-.contact-section h3 {
-  margin: 0 0 12px 0;
-  font-size: 18px;
-  color: #333;
-  font-weight: 700;
-}
-
-.contact-desc {
-  margin: 0 0 20px 0;
-  font-size: 14px;
-  color: #666;
-  line-height: 1.5;
-}
-
-.contact-options {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin-bottom: 16px;
-}
-
-.contact-btn {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 12px 16px;
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  font-weight: 600;
-  font-size: 13px;
-  transition: all 0.2s ease;
-  text-decoration: none;
-  width: 100%;
-  justify-content: center;
-}
-
-.whatsapp-btn {
-  background: #25d366;
-  color: white;
-}
-
-.whatsapp-btn:hover {
-  background: #20ba5a;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);
-}
-
-.call-btn {
-  background: #4a90e2;
-  color: white;
-}
-
-.call-btn:hover {
-  background: #357abd;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(74, 144, 226, 0.3);
-}
-
-.email-btn {
-  background: var(--primary-light);
-  color: white;
-}
-
-.email-btn:hover {
-  background: #ff5a1a;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-}
-
-.business-hours {
-  background: #f5f5f5;
-  padding: 12px 16px;
-  border-radius: 8px;
-  font-size: 12px;
-  color: #666;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  line-height: 1.5;
-}
-
-/* Info Section */
-.info-section {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 12px;
-}
-
-.info-card {
-  background: #f5f5f5;
-  padding: 14px 16px;
-  border-radius: 8px;
-  border-left: 4px solid #25d366;
-  transition: all 0.2s ease;
-}
-
-.info-card:hover {
-  background: #efefef;
-  transform: translateX(4px);
-}
-
-.info-card h4 {
-  margin: 0 0 6px 0;
-  font-size: 13px;
-  font-weight: 700;
-  color: #333;
-}
-
-.info-card p {
-  margin: 0;
-  font-size: 12px;
-  color: #666;
-  line-height: 1.4;
-}
-
-/* Footer */
-.whatsapp-footer {
-  background: #f5f5f5;
-  padding: 10px 20px;
-  text-align: center;
-  border-top: 1px solid #e5e5e5;
-  font-size: 11px;
-  color: #999;
-}
-
-/* ===== RESPONSIVE ===== */
-@media (max-width: 480px) {
+/* Folga para a dock de navegação do celular, que fica na mesma faixa da
+   tela; sem isto o botão ficava escondido atrás dela. */
+@media (max-width: 768px) {
   .whatsapp-widget {
-    bottom: 10px;
-    right: 10px;
+    right: var(--space-3);
+    bottom: calc(var(--dock-height) + var(--dock-offset) + var(--space-3) + env(safe-area-inset-bottom, 0px));
   }
 
   .whatsapp-button {
-    width: 56px;
-    height: 56px;
-    font-size: 24px;
-  }
-
-  .whatsapp-box {
-    width: calc(100vw - 20px);
-    max-width: 100%;
-    bottom: 70px;
-    right: 10px;
-    left: 10px;
-    max-height: 70vh;
-  }
-
-  .whatsapp-content {
-    max-height: 300px;
-  }
-
-  .contact-btn {
-    font-size: 12px;
-    padding: 10px 12px;
-  }
-}
-
-@media (max-width: 360px) {
-  .whatsapp-box {
-    width: calc(100vw - 16px);
-  }
-
-  .whatsapp-header {
-    padding: 12px 16px;
-  }
-
-  .whatsapp-content {
-    padding: 16px;
-  }
-
-  .contact-section h3 {
-    font-size: 16px;
-  }
-}
-
-/* ===== ANIMATIONS ===== */
-.whatsapp-widget.open .whatsapp-button {
-  animation: none;
-}
-
-@keyframes bounce {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
-}
-
-.whatsapp-button:not(.open) {
-  animation: pulse 2s ease-in-out infinite;
-}
-
-/* ─────────────────────────────────────────────────────────────────────────
-   Folga para a dock de navegação mobile.
-
-   A dock (MobileBottomNav) aparece em telas <= 768px, flutua a
-   --dock-offset do fundo e tem z-index 1000 — acima do 999 deste widget.
-   Sem esta regra o botão do WhatsApp fica ESCONDIDO atrás dela.
-
-   Vem no fim do arquivo de propósito: as media queries de 480px e 360px
-   acima definem `bottom`, e só uma regra posterior de mesma especificidade
-   as sobrescreve nos celulares pequenos.
-   ───────────────────────────────────────────────────────────────────────── */
-@media (max-width: 768px) {
-  .whatsapp-widget {
-    bottom: calc(
-      var(--dock-height, 68px) + var(--dock-offset, 14px) + 12px +
-      env(safe-area-inset-bottom, 0px)
-    );
+    width: 52px;
+    height: 52px;
+    font-size: 28px;
   }
 }

@@ -99,7 +99,8 @@ describe('UserController', () => {
 
       expect(res.status).toHaveBeenCalledWith(400);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Email already registered',
+        message: 'Já existe uma conta com este e-mail.',
+        code: 'EMAIL_EM_USO',
       });
     });
 
@@ -124,7 +125,7 @@ describe('UserController', () => {
       expect(res.status).toHaveBeenCalledWith(500);
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: 'Server error',
+          message: 'Erro no servidor. Tente de novo em instantes.',
         })
       );
     });
@@ -201,7 +202,7 @@ describe('UserController', () => {
       expect(mockUser.validPassword).toHaveBeenCalledWith('senha123');
       expect(res.json).toHaveBeenCalledWith(
         expect.objectContaining({
-          message: 'Login successful',
+          message: 'Login realizado.',
           token: 'valid_jwt_token',
         })
       );
@@ -226,7 +227,7 @@ describe('UserController', () => {
 
       expect(res.status).toHaveBeenCalledWith(401);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Invalid credentials',
+        message: 'E-mail ou senha incorretos.',
       });
     });
 
@@ -255,7 +256,7 @@ describe('UserController', () => {
 
       expect(res.status).toHaveBeenCalledWith(401);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Invalid credentials',
+        message: 'E-mail ou senha incorretos.',
       });
     });
 
@@ -285,7 +286,7 @@ describe('UserController', () => {
 
       expect(res.status).toHaveBeenCalledWith(403);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Please verify your email before logging in.',
+        message: 'Confirme seu e-mail antes de entrar: enviamos um link quando você criou a conta.',
       });
     });
 
@@ -315,7 +316,7 @@ describe('UserController', () => {
 
       expect(res.status).toHaveBeenCalledWith(403);
       expect(res.json).toHaveBeenCalledWith({
-        message: 'Please verify your email before logging in.',
+        message: 'Confirme seu e-mail antes de entrar: enviamos um link quando você criou a conta.',
       });
     });
   });

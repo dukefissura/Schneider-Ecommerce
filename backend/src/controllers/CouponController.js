@@ -1,10 +1,13 @@
 const { Coupon } = require('../models');
 const { Op } = require('sequelize');
 const { sequelize } = require('../models');
+const { subtotalDoCatalogo } = require('../services/ShippingService');
+const { descontoDoCupom, round2 } = require('../services/CouponService');
+const logger = require('../utils/logger');
 
 exports.validateCoupon = async (req, res) => {
   try {
-    const { code, orderTotal } = req.body;
+    const { code, orderTotal, items } = req.body;
 
     if (!code) {
       return res.status(400).json({ message: 'Código do cupom é obrigatório' });
@@ -29,17 +32,18 @@ exports.validateCoupon = async (req, res) => {
       return res.status(400).json({ message: 'Cupom atingiu o limite de uso' });
     }
 
-    if (orderTotal < coupon.minOrderValue) {
+    // DECIMAL do MySQL chega como string no Sequelize: `.toFixed` nao existe
+    // nela, e a chamada direta derrubava a rota com 500 justamente no caso
+    // que deveria devolver a mensagem util ao cliente.
+    // Com `items`, o subtotal sai do catalogo, como no pedido: o total que o
+    // navegador manda pode estar velho (preco mudou) ou adulterado. O
+    // `orderTotal` fica so para clientes antigos que ainda o enviam.
+    const subtotal = Array.isArray(items) ? await subtotalDoCatalogo(items) : round2(orderTotal);
+    const minOrderValue = round2(coupon.minOrderValue);
+    if (subtotal < minOrderValue) {
       return res.status(400).json({ 
-        message: `Pedido mínimo de R$ ${coupon.minOrderValue.toFixed(2)} necessário` 
+        message: `Este cupom vale para compras a partir de ${minOrderValue.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}.`
       });
-    }
-
-    let discount = 0;
-    if (coupon.discountType === 'percentage') {
-      discount = (orderTotal * coupon.discountValue) / 100;
-    } else {
-      discount = coupon.discountValue;
     }
 
     res.json({
@@ -50,44 +54,41 @@ exports.validateCoupon = async (req, res) => {
         description: coupon.description,
         discountType: coupon.discountType,
         discountValue: coupon.discountValue,
-        discount: Math.min(discount, orderTotal)
+        discount: descontoDoCupom(coupon, subtotal),
+        subtotal,
       }
     });
   } catch (error) {
-    console.error('Error validating coupon:', error);
+    logger.error('Error validating coupon:', error);
     res.status(500).json({ message: 'Erro ao validar cupom' });
   }
 };
 
+/**
+ * GET /api/coupons (admin). Antes devolvia so os 10 primeiros e so os
+ * ativos e dentro da validade: cupom desativado sumia da tela e nao havia
+ * como reativar. Filtro `situacao`: ativos | inativos | vencidos | (todos).
+ */
 exports.getCoupons = async (req, res) => {
   try {
-    const { isActive, page = 1, limit = 10 } = req.query;
-    const safePage = Math.max(1, parseInt(page) || 1);
-    const safeLimit = Math.min(100, Math.max(1, parseInt(limit) || 10));
-    const offset = (safePage - 1) * safeLimit;
-
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 50));
+    const agora = new Date();
     const where = {};
-    // isActive from query string is always a string; only filter when explicitly "true"
-    if (isActive !== 'false') {
-      where.isActive = true;
-      where.validUntil = { [Op.gte]: new Date() };
-    }
+    if (req.query.situacao === 'ativos') Object.assign(where, { isActive: true, validUntil: { [Op.gte]: agora } });
+    if (req.query.situacao === 'inativos') where.isActive = false;
+    if (req.query.situacao === 'vencidos') where.validUntil = { [Op.lt]: agora };
 
     const coupons = await Coupon.findAndCountAll({
       where,
-      order: [['validUntil', 'ASC']],
-      limit: safeLimit,
-      offset
+      order: [['isActive', 'DESC'], ['validUntil', 'DESC']],
+      limit,
+      offset: (page - 1) * limit,
     });
 
-    res.json({
-      data: coupons.rows,
-      total: coupons.count,
-      page: safePage,
-      pages: Math.ceil(coupons.count / safeLimit)
-    });
+    res.json({ data: coupons.rows, total: coupons.count, page, pages: Math.ceil(coupons.count / limit) });
   } catch (error) {
-    console.error('Error fetching coupons:', error);
+    logger.error('Error fetching coupons:', error);
     res.status(500).json({ message: 'Erro ao buscar cupons' });
   }
 };
@@ -97,7 +98,10 @@ exports.createCoupon = async (req, res) => {
     const { code, description, discountType, discountValue, maxUses, minOrderValue, validFrom, validUntil } = req.body;
 
     if (!code || !discountType || !discountValue || !validFrom || !validUntil) {
-      return res.status(400).json({ message: 'Preencha todos os campos obrigatórios' });
+      return res.status(400).json({ message: 'Preencha código, tipo, valor e o período de validade.' });
+    }
+    if (new Date(validUntil) <= new Date(validFrom)) {
+      return res.status(400).json({ message: 'O fim da validade precisa ser depois do início.' });
     }
 
     // Validar tipo de desconto
@@ -130,7 +134,7 @@ exports.createCoupon = async (req, res) => {
 
     res.status(201).json(coupon);
   } catch (error) {
-    console.error('Error creating coupon:', error);
+    logger.error('Error creating coupon:', error);
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(400).json({ message: 'Este código de cupom já existe' });
     }
@@ -180,7 +184,7 @@ exports.updateCoupon = async (req, res) => {
     await coupon.update(updates);
     res.json(coupon);
   } catch (error) {
-    console.error('Error updating coupon:', error);
+    logger.error('Error updating coupon:', error);
     if (error.name === 'SequelizeUniqueConstraintError') {
       return res.status(400).json({ message: 'Este código de cupom já existe' });
     }
@@ -200,7 +204,7 @@ exports.deleteCoupon = async (req, res) => {
     await coupon.destroy();
     res.json({ message: 'Cupom deletado com sucesso' });
   } catch (error) {
-    console.error('Error deleting coupon:', error);
+    logger.error('Error deleting coupon:', error);
     res.status(500).json({ message: 'Erro ao deletar cupom' });
   }
 };
@@ -234,7 +238,7 @@ exports.incrementCouponUse = async (req, res) => {
     res.json(coupon);
   } catch (error) {
     await transaction.rollback();
-    console.error('Error incrementing coupon use:', error);
+    logger.error('Error incrementing coupon use:', error);
     res.status(500).json({ message: 'Erro ao incrementar uso do cupom' });
   }
 };

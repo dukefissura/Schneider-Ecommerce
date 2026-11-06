@@ -3,7 +3,12 @@ const { hashPassword } = require('../utils/passwordHash');
 const { User, RevokedToken } = require('../models');
 const EmailService = require('../services/EmailService');
 const { validatePassword } = require('../utils/passwordValidator');
+const { escapeLikeString } = require('../utils/validators');
+const { Op } = require('sequelize');
 const generateToken = require('../utils/generateToken');
+const { log: activityLog } = require('./ActivityLogController');
+const { anonymizeUser } = require('../services/PrivacyService');
+const logger = require('../utils/logger');
 
 exports.register = async (req, res) => {
   try {
@@ -12,8 +17,8 @@ exports.register = async (req, res) => {
     // Validate required fields
     if (!name || !email || !password) {
       return res.status(400).json({
-        message: 'Validation error',
-        details: 'Name, email, and password are required'
+        message: 'Preencha nome, e-mail e senha.',
+        details: 'Preencha nome, e-mail e senha.'
       });
     }
 
@@ -21,8 +26,8 @@ exports.register = async (req, res) => {
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(email)) {
       return res.status(400).json({
-        message: 'Validation error',
-        details: 'Invalid email format'
+        message: 'Confira o e-mail: o formato não é válido.',
+        details: 'Confira o e-mail: o formato não é válido.'
       });
     }
 
@@ -30,7 +35,7 @@ exports.register = async (req, res) => {
     const passwordValidation = validatePassword(password);
     if (!passwordValidation.valid) {
       return res.status(400).json({
-        message: 'Validation error',
+        message: passwordValidation.message,
         details: passwordValidation.message
       });
     }
@@ -38,7 +43,9 @@ exports.register = async (req, res) => {
     // Check if user already exists
     const existingUser = await User.findOne({ where: { email } });
     if (existingUser) {
-      return res.status(400).json({ message: 'Email already registered' });
+      // `code` estavel para a tela oferecer "entrar" e "recuperar a senha" sem
+      // depender do texto da mensagem.
+      return res.status(400).json({ message: 'Já existe uma conta com este e-mail.', code: 'EMAIL_EM_USO' });
     }
 
     // Check if CPF already used (if provided) com validacao
@@ -50,7 +57,7 @@ exports.register = async (req, res) => {
       }
       const existingCPF = await User.findOne({ where: { cpf: cleanCPF } });
       if (existingCPF) {
-        return res.status(400).json({ message: 'CPF already registered' });
+        return res.status(400).json({ message: 'Este CPF já está cadastrado em outra conta.' });
       }
     }
 
@@ -77,7 +84,7 @@ exports.register = async (req, res) => {
       await EmailService.sendEmailVerification({ name: user.name, email: user.email }, verifyLink);
       emailSent = true;
     } catch (err) {
-      console.error('⚠️  Failed to send verification email:', err.message);
+      logger.error('⚠️  Failed to send verification email:', err.message);
     }
 
     res.status(201).json({
@@ -91,9 +98,9 @@ exports.register = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error('Registration error:', error);
+    logger.error('Registration error:', error);
     res.status(500).json({
-      message: 'Server error',
+      message: 'Erro no servidor. Tente de novo em instantes.',
       ...(process.env.NODE_ENV === 'development' && {
         error: error.message,
         details: error.errors?.[0]?.message
@@ -108,12 +115,12 @@ exports.login = async (req, res) => {
 
     const user = await User.findOne({ where: { email } });
     if (!user) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ message: 'E-mail ou senha incorretos.' });
     }
 
     const isValidPassword = await user.validPassword(password);
     if (!isValidPassword) {
-      return res.status(401).json({ message: 'Invalid credentials' });
+      return res.status(401).json({ message: 'E-mail ou senha incorretos.' });
     }
 
     const isEmailVerified =
@@ -123,14 +130,18 @@ exports.login = async (req, res) => {
 
     if (!isEmailVerified) {
       return res.status(403).json({
-        message: 'Please verify your email before logging in.',
+        message: 'Confirme seu e-mail antes de entrar: enviamos um link quando você criou a conta.',
       });
     }
+
+    // Registro de acesso (Marco Civil, art. 15; guardado 6 meses — ver
+    // PrivacyService.purgeOldActivityLogs). So IP e data/hora.
+    activityLog(user.id, 'login', 'user', user.id, null, req.ip);
 
     const token = generateToken(user);
 
     res.json({
-      message: 'Login successful',
+      message: 'Login realizado.',
       token,
       user: {
         id: user.id,
@@ -140,8 +151,8 @@ exports.login = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -163,7 +174,7 @@ exports.logout = async (req, res) => {
     }
     res.json({ message: 'Logout realizado com sucesso.' });
   } catch (error) {
-    console.error('Logout error:', error);
+    logger.error('Logout error:', error);
     // Mesmo se a revogação falhar, o cliente já limpou o token localmente —
     // não bloquear o fluxo de logout por um erro de infraestrutura.
     res.json({ message: 'Logout realizado com sucesso.' });
@@ -176,7 +187,7 @@ exports.getProfile = async (req, res) => {
       attributes: { exclude: ['password'] },
     });
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: 'Usuário não encontrado.' });
     }
 
     res.json({
@@ -189,8 +200,8 @@ exports.getProfile = async (req, res) => {
       createdAt: user.createdAt,
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -200,7 +211,7 @@ exports.updateProfile = async (req, res) => {
 
     const user = await User.findByPk(req.user.id);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: 'Usuário não encontrado.' });
     }
 
     if (name) user.name = name.trim();
@@ -212,7 +223,7 @@ exports.updateProfile = async (req, res) => {
       }
       const existingCPF = await User.findOne({ where: { cpf: cleanCPF } });
       if (existingCPF && existingCPF.id !== req.user.id) {
-        return res.status(400).json({ message: 'CPF already registered' });
+        return res.status(400).json({ message: 'Este CPF já está cadastrado em outra conta.' });
       }
       user.cpf = cleanCPF;
     }
@@ -220,7 +231,7 @@ exports.updateProfile = async (req, res) => {
     await user.save();
 
     res.json({
-      message: 'Profile updated successfully',
+      message: 'Dados atualizados.',
       user: {
         id: user.id,
         name: user.name,
@@ -231,8 +242,8 @@ exports.updateProfile = async (req, res) => {
       },
     });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -242,7 +253,7 @@ exports.changePassword = async (req, res) => {
 
     // Validar entrada
     if (!currentPassword || !newPassword) {
-      return res.status(400).json({ message: 'Current password and new password are required' });
+      return res.status(400).json({ message: 'Informe a senha atual e a nova.' });
     }
 
     const passwordValidation = validatePassword(newPassword);
@@ -252,13 +263,13 @@ exports.changePassword = async (req, res) => {
 
     const user = await User.findByPk(req.user.id);
     if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+      return res.status(404).json({ message: 'Usuário não encontrado.' });
     }
 
     // Verificar senha atual
     const isValidPassword = await user.validPassword(currentPassword);
     if (!isValidPassword) {
-      return res.status(401).json({ message: 'Current password is incorrect' });
+      return res.status(401).json({ message: 'A senha atual está incorreta.' });
     }
 
     // Atualizar senha. `passwordChangedAt` invalida todos os JWTs emitidos
@@ -272,10 +283,10 @@ exports.changePassword = async (req, res) => {
     // pela invalidacao que ele acabou de disparar.
     const token = generateToken(user);
 
-    res.json({ message: 'Password changed successfully', token });
+    res.json({ message: 'Senha alterada.', token });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -285,35 +296,92 @@ exports.getAllUsers = async (req, res) => {
     const limit = Math.min(100, Math.max(1, parseInt(req.query.limit) || 50));
     const offset = (page - 1) * limit;
 
-    const { count, rows } = await User.findAndCountAll({
-      attributes: { exclude: ['password', 'emailVerifyToken', 'emailVerifyExpires', 'resetToken', 'resetTokenExpires'] },
-      order: [['createdAt', 'DESC']],
-      limit,
-      offset,
-    });
+    // Busca e filtro no servidor: as telas filtravam no navegador so os 50
+    // primeiros (o limite padrao), e cliente alem disso nao aparecia.
+    const where = {};
+    if (['admin', 'customer'].includes(req.query.role)) where.role = req.query.role;
+    const q = String(req.query.q || '').trim().slice(0, 80);
+    if (q) {
+      const termo = `%${escapeLikeString(q)}%`;
+      where[Op.or] = [{ name: { [Op.like]: termo } }, { email: { [Op.like]: termo } }];
+    }
 
-    res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows });
+    const [{ count, rows }, admins, clientes] = await Promise.all([
+      User.findAndCountAll({
+        where,
+        attributes: { exclude: ['password', 'cpf', 'emailVerifyToken', 'emailVerifyExpires', 'resetToken', 'resetTokenExpires'] },
+        order: [['createdAt', 'DESC']],
+        limit,
+        offset,
+      }),
+      User.count({ where: { role: 'admin' } }),
+      User.count({ where: { role: 'customer' } }),
+    ]);
+
+    res.json({ total: count, page, pages: Math.ceil(count / limit), data: rows, contagem: { admins, clientes } });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
+/**
+ * DELETE /api/users/:id — admin remove a conta de um cliente.
+ *
+ * Anonimiza em vez de apagar. O `destroy()` anterior esbarrava em
+ * `orders.userId`: ou falhava na FK, ou deixava o pedido orfao — e nesse caso
+ * `getOrderById` passa a negar acesso a todo mundo menos admin, tornando o
+ * registro fiscal inacessivel. A Politica de Privacidade tambem promete
+ * guardar pedidos e notas pelo prazo legal, o que o art. 16 da LGPD permite.
+ */
 exports.deleteUser = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const user = await User.findByPk(id);
-    if (!user) {
-      return res.status(404).json({ message: 'User not found' });
+    const resultado = await anonymizeUser(id);
+    if (!resultado.ok) {
+      if (resultado.motivo === 'not_found') {
+        return res.status(404).json({ message: 'Usuário não encontrado.' });
+      }
+      if (resultado.motivo === 'ultimo_admin') {
+        return res.status(409).json({ message: 'Não é possível remover o único administrador da loja.' });
+      }
     }
 
-    await user.destroy();
-
-    res.json({ message: 'User deleted successfully' });
+    res.json({ message: 'Dados pessoais removidos. Pedidos foram preservados por obrigação legal.' });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+  }
+};
+
+/**
+ * DELETE /api/users/me — o titular exclui a propria conta.
+ *
+ * A Politica de Privacidade promete os direitos do art. 18 da LGPD "a
+ * qualquer momento e sem custo", mas nao existia rota nenhuma para isso: so
+ * um DELETE administrativo. O usuario dependia de pedir por e-mail.
+ */
+exports.deleteMyAccount = async (req, res) => {
+  try {
+    const resultado = await anonymizeUser(req.user.id);
+    if (!resultado.ok) {
+      if (resultado.motivo === 'not_found') {
+        return res.status(404).json({ message: 'Usuário não encontrado.' });
+      }
+      if (resultado.motivo === 'ultimo_admin') {
+        return res.status(409).json({
+          message: 'Você é o único administrador da loja. Promova outro administrador antes de excluir sua conta.',
+        });
+      }
+    }
+
+    res.json({
+      message: 'Sua conta foi excluída. Os pedidos já realizados são mantidos pelo prazo exigido pela legislação fiscal, sem seus dados pessoais.',
+    });
+  } catch (error) {
+    logger.error('Erro ao excluir a própria conta:', error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -333,8 +401,8 @@ exports.setUserRole = async (req, res) => {
     await user.update({ role });
     res.json({ message: 'Permissão atualizada', user: { id: user.id, name: user.name, email: user.email, role: user.role } });
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error(error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -366,7 +434,7 @@ exports.verifyEmail = async (req, res) => {
 
     // Send welcome email after verification
     EmailService.sendWelcomeEmail({ name: user.name, email: user.email })
-      .catch(err => console.error('⚠️  Failed to send welcome email:', err.message));
+      .catch(err => logger.error('⚠️  Failed to send welcome email:', err.message));
 
     const jwtToken = generateToken(user);
 
@@ -376,8 +444,8 @@ exports.verifyEmail = async (req, res) => {
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
   } catch (error) {
-    console.error('Verify email error:', error);
-    res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
+    logger.error('Verify email error:', error);
+    res.status(500).json({ message: 'Erro no servidor. Tente de novo em instantes.', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
 
@@ -388,8 +456,8 @@ exports.forgotPassword = async (req, res) => {
     // Validate email provided
     if (!email) {
       return res.status(400).json({
-        message: 'Validation error',
-        details: 'Email is required'
+        message: 'Informe o e-mail.',
+        details: 'Informe o e-mail.'
       });
     }
 
@@ -398,7 +466,7 @@ exports.forgotPassword = async (req, res) => {
     if (!user) {
       // For security, don't reveal if email exists
       return res.status(200).json({
-        message: 'If an account with that email exists, a password reset link has been sent'
+        message: 'Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha.'
       });
     }
 
@@ -425,16 +493,16 @@ exports.forgotPassword = async (req, res) => {
       name: user.name,
       email: user.email,
       resetLink
-    }).catch(err => console.error('⚠️  Failed to send password reset email:', err.message));
+    }).catch(err => logger.error('⚠️  Failed to send password reset email:', err.message));
 
     // Always return same message for security
     res.status(200).json({
-      message: 'If an account with that email exists, a password reset link has been sent'
+      message: 'Se houver uma conta com esse e-mail, enviamos um link para criar uma nova senha.'
     });
   } catch (error) {
-    console.error('Forgot password error:', error);
+    logger.error('Forgot password error:', error);
     res.status(500).json({
-      message: 'Server error',
+      message: 'Erro no servidor. Tente de novo em instantes.',
       error: process.env.NODE_ENV === 'development' ? error.message : 'An error occurred'
     });
   }
@@ -447,16 +515,16 @@ exports.resetPassword = async (req, res) => {
     // Validate all required fields
     if (!token || !email || !newPassword || !confirmPassword) {
       return res.status(400).json({
-        message: 'Validation error',
-        details: 'Token, email, new password, and password confirmation are required'
+        message: 'Link incompleto ou senha não informada. Abra de novo o link do e-mail.',
+        details: 'Link incompleto ou senha não informada. Abra de novo o link do e-mail.'
       });
     }
 
     // Validate passwords match
     if (newPassword !== confirmPassword) {
       return res.status(400).json({
-        message: 'Validation error',
-        details: 'Passwords do not match'
+        message: 'As senhas não coincidem.',
+        details: 'As senhas não coincidem.'
       });
     }
 
@@ -464,7 +532,7 @@ exports.resetPassword = async (req, res) => {
     const passwordValidation = validatePassword(newPassword);
     if (!passwordValidation.valid) {
       return res.status(400).json({
-        message: 'Validation error',
+        message: passwordValidation.message,
         details: passwordValidation.message
       });
     }
@@ -485,8 +553,8 @@ exports.resetPassword = async (req, res) => {
 
     if (!user) {
       return res.status(400).json({
-        message: 'Invalid reset link',
-        details: 'The reset link is invalid or has been used already'
+        message: 'Este link é inválido ou já foi usado. Peça um novo.',
+        details: 'Este link é inválido ou já foi usado. Peça um novo.'
       });
     }
 
@@ -498,8 +566,8 @@ exports.resetPassword = async (req, res) => {
       await user.save();
 
       return res.status(400).json({
-        message: 'Expired reset link',
-        details: 'The reset link has expired. Please request a new one.'
+        message: 'Este link expirou. Peça um novo.',
+        details: 'Este link expirou. Peça um novo.'
       });
     }
 
@@ -523,15 +591,15 @@ exports.resetPassword = async (req, res) => {
       id: user.id,
       name: user.name,
       email: user.email
-    }).catch(err => console.error('⚠️  Failed to send password changed email:', err.message));
+    }).catch(err => logger.error('⚠️  Failed to send password changed email:', err.message));
 
     res.status(200).json({
-      message: 'Password reset successfully. You can now login with your new password.',
+      message: 'Senha redefinida. Já pode entrar com a nova senha.',
     });
   } catch (error) {
-    console.error('Reset password error:', error);
+    logger.error('Reset password error:', error);
     res.status(500).json({
-      message: 'Server error',
+      message: 'Erro no servidor. Tente de novo em instantes.',
       error: process.env.NODE_ENV === 'development' ? error.message : 'An error occurred'
     });
   }

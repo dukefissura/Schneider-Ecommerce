@@ -1,10 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { Info, WarningCircle } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import Button from '../components/ui/Button';
+import { Input } from '../components/ui/Field';
+import PasswordField from '../components/PasswordField';
+import SocialLogin, { CHAVE_DESTINO_SOCIAL } from '../components/SocialLogin';
+import { mensagemDeErro } from '../utils/apiError';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import './Auth.css';
-import { EnvelopeSimple, Eye, EyeSlash, Lock } from '@phosphor-icons/react';
-import { GoogleIcon, FacebookIcon } from '../components/BrandIcons';
 
 /**
  * Aceita apenas caminhos internos como destino pos-login.
@@ -20,19 +25,24 @@ const safeRedirectPath = (path) => {
 };
 
 export default function Login() {
-  const [formData, setFormData] = useState({ email: '', password: '' });
+  const [email, setEmail] = useState('');
+  const [senha, setSenha] = useState('');
+  const [erros, setErros] = useState({});
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const [showPassword, setShowPassword] = useState(false);
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const from = safeRedirectPath(location.state?.from?.pathname);
+  // O estado da rota de origem (ex.: "retirar na loja" e o cupom escolhidos
+  // no carrinho) volta junto com o cliente.
+  const fromState = location.state?.from?.state;
+  const senhaRef = useRef(null);
+
+  useDocumentTitle('Entrar');
 
   useEffect(() => {
-    const params = new URLSearchParams(location.search);
-    const code = params.get('code');
-
+    const code = new URLSearchParams(location.search).get('code');
     if (!code) return;
 
     // Troca o código de uso único (emitido no redirect do login social) pelo
@@ -42,124 +52,94 @@ export default function Login() {
         const { data } = await api.post('/auth/exchange', { code });
         if (data?.token) {
           localStorage.setItem('token', data.token);
-          window.location.replace('/');
+          let destino = '/';
+          try {
+            destino = safeRedirectPath(sessionStorage.getItem(CHAVE_DESTINO_SOCIAL));
+            sessionStorage.removeItem(CHAVE_DESTINO_SOCIAL);
+          } catch { /* sem sessionStorage: home */ }
+          window.location.replace(destino);
         }
-      } catch (err) {
-        setError('Não foi possível concluir o login social. Tente novamente.');
+      } catch {
+        setError('Não foi possível concluir o login social. Tente de novo.');
       }
     })();
-  }, [location.search, navigate]);
-
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  }, [location.search]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
+    const novos = {};
+    if (!email.trim()) novos.email = 'Informe o e-mail.';
+    if (!senha) novos.senha = 'Informe a senha.';
+    setErros(novos);
+    if (novos.email) { document.getElementById('login-email')?.focus(); return; }
+    if (novos.senha) { senhaRef.current?.focus(); return; }
 
+    setLoading(true);
     try {
-      await login(formData.email, formData.password);
-      navigate(from, { replace: true });
+      await login(email.trim(), senha);
+      navigate(from, { replace: true, state: fromState });
     } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao fazer login');
+      setError(err.response?.status === 429
+        ? 'Muitas tentativas seguidas. Espere alguns minutos e tente de novo.'
+        : mensagemDeErro(err, 'Não foi possível entrar. Tente de novo.'));
+      senhaRef.current?.focus();
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSocialLogin = (provider) => {
-    window.location.href = `/api/auth/${provider}`;
-  };
-
   return (
-    <div className="auth-container">
-      <div className="auth-form">
-        <h1>Entrar</h1>
-        {error && <div className="alert alert-danger">{error}</div>}
-        <form onSubmit={handleSubmit}>
-          <div className="form-group">
-            <label htmlFor="email">E-mail</label>
-            {/* Ícone dentro do campo: o padding à esquerda do input abre o
-                espaço para ele, que é decorativo (aria-hidden) porque o
-                <label> já nomeia o campo. */}
-            <div className="input-with-icon">
-              <EnvelopeSimple className="input-icon" size={18} aria-hidden="true" />
-              <input
-                type="email"
-                id="email"
-                name="email"
-                value={formData.email}
-                onChange={handleChange}
-                placeholder="seu@email.com"
-                autoComplete="email"
-                required
-              />
-            </div>
-          </div>
+    <div className="auth-page">
+      <div className="auth-card">
+        <h1 className="auth-title">Entrar</h1>
 
-          <div className="form-group">
-            <label htmlFor="password">Senha</label>
-            <div className="input-with-icon">
-              <Lock className="input-icon" size={18} aria-hidden="true" />
-              <input
-                type={showPassword ? 'text' : 'password'}
-                id="password"
-                name="password"
-                value={formData.password}
-                onChange={handleChange}
-                placeholder="Sua senha"
-                autoComplete="current-password"
-                required
-              />
-              <button
-                type="button"
-                className="input-action"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
-              >
-                {showPassword ? <EyeSlash size={18} /> : <Eye size={18} />}
-              </button>
-            </div>
-          </div>
+        {from === '/checkout' && !error && (
+          <p className="auth-notice" role="status">
+            <Info size={18} aria-hidden="true" />
+            Entre na sua conta para finalizar a compra. Seu carrinho continua salvo.
+          </p>
+        )}
+        {error && (
+          <p className="auth-notice auth-notice--error" role="alert">
+            <WarningCircle size={18} aria-hidden="true" /> {error}
+          </p>
+        )}
 
-          <div className="auth-form-row">
-            <Link to="/forgot-password" className="auth-inline-link">
-              Esqueceu a senha?
+        <form onSubmit={handleSubmit} className="auth-form" noValidate>
+          <Input
+            id="login-email"
+            label="E-mail"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            value={email}
+            onChange={(e) => { setEmail(e.target.value); setErros((x) => ({ ...x, email: undefined })); }}
+            error={erros.email}
+          />
+          <PasswordField
+            ref={senhaRef}
+            label="Senha"
+            value={senha}
+            onChange={(e) => { setSenha(e.target.value); setErros((x) => ({ ...x, senha: undefined })); }}
+            error={erros.senha}
+            autoComplete="current-password"
+          />
+          <div className="auth-row">
+            <Link to="/forgot-password" state={{ email }} className="auth-inline-link">
+              Esqueci minha senha
             </Link>
           </div>
-
-          <button type="submit" className="btn-primary btn-block" disabled={loading}>
-            {loading ? 'Entrando...' : 'Entrar'}
-          </button>
+          <Button type="submit" size="lg" fullWidth loading={loading}>Entrar</Button>
         </form>
 
-        <div className="social-login">
-          <p className="social-login-label">ou continue com</p>
-          {/* Empilhados e de largura total, como no padrão de referência.
-              Apenas Google e Facebook: são os únicos provedores configurados
-              no backend (AuthController). */}
-          <div className="social-buttons social-buttons--stacked">
-            <button
-              type="button"
-              className="social-button google"
-              onClick={() => handleSocialLogin('google')}
-            >
-              <GoogleIcon size={20} /> Continuar com Google
-            </button>
-            <button
-              type="button"
-              className="social-button facebook"
-              onClick={() => handleSocialLogin('facebook')}
-            >
-              <FacebookIcon size={20} /> Continuar com Facebook
-            </button>
-          </div>
-        </div>
+        <p className="auth-divider">ou</p>
+        <SocialLogin destino={from} />
 
-        <p className="auth-link">
-          Não tem conta? <Link to="/register">Cadastre-se</Link>
+        <p className="auth-footer">
+          Ainda não tem conta? <Link to="/register" state={location.state}>Criar conta</Link>
         </p>
       </div>
     </div>

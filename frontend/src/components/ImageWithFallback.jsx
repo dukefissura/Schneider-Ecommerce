@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { getLqipUrl } from '../utils/imageOptimization';
+import './ImageWithFallback.css';
 
 const ImagePlaceholder = ({ width = 60, height = 60 }) => `
   <svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg">
@@ -20,6 +21,7 @@ export default function ImageWithFallback({
   decoding = 'async',
   fetchPriority,
   sizes,
+  srcSet,
   style,
   onLoad,
   onError,
@@ -47,7 +49,7 @@ export default function ImageWithFallback({
     const newLqip = getLqipUrl(src);
     setDisplaySrc(newLqip || src);
     setPhase(newLqip ? 'lqip' : 'loading');
-  }, [src]);
+  }, [src, placeholderDataUrl]);
 
   const handleLoad = (event) => {
     if (phase === 'lqip') {
@@ -82,6 +84,9 @@ export default function ImageWithFallback({
       decoding={decoding}
       fetchPriority={fetchPriority}
       sizes={sizes}
+      // Durante o LQIP o src é a miniatura borrada; com srcset o navegador
+      // ignoraria esse src e baixaria a foto grande de cara.
+      srcSet={phase === 'lqip' || phase === 'error' ? undefined : srcSet}
       onLoad={handleLoad}
       onError={handleError}
       style={{

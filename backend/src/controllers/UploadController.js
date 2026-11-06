@@ -1,4 +1,5 @@
 const { v2: cloudinary } = require('cloudinary');
+const logger = require('../utils/logger');
 
 // Configure Cloudinary
 cloudinary.config({
@@ -54,7 +55,7 @@ exports.uploadImage = async (req, res) => {
       fileName: result.public_id,
     });
   } catch (error) {
-    console.error('Upload error:', error);
+    logger.error('Upload error:', error);
     res.status(500).json({ message: 'Server error' });
   }
 };

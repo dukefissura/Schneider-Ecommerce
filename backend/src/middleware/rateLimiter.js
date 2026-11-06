@@ -93,6 +93,26 @@ const passwordResetLimiter = rateLimit({
   }
 });
 
+// Consulta de CEP: o servidor repassa ao ViaCEP, entao sem limite proprio a
+// rota viraria um proxy aberto para martelar o servico de terceiros.
+const cepLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  message: { message: 'Muitas consultas de CEP. Preencha o endereço manualmente.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
+// "Avise-me quando chegar" recebe e-mail de qualquer visitante: sem limite,
+// vira um jeito de mandar e-mail da loja para endereços de terceiros.
+const avisoLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000,
+  max: 10,
+  message: { message: 'Muitos pedidos de aviso. Tente de novo mais tarde.' },
+  standardHeaders: true,
+  legacyHeaders: false,
+});
+
 // Alias: forgotPasswordLimiter é o mesmo que passwordResetLimiter (para clareza nas rotas)
 const forgotPasswordLimiter = passwordResetLimiter;
 
@@ -104,5 +124,7 @@ module.exports = {
   apiLimiter,
   passwordResetLimiter,
   passwordResetLimiterByIP,
-  forgotPasswordLimiter
+  forgotPasswordLimiter,
+  cepLimiter,
+  avisoLimiter,
 };

@@ -1,4 +1,5 @@
-﻿export function printInvoice(order) {
+import { toast } from './ui/feedback';
+export function printInvoice(order) {
   try {
     const fmt = (n) =>
       'R$ ' + Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 });
@@ -15,7 +16,7 @@
     }
 
     const STATUS_LABELS = {
-      pending: 'Pendente', processing: 'Processando', shipped: 'Enviado',
+      pending: 'Pendente', processing: 'Processando', ready_for_pickup: 'Pronto para retirada', shipped: 'Enviado',
       delivered: 'Entregue', cancelled: 'Cancelado', completed: 'Conclu\u00eddo',
     };
 
@@ -164,12 +165,12 @@
       win.document.close();
       win.onload = function() { win.print(); };
       // Fallback se onload não disparar
-      setTimeout(function() { try { win.print(); } catch (_) { /* janela fechada antes do print */ } }, 600);
+      setTimeout(function() { try { win.print(); } catch { /* janela fechada antes do print */ } }, 600);
     } else {
-      alert('Permita pop-ups para este site e tente novamente.');
+      toast.warning('O navegador bloqueou a janela do comprovante. Permita pop-ups para este site e tente de novo.');
     }
   } catch (err) {
     console.error('Erro ao gerar comprovante:', err);
-    alert('Erro ao gerar comprovante: ' + err.message);
+    toast.error('Não foi possível gerar o comprovante. Tente de novo.');
   }
 }

@@ -1,0 +1,23 @@
+.ui-rating {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+}
+
+.ui-rating-stars {
+  display: inline-flex;
+  gap: 1px;
+}
+
+.ui-rating-stars .is-on { color: var(--rating); }
+.ui-rating-stars .is-off { color: var(--text-light); }
+
+.ui-rating-value {
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.ui-rating-count {
+  color: var(--text-secondary);
+}

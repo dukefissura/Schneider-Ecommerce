@@ -1,4 +1,3 @@
-import React from 'react';
 import { Link } from 'react-router-dom';
 import LegalPage from '../components/LegalPage';
 
@@ -7,8 +6,10 @@ import LegalPage from '../components/LegalPage';
  *
  * O conteúdo descreve o tratamento que o sistema REALMENTE faz, levantado a
  * partir do código: campos dos modelos User/Address/Order/Review/Notification,
- * integrações do backend (Mercado Pago, Resend, Google, Meta, Cloudinary) e
- * armazenamento do navegador (localStorage: token, user, cart_<id>).
+ * integrações do backend (Mercado Pago, Resend, Google, Meta, Cloudinary,
+ * ViaCEP via CepService) e
+ * armazenamento do navegador (ver PoliticaCookies) e carrinho salvo na conta
+ * (tabela cart_items: so produto e quantidade).
  *
  * Pontos que dependem de decisão do negócio estão listados em
  * docs/PENDENCIAS_LEGAIS.md — não invente valores aqui.
@@ -33,7 +34,7 @@ export default function PoliticaPrivacidade() {
     <LegalPage
       eyebrow="Privacidade"
       title="Política de Privacidade"
-      updatedAt="28 de julho de 2026"
+      updatedAt="22 de outubro de 2026"
       sections={SECOES}
     >
       <section id="quem-somos">
@@ -58,7 +59,7 @@ export default function PoliticaPrivacidade() {
           informe.
         </p>
 
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -80,6 +81,14 @@ export default function PoliticaPrivacidade() {
                 <td>Nome do destinatário, telefone, CEP, rua, número, complemento, bairro, cidade e estado</td>
               </tr>
               <tr>
+                <td>Ao montar o carrinho com a conta aberta</td>
+                <td>Produtos e quantidades, guardados na sua conta para o carrinho aparecer em outros aparelhos</td>
+              </tr>
+              <tr>
+                <td>Ao calcular a entrega</td>
+                <td>O CEP informado, usado só para a cotação. Não fica salvo em nosso servidor; o navegador o lembra para a próxima vez</td>
+              </tr>
+              <tr>
                 <td>Ao fazer um pedido</td>
                 <td>Itens, valores, forma de pagamento, endereço de entrega, código de rastreio e situação do pedido</td>
               </tr>
@@ -88,12 +97,16 @@ export default function PoliticaPrivacidade() {
                 <td>Nome, e-mail e CPF são enviados ao Mercado Pago. <strong>Dados de cartão não passam por nós nem são armazenados em nossos servidores</strong></td>
               </tr>
               <tr>
+                <td>Ao pedir “Avise-me quando chegar”</td>
+                <td>O e-mail informado e o produto, usados só para mandar um aviso quando o produto voltar ao estoque</td>
+              </tr>
+              <tr>
                 <td>Ao avaliar um produto</td>
                 <td>Nota, título e comentário, exibidos publicamente junto ao seu nome</td>
               </tr>
               <tr>
                 <td>Ao navegar</td>
-                <td>Registros técnicos de acesso (endereço IP e data/hora), gerados automaticamente pelo servidor</td>
+                <td>Registros técnicos de acesso (endereço IP e data/hora), gerados automaticamente pelo servidor; e estatísticas de visita do Cloudflare Web Analytics: página visitada (sem os parâmetros da URL), site de origem, navegador, sistema, tipo de aparelho, país e tempos de carregamento — sem cookies e sem identificar você</td>
               </tr>
             </tbody>
           </table>
@@ -103,7 +116,10 @@ export default function PoliticaPrivacidade() {
           <p>
             <strong>Não fazemos rastreamento publicitário.</strong> A loja não
             utiliza Google Analytics, pixel do Facebook nem qualquer ferramenta
-            de perfilamento ou publicidade comportamental.
+            de perfilamento ou publicidade comportamental. Para contar visitas
+            e medir a velocidade das páginas usamos o Cloudflare Web Analytics,
+            que não grava cookies nem nada no seu navegador e não acompanha
+            você em outros sites.
           </p>
         </div>
       </section>
@@ -115,7 +131,9 @@ export default function PoliticaPrivacidade() {
           <li><strong>Processar pedidos e pagamentos</strong>, calcular frete e emitir a cobrança.</li>
           <li><strong>Comunicar o andamento</strong> por e-mail: confirmação de pedido, envio, entrega e cancelamento.</li>
           <li><strong>Verificar seu e-mail</strong> no cadastro e permitir a recuperação de senha.</li>
+          <li><strong>Avisar que um produto voltou</strong>, quando você pede o aviso na página de um produto esgotado — um e-mail só.</li>
           <li><strong>Exibir avaliações</strong> de produtos, identificando as compras verificadas.</li>
+          <li><strong>Medir o uso do site</strong> em números agregados — quantas visitas, quais páginas, quanto tempo levam para carregar — para melhorar a loja.</li>
           <li><strong>Prevenir fraudes e abusos</strong>, por meio de limites de tentativas e registros de acesso.</li>
           <li><strong>Cumprir obrigações legais</strong>, como a guarda de registros fiscais e de acesso.</li>
         </ul>
@@ -128,7 +146,7 @@ export default function PoliticaPrivacidade() {
       <section id="bases-legais">
         <h2>Bases legais</h2>
         <p>Cada uso se apoia em uma hipótese prevista no art. 7º da LGPD:</p>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -154,6 +172,14 @@ export default function PoliticaPrivacidade() {
                 <td>Legítimo interesse (art. 7º, IX)</td>
               </tr>
               <tr>
+                <td>Estatísticas de visita (Cloudflare Web Analytics)</td>
+                <td>Legítimo interesse (art. 7º, IX): números agregados, sem cookies e sem identificar quem visita</td>
+              </tr>
+              <tr>
+                <td>Aviso de volta ao estoque</td>
+                <td>Consentimento (art. 7º, I), dado ao pedir o aviso</td>
+              </tr>
+              <tr>
                 <td>Avaliações públicas de produtos</td>
                 <td>Consentimento (art. 7º, I), dado ao publicar</td>
               </tr>
@@ -169,7 +195,7 @@ export default function PoliticaPrivacidade() {
           operação da loja. Todos atuam como <strong>operadores</strong>,
           tratando os dados conforme nossas instruções.
         </p>
-        <div className="legal-table-wrap">
+        <div className="legal-table-wrap" tabIndex={0} role="region" aria-label="Tabela — no celular, deslize para o lado para ver todas as colunas">
           <table className="legal-table">
             <thead>
               <tr>
@@ -195,6 +221,11 @@ export default function PoliticaPrivacidade() {
                 <td>A autenticação ocorre no provedor; recebemos nome e e-mail</td>
               </tr>
               <tr>
+                <td>Cloudflare</td>
+                <td>Entregar o site e contar as visitas (Web Analytics)</td>
+                <td>O acesso ao site passa pela rede dela, com o endereço IP. As estatísticas de visita guardam página (sem os parâmetros da URL), site de origem, navegador, sistema, tipo de aparelho, país e tempos de carregamento, sem cookies</td>
+              </tr>
+              <tr>
                 <td>Railway</td>
                 <td>Hospedagem da aplicação e do banco de dados</td>
                 <td>Infraestrutura onde os dados ficam armazenados</td>
@@ -203,6 +234,11 @@ export default function PoliticaPrivacidade() {
                 <td>Cloudinary</td>
                 <td>Hospedagem das imagens dos produtos</td>
                 <td>Não recebe dados pessoais de clientes</td>
+              </tr>
+              <tr>
+                <td>ViaCEP</td>
+                <td>Preencher rua, bairro e cidade a partir do CEP no checkout</td>
+                <td>Só o CEP digitado. A consulta sai do nosso servidor: o ViaCEP não recebe seu nome, IP nem outro dado seu</td>
               </tr>
               <tr>
                 <td>Transportadoras e Correios</td>
@@ -230,9 +266,10 @@ export default function PoliticaPrivacidade() {
         <div className="legal-callout">
           <p>
             <strong>Esta loja não utiliza cookies.</strong> Usamos apenas o
-            armazenamento local do navegador, e somente para o que é
-            indispensável ao funcionamento: manter você conectado e preservar o
-            carrinho.
+            armazenamento local do navegador, e somente para funções da loja:
+            manter você conectado, preservar o carrinho, lembrar o CEP da
+            última cotação de entrega e mostrar os produtos que você viu
+            (essa lista não sai do seu navegador).
           </p>
         </div>
         <p>
@@ -254,8 +291,17 @@ export default function PoliticaPrivacidade() {
             o encerramento da conta.
           </li>
           <li>
+            <strong>Carrinho salvo na conta:</strong> até você esvaziá-lo,
+            finalizar a compra ou excluir a conta.
+          </li>
+          <li>
             <strong>Registros de acesso:</strong> por 6 meses, conforme o art.
             15 do Marco Civil da Internet (Lei nº 12.965/2014).
+          </li>
+          <li>
+            <strong>Pedido de aviso de estoque:</strong> apagado quando o aviso
+            é enviado, quando você o cancela ou, se o produto não voltar, depois
+            de 6 meses. Também é apagado se você excluir sua conta.
           </li>
           <li>
             <strong>Avaliações publicadas:</strong> permanecem visíveis
@@ -282,7 +328,8 @@ export default function PoliticaPrivacidade() {
         <p>
           Boa parte disso você resolve sozinho na área{' '}
           <Link to="/profile">Minha conta</Link>: alterar dados cadastrais,
-          endereços, senha e consultar seus pedidos. Para os demais pedidos,
+          endereços e senha, consultar seus pedidos e excluir a conta (em
+          “Senha e conta”). Para os demais pedidos,
           escreva para o e-mail no fim desta página. Respondemos em até{' '}
           <strong>15 dias</strong>.
         </p>

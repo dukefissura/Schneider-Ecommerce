@@ -1,122 +1,136 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { CheckCircle, EyeSlash, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
+import DataTable from '../components/admin/DataTable';
+import Button from '../components/ui/Button';
+import Rating from '../components/ui/Rating';
+import { Pagination } from '../components/ui/Navigation';
+import { toast, confirmar } from '../components/ui/feedback';
+import { mensagemDeErro } from '../utils/apiError';
+import { caminhoDoProduto } from '../utils/slug';
+import './AdminReviews.css';
 
-const STARS = (n) => '★'.repeat(n) + '☆'.repeat(5 - n);
-const FILTERS = [['', 'Todas'], ['true', 'Aprovadas'], ['false', 'Pendentes']];
+// Avaliação nova já sai publicada (Review.approved = true por padrão); aqui a
+// loja oculta o que não deve aparecer. A tela antiga lia `data.reviews`, mas
+// o servidor responde `data` — a lista vinha sempre vazia.
+const FILTROS = [
+  { value: '', label: 'Todas' },
+  { value: 'true', label: 'Publicadas' },
+  { value: 'false', label: 'Ocultas' },
+];
 
 export default function AdminReviews() {
-  const [reviews, setReviews]   = useState([]);
-  const [loading, setLoading]   = useState(true);
-  const [filter, setFilter]     = useState('');
-  const [page, setPage]         = useState(1);
-  const [total, setTotal]       = useState(0);
-  const [success, setSuccess]   = useState('');
-  const LIMIT = 20;
+  const [params, setParams] = useSearchParams();
+  const filtro = FILTROS.some((f) => f.value === params.get('situacao')) ? params.get('situacao') : '';
+  const pagina = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  const [dados, setDados] = useState({ carregando: true, lista: [], total: 0, paginas: 1 });
 
-  const fetchReviews = useCallback(async () => {
-    setLoading(true);
+  const mudar = (m) => setParams((a) => {
+    const p = new URLSearchParams(a);
+    Object.entries(m).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
+    if (!('page' in m)) p.delete('page');
+    return p;
+  }, { replace: true });
+
+  const carregar = useCallback(async () => {
+    setDados((d) => ({ ...d, carregando: true }));
     try {
-      const params = new URLSearchParams({ page, limit: LIMIT });
-      if (filter !== '') params.set('approved', filter);
-      const res = await api.get('/reviews?' + params.toString());
-      const data = res.data;
-      setReviews(Array.isArray(data) ? data : (data.reviews || []));
-      setTotal(data.total || (Array.isArray(data) ? data.length : 0));
-    } catch (err) { console.error(err); }
-    finally { setLoading(false); }
-  }, [filter, page]);
+      const { data } = await api.get('/reviews', { params: { page: pagina, limit: 20, approved: filtro || undefined } });
+      setDados({ carregando: false, lista: data.data || [], total: data.total || 0, paginas: data.pages || 1 });
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível carregar as avaliações.'));
+      setDados((d) => ({ ...d, carregando: false }));
+    }
+  }, [pagina, filtro]);
 
-  useEffect(() => { fetchReviews(); }, [fetchReviews]);
+  useEffect(() => { carregar(); }, [carregar]);
 
-  const setApproval = async (id, approved) => {
+  const publicar = async (r, approved) => {
     try {
-      await api.patch(`/reviews/${id}/approval`, { approved });
-      setSuccess(approved ? 'Avaliacao aprovada!' : 'Avaliacao reprovada!');
-      setTimeout(() => setSuccess(''), 3000);
-      fetchReviews();
-    } catch (err) { console.error(err); }
+      await api.patch(`/reviews/${r.id}/approval`, { approved });
+      toast.success(approved ? 'Avaliação publicada de novo.' : 'Avaliação oculta: saiu da página do produto e da nota média.');
+      carregar();
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível alterar a avaliação.'));
+    }
   };
 
-  const handleDelete = async (id) => {
-    if (!window.confirm('Excluir esta avaliacao?')) return;
+  const excluir = async (r) => {
+    const ok = await confirmar({
+      title: `Excluir a avaliação de ${r.user?.name || 'cliente'}?`,
+      message: 'Ela some da página do produto e da nota média. Não dá para desfazer — para tirar do ar sem apagar, oculte.',
+      confirmLabel: 'Excluir avaliação',
+      danger: true,
+    });
+    if (!ok) return;
     try {
-      await api.delete(`/reviews/${id}`);
-      setSuccess('Avaliacao excluida!'); setTimeout(() => setSuccess(''), 3000);
-      fetchReviews();
-    } catch (err) { console.error(err); }
+      await api.delete(`/reviews/${r.id}`);
+      toast.success('Avaliação excluída.');
+      carregar();
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir.'));
+    }
   };
+
+  const colunas = [
+    {
+      key: 'texto', label: 'Avaliação', render: (r) => (
+        <div className="arv-texto">
+          <Rating value={r.rating} showValue={false} size={14} />
+          {r.title && <strong>{r.title}</strong>}
+          {r.comment && <p>{r.comment}</p>}
+        </div>
+      ),
+    },
+    {
+      key: 'produto', label: 'Produto', render: (r) => (r.Product
+        ? <Link to={caminhoDoProduto(r.Product)} className="adm-link" target="_blank" rel="noopener noreferrer">{r.Product.name}</Link>
+        : '—'),
+    },
+    {
+      key: 'autor', label: 'Cliente', render: (r) => (
+        <span className="adm-pessoa">
+          <strong>{r.user?.name || 'Conta removida'}</strong>
+          <small>{new Date(r.createdAt).toLocaleDateString('pt-BR')}{r.verified ? ' · compra confirmada' : ''}</small>
+        </span>
+      ),
+    },
+    {
+      key: 'sit', label: 'Situação', render: (r) => (r.approved
+        ? <span className="adm-estado is-ok"><CheckCircle size={16} aria-hidden="true" /> Publicada</span>
+        : <span className="adm-estado is-pendente"><EyeSlash size={16} aria-hidden="true" /> Oculta</span>),
+    },
+    {
+      key: 'acoes', label: '', render: (r) => (
+        <span className="adm-acoes">
+          <Button size="sm" variant="secondary" onClick={() => publicar(r, !r.approved)}>{r.approved ? 'Ocultar' : 'Publicar'}</Button>
+          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(r)} aria-label={`Excluir avaliação de ${r.user?.name || 'cliente'}`}>
+            <Trash size={18} aria-hidden="true" />
+          </button>
+        </span>
+      ),
+    },
+  ];
 
   return (
-    <AdminLayout title="Avaliacoes de Produtos">
-      {success && <div className="admin-toast success">{success}</div>}
-
-      <div className="admin-section">
-        <div className="admin-section-header">
-          <h2 className="admin-section-title">Avaliacoes ({total})</h2>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {FILTERS.map(([v, l]) => (
-              <button key={v} className={'period-tab' + (filter === v ? ' active' : '')} onClick={() => { setFilter(v); setPage(1); }}>{l}</button>
+    <AdminLayout title="Avaliações de produtos">
+      <section className="admin-section">
+        <div className="adm-barra">
+          <div className="adm-filtros" role="group" aria-label="Filtrar avaliações">
+            {FILTROS.map((f) => (
+              <button key={f.value || 'todas'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ situacao: f.value })}>{f.label}</button>
             ))}
           </div>
         </div>
-
-        {loading ? (
-          <div className="admin-loading">Carregando...</div>
-        ) : reviews.length === 0 ? (
-          <div className="admin-empty">Nenhuma avaliacao encontrada.</div>
-        ) : (
-          <>
-            <div className="admin-table-wrap">
-              <table className="admin-table">
-                <thead>
-                  <tr><th>Produto</th><th>Usuario</th><th>Nota</th><th>Comentario</th><th>Data</th><th>Status</th><th>Acoes</th></tr>
-                </thead>
-                <tbody>
-                  {reviews.map(r => (
-                    <tr key={r.id}>
-                      <td style={{ maxWidth: 160 }}>
-                        <span style={{ fontWeight: 600, fontSize: 13 }}>{r.Product?.name || '—'}</span>
-                      </td>
-                      <td style={{ fontSize: 13 }}>{r.User?.name || '—'}</td>
-                      <td>
-                        <span style={{ color: '#f59e0b', fontSize: 16, letterSpacing: 1 }}>{STARS(r.rating)}</span>
-                        <span style={{ fontSize: 11, color: '#6b7280', marginLeft: 4 }}>{r.rating}/5</span>
-                      </td>
-                      <td style={{ maxWidth: 220, fontSize: 13, color: '#374151' }}>
-                        {r.comment ? (
-                          r.comment.length > 80 ? r.comment.substring(0, 80) + '…' : r.comment
-                        ) : <em style={{ color: '#9ca3af' }}>Sem comentario</em>}
-                      </td>
-                      <td style={{ fontSize: 12, color: '#9ca3af', whiteSpace: 'nowrap' }}>
-                        {new Date(r.createdAt).toLocaleDateString('pt-BR')}
-                      </td>
-                      <td>
-                        {r.approved
-                          ? <span className="badge-status active">Aprovada</span>
-                          : <span className="badge-status inactive">Pendente</span>
-                        }
-                      </td>
-                      <td style={{ display: 'flex', gap: 4 }}>
-                        {!r.approved
-                          ? <button className="btn-admin primary sm" onClick={() => setApproval(r.id, true)}>Aprovar</button>
-                          : <button className="btn-admin secondary sm" onClick={() => setApproval(r.id, false)}>Reprovar</button>
-                        }
-                        <button className="btn-admin danger sm" onClick={() => handleDelete(r.id)}>X</button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-            <nav className="admin-pagination" aria-label="Paginação das avaliações">
-              <button className="btn-admin secondary sm" disabled={page <= 1} onClick={() => setPage(p => p - 1)}>Anterior</button>
-              <span className="admin-pagination-info">Página {page}</span>
-              <button className="btn-admin secondary sm" disabled={reviews.length < LIMIT} onClick={() => setPage(p => p + 1)}>Próxima</button>
-            </nav>
-          </>
-        )}
-      </div>
+        <p className="adm-nota">Avaliações novas aparecem na loja na hora. Oculte as que não devem ficar públicas.</p>
+        <DataTable caption="Avaliações" columns={colunas} rows={dados.lista} loading={dados.carregando} empty="Nenhuma avaliação com esse filtro." />
+        <div className="adm-rodape">
+          <span>{dados.total} {dados.total === 1 ? 'avaliação' : 'avaliações'}</span>
+          <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
+        </div>
+      </section>
     </AdminLayout>
   );
 }

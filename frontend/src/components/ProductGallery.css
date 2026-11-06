@@ -14,14 +14,14 @@
   position: relative;
   width: 100%;
   aspect-ratio: 1 / 1;
-  background: var(--bg-secondary);
+  background: var(--bg-galeria);
   border-radius: 16px;
   overflow: hidden;
   display: flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 8px 24px rgba(28, 16, 6, 0.08);
-  animation: fade-in-up 0.5s ease forwards;
+  animation: fade-up 0.5s ease forwards;
 }
 
 /* `pan-y` entrega a rolagem vertical ao navegador e reserva a horizontal para
@@ -51,36 +51,13 @@
   overflow: hidden;
 }
 
-/* AutoPlay Slide Animations - Premium Modern Carousel */
+/* Troca de foto em crossfade: a anterior some (ease-in, curta) e a nova
+   aparece (ease-out). Deslizar a foto inteira de lado chamava mais atenção
+   que a própria foto. */
 .image-wrapper.slide-in {
-  animation: gallery-slide-in 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
+  animation: fade-in var(--dur-3) var(--ease-out) both;
 }
 
-.image-wrapper.slide-out {
-  animation: gallery-slide-out 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
-}
-
-@keyframes gallery-slide-out {
-  0% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-  100% {
-    opacity: 0;
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes gallery-slide-in {
-  0% {
-    opacity: 0;
-    transform: translateX(100%);
-  }
-  100% {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
 
 .main-image {
   width: 100%;
@@ -101,7 +78,7 @@
   color: var(--text-tertiary);
   padding: 40px;
   text-align: center;
-  animation: fade-in-up 0.4s ease forwards;
+  animation: fade-up 0.4s ease forwards;
 }
 
 .gallery-placeholder svg {
@@ -126,7 +103,7 @@
   border: 4px solid rgba(254, 137, 23, 0.1);
   border-top-color: var(--primary);
   border-radius: 50%;
-  animation: rotate-360 0.8s linear infinite;
+  animation: spin 0.8s linear infinite;
 }
 
 /* Navigation Buttons - Premium Style */
@@ -135,7 +112,7 @@
   top: 50%;
   transform: translateY(-50%);
   background: rgba(28, 16, 6, 0.5);
-  color: white;
+  color: var(--text-inverse);
   border: none;
   width: 48px;
   height: 48px;
@@ -145,7 +122,7 @@
   align-items: center;
   justify-content: center;
   font-size: 22px;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: var(--dur-2) var(--ease-out); transition-property: var(--transition-interactive);
   z-index: 10;
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.2);
@@ -153,8 +130,6 @@
 
 .gallery-nav:hover {
   background: rgba(28, 16, 6, 0.85);
-  transform: translateY(-50%) scale(1.1);
-  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.3);
 }
 
 .gallery-nav:active {
@@ -177,14 +152,14 @@
   bottom: 16px;
   right: 16px;
   background: rgba(28, 16, 6, 0.7);
-  color: white;
+  color: var(--text-inverse);
   padding: 8px 16px;
   border-radius: 24px;
   font-size: 13px;
   font-weight: 700;
   backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  animation: slide-in-bottom 0.5s ease forwards;
+  animation: fade-up 0.5s ease forwards;
 }
 
 
@@ -197,7 +172,7 @@
   display: flex;
   gap: 8px;
   z-index: 10;
-  animation: fade-in-up 0.5s ease forwards;
+  animation: fade-up 0.5s ease forwards;
 }
 
 .dot {
@@ -207,19 +182,19 @@
   border: 2px solid rgba(255, 255, 255, 0.5);
   background: transparent;
   cursor: pointer;
-  transition: all 0.4s ease;
+  transition: 0.4s ease; transition-property: var(--transition-interactive);
   padding: 0;
   margin: 0;
 }
 
 .dot:hover {
-  border-color: white;
+  border-color: var(--bg-primary);
   transform: scale(1.2);
 }
 
 .dot.active {
-  background: white;
-  border-color: white;
+  background: var(--bg-primary);
+  border-color: var(--bg-primary);
   width: 12px;
   height: 12px;
   box-shadow: 0 2px 8px rgba(255, 255, 255, 0.4);
@@ -229,7 +204,7 @@
 .gallery-thumbnails-wrapper {
   position: relative;
   padding: 0;
-  animation: fade-in-up 0.6s ease 0.2s forwards;
+  animation: fade-up 0.6s ease 0.2s forwards;
   opacity: 0;
 }
 
@@ -241,7 +216,7 @@
   background: var(--bg-secondary);
   border-radius: 12px;
   scroll-behavior: smooth;
-  animation: fade-in-up 0.5s ease forwards;
+  animation: fade-up 0.5s ease forwards;
 }
 
 .gallery-thumbnails::-webkit-scrollbar {
@@ -256,7 +231,7 @@
 .gallery-thumbnails::-webkit-scrollbar-thumb {
   background: var(--primary);
   border-radius: 3px;
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
 }
 
 .gallery-thumbnails::-webkit-scrollbar-thumb:hover {
@@ -285,8 +260,8 @@
   border-radius: 10px;
   cursor: pointer;
   overflow: hidden;
-  background: white;
-  transition: all 0.4s ease;
+  background: var(--bg-primary);
+  transition: 0.4s ease; transition-property: var(--transition-interactive);
   padding: 0;
   box-shadow: 0 2px 8px rgba(28, 16, 6, 0.08);
   display: flex;
@@ -298,23 +273,18 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition: transform var(--dur-2) var(--ease-out);
 }
 
+/* Sem levitar nem dar zoom: a borda já marca a miniatura sob o mouse. */
 .thumbnail:hover {
   border-color: var(--primary);
-  transform: translateY(-4px);
-  box-shadow: 0 8px 20px rgba(254, 137, 23, 0.25);
-}
-
-.thumbnail:hover img {
-  transform: scale(1.08);
 }
 
 .thumbnail.active {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgba(254, 137, 23, 0.2), 0 8px 20px rgba(254, 137, 23, 0.25);
-  background: #fff9f9;
+  box-shadow: 0 0 0 3px rgba(28, 16, 6, 0.09), 0 8px 20px rgba(28, 16, 6, 0.11);
+  background: var(--danger-bg);
 }
 
 .thumbnail.active img {
@@ -327,13 +297,13 @@
   top: 6px;
   left: 6px;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   font-size: 11px;
   padding: 4px 8px;
   border-radius: 4px;
   font-weight: 700;
   z-index: 5;
-  box-shadow: 0 2px 8px rgba(254, 137, 23, 0.3);
+  box-shadow: 0 2px 8px rgba(28, 16, 6, 0.14);
 }
 
 /* Delete Button */
@@ -341,8 +311,8 @@
   position: absolute;
   top: -8px;
   right: -8px;
-  background: #ef4444;
-  color: white;
+  background: var(--danger-strong);
+  color: var(--text-inverse);
   border: 2px solid white;
   width: 28px;
   height: 28px;
@@ -352,7 +322,7 @@
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  transition: all 0.3s ease;
+  transition: 0.3s ease; transition-property: var(--transition-interactive);
   opacity: 0;
   z-index: 10;
 }
@@ -362,7 +332,7 @@
 }
 
 .delete-thumbnail:hover {
-  background: #dc2626;
+  background: var(--danger-strong);
   transform: scale(1.1);
   box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
 }
@@ -378,8 +348,8 @@
   border-radius: 12px;
   text-align: center;
   background: rgba(254, 137, 23, 0.03);
-  transition: all 0.4s ease;
-  animation: fade-in-up 0.6s ease 0.3s forwards;
+  transition: 0.4s ease; transition-property: var(--transition-interactive);
+  animation: fade-up 0.6s ease 0.3s forwards;
   opacity: 0;
 }
 
@@ -395,19 +365,19 @@
   gap: 8px;
   padding: 12px 24px;
   background: var(--primary);
-  color: white;
+  color: var(--on-primary);
   border: none;
   border-radius: 10px;
   font-weight: 700;
   font-size: 14px;
   cursor: pointer;
-  transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-  box-shadow: 0 4px 12px rgba(254, 137, 23, 0.3);
+  transition: var(--dur-2) var(--ease-out); transition-property: var(--transition-interactive);
+  box-shadow: 0 4px 12px rgba(28, 16, 6, 0.14);
 }
 
 .upload-button:hover {
   transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(254, 137, 23, 0.4);
+  box-shadow: 0 8px 24px rgba(28, 16, 6, 0.16);
 }
 
 .upload-button:active {
@@ -415,7 +385,7 @@
 }
 
 .uploading-text {
-  color: var(--primary);
+  color: var(--primary-text);
   font-weight: 600;
   margin-top: 8px;
   font-size: 13px;
@@ -508,7 +478,7 @@
   }
 
   .gallery-counter {
-    font-size: 10px;
+    font-size: var(--text-xs);
     padding: 6px 12px;
     bottom: 12px;
     right: 12px;
@@ -562,6 +532,8 @@
   }
 
   .upload-button {
+    width: 100%;
+    justify-content: center;
     padding: 10px 16px;
     font-size: 12px;
     gap: 6px;
@@ -573,40 +545,18 @@
   }
 }
 
-/* Ultra-Small Screens */
-@media (max-width: 360px) {
-  .gallery-main {
-    aspect-ratio: 8 / 10;
-  }
+/* Os pontos têm 7–10px visíveis, mas a área de toque é o botão inteiro:
+   24px no mínimo (WCAG 2.5.8). O ponto em si é o desenho do meio. */
+.gallery-dots .dot,
+.dot {
+  min-width: 24px;
+  min-height: 24px;
+  background-clip: content-box;
+  padding: 7px;
+  box-sizing: border-box;
+}
 
-  .gallery-nav {
-    width: 40px;
-    height: 40px;
-    font-size: 16px;
-  }
-
-  .gallery-counter {
-    font-size: 9px;
-    padding: 5px 10px;
-  }
-
-  .thumbnail {
-    width: 60px;
-    height: 60px;
-  }
-
-  .dot {
-    width: 6px;
-    height: 6px;
-  }
-
-  .dot.active {
-    width: 8px;
-    height: 8px;
-  }
-
-  .upload-button {
-    width: 100%;
-    justify-content: center;
-  }
+.gallery-nav {
+  min-width: 44px;
+  min-height: 44px;
 }

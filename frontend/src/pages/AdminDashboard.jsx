@@ -1,211 +1,193 @@
-import React, { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowDown, ArrowUp, Package, Storefront, Timer, WarningCircle } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
+import { BarrasHorizontais, ColunasPorDia } from '../components/admin/Graficos';
+import Button from '../components/ui/Button';
+import { mensagemDeErro } from '../utils/apiError';
+import { formatarMoeda } from '../utils/format';
+import './AdminDashboard.css';
 
-const STATUS_LABELS = {
-  pending: 'Pendente', processing: 'Processando', shipped: 'Enviado',
-  delivered: 'Entregue', cancelled: 'Cancelado',
+const PERIODOS = [
+  { dias: 7, label: '7 dias' },
+  { dias: 30, label: '30 dias' },
+  { dias: 90, label: '90 dias' },
+];
+
+const FORMAS = {
+  pix: 'PIX',
+  credit_card: 'Cartão de crédito',
+  debit_card: 'Cartão de débito',
+  boleto: 'Boleto',
+  account_money: 'Saldo Mercado Pago',
+  desconhecida: 'Não informada',
 };
 
-export default function AdminDashboard() {
-  const [stats, setStats] = useState(null);
-  const [recentOrders, setRecentOrders] = useState([]);
-  const [topProducts, setTopProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    (async () => {
-      const [dashRes, ordersRes, topRes] = await Promise.allSettled([
-        api.get('/reports/dashboard'),
-        api.get('/orders?limit=5'),
-        api.get('/reports/top-products?limit=5'),
-      ]);
-
-      if (dashRes.status === 'fulfilled') setStats(dashRes.value.data);
-      if (ordersRes.status === 'fulfilled') {
-        const d = ordersRes.value.data?.data || ordersRes.value.data || [];
-        setRecentOrders(Array.isArray(d) ? d.slice(0, 5) : []);
-      }
-      if (topRes.status === 'fulfilled') {
-        setTopProducts(topRes.value.data?.data || topRes.value.data || []);
-      }
-
-      setLoading(false);
-    })();
-  }, []);
-
-  const fmt = (n) => `R$ ${Number(n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
-
-  const quickActions = [
-    { to: '/admin/products', label: 'Novo Produto', tone: 'primary', icon: 'product' },
-    { to: '/admin/categories', label: 'Gerenciar Categorias', tone: 'secondary', icon: 'category' },
-    { to: '/admin/coupons', label: 'Gerenciar Cupons', tone: 'secondary', icon: 'coupon' },
-    { to: '/admin/customers', label: 'Ver Clientes', tone: 'secondary', icon: 'customer' },
-    { to: '/admin/reports', label: 'Relatórios', tone: 'secondary', icon: 'report' },
-  ];
-
-  const renderQuickActionIcon = (icon) => {
-    switch (icon) {
-      case 'product':
-        return (
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 3l7 4v10l-7 4-7-4V7l7-4z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M12 21V11" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <path d="M5 7l7 4 7-4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        );
-      case 'category':
-        return (
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <rect x="4" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="13" y="4" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="4" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-            <rect x="13" y="13" width="7" height="7" rx="1.5" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
-        );
-      case 'coupon':
-        return (
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M6 8h12a2 2 0 012 2v1a2 2 0 010 4v1a2 2 0 01-2 2H6a2 2 0 01-2-2v-1a2 2 0 010-4v-1a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M9.5 9.5v5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-            <circle cx="14.5" cy="10" r="0.8" fill="currentColor" />
-            <circle cx="14.5" cy="14" r="0.8" fill="currentColor" />
-          </svg>
-        );
-      case 'customer':
-        return (
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="12" cy="8" r="3" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M5 19c1.4-2.6 3.8-4 7-4s5.6 1.4 7 4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        );
-      case 'report':
-      default:
-        return (
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M7 4h8l4 4v12H7a2 2 0 01-2-2V6a2 2 0 012-2z" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M15 4v4h4" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            <path d="M9 13h6M9 17h6" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
-        );
-    }
-  };
-
-  if (loading) return (
-    <AdminLayout title="Dashboard">
-      <div className="admin-loading"><div className="admin-spinner"></div></div>
-    </AdminLayout>
+/** Variação contra o período anterior; sem base de comparação, não inventa %. */
+function Variacao({ atual, anterior, rotulo }) {
+  if (!anterior) return <span className="ad-delta">{rotulo}: sem venda para comparar</span>;
+  const pct = ((atual - anterior) / anterior) * 100;
+  const sobe = pct >= 0;
+  const Icone = sobe ? ArrowUp : ArrowDown;
+  return (
+    <span className={`ad-delta ${sobe ? 'is-up' : 'is-down'}`}>
+      <Icone size={14} weight="bold" aria-hidden="true" />
+      {sobe ? '+' : '−'}{Math.abs(pct).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}% {rotulo}
+    </span>
   );
+}
+
+export default function AdminDashboard() {
+  const [dias, setDias] = useState(30);
+  const [estado, setEstado] = useState({ carregando: true, erro: '', dados: null });
+
+  const carregar = useCallback(async () => {
+    setEstado((e) => ({ ...e, carregando: true, erro: '' }));
+    try {
+      const { data } = await api.get('/reports/painel', { params: { dias } });
+      setEstado({ carregando: false, erro: '', dados: data });
+    } catch (err) {
+      setEstado((e) => ({ ...e, carregando: false, erro: mensagemDeErro(err, 'Não foi possível carregar o painel.') }));
+    }
+  }, [dias]);
+
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const { dados, carregando, erro } = estado;
+  const totalFormas = dados?.formasDePagamento.reduce((s, f) => s + f.valor, 0) || 0;
 
   return (
-    <AdminLayout title="Dashboard">
-      {/* Stats */}
-      <div className="admin-stats-grid">
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Total de Pedidos</span>
-          <span className="admin-stat-value">{stats?.totalOrders || 0}</span>
-          <span className="admin-stat-sub">todos os tempos</span>
-        </div>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Receita Total</span>
-          <span className="admin-stat-value" style={{ fontSize: '26px' }}>{fmt(stats?.totalRevenue)}</span>
-          <span className="admin-stat-sub">todos os tempos</span>
-        </div>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Clientes</span>
-          <span className="admin-stat-value">{stats?.totalCustomers || 0}</span>
-          <span className="admin-stat-sub">cadastrados</span>
-        </div>
-        <div className="admin-stat-card">
-          <span className="admin-stat-label">Produtos</span>
-          <span className="admin-stat-value">{stats?.totalProducts || 0}</span>
-          <span className="admin-stat-sub">no catálogo</span>
-        </div>
+    <AdminLayout title="Painel">
+      {/* Um filtro, uma linha, acima de tudo que ele recorta. */}
+      <div className="ad-filtro" role="group" aria-label="Período">
+        {PERIODOS.map((p) => (
+          <button
+            key={p.dias}
+            type="button"
+            className={`ad-periodo${dias === p.dias ? ' is-active' : ''}`}
+            aria-pressed={dias === p.dias}
+            onClick={() => setDias(p.dias)}
+          >
+            Últimos {p.label}
+          </button>
+        ))}
       </div>
 
-      {/* Pedidos recentes — full width */}
-      <div className="admin-section">
-        <div className="admin-section-header">
-          <h2 className="admin-section-title">Pedidos Recentes</h2>
-          <Link to="/admin/orders" className="btn-admin secondary sm">Ver todos →</Link>
-        </div>
-        <div className="admin-table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Pedido</th>
-                <th>Cliente</th>
-                <th>Total</th>
-                <th>Status</th>
-                <th>Data</th>
-              </tr>
-            </thead>
-            <tbody>
-              {recentOrders.length === 0 ? (
-                <tr><td colSpan={5} style={{ textAlign: 'center', color: '#9ca3af', padding: '40px' }}>Nenhum pedido ainda</td></tr>
-              ) : recentOrders.map(o => (
-                <tr key={o.id}>
-                  <td><strong>#{o.orderNumber || o.id}</strong></td>
-                  <td>{o.User?.name || 'N/A'}</td>
-                  <td>{fmt(o.totalPrice)}</td>
-                  <td><span className={`status-badge ${o.status}`}>{STATUS_LABELS[o.status] || o.status}</span></td>
-                  <td>{o.createdAt ? new Date(o.createdAt).toLocaleDateString('pt-BR') : 'N/A'}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      {erro && (
+        <p className="ad-erro" role="alert">
+          <WarningCircle size={18} aria-hidden="true" /> {erro} <Button size="sm" variant="secondary" onClick={carregar}>Tentar de novo</Button>
+        </p>
+      )}
 
-      {/* Bottom grid — 2 colunas */}
-      <div className="admin-dashboard-bottom-grid">
-        {/* Top produtos */}
-        <div className="admin-section">
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Produtos Mais Vendidos</h2>
-          </div>
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead><tr><th>#</th><th>Produto</th><th>Vendidos</th></tr></thead>
-              <tbody>
-                {(Array.isArray(topProducts) ? topProducts : []).slice(0, 5).map((p, i) => (
-                  <tr key={p.id || i}>
-                    <td style={{ color: '#9ca3af', fontWeight: 700 }}>{i + 1}</td>
-                    <td>{p.name || p.productName || 'N/A'}</td>
-                    <td><strong>{p.totalSold || p.sold || 0}</strong></td>
-                  </tr>
-                ))}
-                {topProducts.length === 0 && (
-                  <tr><td colSpan={3} style={{ textAlign: 'center', color: '#9ca3af', padding: '24px' }}>Sem dados ainda</td></tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
+      {dados && (
+        // Recarregando mantém o quadro anterior, atenuado: sem pulo de layout.
+        <div className={`ad-grade${carregando ? ' is-loading' : ''}`} aria-busy={carregando || undefined}>
+          <section className="ad-cartao ad-hero" aria-labelledby="ad-fat">
+            <h2 id="ad-fat" className="ad-rotulo">Vendas pagas nos últimos {dados.dias} dias</h2>
+            <p className="ad-hero-valor">{formatarMoeda(dados.periodo.valor)}</p>
+            <p className="ad-sub">
+              {dados.periodo.pedidos.toLocaleString('pt-BR')} {dados.periodo.pedidos === 1 ? 'pedido pago' : 'pedidos pagos'}
+              {dados.periodoAnterior.pedidos > 0 && ` (${dados.periodoAnterior.pedidos.toLocaleString('pt-BR')} no período anterior)`}
+            </p>
+            <Variacao atual={dados.periodo.valor} anterior={dados.periodoAnterior.valor} rotulo={`vs. ${dados.dias} dias anteriores`} />
+          </section>
 
-        {/* Ações rápidas */}
-        <div className="admin-section admin-quick-actions">
-          <div className="admin-section-header">
-            <h2 className="admin-section-title">Ações Rápidas</h2>
-          </div>
-          <div className="admin-quick-actions-list">
-            {quickActions.map((action) => (
-              <Link
-                key={action.to}
-                to={action.to}
-                className={`btn-admin ${action.tone} admin-quick-action-btn`}
-              >
-                <span className="admin-quick-action-left">
-                  <span className={`admin-quick-action-icon ${action.tone}`} aria-hidden="true">{renderQuickActionIcon(action.icon)}</span>
-                  <span className="admin-quick-action-label">{action.label}</span>
-                </span>
-                <span className="admin-quick-action-arrow" aria-hidden="true">&gt;</span>
-              </Link>
-            ))}
-          </div>
+          <section className="ad-cartao" aria-labelledby="ad-hoje">
+            <h2 id="ad-hoje" className="ad-rotulo">Hoje</h2>
+            <p className="ad-valor">{formatarMoeda(dados.hoje.valor)}</p>
+            <p className="ad-sub">{dados.hoje.pedidos} {dados.hoje.pedidos === 1 ? 'pedido pago' : 'pedidos pagos'}</p>
+            <Variacao atual={dados.hoje.valor} anterior={dados.ontem.valor} rotulo="vs. ontem" />
+          </section>
+
+          <section className="ad-cartao" aria-labelledby="ad-ticket">
+            <h2 id="ad-ticket" className="ad-rotulo">Ticket médio</h2>
+            <p className="ad-valor">{formatarMoeda(dados.periodo.ticketMedio)}</p>
+            <p className="ad-sub">valor cobrado ÷ pedidos pagos</p>
+          </section>
+
+          <section className="ad-cartao ad-largo" aria-labelledby="ad-dia">
+            <h2 id="ad-dia" className="ad-titulo">Vendas pagas por dia</h2>
+            <ColunasPorDia dados={dados.vendasPorDia} formatarValor={formatarMoeda} rotulo={`Gráfico de vendas pagas por dia nos últimos ${dados.dias} dias`} />
+          </section>
+
+          <section className="ad-cartao ad-acao" aria-labelledby="ad-acao">
+            <h2 id="ad-acao" className="ad-titulo">Precisa de ação</h2>
+            <ul>
+              <li>
+                <Link to="/admin/orders?status=processing&pagamento=completed"><Package size={20} aria-hidden="true" /> Pagos para separar</Link>
+                <strong>{dados.acao.aSeparar}</strong>
+              </li>
+              <li>
+                <Link to="/admin/orders?status=ready_for_pickup"><Storefront size={20} aria-hidden="true" /> Esperando retirada</Link>
+                <strong>{dados.acao.prontosParaRetirada}</strong>
+              </li>
+              <li>
+                <Link to="/admin/orders?status=pending&pagamento=pending"><Timer size={20} aria-hidden="true" /> Aguardando pagamento</Link>
+                <strong>{dados.acao.aguardandoPagamento}</strong>
+              </li>
+            </ul>
+          </section>
+
+          <section className="ad-cartao ad-meio" aria-labelledby="ad-top">
+            <h2 id="ad-top" className="ad-titulo">Produtos que mais venderam</h2>
+            <BarrasHorizontais
+              itens={dados.topProdutos.map((p) => ({ chave: String(p.id), nome: p.nome, valor: p.valor, detalhe: `${p.unidades} un.` }))}
+              formatarValor={formatarMoeda}
+              vazio="Nenhuma venda paga no período."
+            />
+          </section>
+
+          <section className="ad-cartao ad-meio" aria-labelledby="ad-formas">
+            <h2 id="ad-formas" className="ad-titulo">Formas de pagamento</h2>
+            <BarrasHorizontais
+              itens={dados.formasDePagamento.map((f) => ({
+                chave: f.forma,
+                nome: FORMAS[f.forma] || f.forma,
+                valor: f.valor,
+                detalhe: `${f.pedidos} ${f.pedidos === 1 ? 'pedido' : 'pedidos'} · ${totalFormas ? Math.round((f.valor / totalFormas) * 100) : 0}%`,
+              }))}
+              formatarValor={formatarMoeda}
+              vazio="Nenhuma venda paga no período."
+            />
+            {dados.formasDePagamento.some((f) => f.forma === 'desconhecida') && (
+              <p className="ad-nota">“Não informada”: pedidos pagos antes de o sistema registrar a forma informada pelo Mercado Pago.</p>
+            )}
+          </section>
+
+          <section className="ad-cartao ad-inteiro" aria-labelledby="ad-estoque">
+            <div className="ad-titulo-linha">
+              <h2 id="ad-estoque" className="ad-titulo">Estoque baixo</h2>
+              <span className="ad-sub">{dados.estoqueBaixo.total} {dados.estoqueBaixo.total === 1 ? 'produto ativo chegou' : 'produtos ativos chegaram'} ao estoque mínimo</span>
+            </div>
+            {dados.estoqueBaixo.produtos.length === 0 ? (
+              <p className="ad-sub">Nenhum produto ativo com estoque baixo.</p>
+            ) : (
+              <table className="ad-tabela">
+                <thead><tr><th scope="col">Produto</th><th scope="col">Código</th><th scope="col" className="is-right">Mínimo</th><th scope="col" className="is-right">Estoque</th></tr></thead>
+                <tbody>
+                  {dados.estoqueBaixo.produtos.map((p) => (
+                    <tr key={p.id}>
+                      <td>{p.name}</td>
+                      <td>{p.sku || '—'}</td>
+                      <td className="is-right">{p.minStock ?? dados.estoqueBaixo.padrao}</td>
+                      <td className="is-right">
+                        {/* Estado com ícone e texto, nunca só cor. */}
+                        <span className={`ad-estoque${p.stock === 0 ? ' is-zero' : ''}`}>
+                          <WarningCircle size={16} aria-hidden="true" /> {p.stock === 0 ? 'Esgotado' : `${p.stock} un.`}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            <Link to="/admin/stock?filtro=repor" className="ad-link">Ver tudo o que precisa repor</Link>
+          </section>
         </div>
-      </div>
+      )}
+
+      {!dados && carregando && <p className="ad-sub ad-carregando">Carregando o painel…</p>}
     </AdminLayout>
   );
 }

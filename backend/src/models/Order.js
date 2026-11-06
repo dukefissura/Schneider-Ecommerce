@@ -20,8 +20,11 @@ const Order = sequelize.define('Order', {
     type: DataTypes.STRING,
     unique: true,
   },
+  // 'ready_for_pickup': pedido de retirada separado e esperando o cliente.
+  // A coluna ja existente ganha o valor no boot (garantirStatusDoPedido em
+  // server.js) — sync({ alter: false }) nao mexe em ENUM.
   status: {
-    type: DataTypes.ENUM('pending', 'processing', 'shipped', 'delivered', 'cancelled'),
+    type: DataTypes.ENUM('pending', 'processing', 'ready_for_pickup', 'shipped', 'delivered', 'cancelled'),
     defaultValue: 'pending',
   },
   // Valor dos itens antes de desconto e frete (calculado no servidor).
@@ -69,6 +72,27 @@ const Order = sequelize.define('Order', {
   },
   stripePaymentId: {
     type: DataTypes.STRING,
+  },
+  // ID do pagamento no Mercado Pago.
+  //
+  // O PaymentController ja atribuia `order.mercadoPagoId` em tres pontos, mas
+  // o campo nao existia como atributo do model: o Sequelize descartava a
+  // atribuicao no save() sem erro nenhum. Resultado: nenhum pagamento era
+  // rastreavel para conciliacao de caixa ou estorno.
+  mercadoPagoId: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  // Desconto PIX efetivamente concedido, e o valor que de fato foi cobrado.
+  // A loja anunciava desconto no PIX em tres lugares e cobrava totalPrice
+  // cheio — o cliente via um preco e era debitado outro.
+  pixDiscount: {
+    type: DataTypes.DECIMAL(10, 2),
+    defaultValue: 0,
+  },
+  amountCharged: {
+    type: DataTypes.DECIMAL(10, 2),
+    allowNull: true,
   },
   trackingCode: {
     type: DataTypes.STRING,

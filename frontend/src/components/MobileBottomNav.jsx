@@ -1,5 +1,5 @@
-import React from 'react';
 import { Link, useLocation } from 'react-router-dom';
+import CartCount from './CartCount';
 
 import { useCart } from '../context/CartContext';
 import './MobileBottomNav.css';
@@ -62,13 +62,9 @@ export default function MobileBottomNav() {
             className={`mobile-bottom-nav-item${active ? ' active' : ''}`}
             aria-current={active ? 'page' : undefined}
           >
-            <span className="mobile-dock-icon">
+            <span className="mobile-dock-icon" data-cart-target={item.isCart ? '' : undefined}>
               {item.icon}
-              {item.isCart && itemCount > 0 && (
-                <span className="mobile-bottom-nav-cart-badge" aria-hidden="true">
-                  {itemCount}
-                </span>
-              )}
+              {item.isCart && <CartCount count={itemCount} className="mobile-bottom-nav-cart-badge" />}
             </span>
             <span className="mobile-bottom-nav-label">{item.label}</span>
             {item.isCart && itemCount > 0 && (

@@ -1,4 +1,5 @@
 const { Notification, User } = require('../models');
+const logger = require('../utils/logger');
 
 exports.getNotifications = async (req, res) => {
   try {
@@ -27,7 +28,7 @@ exports.getNotifications = async (req, res) => {
       pages: Math.ceil(notifications.count / safeLimit)
     });
   } catch (error) {
-    console.error('Error fetching notifications:', error);
+    logger.error('Error fetching notifications:', error);
     res.status(500).json({ message: 'Erro ao buscar notificações' });
   }
 };
@@ -45,7 +46,7 @@ exports.markAsRead = async (req, res) => {
     await notification.update({ isRead: true });
     res.json(notification);
   } catch (error) {
-    console.error('Error marking notification as read:', error);
+    logger.error('Error marking notification as read:', error);
     res.status(500).json({ message: 'Erro ao marcar notificação' });
   }
 };
@@ -57,7 +58,7 @@ exports.markAllAsRead = async (req, res) => {
     await Notification.update({ isRead: true }, { where: { userId, isRead: false } });
     res.json({ message: 'Todas as notificações marcadas como lidas' });
   } catch (error) {
-    console.error('Error marking all notifications as read:', error);
+    logger.error('Error marking all notifications as read:', error);
     res.status(500).json({ message: 'Erro ao marcar notificações' });
   }
 };
@@ -75,7 +76,7 @@ exports.deleteNotification = async (req, res) => {
     await notification.destroy();
     res.json({ message: 'Notificação deletada com sucesso' });
   } catch (error) {
-    console.error('Error deleting notification:', error);
+    logger.error('Error deleting notification:', error);
     res.status(500).json({ message: 'Erro ao deletar notificação' });
   }
 };
@@ -87,7 +88,7 @@ exports.getUnreadCount = async (req, res) => {
     const count = await Notification.count({ where: { userId, isRead: false } });
     res.json({ unreadCount: count });
   } catch (error) {
-    console.error('Error getting unread count:', error);
+    logger.error('Error getting unread count:', error);
     res.status(500).json({ message: 'Erro ao contar notificações' });
   }
 };
@@ -108,7 +109,7 @@ exports.createNotification = async (req, res) => {
 
     res.status(201).json(notification);
   } catch (error) {
-    console.error('Error creating notification:', error);
+    logger.error('Error creating notification:', error);
     res.status(500).json({ message: 'Erro ao criar notificação' });
   }
 };

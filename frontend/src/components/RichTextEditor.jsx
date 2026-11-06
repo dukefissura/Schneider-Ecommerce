@@ -1,5 +1,6 @@
 import React, { useRef, useEffect, useCallback } from 'react';
 import { Eraser, LinkBreak, LinkSimple, ListBullets, ListNumbers, Minus, Quotes, TextAlignCenter, TextAlignLeft, TextAlignRight, TextB, TextItalic, TextStrikethrough, TextUnderline } from '@phosphor-icons/react';
+import './RichTextEditor.css';
 /* --------------------------------------------------------
    Botões do toolbar
 -------------------------------------------------------- */
@@ -34,7 +35,7 @@ const TOOLBAR = [
 /* --------------------------------------------------------
    Componente
 -------------------------------------------------------- */
-export default function RichTextEditor({ value, onChange, placeholder = 'Descreva o produto em detalhes...' }) {
+export default function RichTextEditor({ value, onChange, placeholder = 'Descreva o produto em detalhes...', ariaLabelledBy }) {
   const editorRef = useRef(null);
   const skipNextUpdate = useRef(false);
 
@@ -110,6 +111,11 @@ export default function RichTextEditor({ value, onChange, placeholder = 'Descrev
       <div
         ref={editorRef}
         className="rte-content"
+        // Sem papel de campo, o leitor de tela anunciava só "grupo".
+        role="textbox"
+        aria-multiline="true"
+        aria-labelledby={ariaLabelledBy}
+        aria-label={ariaLabelledBy ? undefined : 'Descrição do produto'}
         contentEditable
         suppressContentEditableWarning
         onInput={notifyChange}

@@ -1,706 +1,584 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, useLocation, Link } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { useNavigate, useLocation, useSearchParams, Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
-
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import { pixDiscountForItems, round2 } from '../utils/pricing';
+import { formatarMoeda, plural } from '../utils/format';
+import { cpfValido, formatarCpf, formatarTelefone } from '../utils/masks';
+import useCoupon from '../utils/useCoupon';
+import { gerarPix, irParaMercadoPago } from '../utils/pagamento';
+import useDocumentTitle from '../utils/useDocumentTitle';
 import api from '../services/api';
-import ImageWithFallback from '../components/ImageWithFallback';
-import './Checkout.css';
-import { Barcode, CaretRight, Check, CheckCircle, ClipboardText, Copy, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck } from '@phosphor-icons/react';
 
-const STEPS = [
-  { id: 1, label: 'Endereço', icon: MapPin },
-  { id: 2, label: 'Entrega', icon: Truck },
-  { id: 3, label: 'Cupom', icon: Tag },
-  { id: 4, label: 'Revisão', icon: ClipboardText },
-  { id: 5, label: 'Pagamento', icon: CreditCard },
-];
+import PixPayment from '../components/PixPayment';
+import AddressForm from '../components/AddressForm';
+import ImageWithFallback from '../components/ImageWithFallback';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Spinner from '../components/ui/Spinner';
+import { Input } from '../components/ui/Field';
+import { RadioGroup } from '../components/ui/Choice';
+import './Checkout.css';
+import { CaretDown, Check, CreditCard, Lock, MapPin, Plus, QrCode, Storefront, Tag, Truck, WarningCircle } from '@phosphor-icons/react';
+
+const ENDERECO_LOJA = 'Rua Cabo Luís Quevedo, 4475 — Uruguaiana, RS';
+
+
+const linhaEndereco = (a) =>
+  `${a.street}, ${a.number}${a.complement ? `, ${a.complement}` : ''} - ${a.neighborhood}, ${a.city} - ${a.state}, ${a.cep}`;
+
+/**
+ * Etapas visiveis. Na retirada nao ha endereco nem frete para escolher:
+ * antes o cliente da retirada passava por uma etapa de endereco vazia e
+ * por outra de entrega que nao se aplicava a ele.
+ */
+const etapasPara = (retirada) => (retirada
+  ? [{ id: 'pagamento', label: 'Revisão e pagamento' }]
+  : [
+    { id: 'endereco', label: 'Endereço' },
+    { id: 'entrega', label: 'Entrega' },
+    { id: 'pagamento', label: 'Revisão e pagamento' },
+  ]);
+
+function Stepper({ etapas, atual, aoVoltar, travado }) {
+  const indiceAtual = etapas.findIndex((e) => e.id === atual);
+  if (etapas.length < 2) return null;
+  return (
+    <nav className="co-stepper" aria-label="Etapas da compra">
+      <p className="co-stepper-count">Etapa {indiceAtual + 1} de {etapas.length}</p>
+      <ol>
+        {etapas.map((e, i) => {
+          const feita = i < indiceAtual;
+          return (
+            <li key={e.id} className={`${feita ? 'is-done' : ''}${i === indiceAtual ? ' is-current' : ''}`}>
+              {/* Etapa feita volta para edicao, menos depois do pedido criado:
+                  voltar e confirmar de novo gerava um segundo pedido. */}
+              {feita && !travado ? (
+                <button type="button" onClick={() => aoVoltar(e.id)}>
+                  <span className="co-stepper-dot" aria-hidden="true"><Check size={14} weight="bold" /></span>
+                  {e.label}
+                </button>
+              ) : (
+                <span aria-current={i === indiceAtual ? 'step' : undefined}>
+                  <span className="co-stepper-dot" aria-hidden="true">{feita ? <Check size={14} weight="bold" /> : i + 1}</span>
+                  {e.label}
+                </span>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    </nav>
+  );
+}
 
 export default function Checkout() {
-  const { cartItems, getTotal, clearCart } = useCart();
+  // So os itens compraveis vao para o pedido: um produto que esgotou depois
+  // de entrar no carrinho continua la, marcado, mas fica fora da compra.
+  const { purchasableItems: cartItems, getTotal, removeFromCart } = useCart();
   const { user } = useAuth();
+  const { settings } = useStoreSettings();
   const navigate = useNavigate();
   const location = useLocation();
-  const isPickup = location.state?.pickupInStore === true;
+  const [searchParams] = useSearchParams();
+  const pagamentoFalhou = searchParams.get('payment') === 'failure';
+  const retirada = location.state?.pickupInStore === true;
+  const etapas = etapasPara(retirada);
 
-  const [step, setStep] = useState(1);
-  const [paymentMethod, setPaymentMethod] = useState('pix'); // 'pix' | 'credit_card' | 'boleto'
-  const [pixData, setPixData] = useState(null);
-  const [pixCopied, setPixCopied] = useState(false);
-  const [paymentLoading, setPaymentLoading] = useState(false);
-  const [paymentError, setPaymentError] = useState('');
-  const [payerCpf, setPayerCpf] = useState('');
-  const [orderCreatedId, setOrderCreatedId] = useState(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  useDocumentTitle('Finalizar compra');
 
+  const [etapa, setEtapa] = useState(etapas[0].id);
+  const [erro, setErro] = useState('');
+  const [enviando, setEnviando] = useState(false);
+  const [resumoAberto, setResumoAberto] = useState(false);
+
+  // Endereco
   const [addresses, setAddresses] = useState([]);
+  const [carregandoEnderecos, setCarregandoEnderecos] = useState(!retirada);
   const [selectedAddressId, setSelectedAddressId] = useState(null);
-  const [showNewAddress, setShowNewAddress] = useState(false);
+  const [novoEndereco, setNovoEndereco] = useState(false);
 
-  const [couponCode, setCouponCode] = useState('');
-  const [couponApplied, setCouponApplied] = useState(null);
-  const [couponError, setCouponError] = useState('');
-  const [couponLoading, setCouponLoading] = useState(false);
-
-  const [shippingMethod, setShippingMethod] = useState('standard');
-  const [shippingCost, setShippingCost] = useState(0);
+  // Entrega
+  const [shippingMethod, setShippingMethod] = useState('');
   const [shippingMethods, setShippingMethods] = useState([]);
 
-  const [addressForm, setAddressForm] = useState({
-    name: '', phone: '', cep: '', street: '', number: '',
-    complement: '', neighborhood: '', city: '', state: '', isDefault: false
-  });
+  // Pagamento
+  const [paymentMethod, setPaymentMethod] = useState('pix');
+  // CPF da conta, quando informado no cadastro: o cliente nao digita de novo.
+  const [payerCpf, setPayerCpf] = useState(() => formatarCpf(user?.cpf || ''));
+  const [erroCpf, setErroCpf] = useState('');
+  const [pixData, setPixData] = useState(null);
+
+  // Pedido criado: guarda o que foi cobrado, porque o carrinho e esvaziado
+  // logo depois e o resumo ficaria zerado (era o que acontecia na etapa 5).
+  const [pedido, setPedido] = useState(null);
+
+  // Cupom aplicado no carrinho chega pelo state da navegacao (inclusive
+  // passando pelo login) e e revalidado com os itens daqui.
+  const cupom = useCoupon(cartItems, location.state?.couponCode || '');
 
   useEffect(() => {
-    if (cartItems.length === 0 && !orderCreatedId) { navigate('/cart'); return; }
-    if (isPickup) {
-      setShippingCost(0);
-    } else {
-      fetchAddresses();
-      fetchShippingMethods();
-    }
-  }, [cartItems.length, navigate, isPickup, orderCreatedId]);
+    if (cartItems.length === 0 && !pedido && !pagamentoFalhou) navigate('/cart', { replace: true });
+  }, [cartItems.length, pedido, navigate, pagamentoFalhou]);
 
-  const fetchShippingMethods = async () => {
-    try {
-      const r = await api.get('/shipping/methods');
-      const data = Array.isArray(r.data) ? r.data : [];
-      setShippingMethods(data);
-      if (data.length > 0) {
-        setShippingMethod(String(data[0].id));
-        setShippingCost(parseFloat(data[0].price));
-      }
-    } catch (e) {
-      console.error('Erro ao carregar métodos de entrega', e);
-    }
+  useEffect(() => {
+    if (retirada) return;
+    api.get('/addresses')
+      .then((r) => {
+        const lista = Array.isArray(r.data) ? r.data : [];
+        setAddresses(lista);
+        if (lista.length > 0) setSelectedAddressId((lista.find((a) => a.isDefault) || lista[0]).id);
+        else setNovoEndereco(true);
+      })
+      .catch(() => setErro('Não foi possível carregar seus endereços. Recarregue a página.'))
+      .finally(() => setCarregandoEnderecos(false));
+  }, [retirada]);
+
+  // Opcoes de entrega pela cotacao do servidor, que aplica o limite de frete
+  // gratis como o pedido aplica. Recalcula se os itens mudarem.
+  const chaveItens = cartItems.map((i) => `${i.id}:${i.quantity}`).join(',');
+  useEffect(() => {
+    if (retirada || !chaveItens) return undefined;
+    let ativo = true;
+    const items = chaveItens.split(',').map((par) => {
+      const [productId, quantity] = par.split(':').map(Number);
+      return { productId, quantity };
+    });
+    api.post('/shipping/quote', { items }, { semProgresso: true })
+      .then((r) => {
+        if (!ativo) return;
+        const data = (r.data?.options || [])
+          .filter((o) => o.id !== 'pickup')
+          .map((o) => ({ id: String(o.id), name: o.label, description: o.estimatedDays, price: o.cost, free: o.free }));
+        setShippingMethods(data);
+        // Mantem a escolha do cliente se ela continua disponivel.
+        setShippingMethod((atual) => (data.some((m) => m.id === atual) ? atual : data[0]?.id || ''));
+      })
+      .catch(() => ativo && setErro('Não foi possível calcular as opções de entrega. Recarregue a página.'));
+    return () => { ativo = false; };
+  }, [chaveItens, retirada]);
+
+  // Ao trocar de etapa, o foco vai para o titulo dela: quem usa leitor de
+  // tela ouve onde esta, e o teclado nao fica preso no botao que sumiu.
+  // Compara com a etapa anterior em vez de pular a primeira execucao: no
+  // StrictMode o efeito roda duas vezes e o foco ia para o titulo ja ao abrir.
+  const tituloRef = useRef(null);
+  const etapaAnterior = useRef(etapa);
+  useEffect(() => {
+    if (etapaAnterior.current === etapa) return;
+    etapaAnterior.current = etapa;
+    tituloRef.current?.focus();
+  }, [etapa]);
+
+  const selectedAddress = addresses.find((a) => a.id === selectedAddressId);
+  const selectedShipping = shippingMethods.find((m) => m.id === shippingMethod);
+  // Derivado do metodo escolhido, nunca guardado a parte.
+  const shippingCost = retirada ? 0 : parseFloat(selectedShipping?.price) || 0;
+
+  // Desconto PIX previsto: mesma regra que o servidor aplica ao valor
+  // cobrado (utils/pricing.js espelha PaymentController.resolvePixAmount).
+  const pixDiscount = pixDiscountForItems(cartItems, settings.pixDiscount);
+  const subtotal = getTotal();
+  const totalCartao = round2(Math.max(0, subtotal - cupom.desconto + shippingCost));
+  const itemCount = cartItems.reduce((s, i) => s + i.quantity, 0);
+
+  const resumo = pedido || {
+    itens: cartItems,
+    subtotal,
+    desconto: cupom.desconto,
+    codigoCupom: cupom.aplicado?.code,
+    frete: shippingCost,
+    pixDiscount,
+    totalCartao,
   };
+  const totalExibido = paymentMethod === 'pix'
+    ? (pixData?.amountCharged ?? round2(Math.max(0, resumo.totalCartao - resumo.pixDiscount)))
+    : resumo.totalCartao;
 
-  const fetchAddresses = async () => {
-    try {
-      const r = await api.get('/addresses');
-      setAddresses(r.data);
-      if (r.data.length > 0) {
-        const def = r.data.find(a => a.isDefault);
-        setSelectedAddressId(def ? def.id : r.data[0].id);
-      } else {
-        setShowNewAddress(true);
-      }
-    } catch (e) {
-      setError('Erro ao carregar endereços.');
-    }
-  };
+  const irPara = (id) => { setErro(''); setEtapa(id); window.scrollTo({ top: 0 }); };
 
-  const handleAddressFormChange = (e) => {
-    const { name, value, type, checked } = e.target;
-    setAddressForm(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }));
-  };
-
-  const handleSaveAddress = async (e) => {
-    e.preventDefault();
-    setError('');
-    setLoading(true);
-    try {
-      const r = await api.post('/addresses', addressForm);
-      setAddresses(prev => [...prev, r.data]);
-      setSelectedAddressId(r.data.id);
-      setShowNewAddress(false);
-      setAddressForm({ name: '', phone: '', cep: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '', isDefault: false });
-    } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao salvar endereço');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleApplyCoupon = async () => {
-    if (!couponCode.trim()) return;
-    setCouponError('');
-    setCouponLoading(true);
-    try {
-      const r = await api.post('/coupons/validate', { code: couponCode, orderTotal: getTotal() });
-      setCouponApplied(r.data.coupon);
-    } catch (err) {
-      setCouponError(err.response?.data?.message || 'Cupom inválido ou expirado');
-    } finally {
-      setCouponLoading(false);
-    }
-  };
-
-  const calculateTotal = () => {
-    let t = getTotal();
-    if (couponApplied) t -= couponApplied.discount;
-    t += shippingCost;
-    return t;
-  };
-
-  // Ref-based guard prevents duplicate orders from rapid double-clicks,
-  // even before React re-renders and disables the button.
   const isSubmittingRef = useRef(false);
 
-  const handleCreateOrder = async () => {
-    if (isSubmittingRef.current) return;
-    if (!isPickup && !selectedAddressId) { setError('Selecione um endereço de entrega'); return; }
-    if (!Array.isArray(cartItems) || cartItems.length === 0) { setError('Carrinho está vazio'); return; }
-    const invalidItems = cartItems.filter(item => !item.quantity || item.quantity < 1 || !Number.isInteger(item.quantity));
-    if (invalidItems.length > 0) { setError('Alguns itens possuem quantidade inválida'); return; }
-
-    setError('');
-    isSubmittingRef.current = true;
-    setLoading(true);
-    try {
-      let shippingAddressText;
-      let addressId;
-      if (isPickup) {
-        shippingAddressText = 'Retirada na loja — Rua Cabo Luís Quevedo, 4475, Uruguaiana — RS';
-        addressId = null;
-      } else {
-        const addr = addresses.find(a => a.id === selectedAddressId);
-        shippingAddressText = `${addr.street}, ${addr.number}${addr.complement ? ', ' + addr.complement : ''} - ${addr.neighborhood}, ${addr.city} - ${addr.state}, ${addr.cep}`;
-        addressId = selectedAddressId;
-      }
+  const criarPedido = useCallback(async () => {
+    const r = await api.post('/orders', {
       // O servidor calcula subtotal, desconto, frete e total a partir do
-      // catalogo e do metodo de entrega escolhido — enviar valores aqui nao
-      // teria efeito (e permitiria manipular o preco, se fosse aceito).
-      const orderData = {
-        items: cartItems.map(item => ({ productId: item.id, quantity: item.quantity })),
-        shippingAddress: shippingAddressText,
-        shippingMethod: isPickup ? 'pickup' : shippingMethod,
-        couponId: couponApplied?.id,
-        addressId
-      };
-      const r = await api.post('/orders', orderData);
-      setOrderCreatedId(r.data.order.id);
-      clearCart();
-      setStep(5);
-    } catch (err) {
-      const status = err.response?.status;
-      const message = err.response?.data?.message || 'Erro ao criar pedido';
-      if (status === 401) setError('Sua sessão expirou. Por favor, faça login novamente.');
-      else if (status === 409) setError('Estoque insuficiente para alguns produtos.');
-      else setError(message);
-    } finally {
-      isSubmittingRef.current = false;
-      setLoading(false);
-    }
-  };
+      // catalogo e do metodo escolhido — valores enviados daqui nao contam.
+      items: cartItems.map((item) => ({ productId: item.id, quantity: item.quantity })),
+      shippingAddress: retirada
+        ? `Retirada na loja — ${settings.store_address || ENDERECO_LOJA}`
+        : linhaEndereco(selectedAddress),
+      shippingMethod: retirada ? 'pickup' : shippingMethod,
+      couponId: cupom.aplicado?.id,
+      addressId: retirada ? null : selectedAddressId,
+    });
+    const o = r.data.order;
+    const criado = {
+      id: o.id,
+      numero: o.orderNumber,
+      itens: cartItems,
+      subtotal: parseFloat(o.subtotal) || subtotal,
+      desconto: parseFloat(o.discount) || 0,
+      codigoCupom: cupom.aplicado?.code,
+      frete: parseFloat(o.shippingCost) || 0,
+      pixDiscount,
+      totalCartao: parseFloat(o.totalPrice) || totalCartao,
+    };
+    setPedido(criado);
+    cartItems.forEach((item) => removeFromCart(item.id));
+    return criado;
+  }, [cartItems, retirada, settings.store_address, selectedAddress, shippingMethod, cupom.aplicado,
+    selectedAddressId, subtotal, pixDiscount, totalCartao, removeFromCart]);
 
-  const handleCreatePixPayment = async () => {
-    if (!payerCpf.trim()) {
-      setPaymentError('Informe seu CPF para gerar o PIX.');
+  // Um clique: cria o pedido (se ainda nao existe) e ja segue para o
+  // pagamento. Se o pagamento falhar, o pedido fica e o botao tenta so o
+  // pagamento de novo — nunca um segundo pedido.
+  const confirmar = async () => {
+    if (isSubmittingRef.current) return;
+    if (paymentMethod === 'pix' && !cpfValido(payerCpf)) {
+      setErroCpf('Confira o CPF: ele é exigido pelo Banco Central para gerar o PIX.');
+      document.getElementById('cpf-pagador')?.focus();
       return;
     }
-    setPaymentError('');
-    setPaymentLoading(true);
+    setErroCpf('');
+    setErro('');
+    isSubmittingRef.current = true;
+    setEnviando(true);
     try {
-      const resp = await api.post('/payments/create-pix', {
-        orderId: orderCreatedId,
-        payerEmail: user.email,
-        payerFirstName: user.name?.split(' ')[0] || '',
-        payerLastName: user.name?.split(' ').slice(1).join(' ') || '',
-        payerCpf,
-      });
-      setPixData(resp.data);
+      const atual = pedido || await criarPedido();
+      if (paymentMethod === 'pix') {
+        setPixData(await gerarPix({ orderId: atual.id, user, cpf: payerCpf }));
+        // O botao clicado da lugar ao QR code; sem isto o foco cairia no <body>.
+        requestAnimationFrame(() => tituloRef.current?.focus());
+      } else {
+        await irParaMercadoPago(atual.id);
+        return;
+      }
     } catch (err) {
-      setPaymentError(err.response?.data?.message || 'Erro ao gerar PIX.');
+      const status = err.response?.status;
+      if (status === 401) setErro('Sua sessão expirou. Entre de novo para continuar.');
+      else if (status === 409) setErro('Algum produto não tem mais estoque suficiente. Volte ao carrinho para ajustar.');
+      else setErro(err.response?.data?.message || 'Não foi possível concluir agora. Tente de novo.');
     } finally {
-      setPaymentLoading(false);
+      isSubmittingRef.current = false;
+      setEnviando(false);
     }
   };
 
-  const handleMercadoPagoRedirect = async () => {
-    setPaymentError('');
-    setPaymentLoading(true);
-    try {
-      const resp = await api.post('/payments/create-preference', { orderId: orderCreatedId });
-      window.location.href = resp.data.sandboxInitPoint || resp.data.initPoint;
-    } catch (err) {
-      setPaymentError(err.response?.data?.message || 'Erro ao iniciar pagamento.');
-      setPaymentLoading(false);
-    }
-  };
+  if (pagamentoFalhou && !pedido) {
+    return (
+      <div className="checkout-page">
+        <div className="checkout-container">
+          <EmptyState
+            icon={<WarningCircle size={40} />}
+            tone="error"
+            title="O pagamento não foi concluído"
+            action={<Button as={Link} to="/my-orders">Ver meus pedidos</Button>}
+          >
+            Nada foi cobrado. Seu pedido continua registrado em Meus pedidos; se quiser, fale com a loja pelo WhatsApp para pagar de outra forma.
+          </EmptyState>
+        </div>
+      </div>
+    );
+  }
 
-  const copyPix = () => {
-    if (pixData?.pixCopyPaste) {
-      navigator.clipboard.writeText(pixData.pixCopyPaste);
-      setPixCopied(true);
-      setTimeout(() => setPixCopied(false), 2500);
-    }
-  };
+  const travado = Boolean(pedido);
+  const rotuloConfirmar = paymentMethod === 'pix'
+    ? `Gerar PIX de ${formatarMoeda(totalExibido)}`
+    : `Pagar ${formatarMoeda(totalExibido)} no Mercado Pago`;
 
-  const fmt = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
-  const subtotal = getTotal();
-  const discount = couponApplied ? couponApplied.discount : 0;
-  const total = calculateTotal();
-  const itemCount = cartItems.reduce((s, i) => s + i.quantity, 0);
-  const selectedAddress = addresses.find(a => a.id === selectedAddressId);
-  const selectedShipping = shippingMethods.find(m => String(m.id) === String(shippingMethod));
-
-  const canAdvance = () => {
-    if (step === 1) return isPickup || (!!selectedAddressId && !showNewAddress);
-    return true;
-  };
-
-  const nextStep = () => { if (step < 5) setStep(s => s + 1); };
-  const prevStep = () => { if (step > 1) setStep(s => s - 1); };
+  const etapaAtual = etapas.find((e) => e.id === etapa);
 
   return (
     <div className="checkout-page">
       <div className="checkout-container">
-
-        {/* Page Title */}
         <div className="checkout-title-row">
-          <h1>Finalizar Compra</h1>
-          <Link to="/cart" className="back-to-cart">← Voltar ao carrinho</Link>
+          <h1>Finalizar compra</h1>
+          {!travado && <Link to="/cart" className="back-to-cart">Voltar ao carrinho</Link>}
         </div>
 
-        {/* Stepper */}
-        <div className="checkout-stepper">
-          {STEPS.map((s, i) => {
-            const Icon = s.icon;
-            const isDone = step > s.id;
-            const isActive = step === s.id;
-            return (
-              <React.Fragment key={s.id}>
-                <div
-                  className={`stepper-item${isActive ? ' stepper-item--active' : ''}${isDone ? ' stepper-item--done' : ''}`}
-                  onClick={() => isDone && setStep(s.id)}
-                  style={{ cursor: isDone ? 'pointer' : 'default' }}
-                >
-                  <div className="stepper-circle">
-                    {isDone ? <Check /> : <Icon />}
-                  </div>
-                  <span className="stepper-label">{s.label}</span>
-                </div>
-                {i < STEPS.length - 1 && (
-                  <div className={`stepper-line${isDone ? ' stepper-line--done' : ''}`} />
-                )}
-              </React.Fragment>
-            );
-          })}
-        </div>
+        <Stepper etapas={etapas} atual={etapa} aoVoltar={irPara} travado={travado} />
 
-        {error && (
-          <div className="checkout-alert">
-            <span>⚠️</span> {error}
-          </div>
+        {erro && (
+          <p className="co-alert" role="alert">
+            <WarningCircle size={18} aria-hidden="true" /> {erro}
+          </p>
         )}
 
         <div className="checkout-layout">
-          {/* LEFT: Steps */}
           <div className="checkout-steps-panel">
+            <section className="step-panel" aria-labelledby="co-etapa-titulo">
+              <h2 id="co-etapa-titulo" className="step-panel-title" tabIndex={-1} ref={tituloRef}>
+                {etapaAtual.label}
+              </h2>
 
-            {/* STEP 1: ADDRESS */}
-            {step === 1 && (
-              <div className="step-panel">
-                <div className="step-panel-header">
-                  <MapPin className="step-panel-icon" />
-                  <h2>Endereço de Entrega</h2>
-                </div>
-
-                {addresses.length > 0 && !showNewAddress && (
-                  <div className="addresses-grid">
-                    {addresses.map(addr => (
-                      <label key={addr.id} className={`address-card${selectedAddressId === addr.id ? ' address-card--selected' : ''}`}>
-                        <input type="radio" name="address" value={addr.id} checked={selectedAddressId === addr.id} onChange={() => setSelectedAddressId(addr.id)} />
-                        <div className="address-card-check"><Check /></div>
-                        <div className="address-card-body">
-                          <strong>{addr.name}</strong>
-                          <p>{addr.street}, {addr.number}{addr.complement ? `, ${addr.complement}` : ''}</p>
-                          <p>{addr.neighborhood}, {addr.city} – {addr.state}</p>
-                          <p className="address-cep">CEP: {addr.cep}</p>
-                        </div>
-                        {addr.isDefault && <span className="address-default-badge">Padrão</span>}
-                      </label>
-                    ))}
-                  </div>
-                )}
-
-                <button
-                  type="button"
-                  className={`btn-add-address${showNewAddress ? ' btn-add-address--cancel' : ''}`}
-                  onClick={() => setShowNewAddress(!showNewAddress)}
-                >
-                  {showNewAddress ? '✕ Cancelar' : <><Plus /> Novo Endereço</>}
-                </button>
-
-                {showNewAddress && (
-                  <form onSubmit={handleSaveAddress} className="address-form">
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Nome Completo *</label>
-                        <input type="text" name="name" value={addressForm.name} onChange={handleAddressFormChange} required placeholder="Ex: João Silva" />
-                      </div>
-                      <div className="form-group">
-                        <label>Telefone *</label>
-                        <input type="tel" name="phone" value={addressForm.phone} onChange={handleAddressFormChange} required placeholder="(11) 99999-9999" />
-                      </div>
-                    </div>
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>CEP *</label>
-                        <input type="text" name="cep" value={addressForm.cep} onChange={handleAddressFormChange} required placeholder="00000-000" />
-                      </div>
-                      <div className="form-group">
-                        <label>Rua *</label>
-                        <input type="text" name="street" value={addressForm.street} onChange={handleAddressFormChange} required />
-                      </div>
-                    </div>
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Número *</label>
-                        <input type="text" name="number" value={addressForm.number} onChange={handleAddressFormChange} required />
-                      </div>
-                      <div className="form-group">
-                        <label>Complemento</label>
-                        <input type="text" name="complement" value={addressForm.complement} onChange={handleAddressFormChange} placeholder="Apto 101..." />
-                      </div>
-                    </div>
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Bairro *</label>
-                        <input type="text" name="neighborhood" value={addressForm.neighborhood} onChange={handleAddressFormChange} required />
-                      </div>
-                      <div className="form-group">
-                        <label>Cidade *</label>
-                        <input type="text" name="city" value={addressForm.city} onChange={handleAddressFormChange} required />
-                      </div>
-                    </div>
-                    <div className="form-row">
-                      <div className="form-group">
-                        <label>Estado *</label>
-                        <input type="text" name="state" value={addressForm.state} onChange={handleAddressFormChange} maxLength="2" placeholder="SP" required />
-                      </div>
-                      <div className="form-group form-group--center">
-                        <label className="checkbox-label">
-                          <input type="checkbox" name="isDefault" checked={addressForm.isDefault} onChange={handleAddressFormChange} />
-                          Usar como endereço padrão
-                        </label>
-                      </div>
-                    </div>
-                    <button type="submit" className="btn-save-address" disabled={loading}>
-                      {loading ? 'Salvando...' : 'Salvar Endereço'}
-                    </button>
-                  </form>
-                )}
-
-                <div className="step-actions">
-                  <div />
-                  <button className="btn-next" onClick={nextStep} disabled={!canAdvance()}>
-                    Continuar <CaretRight />
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 2: SHIPPING */}
-            {step === 2 && (
-              <div className="step-panel">
-                <div className="step-panel-header">
-                  <Truck className="step-panel-icon" />
-                  <h2>Opção de Entrega</h2>
-                </div>
-                <div className="shipping-options">
-                  {shippingMethods.map(method => (
-                    <label
-                      key={method.id}
-                      className={`shipping-card${String(shippingMethod) === String(method.id) ? ' shipping-card--selected' : ''}`}
-                    >
-                      <input
-                        type="radio"
-                        name="shipping"
-                        value={method.id}
-                        checked={String(shippingMethod) === String(method.id)}
-                        onChange={() => { setShippingMethod(String(method.id)); setShippingCost(parseFloat(method.price)); }}
-                      />
-                      <div className="shipping-card-check"><Check /></div>
-                      <Truck className="shipping-card-icon" />
-                      <div className="shipping-card-body">
-                        <strong>{method.name}</strong>
-                        <span>{method.description}</span>
-                      </div>
-                      <span className="shipping-card-price">{fmt(parseFloat(method.price))}</span>
-                    </label>
-                  ))}
-                </div>
-                <div className="step-actions">
-                  <button className="btn-back" onClick={prevStep}>← Voltar</button>
-                  <button className="btn-next" onClick={nextStep}>Continuar <CaretRight /></button>
-                </div>
-              </div>
-            )}
-
-            {/* STEP 3: COUPON */}
-            {step === 3 && (
-              <div className="step-panel">
-                <div className="step-panel-header">
-                  <Tag className="step-panel-icon" />
-                  <h2>Cupom de Desconto</h2>
-                </div>
-                <p className="step-subtitle">Tem um cupom? Aplique abaixo para obter desconto.</p>
-                {couponApplied ? (
-                  <div className="coupon-applied-box">
-                    <div className="coupon-applied-left">
-                      <Tag />
-                      <div>
-                        <strong>{couponApplied.code}</strong>
-                        <span>
-                          {couponApplied.discountType === 'percentage'
-                            ? `${couponApplied.discountValue}% de desconto`
-                            : `${fmt(couponApplied.discountValue)} de desconto`}
-                        </span>
-                      </div>
-                    </div>
-                    <button className="coupon-remove-btn" onClick={() => { setCouponApplied(null); setCouponCode(''); }}>Remover</button>
-                  </div>
-                ) : (
-                  <div className="coupon-field">
-                    <input
-                      type="text"
-                      className="coupon-input"
-                      placeholder="SEUCUPOM"
-                      value={couponCode}
-                      onChange={e => { setCouponCode(e.target.value.toUpperCase()); setCouponError(''); }}
-                      onKeyDown={e => e.key === 'Enter' && handleApplyCoupon()}
+              {etapa === 'endereco' && (
+                <>
+                  {carregandoEnderecos && <Spinner label="Carregando endereços" />}
+                  {!carregandoEnderecos && addresses.length > 0 && !novoEndereco && (
+                    <RadioGroup
+                      legend="Onde entregar?"
+                      name="endereco"
+                      value={selectedAddressId}
+                      onChange={(v) => setSelectedAddressId(Number(v))}
+                      className="co-address-list"
+                      options={addresses.map((a) => ({
+                        value: a.id,
+                        label: <span>{a.name}{a.isDefault && <span className="co-tag">Padrão</span>}</span>,
+                        hint: `${a.street}, ${a.number}${a.complement ? `, ${a.complement}` : ''} — ${a.neighborhood}, ${a.city}/${a.state} · CEP ${a.cep}`,
+                      }))}
                     />
-                    <button className="coupon-btn" onClick={handleApplyCoupon} disabled={couponLoading || !couponCode.trim()}>
-                      {couponLoading ? '...' : 'Aplicar'}
-                    </button>
+                  )}
+                  {!carregandoEnderecos && (novoEndereco ? (
+                    <AddressForm
+                      inicial={{ name: user?.name || '', phone: formatarTelefone(user?.phone || '') }}
+                      podeCancelar={addresses.length > 0}
+                      onCancelar={() => setNovoEndereco(false)}
+                      onSalvo={(a) => {
+                        setAddresses((lista) => [...lista, a]);
+                        setSelectedAddressId(a.id);
+                        setNovoEndereco(false);
+                      }}
+                    />
+                  ) : (
+                    <Button variant="secondary" iconLeft={<Plus size={18} />} onClick={() => setNovoEndereco(true)}>
+                      Novo endereço
+                    </Button>
+                  ))}
+                  <div className="step-actions">
+                    <Button onClick={() => irPara('entrega')} disabled={!selectedAddressId || novoEndereco}>
+                      Continuar para a entrega
+                    </Button>
                   </div>
-                )}
-                {couponError && <p className="coupon-error">{couponError}</p>}
-                <div className="step-actions">
-                  <button className="btn-back" onClick={prevStep}>← Voltar</button>
-                  <button className="btn-next" onClick={nextStep}>Continuar <CaretRight /></button>
-                </div>
-              </div>
-            )}
+                </>
+              )}
 
-            {/* STEP 4: REVIEW */}
-            {step === 4 && (
-              <div className="step-panel">
-                <div className="step-panel-header">
-                  <ClipboardText className="step-panel-icon" />
-                  <h2>Revisão do Pedido</h2>
-                </div>
-
-                {/* Review: Address */}
-                {isPickup ? (
-                  <div className="review-section">
-                    <div className="review-section-header">
-                      <span><Storefront /> Retirada na Ferragem</span>
-                    </div>
-                    <div className="review-content">
-                      <strong>Rua Cabo Luís Quevedo, 4475</strong>
-                      <p>Uruguaiana — RS</p>
-                      <p style={{color:'#16a34a',fontWeight:700}}>Retirada gratuita</p>
-                    </div>
+              {etapa === 'entrega' && (
+                <>
+                  {shippingMethods.length === 0 ? (
+                    <Spinner label="Calculando opções de entrega" />
+                  ) : (
+                    <RadioGroup
+                      legend={`Entrega em ${selectedAddress?.city || 'seu endereço'}`}
+                      name="entrega"
+                      value={shippingMethod}
+                      onChange={setShippingMethod}
+                      className="co-shipping-list"
+                      options={shippingMethods.map((m) => ({
+                        value: m.id,
+                        // Gratis o servidor ja diz no nome ("Padrao (frete gratis)");
+                        // repetir "Gratis" ao lado so duplicaria.
+                        label: (
+                          <span className="co-option-row">
+                            <span>{m.name}</span>
+                            {!m.free && <strong>{formatarMoeda(m.price)}</strong>}
+                          </span>
+                        ),
+                        hint: m.description,
+                      }))}
+                    />
+                  )}
+                  <div className="step-actions">
+                    <Button variant="ghost" onClick={() => irPara('endereco')}>Voltar</Button>
+                    <Button onClick={() => irPara('pagamento')} disabled={!shippingMethod}>
+                      Continuar para o pagamento
+                    </Button>
                   </div>
-                ) : (
-                  <>
-                  <div className="review-section">
-                    <div className="review-section-header">
-                      <span><MapPin /> Endereço</span>
-                      <button className="review-edit-btn" onClick={() => setStep(1)}>Editar</button>
-                    </div>
-                    {selectedAddress && (
-                      <div className="review-content">
-                        <strong>{selectedAddress.name}</strong>
-                        <p>{selectedAddress.street}, {selectedAddress.number}{selectedAddress.complement ? `, ${selectedAddress.complement}` : ''}</p>
-                        <p>{selectedAddress.neighborhood}, {selectedAddress.city} – {selectedAddress.state}, {selectedAddress.cep}</p>
+                </>
+              )}
+
+              {etapa === 'pagamento' && (
+                <>
+                  {!travado && (
+                    <dl className="co-review">
+                      <div>
+                        <dt>{retirada ? <><Storefront size={18} aria-hidden="true" /> Retirada na loja</> : <><MapPin size={18} aria-hidden="true" /> Entregar em</>}</dt>
+                        <dd>
+                          {retirada
+                            ? <>{settings.store_address || ENDERECO_LOJA} · <span className="co-free">grátis</span></>
+                            : selectedAddress && linhaEndereco(selectedAddress)}
+                        </dd>
+                        {!retirada && <button type="button" className="co-link" onClick={() => irPara('endereco')}>Alterar</button>}
                       </div>
-                    )}
-                  </div>
-                  <div className="review-section">
-                    <div className="review-section-header">
-                      <span><Truck /> Entrega</span>
-                      <button className="review-edit-btn" onClick={() => setStep(2)}>Editar</button>
-                    </div>
-                    <div className="review-content">
-                      <strong>{selectedShipping?.name}</strong>
-                      <p>{selectedShipping?.description} – {fmt(shippingCost)}</p>
-                    </div>
-                  </div>
-                  </>
-                )}
-                {/* Review: Items */}
-                <div className="review-section">
-                  <div className="review-section-header">
-                    <span>📦 Produtos ({itemCount})</span>
-                  </div>
-                  <div className="review-items">
-                    {cartItems.map(item => (
-                      <div key={item.id} className="review-item">
-                        <ImageWithFallback src={item.image} alt={item.name} width={56} height={56} className="review-item-img" />
-                        <div className="review-item-info">
-                          <p className="review-item-name">{item.name}</p>
-                          <p className="review-item-qty">Qtd: {item.quantity}</p>
+                      {!retirada && (
+                        <div>
+                          <dt><Truck size={18} aria-hidden="true" /> Entrega</dt>
+                          <dd>{selectedShipping?.name}{selectedShipping?.description ? ` · ${selectedShipping.description}` : ''} · {selectedShipping?.free ? 'grátis' : formatarMoeda(shippingCost)}</dd>
+                          <button type="button" className="co-link" onClick={() => irPara('entrega')}>Alterar</button>
                         </div>
-                        <p className="review-item-price">{fmt(item.price * item.quantity)}</p>
+                      )}
+                    </dl>
+                  )}
+
+                  {!travado && (
+                    <div className="co-coupon">
+                      {cupom.aplicado ? (
+                        <p className="co-coupon-ok">
+                          <Tag size={18} aria-hidden="true" />
+                          <span>Cupom <strong>{cupom.aplicado.code}</strong>: {formatarMoeda(cupom.desconto)} de desconto</span>
+                          <button type="button" className="co-link" onClick={cupom.remover}>Remover</button>
+                        </p>
+                      ) : (
+                        <form className="co-coupon-form" onSubmit={(e) => { e.preventDefault(); cupom.aplicar(); }} noValidate>
+                          <Input
+                            label="Cupom de desconto"
+                            optional
+                            value={cupom.codigo}
+                            onChange={(e) => cupom.setCodigo(e.target.value)}
+                            error={cupom.erro || undefined}
+                            autoComplete="off"
+                            autoCapitalize="characters"
+                            spellCheck={false}
+                          />
+                          <Button type="submit" variant="secondary" loading={cupom.carregando} disabled={!cupom.codigo.trim()}>
+                            Aplicar
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  )}
+
+                  {travado && !pixData && (
+                    <p className="co-order-created" role="status">
+                      <Check size={18} aria-hidden="true" /> Pedido #{pedido.numero} registrado. Falta só o pagamento.
+                    </p>
+                  )}
+
+                  {!pixData && (
+                    <>
+                      <RadioGroup
+                        legend="Forma de pagamento"
+                        name="pagamento"
+                        value={paymentMethod}
+                        onChange={(v) => { setPaymentMethod(v); setErro(''); }}
+                        className="co-payment-list"
+                        options={[
+                          {
+                            value: 'pix',
+                            label: <span className="co-option-row co-option-row--start"><QrCode size={20} aria-hidden="true" /> PIX{resumo.pixDiscount > 0 && <span className="co-tag co-tag--success">−{formatarMoeda(resumo.pixDiscount)}</span>}</span>,
+                            hint: 'Aprovação na hora. O código vale por tempo limitado.',
+                          },
+                          {
+                            value: 'mercadopago',
+                            label: <span className="co-option-row co-option-row--start"><CreditCard size={20} aria-hidden="true" /> Cartão ou boleto</span>,
+                            // So o que a preferencia enviada ao Mercado Pago
+                            // garante: ate 12 parcelas. Juros e prazo do
+                            // boleto dependem da conta da loja no MP — a tela
+                            // antiga prometia "12x sem juros" e "vencimento
+                            // em 1 dia útil" sem nada no codigo sustentar.
+                            hint: 'No site do Mercado Pago: cartão em até 12x ou boleto. As condições aparecem lá antes de você pagar.',
+                          },
+                        ]}
+                      />
+
+                      {paymentMethod === 'pix' && (
+                        <Input
+                          id="cpf-pagador"
+                          label="CPF de quem paga"
+                          mask="cpf"
+                          value={payerCpf}
+                          onChange={(e) => { setPayerCpf(e.target.value); setErroCpf(''); }}
+                          error={erroCpf || undefined}
+                          hint="O Banco Central exige o CPF para gerar a cobrança PIX."
+                          className="co-cpf"
+                          required
+                        />
+                      )}
+
+                      <div className="co-confirm">
+                        <Button size="lg" fullWidth onClick={confirmar} loading={enviando} iconLeft={<Lock size={18} />}>
+                          {rotuloConfirmar}
+                        </Button>
+                        <p className="co-terms">
+                          Ao continuar, você concorda com os <Link to="/termos-de-uso">Termos de Uso</Link>. Você
+                          pode desistir da compra em até 7 dias corridos após o recebimento —{' '}
+                          <Link to="/termos-de-uso#arrependimento">veja como funciona</Link>.
+                        </p>
                       </div>
-                    ))}
-                  </div>
-                </div>
+                    </>
+                  )}
 
-                <div className="step-actions">
-                  <button className="btn-back" onClick={prevStep}>← Voltar</button>
-                  <button className="btn-place-order" onClick={handleCreateOrder} disabled={loading}>
-                    {loading ? (
-                      <span className="btn-spinner">Processando...</span>
-                    ) : (
-                      <><Lock /> Finalizar Pedido</>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
+                  {pixData && (
+                    <PixPayment pix={pixData} orderId={pedido.id} amount={pixData.amountCharged} />
+                  )}
 
-            {/* STEP 5: PAYMENT */}
-            {step === 5 && (
-              <div className="step-panel">
-                <div className="step-panel-header">
-                  <CreditCard className="step-panel-icon" />
-                  <h2>Pagamento</h2>
-                </div>
-
-                {/* Payment method selector */}
-                <div className="payment-methods">
-                  <label className={`payment-method-card${paymentMethod === 'pix' ? ' payment-method-card--selected' : ''}`}>
-                    <input type="radio" name="pm" value="pix" checked={paymentMethod === 'pix'} onChange={() => { setPaymentMethod('pix'); setPixData(null); setPaymentError(''); }} />
-                    <QrCode className="pm-icon pm-icon--pix" />
-                    <div className="pm-body">
-                      <strong>PIX</strong>
-                      <span>Aprovação imediata</span>
+                  {!travado && etapas.length > 1 && (
+                    <div className="step-actions step-actions--start">
+                      <Button variant="ghost" onClick={() => irPara('entrega')}>Voltar</Button>
                     </div>
-                    <span className="pm-badge pix">5% OFF</span>
-                  </label>
-
-                  <label className={`payment-method-card${paymentMethod === 'credit_card' ? ' payment-method-card--selected' : ''}`}>
-                    <input type="radio" name="pm" value="credit_card" checked={paymentMethod === 'credit_card'} onChange={() => { setPaymentMethod('credit_card'); setPixData(null); setPaymentError(''); }} />
-                    <CreditCard className="pm-icon pm-icon--card" />
-                    <div className="pm-body">
-                      <strong>Cartão de Crédito</strong>
-                      <span>Até 12x sem juros</span>
-                    </div>
-                  </label>
-
-                  <label className={`payment-method-card${paymentMethod === 'boleto' ? ' payment-method-card--selected' : ''}`}>
-                    <input type="radio" name="pm" value="boleto" checked={paymentMethod === 'boleto'} onChange={() => { setPaymentMethod('boleto'); setPixData(null); setPaymentError(''); }} />
-                    <Barcode className="pm-icon pm-icon--boleto" />
-                    <div className="pm-body">
-                      <strong>Boleto Bancário</strong>
-                      <span>Vencimento em 1 dia útil</span>
-                    </div>
-                  </label>
-                </div>
-
-                {paymentError && <p className="coupon-error" style={{ marginTop: 14 }}>{paymentError}</p>}
-
-                {/* PIX flow */}
-                {paymentMethod === 'pix' && !pixData && (
-                  <div className="pix-form">
-                    <p className="step-subtitle">Informe seu CPF para gerar o código PIX.</p>
-                    <div className="form-group" style={{ maxWidth: 280 }}>
-                      <label>CPF *</label>
-                      <input type="text" placeholder="000.000.000-00" value={payerCpf} onChange={e => setPayerCpf(e.target.value)} maxLength={14} />
-                    </div>
-                    <button className="btn-next" style={{ marginTop: 16 }} onClick={handleCreatePixPayment} disabled={paymentLoading}>
-                      {paymentLoading ? 'Gerando PIX...' : <><QrCode /> Gerar Código PIX</>}
-                    </button>
-                  </div>
-                )}
-
-                {/* PIX QR Code */}
-                {paymentMethod === 'pix' && pixData && (
-                  <div className="pix-result">
-                    {pixData.pixQrCodeBase64 && (
-                      <img src={`data:image/png;base64,${pixData.pixQrCodeBase64}`} alt="QR Code PIX" className="pix-qrcode" />
-                    )}
-                    <p className="pix-instruction">Escaneie o QR code ou copie o código abaixo no seu app de banco:</p>
-                    <div className="pix-copy-row">
-                      <code className="pix-code">{pixData.pixCopyPaste?.substring(0, 40)}...</code>
-                      <button className="pix-copy-btn" onClick={copyPix}>
-                        {pixCopied ? <><CheckCircle /> Copiado!</> : <><Copy /> Copiar</>}
-                      </button>
-                    </div>
-                    <button className="btn-next" style={{ width: '100%', marginTop: 20 }} onClick={() => navigate(`/order-confirmation/${orderCreatedId}`)}>
-                      <CheckCircle /> Já realizei o pagamento
-                    </button>
-                  </div>
-                )}
-
-                {/* Cartão / Boleto → redirect to MP */}
-                {(paymentMethod === 'credit_card' || paymentMethod === 'boleto') && (
-                  <div className="mp-redirect">
-                    <p className="step-subtitle">Você será redirecionado ao Mercado Pago para concluir o pagamento com segurança.</p>
-                    <div className="mp-logos">
-                      <span style={{display:"inline-flex",alignItems:"center",gap:"6px",fontWeight:700,fontSize:18,color:"#009ee3"}}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="12" fill="#009ee3"/><path d="M6 12.5c0-3.314 2.686-6 6-6s6 2.686 6 6" stroke="#fff" strokeWidth="2" strokeLinecap="round"/><circle cx="12" cy="12.5" r="2" fill="#fff"/></svg> Mercado Pago</span>
-                    </div>
-                    <button className="btn-place-order" style={{ marginTop: 20 }} onClick={handleMercadoPagoRedirect} disabled={paymentLoading}>
-                      {paymentLoading ? 'Redirecionando...' : <><Lock /> Pagar com Mercado Pago</>}
-                    </button>
-                  </div>
-                )}
-
-                <div className="step-actions" style={{ marginTop: 24 }}>
-                  <button className="btn-back" onClick={() => { setStep(4); setPixData(null); }}>← Voltar</button>
-                </div>
-              </div>
-            )}
+                  )}
+                </>
+              )}
+            </section>
           </div>
 
-          {/* RIGHT: Order Summary */}
-          <aside className="checkout-summary">
-            <h3 className="summary-heading">Resumo do Pedido</h3>
+          {/* No celular o resumo comeca recolhido: so o total e um botao
+              para abrir a lista. No desktop fica aberto e fixo ao lado. */}
+          <aside className={`checkout-summary${resumoAberto ? ' is-open' : ''}`} aria-labelledby="co-resumo">
+            <button
+              type="button"
+              className="co-summary-toggle"
+              aria-expanded={resumoAberto}
+              aria-controls="co-resumo-conteudo"
+              onClick={() => setResumoAberto((v) => !v)}
+            >
+              <span>{resumoAberto ? 'Esconder' : 'Ver'} resumo ({plural(pedido ? pedido.itens.reduce((s, i) => s + i.quantity, 0) : itemCount, 'item', 'itens')})</span>
+              <strong>{formatarMoeda(totalExibido)}</strong>
+              <CaretDown size={18} aria-hidden="true" className="co-summary-caret" />
+            </button>
 
-            <div className="summary-items">
-              {cartItems.map(item => (
-                <div key={item.id} className="summary-item">
-                  <div className="summary-item-left">
-                    <span className="summary-item-qty-badge">{item.quantity}×</span>
-                    <p className="summary-item-name">{item.name}</p>
+            <div id="co-resumo-conteudo" className="co-summary-body">
+              <h2 id="co-resumo" className="summary-heading">Resumo do pedido</h2>
+              <ul className="summary-items">
+                {resumo.itens.map((item) => (
+                  <li key={item.id} className="summary-item">
+                    <ImageWithFallback src={item.image} alt="" width={48} height={48} className="summary-item-img" />
+                    <span className="summary-item-name">
+                      {item.name}
+                      <small>{item.quantity} × {formatarMoeda(item.price)}</small>
+                    </span>
+                    <span className="summary-item-price">{formatarMoeda(parseFloat(item.price) * item.quantity)}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <dl className="summary-rows">
+                <div className="summary-row">
+                  <dt>Subtotal</dt>
+                  <dd>{formatarMoeda(resumo.subtotal)}</dd>
+                </div>
+                {resumo.desconto > 0 && (
+                  <div className="summary-row summary-row--discount">
+                    <dt>Cupom {resumo.codigoCupom}</dt>
+                    <dd>−{formatarMoeda(resumo.desconto)}</dd>
                   </div>
-                  <p className="summary-item-price">{fmt(item.price * item.quantity)}</p>
-                </div>
-              ))}
-            </div>
-
-            <div className="summary-sep" />
-
-            <div className="summary-rows">
-              <div className="summary-row">
-                <span>Subtotal</span>
-                <span>{fmt(subtotal)}</span>
-              </div>
-              {discount > 0 && (
-                <div className="summary-row summary-row--discount">
-                  <span>Desconto ({couponApplied?.code})</span>
-                  <span>-{fmt(discount)}</span>
-                </div>
-              )}
-              {isPickup ? (
+                )}
                 <div className="summary-row">
-                  <span>Retirada na loja</span>
-                  <span style={{color:'#16a34a',fontWeight:700}}>Grátis</span>
+                  <dt>{retirada ? 'Retirada na loja' : 'Entrega'}</dt>
+                  <dd>
+                    {retirada || (selectedShipping?.free && !pedido)
+                      ? <span className="co-free">Grátis</span>
+                      : etapa === 'endereco' && !pedido ? 'Na próxima etapa' : formatarMoeda(resumo.frete)}
+                  </dd>
                 </div>
-              ) : (
-                <div className="summary-row">
-                  <span>Frete</span>
-                  <span>{shippingCost > 0 ? fmt(shippingCost) : 'A calcular'}</span>
-                </div>
-              )}
-            </div>
+                {/* O desconto do PIX so aparece com o PIX escolhido — e o
+                    valor que o servidor abate na cobranca. */}
+                {paymentMethod === 'pix' && resumo.pixDiscount > 0 && (
+                  <div className="summary-row summary-row--discount">
+                    <dt>Desconto no PIX</dt>
+                    <dd>−{formatarMoeda(resumo.pixDiscount)}</dd>
+                  </div>
+                )}
+              </dl>
 
-            <div className="summary-sep" />
+              <p className="summary-total-row">
+                <span>Total{paymentMethod === 'pix' ? ' no PIX' : ''}</span>
+                <strong>{formatarMoeda(totalExibido)}</strong>
+              </p>
 
-            <div className="summary-total-row">
-              <span>Total</span>
-              <strong>{fmt(total)}</strong>
-            </div>
-
-            <div className="summary-security">
-              <Lock />
-              <span>Compra 100% segura e protegida</span>
+              <p className="summary-security">
+                <Lock size={14} aria-hidden="true" /> Pagamento processado pelo Mercado Pago
+              </p>
             </div>
           </aside>
         </div>

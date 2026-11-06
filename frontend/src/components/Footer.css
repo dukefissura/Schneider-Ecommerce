@@ -1,5 +1,5 @@
 .footer {
-  background-color: var(--bg-dark, #1c1917);
+  background-color: var(--bg-dark);
   color: rgba(255, 255, 255, 0.78);
   padding: 32px 0 16px;
   margin-top: 32px;
@@ -14,7 +14,7 @@
   margin-bottom: 12px;
   object-fit: contain;
   object-position: center;
-  background: #ffffff;
+  background: var(--bg-primary);
   border-radius: 8px;
   padding: 3px;
 }
@@ -56,8 +56,8 @@
 
 .footer-section h4 {
   margin-bottom: 12px;
-  color: #fff;
-  font-family: var(--font-display, 'Outfit', sans-serif);
+  color: var(--text-inverse);
+  font-family: var(--font-display);
   font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -102,7 +102,7 @@
 .footer-section a {
   color: rgba(255, 255, 255, 0.58);
   text-decoration: none;
-  transition: color var(--transition-fast, 200ms);
+  transition: color var(--transition-fast);
 }
 
 .footer-section a:hover {
@@ -113,31 +113,37 @@
   border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding-top: 16px;
   text-align: center;
-  color: rgba(255, 255, 255, 0.38);
+  /* Branco a 38% dava 3,54:1 sobre o fundo escuro. */
+  color: var(--text-on-dark-muted);
   font-size: 12px;
 }
 
 .footer-dev-credit {
   margin-top: 8px;
   font-size: 12px;
-  color: #f6e9df;
+  color: var(--primary-on-dark);
 }
 
 .footer-dev-credit a {
   margin-left: 4px;
-  color: #ffd9ba;
+  color: var(--primary-on-dark);
   text-decoration: none;
   font-weight: 600;
 }
 
 .footer-dev-credit a:hover {
-  color: #fff;
+  color: var(--text-inverse);
 }
 
+/* Celular: o rodapé passou a aparecer também aqui — antes ele só existia no
+   desktop, e no celular não havia link para Privacidade, Termos e Cookies
+   nem os dados da empresa que a lei de comércio eletrônico exige
+   (Decreto 7.962/2013). Texto em tamanho de leitura (era 9–11px) e folga
+   para a dock flutuante no fim. */
 @media (max-width: 768px) {
   .footer {
-    padding: 16px 0 88px;
-    margin-top: 16px;
+    margin-top: var(--space-6);
+    padding: var(--space-8) 0 calc(var(--dock-height) + var(--dock-offset) + var(--space-6) + env(safe-area-inset-bottom, 0px));
   }
 
   .footer-logo {
@@ -147,105 +153,63 @@
 
   .footer-content {
     flex-direction: column;
-    gap: 12px;
-    padding: 0 16px;
-    margin-bottom: 12px;
+    gap: var(--space-6);
+    padding: 0 var(--space-4);
+    margin-bottom: var(--space-6);
   }
 
-  .footer-section {
-    text-align: left;
+  .footer-section,
+  .footer-section.about {
     min-width: auto;
     flex: auto;
-  }
-
-  .footer-section.about {
     text-align: left;
   }
 
   .company-info li {
-    grid-template-columns: 88px 1fr;
-    gap: 4px;
+    grid-template-columns: 96px 1fr;
+    gap: var(--space-1);
     padding: 0;
   }
 
   .footer-section h4 {
-    margin-bottom: 8px;
-    font-size: 12px;
+    margin-bottom: var(--space-2);
+    font-size: var(--text-sm);
   }
 
-  .footer-section p {
-    font-size: 11px;
+  .footer-section p,
+  .footer-section a,
+  .company-info li {
+    font-size: var(--text-sm);
   }
 
+  /* Links em linhas de 40px: alvo de toque, não texto corrido. */
   .footer-section ul li {
-    margin-bottom: 4px;
+    margin-bottom: 0;
   }
 
-  .footer-section a {
-    font-size: 11px;
+  .footer-section ul li a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
   }
 
   .footer-bottom {
-    padding: 12px 16px 0;
+    padding: var(--space-4) var(--space-4) 0;
     text-align: left;
   }
 
   .footer-bottom p {
-    margin: 0 0 4px;
-    line-height: 1.35;
+    margin: 0 0 var(--space-1);
+    line-height: var(--leading-snug);
   }
 
   .footer-dev-credit {
-    font-size: 11px;
-    line-height: 1.4;
+    font-size: var(--text-xs);
+    line-height: var(--leading-snug);
     word-break: break-word;
   }
 
   .footer-dev-credit a {
     margin-left: 0;
-  }
-}
-
-/* Ultra-Small Screens */
-@media (max-width: 360px) {
-  .footer-logo {
-    width: 120px;
-    max-height: 50px;
-  }
-
-  .footer-content {
-    gap: 8px;
-  }
-
-  .footer {
-    /* Folga para a dock flutuante — acompanha os tokens em vez de repetir
-       um valor fixo que sairia de sincronia se a dock mudar de altura. */
-    padding-bottom: calc(
-      var(--dock-height, 62px) + var(--dock-offset, 14px) + 24px +
-      env(safe-area-inset-bottom, 0px)
-    );
-  }
-
-  .footer-section h4 {
-    font-size: 11px;
-    margin-bottom: 6px;
-  }
-
-  .footer-section p {
-    font-size: 10px;
-  }
-
-  .footer-section a,
-  .company-info li {
-    font-size: 9px;
-  }
-
-  .footer-dev-credit {
-    font-size: 10px;
-  }
-
-  .company-info li {
-    grid-template-columns: 1fr;
-    gap: 2px;
   }
 }

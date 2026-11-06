@@ -1,0 +1,132 @@
+/* O wrapper assume o papel flexível que antes era do <form> dentro do
+   cabeçalho; o form ocupa toda a largura dele. */
+.product-search {
+  position: relative;
+  min-width: 0;
+}
+
+.product-search--header {
+  flex: 1;
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.product-search--header .search-bar {
+  max-width: none;
+  margin: 0;
+}
+
+/* No celular o wrapper NÃO é posicionado: assim o painel se ancora na
+   .mobile-top-bar (fixed) e pode usar a largura da tela, não só a do campo. */
+.product-search--mobile {
+  position: static;
+  flex: 1;
+  display: flex;
+}
+
+.product-search-panel {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: var(--z-dropdown);
+  background: var(--bg-primary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: fade-down 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.product-search-panel--mobile {
+  top: calc(100% + 4px);
+  left: 8px;
+  right: 8px;
+  max-height: 70dvh;
+  overflow-y: auto;
+}
+
+
+.product-search-list {
+  list-style: none;
+  margin: 0;
+  padding: 4px 0;
+}
+
+.product-search-option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 14px;
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.product-search-option img {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  object-fit: contain;
+  background: var(--bg-secondary);
+  border-radius: var(--radius-sm);
+}
+
+.product-search-option.is-active {
+  background: var(--bg-secondary);
+}
+
+.product-search-name {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.product-search-name mark {
+  background: none;
+  color: inherit;
+  font-weight: 800;
+}
+
+.product-search-price {
+  flex-shrink: 0;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-search-option--all {
+  border-top: 1px solid var(--border-light);
+  font-weight: 700;
+  color: var(--primary-text);
+  min-height: 44px;
+}
+
+.product-search-status,
+.product-search-empty {
+  padding: 14px 16px;
+  font-size: 0.9375rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.product-search-empty p + p {
+  margin-top: 4px;
+}
+
+.product-search-empty a {
+  color: var(--primary-text);
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .product-search-panel {
+    animation: none;
+  }
+}

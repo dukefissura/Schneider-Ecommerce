@@ -1,61 +1,51 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useCart } from '../context/CartContext';
 
-import api from '../services/api';
+import useCategories from '../utils/useCategories';
+import { useStoreSettings } from '../context/StoreSettingsContext';
+import ProductSearch from './ProductSearch';
+import CartCount from './CartCount';
+import useMenuKeyboard from '../utils/useMenuKeyboard';
+import { numeroWhatsapp, formatarTelefone, whatsappLink } from '../utils/whatsapp';
 import './Header.css';
-import { CaretDown, CaretRight, List, MagnifyingGlass, Phone, ShoppingCart, SignOut, User, X } from '@phosphor-icons/react';
+import { CaretDown, CaretRight, GearSix, Phone, ShoppingCart, SignOut, User } from '@phosphor-icons/react';
+import BotaoTema from './BotaoTema';
 
-const FALLBACK_DEPARTMENTS = [
-  { name: 'Banheiro' },
-  { name: 'Climatização e Ventilação' },
-  { name: 'Cozinha' },
-  { name: 'Organização da Casa' },
-  { name: 'Iluminação' },
-  { name: 'Jardim e Lazer' },
-  { name: 'Segurança e Comunicação' },
-  { name: 'Ferramentas' },
-  { name: 'Tintas e Acessórios' },
-  { name: 'Materiais de Construção' },
-  { name: 'Materiais Elétricos' },
-  { name: 'Materiais Hidráulicos' },
-  { name: 'Ferragens' },
-];
-
-const FALLBACK_QUICK_LINKS = [
-  { label: 'Construção', to: '/products?search=construcao' },
-  { label: 'Hidráulicos', to: '/products?search=hidraulico' },
-  { label: 'Elétricos', to: '/products?search=eletrico' },
-  { label: 'Tintas', to: '/products?search=tinta' },
-  { label: 'Iluminação', to: '/products?search=iluminacao' },
-  { label: 'Ofertas', to: '/products?search=oferta' },
+/* Faixa do topo quando o admin ainda nao configurou a sua. So fatos que o
+   sistema cumpre: o fallback antigo anunciava "Até 10x sem juros" e "5% OFF no
+   PIX", regras que o checkout nao aplicava. */
+const FAIXA_PADRAO = [
+  'Retire grátis na loja em Uruguaiana',
+  'Pague no PIX ou no cartão',
+  'Atendimento pelo WhatsApp',
 ];
 
 export default function Header() {
   const { user, logout, isAdmin } = useAuth();
   const { getItemCount } = useCart();
   const navigate = useNavigate();
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isHeaderVisible, setIsHeaderVisible] = useState(true);
-  const lastScrollY = useRef(0);
-  const [searchQuery, setSearchQuery] = useState('');
+  // Compacto ao rolar: a faixa do topo sai de cena e o resto (busca,
+  // carrinho, departamentos) continua a mao. Antes o cabecalho sumia inteiro
+  // ao rolar para baixo, levando a busca e o carrinho junto.
+  const [compacto, setCompacto] = useState(false);
   const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
   const [isDeptMenuOpen, setIsDeptMenuOpen] = useState(false);
-  const [isMobileDeptOpen, setIsMobileDeptOpen] = useState(false);
-  const [mobileDeptSearch, setMobileDeptSearch] = useState('');
-  const [categories, setCategories] = useState([]);
-  const [settings, setSettings] = useState({});
+  // Departamentos e configuracoes vem das fontes compartilhadas. Antes o
+  // cabecalho buscava os dois por conta propria e, sem resposta, inventava
+  // departamentos que levavam a buscas por texto (?search=hidraulico) —
+  // que dependiam de acertar a grafia do nome do produto.
+  const { categorias: categories } = useCategories();
+  const { settings } = useStoreSettings();
   const userMenuRef = useRef(null);
   const deptMenuRef = useRef(null);
   const userDropdownTimer = useRef(null);
 
-  const departmentGroups = categories.length > 0
-    ? categories.map((c) => ({ id: c.id, name: c.name }))
-    : FALLBACK_DEPARTMENTS;
+  const departmentGroups = categories;
 
   const quickCategoryLinks = (() => {
-    if (categories.length === 0) return FALLBACK_QUICK_LINKS;
+    if (categories.length === 0) return [];
     try {
       const pinnedIds = JSON.parse(settings.quick_category_ids || '[]');
       if (Array.isArray(pinnedIds) && pinnedIds.length > 0) {
@@ -66,21 +56,11 @@ export default function Header() {
           return ordered.map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
         }
       }
-    } catch (_) { /* categorias indisponíveis: usa o fallback abaixo */ }
+    } catch { /* categorias indisponíveis: usa o fallback abaixo */ }
     return categories.slice(0, 7).map(c => ({ label: c.name, to: `/products?categoryId=${c.id}` }));
   })();
 
-  const featuredCategoryLinks = categories.length > 3
-    ? categories.slice(0, 3).map((c) => ({ label: c.name, to: `/products?categoryId=${c.id}` }))
-    : [
-      { label: 'Lançamentos', to: '/products?search=lancamento' },
-      { label: 'Promoções', to: '/products?search=promocao' },
-      { label: 'Linha Profissional', to: '/products?search=profissional' },
-    ];
 
-  const filteredMobileDepartments = departmentGroups.filter((item) =>
-    item.name.toLowerCase().includes(mobileDeptSearch.trim().toLowerCase())
-  );
 
   const trustStripItems = (() => {
     try {
@@ -88,16 +68,11 @@ export default function Header() {
       if (Array.isArray(parsed) && parsed.length > 0) {
         return parsed.map((item) => String(item));
       }
-    } catch (_) {
+    } catch {
       // keep fallback when malformed JSON
     }
 
-    return [
-      'Entrega garantida para todo o Brasil',
-      'Até 10x sem juros no cartão',
-      '5% OFF no PIX',
-      'Compra 100% segura',
-    ];
+    return FAIXA_PADRAO;
   })();
 
   // Close dropdown when clicking outside
@@ -111,59 +86,38 @@ export default function Header() {
       }
     };
 
-    if (isUserDropdownOpen) {
+    // Antes so escutava com o menu da conta aberto: o de departamentos,
+    // aberto por clique, nao fechava ao clicar fora.
+    if (isUserDropdownOpen || isDeptMenuOpen) {
       document.addEventListener('mousedown', handleClickOutside);
       return () => document.removeEventListener('mousedown', handleClickOutside);
     }
-  }, [isUserDropdownOpen]);
+  }, [isUserDropdownOpen, isDeptMenuOpen]);
+
+  const userTriggerRef = useRef(null);
+  const userListRef = useRef(null);
+  const deptTriggerRef = useRef(null);
+  const deptListRef = useRef(null);
+  const teclasConta = useMenuKeyboard({
+    aberto: isUserDropdownOpen,
+    abrir: () => setIsUserDropdownOpen(true),
+    fechar: () => setIsUserDropdownOpen(false),
+    gatilhoRef: userTriggerRef,
+    menuRef: userListRef,
+  });
+  const teclasDepartamentos = useMenuKeyboard({
+    aberto: isDeptMenuOpen,
+    abrir: () => setIsDeptMenuOpen(true),
+    fechar: () => setIsDeptMenuOpen(false),
+    gatilhoRef: deptTriggerRef,
+    menuRef: deptListRef,
+  });
 
   useEffect(() => {
-    const handleScroll = () => {
-      const currentScrollY = window.scrollY;
-
-      if (currentScrollY < 50) {
-        setIsHeaderVisible(true);
-      } else if (currentScrollY > lastScrollY.current) {
-        setIsHeaderVisible(false);
-      } else {
-        setIsHeaderVisible(true);
-      }
-
-      lastScrollY.current = currentScrollY;
-    };
+    const handleScroll = () => setCompacto(window.scrollY > 120);
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
-  useEffect(() => {
-    const fetchHeaderData = async () => {
-      try {
-        const [categoriesRes, settingsRes] = await Promise.allSettled([
-          api.get('/categories'),
-          api.get('/store-settings'),
-        ]);
-
-        if (categoriesRes.status === 'fulfilled') {
-          const raw = Array.isArray(categoriesRes.value.data) ? categoriesRes.value.data : (categoriesRes.value.data?.data || []);
-          const normalized = raw
-            .filter((c) => c && c.name)
-            .map((c) => ({ id: c.id, name: c.name }));
-
-          if (normalized.length > 0) {
-            setCategories(normalized);
-          }
-        }
-
-        if (settingsRes.status === 'fulfilled') {
-          setSettings(settingsRes.value.data || {});
-        }
-      } catch (err) {
-        // Keep fallback categories if API fails.
-      }
-    };
-
-    fetchHeaderData();
   }, []);
 
   const handleLogoFallback = useCallback((event) => {
@@ -173,46 +127,17 @@ export default function Header() {
 
   const handleLogout = useCallback(() => {
     logout();
-    setIsMenuOpen(false);
     navigate('/');
   }, [logout, navigate]);
 
   const closeMenu = useCallback(() => {
-    setIsMenuOpen(false);
     setIsUserDropdownOpen(false);
     setIsDeptMenuOpen(false);
-    setIsMobileDeptOpen(false);
-    setMobileDeptSearch('');
   }, []);
 
-  const searchInputRef = useRef(null);
-
-  // Limpa o campo e devolve o foco a ele — sem o foco de volta, quem usa
-  // teclado é jogado para o início da página ao limpar.
-  const clearSearch = useCallback(() => {
-    setSearchQuery('');
-    searchInputRef.current?.focus();
-  }, []);
-
-  // Escape limpa o campo, comportamento esperado em campos de busca.
-  const handleSearchKeyDown = useCallback((e) => {
-    if (e.key === 'Escape' && searchQuery) {
-      e.preventDefault();
-      clearSearch();
-    }
-  }, [searchQuery, clearSearch]);
-
-  const handleSearch = useCallback((e) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      navigate(`/products?search=${encodeURIComponent(searchQuery)}`);
-      setSearchQuery('');
-      closeMenu();
-    }
-  }, [searchQuery, navigate, closeMenu]);
 
   return (
-    <header className={`header ${!isHeaderVisible ? 'header-hidden' : 'header-visible'}`}>
+    <header className={`header${compacto ? ' is-compact' : ''}`}>
       <div className="trust-strip">
         <div className="container trust-strip-content">
           {trustStripItems.slice(0, 4).map((item, idx) => (
@@ -229,126 +154,44 @@ export default function Header() {
                 src={settings.header_logo_url || '/logo-ferragem-schneider.png'}
                 alt="Ferragem Schneider"
                 className="logo-image"
+                // Proporção do logo: o espaço fica reservado antes de ele chegar.
+                width="520"
+                height="253"
                 onError={handleLogoFallback}
               />
             </Link>
 
-            {/* Navigation */}
-            <nav className={`nav ${isMenuOpen ? 'open' : ''}`}>
-
-
-
-              <div className={`mobile-departments ${isMobileDeptOpen ? 'open' : ''}`}>
-                <button
-                  type="button"
-                  className="mobile-departments-trigger"
-                  aria-expanded={isMobileDeptOpen}
-                  onClick={() => setIsMobileDeptOpen((open) => !open)}
-                >
-                  <span className="mobile-departments-trigger-text">
-                    <strong>Departamentos</strong>
-                    <small>{departmentGroups.length} categorias</small>
-                  </span>
-                  <CaretDown className="mobile-departments-chevron" />
-                </button>
-
-                <div className={`mobile-departments-list ${isMobileDeptOpen ? 'open' : ''}`}>
-                  <div className="mobile-department-search-wrap">
-                    <MagnifyingGlass className="mobile-department-search-icon" />
-                    <input
-                      type="text"
-                      className="mobile-department-search-input"
-                      placeholder="Buscar departamento"
-                      value={mobileDeptSearch}
-                      onChange={(e) => setMobileDeptSearch(e.target.value)}
-                    />
-                  </div>
-
-                  <Link
-                    to="/products"
-                    onClick={closeMenu}
-                    className="mobile-department-link mobile-department-link-all"
-                  >
-                    <span>Ver todos os produtos</span>
-                    <CaretRight />
-                  </Link>
-
-                  {filteredMobileDepartments.map((item) => (
-                    <Link
-                      key={`m-${item.id || item.name}`}
-                      to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
-                      onClick={closeMenu}
-                      className="mobile-department-link"
-                    >
-                      <span>{item.name}</span>
-                      <CaretRight />
-                    </Link>
-                  ))}
-
-                  {filteredMobileDepartments.length === 0 && (
-                    <div className="mobile-department-empty">Nenhum departamento encontrado</div>
-                  )}
-                </div>
-              </div>
-            </nav>
           </div>
 
-          {/* Menu Toggle (Mobile) */}
-          <button
-            className="menu-toggle"
-            onClick={() => setIsMenuOpen(open => !open)}
-            aria-label="Alternar menu"
-            type="button"
-          >
-            {isMenuOpen ? <X /> : <List />}
-          </button>
 
-          {/* Search Bar — role="search" cria um marco de navegação que
-              leitores de tela listam ("ir para a busca"). */}
-          <form className="search-bar" onSubmit={handleSearch} role="search" aria-label="Buscar produtos">
-            <input
-              ref={searchInputRef}
-              type="search"
-              placeholder="Buscar produtos..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={handleSearchKeyDown}
-              className="search-input"
-              aria-label="Buscar produtos"
-            />
-            {searchQuery && (
-              <button
-                type="button"
-                className="search-clear"
-                onClick={clearSearch}
-                aria-label="Limpar busca"
-                title="Limpar busca"
-              >
-                <X size={14} weight="bold" />
-              </button>
-            )}
-            <button type="submit" className="search-btn" aria-label="Enviar busca">
-              <MagnifyingGlass size={18} style={{ display: 'block', width: 18, height: 18, minWidth: 18, minHeight: 18 }} />
-            </button>
-          </form>
+          {/* Busca com sugestões. A regra (debounce, teclado, destaque) vive
+              no ProductSearch, compartilhada com a barra do celular. */}
+          <ProductSearch variant="header" onNavigate={closeMenu} />
 
           {/* Contact Section */}
           <div className="contact-section">
-            <a href={`tel:+${(settings.store_phone_link || settings.store_whatsapp || '55999668178').replace(/\D/g, '')}`} className="contact-phone">
-              <Phone /> {settings.store_phone || '(55) 99966-8178'}
+            <a href={`tel:+${numeroWhatsapp(settings.store_phone_link || settings.store_whatsapp)}`} className="contact-phone">
+              <Phone /> {settings.store_phone || formatarTelefone(settings.store_whatsapp)}
             </a>
           </div>
 
           {/* Header Actions */}
           <div className="header-actions">
+            <BotaoTema />
             {user && isAdmin() && (
               <Link to="/admin" className="admin-panel-btn" onClick={closeMenu}>
-                <span className="admin-badge">⚙️</span> Painel Admin
+                <GearSix className="admin-badge" size={18} aria-hidden="true" /> Painel admin
               </Link>
             )}
-            <Link to="/cart" className="cart-link" onClick={closeMenu}>
-              <ShoppingCart />
-              {getItemCount() > 0 && <span className="badge">{getItemCount()}</span>}
+            <Link
+              to="/cart"
+              className="cart-link"
+              onClick={closeMenu}
+              data-cart-target
+              aria-label={getItemCount() > 0 ? `Carrinho, ${getItemCount()} ${getItemCount() === 1 ? 'item' : 'itens'}` : 'Carrinho vazio'}
+            >
+              <ShoppingCart aria-hidden="true" />
+              <CartCount count={getItemCount()} className="badge" />
             </Link>
 
             {user ? (
@@ -357,18 +200,22 @@ export default function Header() {
                 className={`user-menu ${isUserDropdownOpen ? 'active' : ''}`}
                 onMouseEnter={() => { clearTimeout(userDropdownTimer.current); setIsUserDropdownOpen(true); }}
                 onMouseLeave={() => { userDropdownTimer.current = setTimeout(() => setIsUserDropdownOpen(false), 200); }}
+                onKeyDown={teclasConta}
               >
                 <button
+                  ref={userTriggerRef}
                   type="button"
                   className="user-trigger"
                   onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                  aria-label="Abrir menu do usuário"
+                  aria-label={`Minha conta${user?.name ? ` (${user.name.split(' ')[0]})` : ''}`}
+                  aria-expanded={isUserDropdownOpen}
+                  aria-controls="menu-conta"
                 >
-                  <User />
+                  <User aria-hidden="true" />
                 </button>
-                <div className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
+                <div id="menu-conta" ref={userListRef} className={`dropdown ${isUserDropdownOpen ? 'open' : ''}`}>
                   <Link to="/profile" onClick={closeMenu}>Perfil</Link>
-                  <Link to="/my-orders" onClick={closeMenu}>Meus Pedidos</Link>
+                  <Link to="/my-orders" onClick={closeMenu}>Meus pedidos</Link>
                   <button onClick={handleLogout} className="logout-btn">
                     <SignOut /> Sair
                   </button>
@@ -389,23 +236,27 @@ export default function Header() {
               className={`category-item-departments ${isDeptMenuOpen ? 'active' : ''}`}
               onMouseEnter={() => setIsDeptMenuOpen(true)}
               onMouseLeave={() => setIsDeptMenuOpen(false)}
+              onKeyDown={teclasDepartamentos}
             >
               <button
+                ref={deptTriggerRef}
                 type="button"
                 className="category-departments-trigger"
                 onClick={() => setIsDeptMenuOpen((open) => !open)}
+                aria-expanded={isDeptMenuOpen}
+                aria-controls="menu-departamentos"
               >
                 Departamentos
-                <CaretDown className="category-chevron" />
+                <CaretDown className="category-chevron" aria-hidden="true" />
               </button>
 
-              <div className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
+              <div id="menu-departamentos" ref={deptListRef} className={`departments-dropdown ${isDeptMenuOpen ? 'open' : ''}`}>
                 <div className="departments-grid">
                   <div className="departments-list">
                     {departmentGroups.map((item) => (
                       <Link
-                        key={item.id || item.name}
-                        to={item.id ? `/products?categoryId=${item.id}` : `/products?search=${encodeURIComponent(item.name)}`}
+                        key={item.id}
+                        to={`/products?categoryId=${item.id}`}
                         className="department-row"
                         onClick={closeMenu}
                       >
@@ -415,13 +266,18 @@ export default function Header() {
                     ))}
                   </div>
 
+                  {/* O painel dizia "Destaques da Semana — itens mais buscados",
+                      mas listava as tres primeiras categorias: nenhuma busca
+                      era medida. Agora aponta para o que existe de fato. */}
                   <div className="departments-highlight">
-                    <h4>Destaques da Semana</h4>
-                    <p>Seleção especial com os itens mais buscados na loja.</p>
+                    <h4>Ver também</h4>
+                    <p>Não achou o que procura? Pergunte no WhatsApp se temos na loja.</p>
                     <div className="departments-highlight-links">
-                      {featuredCategoryLinks.map((item) => (
-                        <Link key={item.label} to={item.to} onClick={closeMenu}>{item.label}</Link>
-                      ))}
+                      <Link to="/products" onClick={closeMenu}>Todos os produtos</Link>
+                      <Link to="/products?sortBy=bestsellers" onClick={closeMenu}>Mais vendidos</Link>
+                      <a href={whatsappLink(settings, 'Olá! Estou procurando um produto e não achei no site.')} target="_blank" rel="noopener noreferrer">
+                        Perguntar no WhatsApp
+                      </a>
                     </div>
                   </div>
                 </div>

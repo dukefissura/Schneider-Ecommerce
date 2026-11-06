@@ -1,8 +1,10 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import pesosPhosphor from './scripts/pesos-phosphor.js'
 
 export default defineConfig({
-  plugins: [react()],
+  // Ícones só com os pesos usados (ver scripts/pesos-phosphor.js).
+  plugins: [react(), pesosPhosphor()],
   build: {
     outDir: 'dist',
     emptyOutDir: true,
@@ -12,12 +14,22 @@ export default defineConfig({
     rollupOptions: {
       output: {
         // Separa vendor (react, react-dom, etc.) em chunk próprio para melhor cache
+        // Os icones NAO vao num chunk proprio: cada icone do Phosphor traz os
+        // seis pesos (thin a duotone), e o chunk unico com todos os icones
+        // usados no site chegou a 193 kB, baixado em toda pagina. Sem a
+        // regra, cada icone vai junto da pagina que o usa.
         manualChunks: {
           vendor: ['react', 'react-dom', 'react-router-dom'],
-          icons: ['@phosphor-icons/react'],
         },
       },
     },
+  },
+  test: {
+    environment: 'jsdom',
+    setupFiles: ['./src/test/setup.js'],
+    // Os testes ficam ao lado do codigo, em arquivos *.test.js(x).
+    include: ['src/**/*.test.{js,jsx}'],
+    css: false,
   },
   server: {
     port: 3000,

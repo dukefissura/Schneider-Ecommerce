@@ -85,8 +85,12 @@ export const AuthProvider = ({ children }) => {
 
   const isAdmin = () => user?.role === 'admin';
 
+  // Depois de salvar o perfil: sem isto o cabecalho e os formularios
+  // continuavam com o nome antigo ate recarregar a pagina.
+  const atualizarUsuario = (dados) => setUser((atual) => (atual ? { ...atual, ...dados } : atual));
+
   return (
-    <AuthContext.Provider value={{ user, loading, token, register, login, logout, isAdmin }}>
+    <AuthContext.Provider value={{ user, loading, token, register, login, logout, isAdmin, atualizarUsuario }}>
       {children}
     </AuthContext.Provider>
   );

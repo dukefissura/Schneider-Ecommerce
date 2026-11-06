@@ -1,5 +1,6 @@
 const { Category, Product } = require('../models');
 const { sequelize } = require('../config/database');
+const logger = require('../utils/logger');
 
 exports.getAllCategories = async (req, res) => {
   try {
@@ -10,7 +11,7 @@ exports.getAllCategories = async (req, res) => {
 
     res.json(categories);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -29,7 +30,7 @@ exports.getCategoryById = async (req, res) => {
 
     res.json(category);
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -53,7 +54,7 @@ exports.createCategory = async (req, res) => {
       category,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -70,7 +71,8 @@ exports.updateCategory = async (req, res) => {
 
     if (name) category.name = name;
     if (description) category.description = description;
-    if (image) category.image = image;
+    // Vazio remove a foto; antes so trocava, e nao havia como tirar.
+    if (image !== undefined) category.image = image || null;
 
     await category.save();
 
@@ -79,7 +81,7 @@ exports.updateCategory = async (req, res) => {
       category,
     });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };
@@ -93,14 +95,28 @@ exports.deleteCategory = async (req, res) => {
       return res.status(404).json({ message: 'Category not found' });
     }
 
-    // Exclui todos os produtos da categoria antes de excluir a categoria
-    const deletedCount = await Product.destroy({ where: { categoryId: id } });
+    /* Os produtos ficam SEM categoria; nao sao apagados. Antes a rota fazia
+       Product.destroy em todos eles: um clique para reorganizar o menu tirava
+       do ar todo o catalogo do departamento, inclusive produtos com pedidos
+       (order_items aponta para eles). Desfazer a categoria e reversivel;
+       apagar produto nao. */
+    const transaction = await sequelize.transaction();
+    let semCategoria;
+    try {
+      [semCategoria] = await Product.update(
+        { categoryId: null },
+        { where: { categoryId: id }, transaction }
+      );
+      await category.destroy({ transaction });
+      await transaction.commit();
+    } catch (err) {
+      await transaction.rollback();
+      throw err;
+    }
 
-    await category.destroy();
-
-    res.json({ message: 'Category deleted successfully', deletedProducts: deletedCount });
+    res.json({ message: 'Categoria excluída', uncategorizedProducts: semCategoria });
   } catch (error) {
-    console.error(error);
+    logger.error(error);
     res.status(500).json({ message: 'Server error', ...(process.env.NODE_ENV === 'development' && { error: error.message }) });
   }
 };

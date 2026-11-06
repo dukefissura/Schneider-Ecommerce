@@ -1,0 +1,29 @@
+.top-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: var(--z-toast);
+  height: 3px;
+  pointer-events: none;
+  background: var(--primary);
+  transform-origin: left;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: opacity var(--dur-2) var(--ease-in);
+}
+
+/* Avança até ~80% e espera; some (fade) quando a carga termina. Só
+   transform e opacity. */
+.top-progress.is-active {
+  opacity: 1;
+  animation: top-progress-run 2.4s var(--ease-out) forwards;
+}
+
+/* Específica: avanço assintótico da barra de progresso; nenhuma canônica
+   descreve um preenchimento parcial. */
+@keyframes top-progress-run {
+  from { transform: scaleX(0.05); }
+  60% { transform: scaleX(0.6); }
+  to { transform: scaleX(0.85); }
+}

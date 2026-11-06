@@ -1,26 +1,45 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useParams, Link, useLocation, useNavigate } from 'react-router-dom';
 import DOMPurify from 'dompurify';
 import api from '../services/api';
-import { useCart } from '../context/CartContext';
+import useAddToCart from '../utils/useAddToCart';
+import useDocumentTitle from '../utils/useDocumentTitle';
+import { whatsappLink } from '../utils/whatsapp';
 import { useAuth } from '../context/AuthContext';
 import { useStoreSettings } from '../context/StoreSettingsContext';
 
 import ReviewList from '../components/ReviewList';
 import ReviewForm from '../components/ReviewForm';
 import ProductGallery from '../components/ProductGallery';
+import ProductCard from '../components/ProductCard';
+import ShippingEstimator from '../components/ShippingEstimator';
+import { ProductDetailSkeleton } from '../components/PageSkeletons';
+import Button from '../components/ui/Button';
+import Price from '../components/ui/Price';
+import Rating from '../components/ui/Rating';
+import Spinner from '../components/ui/Spinner';
+import QuantityStepper from '../components/ui/QuantityStepper';
+import EmptyState from '../components/ui/EmptyState';
+import { Breadcrumb } from '../components/ui/Navigation';
+import { toast } from '../components/ui/feedback';
 import './ProductDetail.css';
+import { caminhoDoProduto, idDoSlug } from '../utils/slug';
+import { registrarVisto } from '../utils/vistos';
+import VistosRecentemente from '../components/VistosRecentemente';
+import AvisoDeEstoque from '../components/AvisoDeEstoque';
 import {
   ArrowCounterClockwise,
-  ArrowLeft,
   ArrowsLeftRight,
   CheckCircle,
   Lock,
+  MagnifyingGlass,
+  ShareNetwork,
   ShieldCheck,
   ShoppingCart,
   Star,
   Tag,
   Truck,
+  WhatsappLogo,
 } from '@phosphor-icons/react';
 
 /**
@@ -49,47 +68,100 @@ const sanitizeDescriptionHtml = (html) => {
   });
 };
 
+const DEFAULT_TRUST = [
+  // Sem promessa de frete gratis enquanto o limite nao for definido: o
+  // pedido cobra o preco cheio do metodo escolhido, entao qualquer valor
+  // aqui seria anuncio que a loja nao cumpre.
+  { icon: 'truck', text: 'Entrega ou retirada na loja' },
+  { icon: 'lock', text: 'Pagamento pelo Mercado Pago' },
+  { icon: 'check', text: 'Garantia legal de 90 dias' },
+  { icon: 'exchange', text: 'Desistência em até 7 dias na compra online' },
+];
+
+const ICON_MAP = {
+  truck: Truck,
+  lock: Lock,
+  check: CheckCircle,
+  exchange: ArrowsLeftRight,
+  star: Star,
+  tag: Tag,
+  shield: ShieldCheck,
+  undo: ArrowCounterClockwise,
+};
+
+// Abaixo disso o numero exato ajuda a decidir (vale levar tudo?). Acima,
+// "Em estoque" basta — expor 3.000 unidades nao informa nada.
+const ESTOQUE_BAIXO = 10;
+
+const RELACIONADOS = 4;
+
+function textoEstoque(estoque) {
+  if (estoque <= 0) return 'Esgotado';
+  if (estoque === 1) return 'Última unidade em estoque';
+  if (estoque <= ESTOQUE_BAIXO) return `${estoque} unidades em estoque`;
+  return 'Em estoque';
+}
+
 export default function ProductDetail() {
-  const { id } = useParams();
+  // /produto/torneira-inox-12 (atual) ou /products/12 (links antigos).
+  const params = useParams();
+  const id = params.id || idDoSlug(params.slug);
+  const location = useLocation();
+  const navigate = useNavigate();
   const [product, setProduct] = useState(null);
+  const [erro, setErro] = useState(null);
   const [reviews, setReviews] = useState([]);
   const [reviewStats, setReviewStats] = useState(null);
   const [productImages, setProductImages] = useState([]);
+  const [relacionados, setRelacionados] = useState([]);
   const [loading, setLoading] = useState(true);
   const [reviewsLoading, setReviewsLoading] = useState(true);
   const [quantity, setQuantity] = useState(1);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [cartFeedback, setCartFeedback] = useState('');
-  const { addToCart } = useCart();
+  const [compraVisivel, setCompraVisivel] = useState(true);
+  const adicionarAoCarrinho = useAddToCart();
+  const galeriaRef = useRef(null);
+  const compraRef = useRef(null);
   const { user } = useAuth();
   const { settings } = useStoreSettings();
-  const navigate = useNavigate();
-  const feedbackTimerRef = useRef(null);
+
+  useDocumentTitle(product?.name || null);
 
   useEffect(() => {
-    return () => {
-      if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    };
-  }, []);
+    if (product?.id) registrarVisto(product.id);
+  }, [product?.id]);
 
+  // Endereço antigo ou com o nome desatualizado vira o atual, sem entrada
+  // nova no histórico (o servidor faz o mesmo com 301 na primeira carga).
   useEffect(() => {
-    fetchProduct();
-    fetchReviews();
-    fetchProductImages();
-  }, [id]);
+    // Só com o produto DESTA URL carregado: ao ir de um produto a outro pelo
+    // site, o anterior ainda está no estado por um instante, e corrigir a URL
+    // com ele mandava o cliente de volta.
+    if (!product || String(product.id) !== String(id)) return;
+    const canonico = caminhoDoProduto(product);
+    if (location.pathname !== canonico) navigate(`${canonico}${location.search}${location.hash}`, { replace: true });
+  }, [product, id, location.pathname, location.search, location.hash, navigate]);
 
-  const fetchProduct = async () => {
+  // As buscas mudam so com o `id`. Ficam em useCallback porque fetchReviews
+  // tambem e passada aos componentes de avaliacao para recarregar a lista
+  // depois de uma avaliacao nova.
+  const fetchProduct = useCallback(async () => {
+    setLoading(true);
+    setErro(null);
     try {
       const response = await api.get(`/products/${id}`);
       setProduct(response.data);
     } catch (error) {
-      console.error('Failed to fetch product:', error);
+      // 404 e "nao existe"; o resto (rede, 500) e falha que vale tentar de
+      // novo — antes as duas viravam "Produto não encontrado".
+      setProduct(null);
+      setErro(error.response?.status === 404 ? 'nao-encontrado' : 'falha');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
-  const fetchProductImages = async () => {
+  const fetchProductImages = useCallback(async () => {
     try {
       const response = await api.get(`/products/${id}/images`);
       const images = Array.isArray(response.data)
@@ -98,349 +170,315 @@ export default function ProductDetail() {
           ? response.data.data
           : [];
       setProductImages(images);
-    } catch (error) {
+    } catch {
       setProductImages([]);
     }
-  };
+  }, [id]);
 
-  const fetchReviews = async () => {
+  const fetchReviews = useCallback(async () => {
     try {
       setReviewsLoading(true);
       const [reviewsRes, statsRes] = await Promise.all([
         api.get(`/reviews/product/${id}`),
         api.get(`/reviews/product/${id}/stats`)
       ]);
-      
-      if (reviewsRes.data?.data) {
-        setReviews(reviewsRes.data.data);
-      }
-      if (statsRes.data) {
-        setReviewStats(statsRes.data);
-      }
+      setReviews(reviewsRes.data?.data || []);
+      setReviewStats(statsRes.data || null);
     } catch (error) {
-      console.error('Failed to fetch reviews:', error);
+      console.error('Falha ao carregar avaliações:', error);
     } finally {
       setReviewsLoading(false);
     }
-  };
+  }, [id]);
+
+  useEffect(() => {
+    setQuantity(1);
+    fetchProduct();
+    fetchReviews();
+    fetchProductImages();
+  }, [fetchProduct, fetchReviews, fetchProductImages]);
+
+  // Relacionados da mesma categoria, os mais vendidos primeiro. Pede um a
+  // mais porque o proprio produto pode vir na lista.
+  const categoriaId = product?.categoryId;
+  const produtoId = product?.id;
+  useEffect(() => {
+    if (!categoriaId) { setRelacionados([]); return undefined; }
+    let ativo = true;
+    api.get('/products', { params: { categoryId: categoriaId, limit: RELACIONADOS + 1, sortBy: 'bestsellers' }, semProgresso: true })
+      .then((r) => {
+        if (!ativo) return;
+        const lista = (r.data?.data || []).filter((p) => p.id !== produtoId);
+        setRelacionados(lista.slice(0, RELACIONADOS));
+      })
+      .catch(() => ativo && setRelacionados([]));
+    return () => { ativo = false; };
+  }, [categoriaId, produtoId]);
+
+  // A barra fixa do celular so aparece depois que o bloco de compra passou
+  // para cima da tela. Com os dois visiveis o mesmo botao aparece duas vezes;
+  // e antes de chegar nele (bloco abaixo da dobra) a barra cobriria o nome
+  // do produto que o cliente ainda nem leu.
+  useEffect(() => {
+    const alvo = compraRef.current;
+    if (!alvo || typeof IntersectionObserver === 'undefined') return undefined;
+    // A margem estende a area observada para baixo sem limite: "fora" passa a
+    // ser so "acima da tela". Checar boundingClientRect no callback falhava
+    // numa rolagem rapida, que leva o bloco de abaixo para acima sem
+    // nenhuma mudanca de intersecao — e o callback nem disparava.
+    const obs = new IntersectionObserver(
+      ([e]) => setCompraVisivel(e.isIntersecting),
+      { rootMargin: '0px 0px 100000px 0px' },
+    );
+    obs.observe(alvo);
+    return () => obs.disconnect();
+  }, [product]);
+
+  const itensFrete = useMemo(
+    () => (product ? [{ productId: product.id, quantity }] : []),
+    [product, quantity],
+  );
 
   const handleAddToCart = () => {
-    if (!user) { navigate('/login'); return; }
-    addToCart({
-      id: product.id,
-      name: product.name,
-      price: parseFloat(product.price) || 0,
-      stock: product.stock,
-      image: product.image,
-      description: product.description,
-      sku: product.sku,
-      quantity
-    });
-    setCartFeedback(`${quantity}x ${product.name} adicionado ao carrinho!`);
-    if (feedbackTimerRef.current) clearTimeout(feedbackTimerRef.current);
-    feedbackTimerRef.current = setTimeout(() => setCartFeedback(''), 2200);
-    setQuantity(1);
+    // Visitante tambem compra: o login so e pedido no checkout. O aviso e a
+    // animacao ate o carrinho vem do useAddToCart, iguais em toda a loja.
+    const foto = galeriaRef.current?.querySelector('.gallery-main img');
+    if (adicionarAoCarrinho(product, quantity, foto) > 0) setQuantity(1);
   };
 
-  const formatCurrency = (value) => {
-    return new Intl.NumberFormat('pt-BR', {
-      style: 'currency',
-      currency: 'BRL',
-    }).format(Number(value || 0));
-  };
-
-  const renderStars = (rating) => {
-    const stars = [];
-    for (let i = 1; i <= 5; i++) {
-      stars.push(
-        <span key={i} className={`star ${i <= rating ? 'filled' : ''}`}>
-          ★
-        </span>
-      );
+  const compartilhar = async () => {
+    const url = window.location.href;
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: product.name, url });
+      } catch {
+        // Cancelar o painel de compartilhar tambem cai aqui; nao e erro.
+      }
+      return;
     }
-    return stars;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link do produto copiado.');
+    } catch {
+      toast.error('Não foi possível copiar o link. Copie pela barra de endereço.');
+    }
   };
 
-  if (loading) return (
-    <div className="loading" style={{ height: '400px' }}>
-      <div className="spinner"></div>
-    </div>
-  );
+  if (loading) return <ProductDetailSkeleton />;
 
-  if (!product) return (
-    <div className="container" style={{ padding: '40px 0', textAlign: 'center' }}>
-      <h2>Produto não encontrado</h2>
-      <Link to="/products" className="btn-primary">Voltar ao Catálogo</Link>
-    </div>
-  );
+  if (!product) {
+    return (
+      <div className="product-detail-page">
+        <div className="container">
+          {erro === 'falha' ? (
+            <EmptyState
+              title="Não foi possível carregar o produto"
+              tone="error"
+              action={<Button onClick={fetchProduct}>Tentar de novo</Button>}
+            >
+              Verifique sua conexão e tente outra vez.
+            </EmptyState>
+          ) : (
+            <EmptyState
+              icon={<MagnifyingGlass size={40} />}
+              title="Produto não encontrado"
+              action={<Button as={Link} to="/products">Ver todos os produtos</Button>}
+            >
+              Ele pode ter saído do catálogo. Procure por um parecido na loja.
+            </EmptyState>
+          )}
+        </div>
+      </div>
+    );
+  }
 
-  const maxQuantity = product.stock || 100;
+  const estoque = Number(product.stock) || 0;
+  const esgotado = estoque <= 0;
+  const temAvaliacoes = reviewStats?.totalReviews > 0;
+  const trilha = [
+    { label: 'Início', to: '/' },
+    { label: 'Produtos', to: '/products' },
+    ...(product.Category?.name ? [{ label: product.Category.name, to: `/products?categoryId=${product.categoryId}` }] : []),
+    { label: product.name },
+  ];
+  const trustItems = settings.trust_indicators?.length > 0 ? settings.trust_indicators : DEFAULT_TRUST;
+  const linkDuvida = whatsappLink(
+    settings,
+    `Olá! Tenho uma dúvida sobre o produto "${product.name}"${product.sku ? ` (código ${product.sku})` : ''}: ${window.location.href}`,
+  );
 
   return (
-    <div className="product-detail-page">
+    <div className={`product-detail-page${esgotado ? '' : ' has-buy-bar'}`}>
       <div className="container">
-        {/* Breadcrumb */}
-        <Link to="/products" className="breadcrumb-back">
-          <ArrowLeft /> Voltar ao Catálogo
-        </Link>
+        <Breadcrumb items={trilha} />
 
-        {/* Product Info */}
         <div className="product-detail-layout">
-          {/* Image Gallery */}
-          <div className="product-image-section">
-            <ProductGallery 
-              productId={id} 
-              images={Array.isArray(productImages) && productImages.length > 0
+          <div className="product-image-section" ref={galeriaRef}>
+            <ProductGallery
+              productId={id}
+              productName={product.name}
+              images={productImages.length > 0
                 ? productImages
-                : (product?.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
+                : (product.image ? [{ id: 1, imageUrl: product.image, altText: product.name }] : [])}
             />
           </div>
 
-          {/* Info */}
           <div className="product-info-section">
             <div className="product-header">
               {product.Category?.name && (
-                <div className="product-category-badge">
-                  {product.Category.name}
-                </div>
+                <p className="product-category-badge">{product.Category.name}</p>
               )}
               <h1 className="product-name">{product.name}</h1>
-            </div>
-
-            {/* Rating */}
-            {reviewStats && reviewStats.totalReviews > 0 && (
-              <div className="rating-section">
-                <div className="rating-stars">
-                  {renderStars(Math.round(reviewStats.averageRating))}
-                </div>
-                <span className="rating-value">
-                  {parseFloat(reviewStats.averageRating).toFixed(1)}
-                </span>
-                <span className="rating-divider">·</span>
-                <span className="rating-count">
-                  {reviewStats.totalReviews} avaliações
-                </span>
-                {user && (
-                  <button className="rating-write-link" onClick={() => setShowReviewForm(true)}>
-                    Avaliar produto
-                  </button>
+              <div className="product-meta">
+                {temAvaliacoes && (
+                  <a href="#avaliacoes" className="product-meta-rating">
+                    <Rating value={reviewStats.averageRating} count={reviewStats.totalReviews} />
+                  </a>
                 )}
-              </div>
-            )}
-
-            {/* Price */}
-            <div className="price-section">
-              {(() => {
-                const price = parseFloat(product.price) || 0;
-                // Usa valor por produto; se null/undefined cai no padrão da loja
-                const pixDiscountPercent = product.pixDiscountPercent != null
-                  ? parseFloat(product.pixDiscountPercent)
-                  : (settings.pixDiscount || 5);
-                const installments = product.maxInstallments != null
-                  ? parseInt(product.maxInstallments)
-                  : Math.ceil(price / (settings.installmentDivider || price)) || 1;
-                const feePercent = product.installmentFeePercent != null
-                  ? parseFloat(product.installmentFeePercent)
-                  : 0;
-                const compareAt = parseFloat(product.compareAtPrice) > 0 ? parseFloat(product.compareAtPrice) : null;
-                const discountedPrice = price * (1 - pixDiscountPercent / 100);
-
-                // Parcela com juros (fórmula Price of Annuity)
-                let installmentValue;
-                if (feePercent > 0 && installments > 1) {
-                  const r = feePercent / 100;
-                  installmentValue = ((price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1)).toFixed(2);
-                } else {
-                  installmentValue = (price / installments).toFixed(2);
-                }
-
-                // Hierarquia: cada valor aparece UMA vez.
-                // Antes, R$ price saía riscado logo acima do preço PIX e de
-                // novo na linha de parcelamento — tres numeros riscados
-                // competindo. Agora: preco PIX em destaque, preco cheio como
-                // referencia secundaria, e "De" so quando ha comparativo real.
-                const temParcelamento = installments > 1;
-
-                return (
-                  <>
-                    {product.promoLabel && (
-                      <div className="price-promo-badge">{product.promoLabel}</div>
-                    )}
-
-                    <div className="price-current">{formatCurrency(discountedPrice)}</div>
-                    <div className="price-pix-note">
-                      à vista no PIX · {pixDiscountPercent}% de desconto
-                    </div>
-
-                    <div className="price-secondary">
-                      <span className="price-full">R$ {price.toFixed(2)}</span> no cartão
-                      {temParcelamento && (
-                        <>
-                          {' '}em até <strong>{installments}x de R$ {installmentValue}</strong>
-                          {feePercent > 0 ? ` (${feePercent}% a.m.)` : ' sem juros'}
-                        </>
-                      )}
-                    </div>
-
-                    {compareAt && compareAt > price && (
-                      <div className="price-compare">
-                        De <s>R$ {compareAt.toFixed(2)}</s>
-                      </div>
-                    )}
-                  </>
-                );
-              })()}
-            </div>
-
-            {/* Description */}
-            <div className="description-section">
-              <h3>Descrição</h3>
-              {product.description && /<[a-z][\s\S]*>/i.test(product.description) ? (
-                <div
-                  className="product-description-html"
-                  dangerouslySetInnerHTML={{ __html: sanitizeDescriptionHtml(product.description) }}
-                />
-              ) : (
-                <p>{product.description || 'Produto de alta qualidade para uso em construção e manutenção.'}</p>
-              )}
-            </div>
-
-            {/* Specs — linha de dados, não dois cards */}
-            <dl className="specs-section">
-              <div className="spec">
-                <dt className="spec-label">SKU</dt>
-                <dd className="spec-value">{product.sku}</dd>
-              </div>
-              <div className="spec">
-                <dt className="spec-label">Estoque</dt>
-                <dd className={`spec-value ${product.stock > 0 ? 'in-stock' : 'out-of-stock'}`}>
-                  {product.stock > 0 ? `${product.stock} unidades` : 'Fora de estoque'}
-                </dd>
-              </div>
-            </dl>
-
-            {/* Quantity & Add to Cart */}
-            <div className="purchase-section">
-              <div className="quantity-row">
-                <label className="quantity-label" htmlFor="quantity">Quantidade:</label>
-                <div className="quantity-input">
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                    className="qty-btn"
-                    disabled={quantity <= 1}
-                    aria-label="Diminuir quantidade"
-                  >−</button>
-                  <input
-                    id="quantity"
-                    type="number"
-                    min="1"
-                    max={maxQuantity}
-                    value={quantity}
-                    onChange={e => setQuantity(Math.min(maxQuantity, Math.max(1, parseInt(e.target.value, 10) || 1)))}
-                    aria-label="Quantidade"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setQuantity(Math.min(maxQuantity, quantity + 1))}
-                    className="qty-btn"
-                    disabled={quantity >= maxQuantity}
-                    title={quantity >= maxQuantity ? 'Quantidade máxima em estoque atingida' : 'Adicionar unidade'}
-                    aria-label="Aumentar quantidade"
-                  >+</button>
-                </div>
-              </div>
-
-              {product.stock === 0 ? (
-                <div className="btn-out-of-stock">⚠ Produto fora de estoque</div>
-              ) : (
-                <button onClick={handleAddToCart} className="btn-add-cart">
-                  <ShoppingCart /> Adicionar ao Carrinho
+                {product.sku && <span className="product-meta-sku">Código {product.sku}</span>}
+                <button type="button" className="product-share" onClick={compartilhar}>
+                  <ShareNetwork size={18} aria-hidden="true" /> Compartilhar
                 </button>
-              )}
+              </div>
             </div>
 
-            {/* Feedback */}
-            {cartFeedback && (
-              <div className="cart-feedback">
-                ✓ {cartFeedback}
-              </div>
-            )}
+            <div className="price-section">
+              {product.promoLabel && (
+                <p className="price-promo-badge">{product.promoLabel}</p>
+              )}
+              {/* Mesma regra do card e do checkout (utils/pricing.js), que o
+                  servidor espelha no valor cobrado do PIX. */}
+              <Price product={product} size="lg" />
+            </div>
 
-            {/* Trust Indicators */}
-            {(() => {
-              const DEFAULT_TRUST = [
-                { icon: 'truck',    text: 'Frete grátis acima de R$ 100' },
-                { icon: 'lock',     text: 'Compra 100% segura' },
-                { icon: 'check',    text: 'Garantia do fornecedor' },
-                { icon: 'exchange', text: 'Troca fácil em 7 dias' },
-              ];
-              const ICON_MAP = {
-                truck:    Truck,
-                lock:     Lock,
-                check:    CheckCircle,
-                exchange: ArrowsLeftRight,
-                star:     Star,
-                tag:      Tag,
-                shield:   ShieldCheck,
-                undo:     ArrowCounterClockwise,
-              };
-              const items = (settings.trust_indicators && settings.trust_indicators.length > 0)
-                ? settings.trust_indicators
-                : DEFAULT_TRUST;
-              return (
-                <div className="trust-indicators">
-                  {items.map((item, idx) => {
-                    const Icon = ICON_MAP[item.icon] || CheckCircle;
-                    return (
-                      <div className="trust-item" key={idx}>
-                        <Icon className="trust-icon" />
-                        <span>{item.text}</span>
-                      </div>
-                    );
-                  })}
+            <div className="purchase-section" ref={compraRef}>
+              <p className={`stock-status${esgotado ? ' is-out' : estoque <= ESTOQUE_BAIXO ? ' is-low' : ''}`}>
+                {textoEstoque(estoque)}
+              </p>
+              {esgotado ? (
+                <AvisoDeEstoque productId={product.id} />
+              ) : (
+                <div className="purchase-row">
+                  <QuantityStepper value={quantity} onChange={setQuantity} max={estoque} size="lg" />
+                  <Button
+                    size="lg"
+                    className="purchase-add"
+                    onClick={handleAddToCart}
+                    iconLeft={<ShoppingCart size={20} />}
+                  >
+                    Adicionar ao carrinho
+                  </Button>
                 </div>
-              );
-            })()}
+              )}
+              <a className="purchase-question" href={linkDuvida} target="_blank" rel="noopener noreferrer">
+                <WhatsappLogo size={18} aria-hidden="true" /> Tirar dúvida sobre este produto no WhatsApp
+              </a>
+            </div>
+
+            {!esgotado && <ShippingEstimator items={itensFrete} />}
+
+            <ul className="trust-indicators">
+              {trustItems.map((item, idx) => {
+                const Icon = ICON_MAP[item.icon] || CheckCircle;
+                return (
+                  <li className="trust-item" key={idx}>
+                    <Icon className="trust-icon" aria-hidden="true" />
+                    <span>{item.text}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
 
-        {/* Reviews Section */}
-        <div className="reviews-section">
-          <div className="reviews-header-action">
-            <h2>Avaliações dos clientes</h2>
-            {user ? (
-              <button className="btn-primary" onClick={() => setShowReviewForm(true)}>
-                Deixe uma Avaliação
-              </button>
+        <div className="product-details-grid">
+          <section className="description-section" aria-labelledby="pd-descricao">
+            <h2 id="pd-descricao">Descrição</h2>
+            {/* Sem descricao, nada de texto generico ("Produto de alta
+                qualidade...") que a loja nao escreveu nem pode garantir. */}
+            {product.description && /<[a-z][\s\S]*>/i.test(product.description) ? (
+              <div
+                className="product-description-html"
+                dangerouslySetInnerHTML={{ __html: sanitizeDescriptionHtml(product.description) }}
+              />
             ) : (
-              <p style={{ color: '#888', fontSize: 14 }}>
-                <Link to="/login">Faça login</Link> para avaliar
+              <p>{product.description || 'A descrição deste produto ainda não foi cadastrada. Tire dúvidas pelo WhatsApp.'}</p>
+            )}
+          </section>
+
+          <section className="specs-section" aria-labelledby="pd-ficha">
+            <h2 id="pd-ficha">Ficha técnica</h2>
+            <dl>
+              {product.sku && (
+                <div className="spec"><dt>Código</dt><dd>{product.sku}</dd></div>
+              )}
+              {product.Category?.name && (
+                <div className="spec"><dt>Categoria</dt><dd>{product.Category.name}</dd></div>
+              )}
+              <div className="spec">
+                <dt>Disponibilidade</dt>
+                <dd className={esgotado ? 'out-of-stock' : 'in-stock'}>{textoEstoque(estoque)}</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+
+        <section className="reviews-section" id="avaliacoes" aria-labelledby="pd-avaliacoes">
+          <div className="reviews-header-action">
+            <h2 id="pd-avaliacoes">Avaliações dos clientes</h2>
+            {user ? (
+              <Button variant="secondary" onClick={() => setShowReviewForm(true)}>
+                Avaliar este produto
+              </Button>
+            ) : (
+              <p className="reviews-login-hint">
+                <Link to="/login" state={{ from: { pathname: location.pathname } }}>Entre na sua conta</Link> para avaliar
               </p>
             )}
           </div>
 
           {reviewsLoading ? (
-            <div className="loading">
-              <div className="spinner"></div>
-            </div>
+            <Spinner label="Carregando avaliações" />
           ) : (
-            <ReviewList 
-              productId={id}
-              reviews={reviews}
-              onRefresh={fetchReviews}
-            />
+            <ReviewList reviews={reviews} stats={reviewStats || {}} onRefresh={fetchReviews} />
           )}
-        </div>
+        </section>
 
-        {/* Review Form Modal */}
-        <ReviewForm 
+        {relacionados.length > 0 && (
+          <section className="related-section" aria-labelledby="pd-relacionados">
+            <h2 id="pd-relacionados">Da mesma categoria</h2>
+            <div className="related-grid">
+              {relacionados.map((p) => (
+                <ProductCard key={p.id} product={p} onAddToCart={adicionarAoCarrinho} />
+              ))}
+            </div>
+          </section>
+        )}
+
+        <VistosRecentemente excluir={product.id} />
+
+        <ReviewForm
+          productId={product.id}
           isOpen={showReviewForm}
           onClose={() => setShowReviewForm(false)}
           onSubmitSuccess={fetchReviews}
         />
       </div>
+
+      {/* Barra de compra do celular: o botao principal fica la em cima,
+          depois da galeria, e some ao rolar ate a descricao. */}
+      {!esgotado && (
+        <div className={`buy-bar${compraVisivel ? '' : ' is-visible'}`} aria-hidden={compraVisivel}>
+          <Price product={product} quantity={quantity} size="sm" showInstallments={false} />
+          <Button
+            onClick={handleAddToCart}
+            iconLeft={<ShoppingCart size={18} />}
+            tabIndex={compraVisivel ? -1 : undefined}
+          >
+            Adicionar
+          </Button>
+        </div>
+      )}
     </div>
   );
 }
-

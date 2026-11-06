@@ -3,19 +3,10 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import RatingDistribution from './RatingDistribution';
 import './ReviewList.css';
-import { CalendarBlank, Check, Star, ThumbsDown, ThumbsUp, UserCircle } from '@phosphor-icons/react';
+import Rating from './ui/Rating';
+import { CalendarBlank, Check, ThumbsDown, ThumbsUp, UserCircle } from '@phosphor-icons/react';
 
-const StarRating = ({ rating }) => {
-  const stars = [];
-  for (let i = 1; i <= 5; i++) {
-    stars.push(
-      <Star key={i} size={14} weight={i <= rating ? 'fill' : 'regular'} style={{ color: i <= rating ? '#f59e0b' : '#d1d5db' }} />
-    );
-  }
-  return <div className="star-rating">{stars}</div>;
-};
-
-export default function ReviewList({ productId, reviews = [], onRefresh, sortBy = 'newest', stats = {} }) {
+export default function ReviewList({ reviews = [], onRefresh, sortBy = 'newest', stats = {} }) {
   const [sortedReviews, setSortedReviews] = useState(reviews);
   const [selectedSort, setSelectedSort] = useState(sortBy);
   const [ratingFilter, setRatingFilter] = useState('');
@@ -78,7 +69,7 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
   if (reviews.length === 0) {
     return (
       <div className="reviews-empty">
-        <p>Nenhuma avaliação ainda. Seja o primeiro a avaliar este produto!</p>
+        <p>Este produto ainda não tem avaliações.</p>
       </div>
     );
   }
@@ -91,20 +82,24 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
       )}
 
       <div className="reviews-header">
-        <h3>Avaliações dos Clientes ({reviews.length})</h3>
+        <p className="reviews-total">
+          {sortedReviews.length === reviews.length
+            ? `${reviews.length} ${reviews.length === 1 ? 'avaliação' : 'avaliações'}`
+            : `${sortedReviews.length} de ${reviews.length} avaliações`}
+        </p>
         <div className="reviews-controls">
           <select
             value={ratingFilter}
             onChange={(e) => setRatingFilter(e.target.value)}
             className="filter-select small"
-            aria-label="Filtrar por rating"
+            aria-label="Filtrar por nota"
           >
             <option value="">Todas as avaliações</option>
-            <option value="5">⭐⭐⭐⭐⭐ 5 estrelas</option>
-            <option value="4">⭐⭐⭐⭐ 4+ estrelas</option>
-            <option value="3">⭐⭐⭐ 3+ estrelas</option>
-            <option value="2">⭐⭐ 2+ estrelas</option>
-            <option value="1">⭐ 1+ estrela</option>
+            <option value="5">5 estrelas</option>
+            <option value="4">4 estrelas ou mais</option>
+            <option value="3">3 estrelas ou mais</option>
+            <option value="2">2 estrelas ou mais</option>
+            <option value="1">1 estrela ou mais</option>
           </select>
 
           <select
@@ -113,20 +108,24 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
             className="filter-select small"
             aria-label="Ordenar avaliações"
           >
-            <option value="newest">Mais Recente</option>
-            <option value="helpful">Mais Útil</option>
-            <option value="rating-high">Maior Avaliação</option>
-            <option value="rating-low">Menor Avaliação</option>
+            <option value="newest">Mais recentes</option>
+            <option value="helpful">Mais úteis</option>
+            <option value="rating-high">Maior nota</option>
+            <option value="rating-low">Menor nota</option>
           </select>
         </div>
       </div>
+
+      {sortedReviews.length === 0 && (
+        <p className="reviews-empty-filter">Nenhuma avaliação com essa nota.</p>
+      )}
 
       <div className="reviews-container">
         {sortedReviews.map((review, index) => (
           <div key={review.id} className="review-item motion-rise" style={{ '--delay': index + 1 }}>
             <div className="review-header">
               <div className="review-rating-section">
-                <StarRating rating={review.rating} />
+                <Rating value={review.rating} size={14} showValue={false} />
                 <h4 className="review-title">{review.title}</h4>
               </div>
               <div className="review-meta">
@@ -137,7 +136,7 @@ export default function ReviewList({ productId, reviews = [], onRefresh, sortBy 
                   <CalendarBlank size={14} /> {new Date(review.createdAt).toLocaleDateString('pt-BR', { year: 'numeric', month: 'long', day: 'numeric' })}
                 </span>
                 {review.verified && (
-                  <span className="verified-badge"><Check size={12} /> Compra Verificada</span>
+                  <span className="verified-badge"><Check size={12} /> Compra verificada</span>
                 )}
               </div>
             </div>

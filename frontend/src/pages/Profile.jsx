@@ -1,89 +1,112 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
+import { CaretRight, Heart, MapPin, Package, Plus, ShieldCheck, SignOut, ShoppingCart, Star, Trash, User, X } from '@phosphor-icons/react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import AddressForm from '../components/AddressForm';
+import PasswordField from '../components/PasswordField';
+import Badge from '../components/ui/Badge';
+import Button from '../components/ui/Button';
+import EmptyState from '../components/ui/EmptyState';
+import Price from '../components/ui/Price';
+import { Input } from '../components/ui/Field';
+import { toast, confirmar } from '../components/ui/feedback';
+import { getOptimizedImageUrl } from '../utils/imageOptimization';
+import { cpfValido, formatarCpf, formatarTelefone } from '../utils/masks';
+import { validatePassword } from '../utils/passwordValidator';
+import { formatarMoeda } from '../utils/format';
+import { mensagemDeErro } from '../utils/apiError';
+import useAddToCart from '../utils/useAddToCart';
+import useDocumentTitle from '../utils/useDocumentTitle';
+import { STATUS_PEDIDO, aguardandoPagamento } from '../utils/pedidos';
+import { caminhoDoProduto } from '../utils/slug';
 import './Profile.css';
-import { CaretRight, Check, Eye, EyeSlash, Heart, Lock, MapPin, Package, PencilSimple, Plus, ShieldCheck, SignOut, Trash, User, X } from '@phosphor-icons/react';
 
-// Apenas o rotulo. As cores por status (ambar, azul, roxo, verde, vermelho)
-// somaram cinco tons alheios a paleta da loja, cada pedido puxando o olho
-// para uma cor diferente numa lista que deveria ser lida em sequencia.
-const STATUS_MAP = {
-  pending:    { label: 'Pendente' },
-  processing: { label: 'Processando' },
-  shipped:    { label: 'Enviado' },
-  delivered:  { label: 'Entregue' },
-  cancelled:  { label: 'Cancelado' },
-};
+const ABAS = [
+  { id: 'info', icon: User, label: 'Meus dados' },
+  { id: 'orders', icon: Package, label: 'Pedidos' },
+  { id: 'addresses', icon: MapPin, label: 'Endereços' },
+  { id: 'favorites', icon: Heart, label: 'Favoritos' },
+  { id: 'security', icon: ShieldCheck, label: 'Senha e conta' },
+];
 
-export default function Profile() {
-  const { user, logout } = useAuth();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const [activeTab, setActiveTab] = useState(searchParams.get('tab') || 'info');
-  const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState('');
-  const [messageType, setMessageType] = useState('');
-  const [orders, setOrders] = useState([]);
-  const [favorites, setFavorites] = useState([]);
-  const [editMode, setEditMode] = useState(false);
-  const [formData, setFormData] = useState({ name: '', phone: '', cpf: '' });
-  const [passwordData, setPasswordData] = useState({ currentPassword: '', newPassword: '', confirmPassword: '' });
-  const [showPwd, setShowPwd] = useState({ current: false, new: false, confirm: false });
-  const [addresses, setAddresses] = useState([]);
-  const [addingAddress, setAddingAddress] = useState(false);
-  const [newAddress, setNewAddress] = useState({ street: '', number: '', complement: '', neighborhood: '', city: '', state: '', cep: '' });
+function DadosPessoais({ user }) {
+  const { atualizarUsuario } = useAuth();
+  const inicial = () => ({ name: user?.name || '', phone: formatarTelefone(user?.phone || ''), cpf: formatarCpf(user?.cpf || '') });
+  const [form, setForm] = useState(inicial);
+  const [erros, setErros] = useState({});
+  const [salvando, setSalvando] = useState(false);
+  const mudou = JSON.stringify(form) !== JSON.stringify(inicial());
 
-  useEffect(() => {
-    if (user) setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' });
-    fetchOrders();
-    fetchAddresses();
-    fetchFavorites();
-  }, [user]);
-
-  const fetchOrders = async () => {
-    try {
-      const r = await api.get('/orders/my-orders?limit=5');
-      setOrders(r.data?.data ?? r.data ?? []);
-    } catch { setOrders([]); }
+  const mudar = (campo) => (e) => {
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
+    if (erros[campo]) setErros((x) => ({ ...x, [campo]: undefined }));
   };
 
-  const fetchAddresses = async () => {
-    try {
-      const r = await api.get('/addresses');
-      setAddresses(r.data?.data ?? r.data ?? []);
-    } catch { setAddresses([]); }
-  };
-
-  const fetchFavorites = async () => {
-    try {
-      const r = await api.get('/favorites');
-      setFavorites(r.data?.data ?? r.data ?? []);
-    } catch { setFavorites([]); }
-  };
-
-  const showMessage = (text, type = 'success') => {
-    setMessage(text); setMessageType(type);
-    setTimeout(() => setMessage(''), 4000);
-  };
-
-  const handleSubmitProfile = async (e) => {
-    e.preventDefault(); setLoading(true);
-    try {
-      await api.put('/users/profile', formData);
-      showMessage('Perfil atualizado com sucesso!');
-      setEditMode(false);
-    } catch { showMessage('Erro ao atualizar perfil', 'error'); }
-    finally { setLoading(false); }
-  };
-
-  const handleChangePassword = async (e) => {
+  const salvar = async (e) => {
     e.preventDefault();
-    if (passwordData.newPassword !== passwordData.confirmPassword)
-      return showMessage('As senhas não conferem', 'error');
-    setLoading(true);
+    const novos = {};
+    if (form.name.trim().length < 3) novos.name = 'Informe seu nome completo.';
+    const tel = form.phone.replace(/\D/g, '');
+    if (tel && tel.length < 10) novos.phone = 'Informe o telefone com DDD.';
+    if (form.cpf && !cpfValido(form.cpf)) novos.cpf = 'Confira o CPF.';
+    setErros(novos);
+    const primeiro = Object.keys(novos)[0];
+    if (primeiro) { document.getElementById(`pf-${primeiro}`)?.focus(); return; }
+
+    setSalvando(true);
     try {
-      const r = await api.post('/users/change-password', { currentPassword: passwordData.currentPassword, newPassword: passwordData.newPassword });
+      const { data } = await api.put('/users/profile', { name: form.name.trim(), phone: tel, cpf: form.cpf.replace(/\D/g, '') });
+      atualizarUsuario(data.user || { name: form.name.trim(), phone: tel, cpf: form.cpf.replace(/\D/g, '') });
+      toast.success('Dados atualizados.');
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível salvar. Tente de novo.'));
+    } finally {
+      setSalvando(false);
+    }
+  };
+
+  return (
+    <form onSubmit={salvar} className="pf-form" noValidate>
+      {/* Sem modo "Editar": os campos ja chegam editaveis e o botao so
+          aparece ativo quando algo mudou. Antes eram dois cliques para
+          corrigir um telefone, e os campos desabilitados nem tinham rotulo. */}
+      <Input id="pf-email" label="E-mail" value={user?.email || ''} disabled hint="Para trocar o e-mail, fale com a loja." />
+      <Input id="pf-name" label="Nome completo" autoComplete="name" value={form.name} onChange={mudar('name')} error={erros.name} />
+      <div className="pf-grid-2">
+        <Input id="pf-phone" label="Telefone" optional mask="telefone" value={form.phone} onChange={mudar('phone')} error={erros.phone} />
+        <Input id="pf-cpf" label="CPF" optional mask="cpf" value={form.cpf} onChange={mudar('cpf')} error={erros.cpf} hint="Preenche o PIX na hora de pagar." />
+      </div>
+      <div className="pf-actions">
+        {mudou && <Button variant="ghost" onClick={() => { setForm(inicial()); setErros({}); }}>Desfazer alterações</Button>}
+        <Button type="submit" loading={salvando} disabled={!mudou}>Salvar</Button>
+      </div>
+    </form>
+  );
+}
+
+function TrocarSenha() {
+  const [form, setForm] = useState({ atual: '', nova: '', confirma: '' });
+  const [erros, setErros] = useState({});
+  const [salvando, setSalvando] = useState(false);
+
+  const mudar = (campo) => (e) => {
+    setForm((f) => ({ ...f, [campo]: e.target.value }));
+    if (erros[campo]) setErros((x) => ({ ...x, [campo]: undefined }));
+  };
+
+  const salvar = async (e) => {
+    e.preventDefault();
+    const novos = {};
+    if (!form.atual) novos.atual = 'Informe a senha atual.';
+    if (!validatePassword(form.nova).valid) novos.nova = 'A senha nova ainda não atende a todos os requisitos abaixo.';
+    if (form.confirma !== form.nova) novos.confirma = 'As senhas não coincidem.';
+    setErros(novos);
+    if (Object.keys(novos).length) return;
+
+    setSalvando(true);
+    try {
+      const r = await api.post('/users/change-password', { currentPassword: form.atual, newPassword: form.nova });
       // A troca de senha invalida todos os tokens anteriores. O servidor
       // devolve um token novo para manter ESTA sessao ativa — as demais
       // (outros dispositivos) caem, que e o comportamento desejado.
@@ -91,322 +114,299 @@ export default function Profile() {
         localStorage.setItem('token', r.data.token);
         api.defaults.headers.Authorization = `Bearer ${r.data.token}`;
       }
-      showMessage('Senha alterada com sucesso! As sessões em outros dispositivos foram encerradas.');
-      setPasswordData({ currentPassword: '', newPassword: '', confirmPassword: '' });
-    } catch (err) { showMessage(err.response?.data?.message || 'Erro ao alterar senha', 'error'); }
-    finally { setLoading(false); }
+      toast.success('Senha alterada. As sessões em outros aparelhos foram encerradas.');
+      setForm({ atual: '', nova: '', confirma: '' });
+    } catch (err) {
+      const msg = mensagemDeErro(err, 'Não foi possível alterar a senha. Tente de novo.');
+      if (/senha atual/i.test(msg)) setErros({ atual: msg });
+      else toast.error(msg);
+    } finally {
+      setSalvando(false);
+    }
   };
 
-  const handleDeleteAddress = async (id) => {
-    if (!window.confirm('Deseja excluir este endereço?')) return;
+  return (
+    <form onSubmit={salvar} className="pf-form" noValidate>
+      <PasswordField label="Senha atual" value={form.atual} onChange={mudar('atual')} error={erros.atual} autoComplete="current-password" />
+      <PasswordField label="Nova senha" value={form.nova} onChange={mudar('nova')} error={erros.nova} autoComplete="new-password" requisitos />
+      <PasswordField label="Repita a nova senha" value={form.confirma} onChange={mudar('confirma')} error={erros.confirma} autoComplete="new-password" />
+      <div className="pf-actions">
+        <Button type="submit" loading={salvando}>Alterar senha</Button>
+      </div>
+    </form>
+  );
+}
+
+export default function Profile() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const aba = ABAS.some((a) => a.id === searchParams.get('tab')) ? searchParams.get('tab') : 'info';
+  const adicionarAoCarrinho = useAddToCart();
+  const [orders, setOrders] = useState(null);
+  const [favorites, setFavorites] = useState(null);
+  const [addresses, setAddresses] = useState(null);
+  const [addingAddress, setAddingAddress] = useState(false);
+  const [excluindo, setExcluindo] = useState(false);
+
+  useDocumentTitle('Minha conta');
+
+  const carregar = useCallback(() => {
+    api.get('/orders/my-orders', { params: { limit: 5 } }).then((r) => setOrders(r.data?.data ?? [])).catch(() => setOrders([]));
+    api.get('/addresses').then((r) => setAddresses(r.data?.data ?? r.data ?? [])).catch(() => setAddresses([]));
+    api.get('/favorites').then((r) => setFavorites(r.data?.data ?? r.data ?? [])).catch(() => setFavorites([]));
+  }, []);
+
+  useEffect(() => { carregar(); }, [carregar]);
+
+
+  const excluirEndereco = async (addr) => {
+    const ok = await confirmar({
+      title: 'Excluir este endereço?',
+      message: `${addr.street}, ${addr.number} — ${addr.city}. Pedidos já feitos para ele não mudam.`,
+      confirmLabel: 'Excluir endereço',
+      danger: true,
+    });
+    if (!ok) return;
     try {
-      await api.delete(`/addresses/${id}`);
-      setAddresses(prev => prev.filter(a => a.id !== id));
-    } catch { alert('Erro ao excluir endereço.'); }
+      await api.delete(`/addresses/${addr.id}`);
+      setAddresses((prev) => prev.filter((a) => a.id !== addr.id));
+      toast.success('Endereço excluído.');
+    } catch {
+      toast.error('Não foi possível excluir o endereço.');
+    }
   };
 
-  const handleAddAddress = async (e) => {
-    e.preventDefault(); setLoading(true);
+  const tornarPadrao = async (addr) => {
     try {
-      const r = await api.post('/addresses', newAddress);
-      setAddresses(prev => [...prev, r.data]);
-      setAddingAddress(false);
-      setNewAddress({ street: '', number: '', complement: '', neighborhood: '', city: '', state: '', cep: '' });
-      showMessage('Endereço adicionado!');
-    } catch { showMessage('Erro ao adicionar endereço', 'error'); }
-    finally { setLoading(false); }
+      await api.patch(`/addresses/${addr.id}/set-default`);
+      setAddresses((prev) => prev.map((a) => ({ ...a, isDefault: a.id === addr.id })));
+      toast.success('Endereço padrão atualizado.');
+    } catch {
+      toast.error('Não foi possível mudar o endereço padrão.');
+    }
   };
 
-  const handleRemoveFavorite = async (productId) => {
+  const removerFavorito = async (prod) => {
     try {
-      await api.delete(`/favorites/${productId}`);
-      setFavorites(prev => prev.filter(f => (f.Product?.id ?? f.productId) !== productId));
-    } catch { alert('Erro ao remover favorito.'); }
+      await api.delete(`/favorites/${prod.id}`);
+      setFavorites((prev) => prev.filter((f) => (f.Product?.id ?? f.productId ?? f.id) !== prod.id));
+      toast.info(`${prod.name} saiu dos favoritos.`);
+    } catch {
+      toast.error('Não foi possível remover dos favoritos.');
+    }
   };
 
-  const handleLogout = () => { logout(); navigate('/'); };
+  const excluirConta = async () => {
+    const ok = await confirmar({
+      title: 'Excluir sua conta?',
+      message: 'Apagamos seus dados pessoais, endereços, favoritos, avaliações e carrinho, e você sai da conta. Os pedidos já feitos ficam guardados sem seus dados, pelo prazo que a lei fiscal exige. Não dá para desfazer.',
+      confirmLabel: 'Excluir minha conta',
+      cancelLabel: 'Manter conta',
+      danger: true,
+    });
+    if (!ok) return;
+    setExcluindo(true);
+    try {
+      const { data } = await api.delete('/users/me');
+      toast.success(data?.message || 'Sua conta foi excluída.');
+      logout();
+      navigate('/', { replace: true });
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir a conta. Fale com a loja.'));
+      setExcluindo(false);
+    }
+  };
 
-  const TABS = [
-    { id: 'info',      icon: <User />,        label: 'Meu Perfil' },
-    { id: 'orders',    icon: <Package />,      label: 'Pedidos' },
-    { id: 'addresses', icon: <MapPin />, label: 'Endereços' },
-    { id: 'favorites', icon: <Heart />,        label: 'Favoritos' },
-    { id: 'security',  icon: <ShieldCheck />,    label: 'Segurança' },
-  ];
+  const contagem = { orders: orders?.length, addresses: addresses?.length, favorites: favorites?.length };
+  const AbaAtual = ABAS.find((a) => a.id === aba);
 
   return (
     <div className="pf-page">
       <div className="pf-container">
-
-        {/* Sidebar */}
         <aside className="pf-sidebar">
           <div className="pf-avatar-block">
-            <div className="pf-avatar">{user?.name?.charAt(0).toUpperCase()}</div>
-            <div>
+            <div className="pf-avatar" aria-hidden="true">{user?.name?.charAt(0).toUpperCase()}</div>
+            <div className="pf-avatar-text">
               <p className="pf-avatar-name">{user?.name}</p>
               <p className="pf-avatar-email">{user?.email}</p>
             </div>
           </div>
 
-          <nav className="pf-nav">
-            {TABS.map(t => (
-              <button key={t.id} className={`pf-nav-item ${activeTab === t.id ? 'pf-nav-item--active' : ''}`} onClick={() => setActiveTab(t.id)}>
-                <span className="pf-nav-icon">{t.icon}</span>
-                <span className="pf-nav-label">{t.label}</span>
-                {t.id === 'orders'    && orders.length    > 0 && <span className="pf-nav-badge">{orders.length}</span>}
-                {t.id === 'addresses' && addresses.length > 0 && <span className="pf-nav-badge">{addresses.length}</span>}
-                {t.id === 'favorites' && favorites.length > 0 && <span className="pf-nav-badge">{favorites.length}</span>}
-                {/* Sem chevron: ele aparecia em TODOS os itens, sugerindo ida
-                    para outra página quando isto apenas troca de aba na mesma
-                    tela. O item ativo já se identifica pela barra laranja à
-                    esquerda e pelo peso da fonte. */}
-              </button>
+          <nav className="pf-nav" aria-label="Minha conta">
+            {ABAS.map(({ id, icon: Icone, label }) => (
+              <Link
+                key={id}
+                to={id === 'info' ? '/profile' : `/profile?tab=${id}`}
+                replace
+                className={`pf-nav-item${aba === id ? ' is-active' : ''}`}
+                aria-current={aba === id ? 'page' : undefined}
+              >
+                <Icone size={20} aria-hidden="true" />
+                <span className="pf-nav-label">{label}</span>
+                {contagem[id] > 0 && <span className="pf-nav-badge">{contagem[id]}</span>}
+              </Link>
             ))}
           </nav>
 
-          <button className="pf-logout" onClick={handleLogout}>
-            <SignOut /> Sair da conta
+          <button type="button" className="pf-logout" onClick={() => { logout(); navigate('/'); }}>
+            <SignOut size={20} aria-hidden="true" /> Sair da conta
           </button>
         </aside>
 
-        {/* Main */}
-        <main className="pf-main">
-          {message && (
-            <div className={`pf-alert pf-alert--${messageType}`}>
-              {messageType === 'success' ? <Check /> : <X />} {message}
-            </div>
+        <section className="pf-main" aria-labelledby="pf-titulo">
+          <h1 id="pf-titulo" className="pf-title">{AbaAtual.label}</h1>
+
+          {aba === 'info' && (
+            <div className="pf-card"><DadosPessoais key={user?.id} user={user} /></div>
           )}
 
-          {/* ── Meu Perfil ── */}
-          {activeTab === 'info' && (
+          {aba === 'orders' && (
             <div className="pf-card">
-              <div className="pf-card-head">
-                <h2>Informações Pessoais</h2>
-                {!editMode && (
-                  <button className="pf-btn-ghost" onClick={() => setEditMode(true)}><PencilSimple /> Editar</button>
-                )}
-              </div>
-              <form onSubmit={handleSubmitProfile} className="pf-form">
-                <div className="pf-field">
-                  <label>Email</label>
-                  <input type="email" value={user?.email} disabled />
-                  <span className="pf-field-hint">O e-mail não pode ser alterado</span>
-                </div>
-                <div className="pf-row">
-                  <div className="pf-field">
-                    <label>Nome Completo</label>
-                    <input type="text" name="name" value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} disabled={!editMode} />
-                  </div>
-                </div>
-                <div className="pf-row">
-                  <div className="pf-field">
-                    <label>Telefone</label>
-                    <input type="tel" name="phone" value={formData.phone} onChange={e => setFormData({...formData, phone: e.target.value})} disabled={!editMode} placeholder="(55) 99999-9999" />
-                  </div>
-                  <div className="pf-field">
-                    <label>CPF</label>
-                    <input type="text" name="cpf" value={formData.cpf} onChange={e => setFormData({...formData, cpf: e.target.value})} disabled={!editMode} placeholder="000.000.000-00" />
-                  </div>
-                </div>
-                {editMode && (
-                  <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><Check /> {loading ? 'Salvando...' : 'Salvar'}</button>
-                    <button type="button" className="pf-btn-secondary" onClick={() => { setEditMode(false); setFormData({ name: user.name, phone: user.phone || '', cpf: user.cpf || '' }); }}><X /> Cancelar</button>
-                  </div>
-                )}
-              </form>
-
-              {/* A faixa de contadores (Pedidos / Endereços / Favoritos) foi
-                  removida: repetia exatamente os três itens da barra lateral,
-                  que já mostra as mesmas contagens em badge. Três números
-                  grandes em colunas iguais é o formato de painel genérico — e
-                  aqui ainda exibia "0 Favoritos", um dado morto ocupando um
-                  terço da largura. As contagens vivem num lugar só agora. */}
-            </div>
-          )}
-
-          {/* ── Pedidos ── */}
-          {activeTab === 'orders' && (
-            <div className="pf-card">
-              <div className="pf-card-head">
-                <h2>Meus Pedidos</h2>
-                <Link to="/my-orders" className="pf-btn-ghost">Ver todos <CaretRight /></Link>
-              </div>
-              {orders.length === 0 ? (
-                <div className="pf-empty"><Package className="pf-empty-icon" /><p>Nenhum pedido ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
+              {orders === null ? null : orders.length === 0 ? (
+                <EmptyState icon={<Package size={40} />} title="Nenhum pedido ainda" headingLevel={2} action={<Button as={Link} to="/products">Ver produtos</Button>} />
               ) : (
-                <div className="pf-orders">
-                  {orders.slice(0, 5).map(order => {
-                    const st = STATUS_MAP[order.status] || STATUS_MAP.pending;
-                    return (
-                      <Link key={order.id} to={`/orders/${order.id}`} className="pf-order-row">
-                        <div className="pf-order-info">
-                          <span className="pf-order-num">#{order.orderNumber || order.id}</span>
-                          <span className="pf-order-date">{new Date(order.createdAt).toLocaleDateString('pt-BR', { day:'2-digit', month:'short', year:'numeric' })}</span>
-                        </div>
-                        <span className="pf-order-status">{st.label}</span>
-                        <span className="pf-order-price">R$ {Number(order.totalPrice || 0).toFixed(2)}</span>
-                        <CaretRight className="pf-order-arrow" />
-                      </Link>
-                    );
-                  })}
-                </div>
+                <>
+                  <ul className="pf-orders">
+                    {orders.map((order) => {
+                      const st = STATUS_PEDIDO[order.status] || STATUS_PEDIDO.pending;
+                      return (
+                        <li key={order.id}>
+                          <Link to={`/orders/${order.id}`} className="pf-order-row">
+                            <span className="pf-order-info">
+                              <span className="pf-order-num">Pedido #{order.orderNumber || order.id}</span>
+                              <span className="pf-order-date">{new Date(order.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                            </span>
+                            {aguardandoPagamento(order) ? <Badge tone="warning">Aguardando pagamento</Badge> : <Badge tone={st.tone}>{st.label}</Badge>}
+                            <span className="pf-order-price">{formatarMoeda(order.totalPrice)}</span>
+                            <CaretRight size={18} aria-hidden="true" className="pf-order-arrow" />
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                  <Link to="/my-orders" className="pf-more">Ver todos os pedidos</Link>
+                </>
               )}
             </div>
           )}
 
-          {/* ── Endereços ── */}
-          {activeTab === 'addresses' && (
+          {aba === 'addresses' && (
             <div className="pf-card">
-              <div className="pf-card-head">
-                <h2>Meus Endereços</h2>
-                <button className="pf-btn-ghost" onClick={() => setAddingAddress(v => !v)}><Plus /> Adicionar</button>
-              </div>
-
-              {addingAddress && (
-                <form onSubmit={handleAddAddress} className="pf-form pf-addr-form">
-                  <div className="pf-row">
-                    <div className="pf-field" style={{flex:2}}>
-                      <label>Rua / Logradouro</label>
-                      <input required value={newAddress.street} onChange={e => setNewAddress({...newAddress, street: e.target.value})} placeholder="Rua das Flores" />
-                    </div>
-                    <div className="pf-field">
-                      <label>Número</label>
-                      <input required value={newAddress.number} onChange={e => setNewAddress({...newAddress, number: e.target.value})} placeholder="123" />
-                    </div>
-                  </div>
-                  <div className="pf-row">
-                    <div className="pf-field">
-                      <label>Complemento</label>
-                      <input value={newAddress.complement} onChange={e => setNewAddress({...newAddress, complement: e.target.value})} placeholder="Apto 2" />
-                    </div>
-                    <div className="pf-field">
-                      <label>Bairro</label>
-                      <input required value={newAddress.neighborhood} onChange={e => setNewAddress({...newAddress, neighborhood: e.target.value})} placeholder="Centro" />
-                    </div>
-                  </div>
-                  <div className="pf-row">
-                    <div className="pf-field" style={{flex:2}}>
-                      <label>Cidade</label>
-                      <input required value={newAddress.city} onChange={e => setNewAddress({...newAddress, city: e.target.value})} placeholder="Uruguaiana" />
-                    </div>
-                    <div className="pf-field">
-                      <label>Estado</label>
-                      <input required value={newAddress.state} onChange={e => setNewAddress({...newAddress, state: e.target.value})} placeholder="RS" maxLength={2} />
-                    </div>
-                    <div className="pf-field">
-                      <label>CEP</label>
-                      <input required value={newAddress.cep} onChange={e => setNewAddress({...newAddress, cep: e.target.value})} placeholder="97500-000" />
-                    </div>
-                  </div>
-                  <div className="pf-actions">
-                    <button type="submit" className="pf-btn-primary" disabled={loading}><Check /> {loading ? 'Salvando...' : 'Salvar endereço'}</button>
-                    <button type="button" className="pf-btn-secondary" onClick={() => setAddingAddress(false)}><X /> Cancelar</button>
-                  </div>
-                </form>
+              {addingAddress ? (
+                <AddressForm
+                  inicial={{ name: user?.name || '', phone: formatarTelefone(user?.phone || '') }}
+                  podeCancelar
+                  onCancelar={() => setAddingAddress(false)}
+                  onSalvo={(a) => {
+                    setAddresses((prev) => [...(prev || []).map((x) => (a.isDefault ? { ...x, isDefault: false } : x)), a]);
+                    setAddingAddress(false);
+                    toast.success('Endereço salvo.');
+                  }}
+                />
+              ) : (
+                <Button variant="secondary" iconLeft={<Plus size={18} />} onClick={() => setAddingAddress(true)}>Novo endereço</Button>
               )}
 
-              {addresses.length === 0 && !addingAddress ? (
-                <div className="pf-empty"><MapPin className="pf-empty-icon" /><p>Nenhum endereço cadastrado</p></div>
-              ) : (
-                <div className="pf-addr-grid">
-                  {addresses.map(addr => (
-                    <div key={addr.id} className="pf-addr-card">
-                      <div className="pf-addr-top">
-                        <MapPin className="pf-addr-pin" />
-                        <button className="pf-addr-del" onClick={() => handleDeleteAddress(addr.id)} title="Excluir"><Trash /></button>
+              {addresses?.length === 0 && !addingAddress && (
+                <EmptyState icon={<MapPin size={40} />} title="Nenhum endereço salvo" headingLevel={2}>
+                  Salve um endereço para não precisar digitar de novo no checkout.
+                </EmptyState>
+              )}
+              {addresses?.length > 0 && (
+                <ul className="pf-addr-grid">
+                  {addresses.map((addr) => (
+                    <li key={addr.id} className={`pf-addr-card${addr.isDefault ? ' is-default' : ''}`}>
+                      <p className="pf-addr-name">
+                        {addr.name}
+                        {addr.isDefault && <Badge tone="primary">Padrão</Badge>}
+                      </p>
+                      <p>{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
+                      <p>{addr.neighborhood && `${addr.neighborhood}, `}{addr.city}/{addr.state} · CEP {addr.cep}</p>
+                      <div className="pf-addr-actions">
+                        {!addr.isDefault && (
+                          <button type="button" className="pf-link" onClick={() => tornarPadrao(addr)}>
+                            <Star size={16} aria-hidden="true" /> Usar como padrão
+                          </button>
+                        )}
+                        <button type="button" className="pf-link pf-link--danger" onClick={() => excluirEndereco(addr)}>
+                          <Trash size={16} aria-hidden="true" /> Excluir
+                        </button>
                       </div>
-                      <p className="pf-addr-street">{addr.street}, {addr.number}{addr.complement ? ` – ${addr.complement}` : ''}</p>
-                      <p className="pf-addr-city">{addr.neighborhood && `${addr.neighborhood}, `}{addr.city} – {addr.state}</p>
-                      <p className="pf-addr-cep">CEP: {addr.zipCode || addr.cep}</p>
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               )}
             </div>
           )}
 
-          {/* ── Favoritos ── */}
-          {activeTab === 'favorites' && (
+          {aba === 'favorites' && (
             <div className="pf-card">
-              <div className="pf-card-head">
-                <h2>Meus Favoritos</h2>
-                <Link to="/products" className="pf-btn-ghost">Ver produtos <CaretRight /></Link>
-              </div>
-              {favorites.length === 0 ? (
-                <div className="pf-empty"><Heart className="pf-empty-icon" /><p>Nenhum favorito ainda</p><Link to="/products" className="pf-btn-primary">Explorar produtos</Link></div>
+              {favorites === null ? null : favorites.length === 0 ? (
+                <EmptyState icon={<Heart size={40} />} title="Nenhum favorito ainda" headingLevel={2} action={<Button as={Link} to="/products">Ver produtos</Button>}>
+                  No carrinho, “Salvar para depois” guarda o produto aqui.
+                </EmptyState>
               ) : (
-                <div className="pf-fav-grid">
-                  {favorites.map(fav => {
+                <ul className="pf-fav-grid">
+                  {favorites.map((fav) => {
                     const prod = fav.Product ?? fav;
+                    const esgotado = Number(prod.stock) <= 0;
                     return (
-                      <div key={prod.id} className="pf-fav-card">
-                        <button className="pf-fav-del" onClick={() => handleRemoveFavorite(prod.id)} title="Remover"><X /></button>
-                        <Link to={`/products/${prod.id}`}>
-                          {prod.images?.[0]
-                            ? <img src={prod.images[0]} alt={prod.name} className="pf-fav-img" />
-                            : <div className="pf-fav-img pf-fav-img--empty"><Package /></div>
-                          }
-                          <div className="pf-fav-info">
-                            <span className="pf-fav-name">{prod.name}</span>
-                            <span className="pf-fav-price">R$ {Number(prod.price || 0).toFixed(2)}</span>
-                          </div>
+                      <li key={prod.id} className="pf-fav-card">
+                        <Link to={caminhoDoProduto(prod)} className="pf-fav-link">
+                          <span className="pf-fav-img">
+                            {prod.image
+                              ? <img src={getOptimizedImageUrl(prod.image, { width: 240 })} alt="" width={120} height={120} loading="lazy" />
+                              : <Package size={28} aria-hidden="true" />}
+                          </span>
+                          <span className="pf-fav-name">{prod.name}</span>
                         </Link>
-                      </div>
+                        <Price product={prod} size="sm" showInstallments={false} />
+                        <div className="pf-fav-actions">
+                          <Button
+                            size="sm"
+                            disabled={esgotado}
+                            iconLeft={<ShoppingCart size={16} />}
+                            onClick={() => adicionarAoCarrinho(prod, 1)}
+                          >
+                            {esgotado ? 'Esgotado' : 'Adicionar'}
+                          </Button>
+                          <button type="button" className="pf-icon-btn" onClick={() => removerFavorito(prod)} aria-label={`Remover ${prod.name} dos favoritos`}>
+                            <X size={18} aria-hidden="true" />
+                          </button>
+                        </div>
+                      </li>
                     );
                   })}
-                </div>
+                </ul>
               )}
             </div>
           )}
 
-          {/* ── Segurança ── */}
-          {activeTab === 'security' && (
-            <div className="pf-card">
-              <div className="pf-card-head">
-                <h2>Segurança</h2>
+          {aba === 'security' && (
+            <>
+              <div className="pf-card">
+                <h2 className="pf-card-title">Alterar senha</h2>
+                <p className="pf-muted">Entrou com Google ou Facebook e nunca criou senha? Use “Esqueci minha senha” na tela de entrar para criar uma.</p>
+                <TrocarSenha />
               </div>
-              <form onSubmit={handleChangePassword} className="pf-form">
-                <p className="pf-section-sub">Alterar senha</p>
-                {['currentPassword', 'newPassword', 'confirmPassword'].map(field => (
-                  <div className="pf-field" key={field}>
-                    <label>{field === 'currentPassword' ? 'Senha atual' : field === 'newPassword' ? 'Nova senha' : 'Confirmar nova senha'}</label>
-                    <div className="pf-pwd-wrap">
-                      <input
-                        type={showPwd[field.replace('Password','').replace('confirm','confirm')] ? 'text' : 'password'}
-                        name={field}
-                        value={passwordData[field]}
-                        onChange={e => setPasswordData({...passwordData, [field]: e.target.value})}
-                        required
-                      />
-                      <button type="button" className="pf-pwd-eye" onClick={() => {
-                        const k = field === 'currentPassword' ? 'current' : field === 'newPassword' ? 'new' : 'confirm';
-                        setShowPwd(p => ({...p, [k]: !p[k]}));
-                      }}>
-                        {showPwd[field === 'currentPassword' ? 'current' : field === 'newPassword' ? 'new' : 'confirm'] ? <EyeSlash /> : <Eye />}
-                      </button>
-                    </div>
-                  </div>
-                ))}
-                <div className="pf-actions">
-                  <button type="submit" className="pf-btn-primary" disabled={loading}><Lock /> {loading ? 'Alterando...' : 'Alterar Senha'}</button>
-                </div>
-              </form>
 
-              <div className="pf-security-tips">
-                <p className="pf-section-sub">Dicas de segurança</p>
-                <ul>
-                  <li>✓ Mínimo de 8 caracteres</li>
-                  <li>✓ Combine maiúsculas, minúsculas e números</li>
-                  <li>✓ Não compartilhe sua senha</li>
-                  <li>✓ Altere periodicamente</li>
-                </ul>
+              <div className="pf-card pf-danger-zone">
+                <h2 className="pf-card-title">Excluir conta</h2>
+                <p className="pf-muted">
+                  Apaga seus dados pessoais, endereços, favoritos e avaliações. Pedidos já feitos ficam guardados
+                  sem seus dados, como exige a lei fiscal. <Link to="/politica-de-privacidade#retencao">Saiba mais</Link>.
+                </p>
+                <div>
+                  <Button variant="danger" onClick={excluirConta} loading={excluindo} iconLeft={<Trash size={18} />}>
+                    Excluir minha conta
+                  </Button>
+                </div>
               </div>
-            </div>
+            </>
           )}
-        </main>
+        </section>
       </div>
     </div>
   );
 }
-

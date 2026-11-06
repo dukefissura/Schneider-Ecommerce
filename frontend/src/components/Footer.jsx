@@ -1,17 +1,13 @@
-import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import api from '../services/api';
+import { useStoreSettings } from '../context/StoreSettingsContext';
 import './Footer.css';
+import { formatarTelefone, whatsappLink } from '../utils/whatsapp';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
-  const [settings, setSettings] = useState({});
-
-  useEffect(() => {
-    api.get('/store-settings').then(res => setSettings(res.data || {})).catch(() => {});
-  }, []);
-
-  const s = settings;
+  // Do contexto: antes o rodape fazia a propria requisicao a
+  // /store-settings, repetindo a que o contexto ja faz em toda pagina.
+  const { settings: s } = useStoreSettings();
 
   const handleLogoFallback = (event) => {
     event.currentTarget.onerror = null;
@@ -27,18 +23,22 @@ export default function Footer() {
               src={s.footer_logo_url || '/logo-ferragem-schneider.png'}
               alt={s.store_name || 'Ferragem Schneider'}
               className="footer-logo"
+              width="520"
+              height="253"
+              loading="lazy"
+              decoding="async"
               onError={handleLogoFallback}
             />
             <h4>Sobre</h4>
-            <p>{s.store_description || 'Loja online especializada em ferragens de qualidade para seus projetos.'}</p>
+            <p>{s.store_description || 'Ferragens e material de construção em Uruguaiana, com retirada na loja.'}</p>
           </div>
           <div className="footer-section links">
-            <h4>Links Úteis</h4>
+            <h4>Links úteis</h4>
             <ul>
               <li><Link to="/">Home</Link></li>
               <li><Link to="/products">Produtos</Link></li>
               <li><Link to="/cart">Carrinho</Link></li>
-              <li><Link to="/sobre">Sobre Nós</Link></li>
+              <li><Link to="/sobre">Sobre nós</Link></li>
             </ul>
           </div>
           <div className="footer-section links">
@@ -83,7 +83,7 @@ export default function Footer() {
               {(s.store_whatsapp) && (
                 <li>
                   <span className="label">WhatsApp:</span>
-                  <a href={`https://wa.me/${s.store_whatsapp.replace(/\D/g,'')}`} target="_blank" rel="noreferrer">{s.store_whatsapp}</a>
+                  <a href={whatsappLink(s)} target="_blank" rel="noreferrer">{formatarTelefone(s.store_whatsapp)}</a>
                 </li>
               )}
             </ul>
@@ -100,8 +100,8 @@ export default function Footer() {
           </div>
           <div className="footer-section security">
             <h4>Segurança</h4>
-            <p>Pagamentos seguros via Mercado Pago</p>
-            <p>Dados protegidos e criptografados</p>
+            <p>Pagamento processado pelo Mercado Pago</p>
+            <p>Conexão protegida (HTTPS)</p>
           </div>
         </div>
         <div className="footer-bottom">

@@ -1,41 +1,105 @@
 const { Product, StockMovement } = require('../models');
-const { Op } = require('sequelize');
+const { sequelize } = require('../config/database');
+const { Op, literal } = require('sequelize');
+const { ESTOQUE_MINIMO_PADRAO, whereParaRepor } = require('../services/StockService');
+const logger = require('../utils/logger');
+
+// Mesmos valores do ENUM do model StockMovement.
+const TIPOS_VALIDOS = ['in', 'out', 'adjustment'];
 
 exports.getStock = async (req, res) => {
   try {
-    const { filter } = req.query; // 'low' | 'out' | all
+    // 'repor': ativos no minimo ou abaixo (inclui zerados) | 'low': no minimo
+    // mas ainda com estoque | 'out': zerados | sem filtro: todos.
+    const { filter } = req.query;
     let where = {};
-    if (filter === 'low')  where = { stock: { [Op.gt]: 0, [Op.lte]: 5 } };
-    if (filter === 'out')  where = { stock: { [Op.lte]: 0 } };
-    const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'price', 'active'] });
-    res.json(products);
+    if (filter === 'repor') where = whereParaRepor();
+    if (filter === 'low') {
+      where = { stock: { [Op.gt]: 0 }, [Op.and]: [literal(`\`Product\`.\`stock\` <= COALESCE(\`Product\`.\`minStock\`, ${ESTOQUE_MINIMO_PADRAO})`)] };
+    }
+    if (filter === 'out') where = { stock: { [Op.lte]: 0 } };
+    const products = await Product.findAll({ where, order: [['stock', 'ASC'], ['name', 'ASC']], attributes: ['id', 'name', 'sku', 'stock', 'minStock', 'price', 'active'] });
+    res.json({ padrao: ESTOQUE_MINIMO_PADRAO, produtos: products });
   } catch (err) {
-    console.error('Erro ao buscar estoque:', err);
+    logger.error('Erro ao buscar estoque:', err);
     res.status(500).json({ message: 'Erro ao buscar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };
 
 exports.adjustStock = async (req, res) => {
+  const { productId, type, quantity, reason } = req.body;
+
+  if (!productId || !type || quantity === undefined || quantity === null || quantity === '') {
+    return res.status(400).json({ message: 'productId, type e quantity são obrigatórios' });
+  }
+
+  if (!TIPOS_VALIDOS.includes(type)) {
+    // Antes um tipo desconhecido passava direto: o estoque ficava intacto mas
+    // o StockMovement era criado assim mesmo, com valor fora do ENUM.
+    return res.status(400).json({ message: `Tipo inválido. Use: ${TIPOS_VALIDOS.join(', ')}` });
+  }
+
+  // `parseInt('abc')` e NaN, e o codigo anterior somava isso ao estoque —
+  // gravava NaN na coluna sem nenhuma checagem.
+  const qty = Number(quantity);
+  if (!Number.isInteger(qty) || qty < 0) {
+    return res.status(400).json({ message: 'quantity deve ser um número inteiro não negativo' });
+  }
+
+  // Transacao com lock da linha: dois admins ajustando o mesmo produto ao
+  // mesmo tempo liam o estoque antigo e o ultimo a gravar sobrescrevia o
+  // outro. E o movimento era criado FORA de qualquer transacao — se falhasse,
+  // o estoque mudava sem deixar rastro no livro.
+  const transaction = await sequelize.transaction();
   try {
-    const { productId, type, quantity, reason } = req.body;
-    if (!productId || !type || !quantity) return res.status(400).json({ message: 'productId, type e quantity são obrigatórios' });
+    const product = await Product.findByPk(productId, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!product) {
+      await transaction.rollback();
+      return res.status(404).json({ message: 'Produto não encontrado' });
+    }
 
-    const product = await Product.findByPk(productId);
-    if (!product) return res.status(404).json({ message: 'Produto não encontrado' });
-
-    const qty = parseInt(quantity);
     let newStock = product.stock;
-    if (type === 'in')         newStock += qty;
-    else if (type === 'out')   newStock = Math.max(0, newStock - qty);
-    else if (type === 'adjustment') newStock = qty;
+    if (type === 'in') newStock += qty;
+    else if (type === 'out') newStock = Math.max(0, newStock - qty);
+    else newStock = qty; // 'adjustment': define o valor absoluto
 
-    await product.update({ stock: newStock });
-    await StockMovement.create({ productId, type, quantity: qty, reason: reason || null, userId: req.user?.id || null });
+    await product.update({ stock: newStock }, { transaction });
+    await StockMovement.create({
+      productId,
+      type,
+      quantity: qty,
+      reason: reason || null,
+      userId: req.user?.id || null,
+    }, { transaction });
+
+    await transaction.commit();
 
     res.json({ product: { id: product.id, name: product.name, stock: newStock } });
   } catch (err) {
-    console.error('Erro ao ajustar estoque:', err);
+    await transaction.rollback();
+    logger.error('Erro ao ajustar estoque:', err);
     res.status(500).json({ message: 'Erro ao ajustar estoque', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
+  }
+};
+
+/** PATCH /api/stock/:id/min — estoque minimo do produto (null = padrao). */
+exports.setMinStock = async (req, res) => {
+  const bruto = req.body?.minStock;
+  const minimo = bruto === null || bruto === '' || bruto === undefined ? null : Number(bruto);
+  if (minimo !== null && (!Number.isInteger(minimo) || minimo < 0 || minimo > 100000)) {
+    return res.status(400).json({ message: 'O mínimo deve ser um número inteiro de 0 a 100000, ou vazio para usar o padrão.' });
+  }
+  try {
+    const product = await Product.findByPk(req.params.id);
+    if (!product) return res.status(404).json({ message: 'Produto não encontrado' });
+    await product.update({ minStock: minimo });
+    res.json({ id: product.id, minStock: product.minStock, padrao: ESTOQUE_MINIMO_PADRAO });
+  } catch (err) {
+    logger.error('Erro ao salvar estoque mínimo:', err);
+    res.status(500).json({ message: 'Erro ao salvar o estoque mínimo' });
   }
 };
 
@@ -51,7 +115,7 @@ exports.getMovements = async (req, res) => {
     });
     res.json(movements);
   } catch (err) {
-    console.error('Erro ao buscar movimentações:', err);
+    logger.error('Erro ao buscar movimentações:', err);
     res.status(500).json({ message: 'Erro ao buscar movimentações', ...(process.env.NODE_ENV === 'development' && { error: err.message }) });
   }
 };

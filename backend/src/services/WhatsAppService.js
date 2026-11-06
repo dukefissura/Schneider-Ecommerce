@@ -1,5 +1,6 @@
 const axios = require('axios');
 const { getApiUrl, getAuthHeader } = require('../config/whatsapp');
+const logger = require('../utils/logger');
 
 class WhatsAppService {
   /**
@@ -27,10 +28,10 @@ class WhatsAppService {
         headers: getAuthHeader(),
       });
 
-      console.log('WhatsApp message sent:', response.data);
+      logger.info('WhatsApp message sent:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Error sending WhatsApp message:', error.response?.data || error.message);
+      logger.error('Error sending WhatsApp message:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -62,10 +63,10 @@ class WhatsAppService {
         headers: getAuthHeader(),
       });
 
-      console.log('WhatsApp template message sent:', response.data);
+      logger.info('WhatsApp template message sent:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Error sending WhatsApp template:', error.response?.data || error.message);
+      logger.error('Error sending WhatsApp template:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -107,10 +108,10 @@ class WhatsAppService {
         headers: getAuthHeader(),
       });
 
-      console.log('WhatsApp button message sent:', response.data);
+      logger.info('WhatsApp button message sent:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Error sending WhatsApp button message:', error.response?.data || error.message);
+      logger.error('Error sending WhatsApp button message:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -147,10 +148,10 @@ class WhatsAppService {
         headers: getAuthHeader(),
       });
 
-      console.log('WhatsApp list message sent:', response.data);
+      logger.info('WhatsApp list message sent:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Error sending WhatsApp list message:', error.response?.data || error.message);
+      logger.error('Error sending WhatsApp list message:', error.response?.data || error.message);
       throw error;
     }
   }
@@ -181,10 +182,10 @@ class WhatsAppService {
         headers: getAuthHeader(),
       });
 
-      console.log('WhatsApp image message sent:', response.data);
+      logger.info('WhatsApp image message sent:', response.data);
       return response.data;
     } catch (error) {
-      console.error('Error sending WhatsApp image:', error.response?.data || error.message);
+      logger.error('Error sending WhatsApp image:', error.response?.data || error.message);
       throw error;
     }
   }

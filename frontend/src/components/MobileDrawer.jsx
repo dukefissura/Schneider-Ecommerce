@@ -1,21 +1,22 @@
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { CaretRight, House, Info, Package, ShieldCheck, SignOut, Storefront, User, X } from '@phosphor-icons/react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import api from '../services/api';
+import useCategories from '../utils/useCategories';
 import { resolveAxis } from '../utils/useSwipe';
+import BotaoTema from './BotaoTema';
 import './MobileDrawer.css';
 
 const NAV_ITEMS = [
   { to: '/', icon: <House />, label: 'Início' },
   { to: '/products', icon: <Storefront />, label: 'Produtos' },
-  { to: '/sobre', icon: <Info />, label: 'Sobre Nós' },
+  { to: '/sobre', icon: <Info />, label: 'Sobre nós' },
 ];
 
 const USER_ITEMS = [
-  { to: '/profile', icon: <User />, label: 'Minha Conta' },
-  { to: '/my-orders', icon: <Package />, label: 'Meus Pedidos' },
+  { to: '/profile', icon: <User />, label: 'Minha conta' },
+  { to: '/my-orders', icon: <Package />, label: 'Meus pedidos' },
 ];
 
 const SKELETON_ROWS = 6;
@@ -50,9 +51,8 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const [categories, setCategories] = useState([]);
-  const [loadingCategories, setLoadingCategories] = useState(true);
-  const [categoriesFailed, setCategoriesFailed] = useState(false);
+  // Erro aparece na tela: antes era engolido e o esqueleto piscava em vao.
+  const { categorias: categories, carregando: loadingCategories, erro: categoriesFailed } = useCategories();
 
   const drawerRef = useRef(null);
   const closeBtnRef = useRef(null);
@@ -70,17 +70,6 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
      re-roda o efeito: se o timer morresse no cleanup, o transform inline
      nunca sairia do painel e ele deixaria de abrir na vez seguinte. */
   const settleTimerRef = useRef(null);
-
-  useEffect(() => {
-    api.get('/categories').then(r => {
-      const raw = Array.isArray(r.data) ? r.data : (r.data?.data || []);
-      setCategories(raw.filter(c => c && c.name));
-    }).catch(() => {
-      /* Antes o erro era engolido em silencio. Com o esqueleto isso ficou pior:
-         seis linhas piscando que resolvem em nada, sem explicacao. */
-      setCategoriesFailed(true);
-    }).finally(() => setLoadingCategories(false));
-  }, []);
 
   useEffect(() => { onClose(); }, [location.pathname]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -356,7 +345,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
         {/* Header */}
         <header className="mobile-drawer-header">
           <Link to="/" className="mobile-drawer-logo-link">
-            <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" className="mobile-drawer-logo" />
+            <img src="/logo-ferragem-schneider.png" alt="Ferragem Schneider" className="mobile-drawer-logo" width="520" height="253" loading="lazy" decoding="async" />
           </Link>
           <button ref={closeBtnRef} className="mobile-drawer-close" onClick={onClose} aria-label="Fechar menu">
             <X />
@@ -439,7 +428,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
 
           {user && (
             <>
-              <p className="mobile-drawer-section-label">Minha Conta</p>
+              <p className="mobile-drawer-section-label">Minha conta</p>
               {USER_ITEMS.map(item => {
                 const isActive = location.pathname === item.to;
                 return (
@@ -466,7 +455,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
                   <span className="mobile-drawer-item-icon">
                     <ShieldCheck />
                   </span>
-                  <span className="mobile-drawer-item-label">Painel Admin</span>
+                  <span className="mobile-drawer-item-label">Painel admin</span>
                   <CaretRight className="mobile-drawer-item-arrow" aria-hidden="true" />
                 </Link>
               )}
@@ -476,6 +465,7 @@ export default function MobileDrawer({ isOpen, onClose, onOpen }) {
 
         {/* Footer */}
         <footer className="mobile-drawer-footer">
+          <BotaoTema comTexto />
           {user && (
             <button className="mobile-drawer-logout-btn" onClick={handleLogout}>
               <SignOut />

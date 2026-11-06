@@ -3,8 +3,19 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/png" href="/logo-ferragem-schneider.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)" />
+    <!-- Antes de qualquer CSS: aplica o tema salvo sem piscar (public/tema.js). -->
+    <script src="/tema.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- Título e description aqui são só o fallback do `npm run dev`. Em
+         produção o Express substitui este bloco por tags específicas da rota,
+         com Open Graph e JSON-LD (backend/src/services/SeoService.js) — o
+         React não serve porque crawler de rede social não executa JS. -->
     <title>Ferragem Schneider - Loja Online de Material de Construção</title>
+    <meta name="description" content="Ferragens, ferramentas e materiais de construção em Uruguaiana — RS. Compre online e retire na loja ou receba em casa." />
     <!-- Reduz latência de DNS + handshake TLS para imagens Cloudinary -->
     <link rel="preconnect" href="https://res.cloudinary.com" crossorigin />
     <link rel="dns-prefetch" href="//res.cloudinary.com" />

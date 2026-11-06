@@ -1,226 +1,223 @@
-import React, { useState, useEffect } from 'react';
-
+import { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { PencilSimple, Plus, Trash } from '@phosphor-icons/react';
 import api from '../services/api';
 import AdminLayout from '../components/AdminLayout';
-import { X } from '@phosphor-icons/react';
+import DataTable from '../components/admin/DataTable';
+import Button from '../components/ui/Button';
+import Modal from '../components/ui/Modal';
+import { Input, Select } from '../components/ui/Field';
+import { Pagination } from '../components/ui/Navigation';
+import { toast, confirmar } from '../components/ui/feedback';
+import { camposDoErro, mensagemDeErro } from '../utils/apiError';
+import { formatarMoeda } from '../utils/format';
+import './AdminCoupons.css';
 
-const EMPTY_FORM = {
-  code: '', discountType: 'percentage', discountValue: '', minOrderAmount: '',
-  maxUses: '', expiresAt: '', isActive: true,
-};
+const FILTROS = [
+  { value: '', label: 'Todos' },
+  { value: 'ativos', label: 'Valendo' },
+  { value: 'inativos', label: 'Desativados' },
+  { value: 'vencidos', label: 'Vencidos' },
+];
 
-export default function AdminCoupons() {
-  const [coupons, setCoupons] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [modal, setModal]     = useState(null);
-  const [form, setForm]       = useState(EMPTY_FORM);
-  const [saving, setSaving]   = useState(false);
-  const [error, setError]     = useState('');
+// Datas do formulário são dias de Brasília: o início vale da 0h, o fim até
+// 23h59. Mandar só "2026-10-31" virava 0h UTC — o cupom morria às 21h do dia 30.
+const inicioDoDia = (d) => (d ? `${d}T00:00:00-03:00` : null);
+const fimDoDia = (d) => (d ? `${d}T23:59:59-03:00` : null);
+const diaLocal = (iso) => (iso ? new Date(new Date(iso).getTime() - 3 * 3600e3).toISOString().slice(0, 10) : '');
 
-  useEffect(() => { fetchCoupons(); }, []);
+const hoje = () => diaLocal(new Date().toISOString());
 
-  const fetchCoupons = async () => {
+const VAZIO = { code: '', description: '', discountType: 'percentage', discountValue: '', minOrderValue: '', maxUses: '', validFrom: '', validUntil: '' };
+
+function FormCupom({ cupom, onFechar, onSalvo }) {
+  const editando = Boolean(cupom?.id);
+  const [form, setForm] = useState(() => (editando ? {
+    code: cupom.code,
+    description: cupom.description || '',
+    discountType: cupom.discountType,
+    discountValue: String(cupom.discountValue ?? ''),
+    minOrderValue: Number(cupom.minOrderValue) > 0 ? String(cupom.minOrderValue) : '',
+    maxUses: cupom.maxUses ? String(cupom.maxUses) : '',
+    validFrom: diaLocal(cupom.validFrom),
+    validUntil: diaLocal(cupom.validUntil),
+  } : { ...VAZIO, validFrom: hoje() }));
+  const [erros, setErros] = useState({});
+  const [salvando, setSalvando] = useState(false);
+  const mudar = (k) => (e) => { setForm((f) => ({ ...f, [k]: e.target.value })); setErros((x) => ({ ...x, [k]: undefined })); };
+
+  const salvar = async (ev) => {
+    ev.preventDefault();
+    const e = {};
+    const valor = Number(String(form.discountValue).replace(',', '.'));
+    if (!/^[A-Z0-9_-]{3,30}$/i.test(form.code.trim())) e.code = 'De 3 a 30 letras, números, - ou _.';
+    if (!Number.isFinite(valor) || valor <= 0) e.discountValue = 'Informe um desconto maior que zero.';
+    else if (form.discountType === 'percentage' && valor > 100) e.discountValue = 'Percentual de no máximo 100%.';
+    if (!form.validFrom) e.validFrom = 'Informe o início.';
+    if (!form.validUntil) e.validUntil = 'Informe o fim.';
+    else if (form.validFrom && form.validUntil < form.validFrom) e.validUntil = 'O fim precisa ser no início ou depois.';
+    setErros(e);
+    if (Object.keys(e).length) return;
+
+    setSalvando(true);
+    const corpo = {
+      code: form.code.trim().toUpperCase(),
+      description: form.description.trim() || null,
+      discountType: form.discountType,
+      discountValue: valor,
+      minOrderValue: form.minOrderValue ? Number(String(form.minOrderValue).replace(',', '.')) : 0,
+      maxUses: form.maxUses ? parseInt(form.maxUses, 10) : null,
+      validFrom: inicioDoDia(form.validFrom),
+      validUntil: fimDoDia(form.validUntil),
+    };
     try {
-      setLoading(true);
-      const res = await api.get('/coupons');
-      setCoupons(res.data?.data || res.data || []);
+      if (editando) await api.put(`/coupons/${cupom.id}`, corpo);
+      else await api.post('/coupons', corpo);
+      toast.success(editando ? `Cupom ${corpo.code} atualizado.` : `Cupom ${corpo.code} criado.`);
+      onSalvo();
     } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
+      toast.error(mensagemDeErro(err, 'Não foi possível salvar o cupom.'));
+      setErros(camposDoErro(err));
+      setSalvando(false);
     }
-  };
-
-  const openNew  = () => { setForm(EMPTY_FORM); setError(''); setModal('new'); };
-  const openEdit = (c) => {
-    setForm({
-      code: c.code, discountType: c.discountType || 'percentage',
-      discountValue: c.discountValue || c.discount || '',
-      minOrderAmount: c.minOrderAmount || '', maxUses: c.maxUses || '',
-      expiresAt: c.expiresAt ? c.expiresAt.substring(0, 10) : '',
-      isActive: c.isActive !== false,
-    });
-    setError(''); setModal(c);
-  };
-  const closeModal = () => setModal(null);
-
-  const handleSave = async (e) => {
-    e.preventDefault();
-    if (!form.code.trim() || !form.discountValue) { setError('Código e valor são obrigatórios'); return; }
-    setSaving(true); setError('');
-    try {
-      const payload = {
-        ...form,
-        discountValue: parseFloat(form.discountValue),
-        minOrderAmount: form.minOrderAmount ? parseFloat(form.minOrderAmount) : null,
-        maxUses: form.maxUses ? parseInt(form.maxUses) : null,
-        expiresAt: form.expiresAt || null,
-      };
-      if (modal === 'new') {
-        await api.post('/coupons', payload);
-      } else {
-        await api.put(`/coupons/${modal.id}`, payload);
-      }
-      closeModal();
-      fetchCoupons();
-    } catch (err) {
-      setError(err.response?.data?.message || 'Erro ao salvar cupom');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDelete = async (coupon) => {
-    if (!window.confirm(`Deletar o cupom "${coupon.code}"?`)) return;
-    try {
-      await api.delete(`/coupons/${coupon.id}`);
-      fetchCoupons();
-    } catch (err) {
-      alert('Erro ao deletar: ' + (err.response?.data?.message || err.message));
-    }
-  };
-
-  const toggleActive = async (coupon) => {
-    try {
-      await api.put(`/coupons/${coupon.id}`, { isActive: !coupon.isActive });
-      fetchCoupons();
-    } catch (err) {
-      alert('Erro: ' + (err.response?.data?.message || err.message));
-    }
-  };
-
-  const fmtDiscount = (c) => {
-    const val = c.discountValue || c.discount || 0;
-    return c.discountType === 'fixed' ? `R$ ${Number(val).toFixed(2)}` : `${val}%`;
   };
 
   return (
-    <AdminLayout title="Cupons de Desconto">
-      <div className="admin-section">
-        <div className="admin-section-header">
-          <h2 className="admin-section-title">Cupons ({coupons.length})</h2>
-          <button className="btn-admin primary" onClick={openNew}>+ Novo Cupom</button>
-        </div>
-
-        {loading ? (
-          <div className="admin-loading"><div className="admin-spinner"></div></div>
-        ) : coupons.length === 0 ? (
-          <div className="admin-empty"><div className="admin-empty-icon">🏷</div><p>Nenhum cupom cadastrado</p></div>
-        ) : (
-          <div className="admin-table-wrap">
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Código</th>
-                  <th>Desconto</th>
-                  <th>Pedido mín.</th>
-                  <th>Usos</th>
-                  <th>Validade</th>
-                  <th>Status</th>
-                  <th>Ações</th>
-                </tr>
-              </thead>
-              <tbody>
-                {coupons.map(c => {
-                  const expired = c.expiresAt && new Date(c.expiresAt) < new Date();
-                  return (
-                    <tr key={c.id}>
-                      <td><strong style={{ fontFamily: 'monospace', fontSize: 14 }}>{c.code}</strong></td>
-                      <td>{fmtDiscount(c)}</td>
-                      <td style={{ color: '#6b7280' }}>{c.minOrderAmount ? `R$ ${Number(c.minOrderAmount).toFixed(2)}` : '-'}</td>
-                      <td style={{ color: '#6b7280' }}>{c.usedCount || 0}{c.maxUses ? ` / ${c.maxUses}` : ''}</td>
-                      <td style={{ color: expired ? '#dc2626' : '#374151', fontSize: '13px' }}>
-                        {c.expiresAt ? new Date(c.expiresAt).toLocaleDateString('pt-BR') : 'Sem validade'}
-                        {expired && <span style={{ marginLeft: 4, fontSize: 11, fontWeight: 700 }}>EXPIRADO</span>}
-                      </td>
-                      <td>
-                        <button
-                          className={`status-badge ${c.isActive ? 'active' : 'inactive'}`}
-                          style={{ border: 'none', cursor: 'pointer' }}
-                          onClick={() => toggleActive(c)}
-                          title="Clique para alternar"
-                        >
-                          {c.isActive ? 'Ativo' : 'Inativo'}
-                        </button>
-                      </td>
-                      <td>
-                        <div style={{ display: 'flex', gap: 6 }}>
-                          <button className="btn-admin secondary sm" onClick={() => openEdit(c)}>Editar</button>
-                          <button className="btn-admin danger sm" onClick={() => handleDelete(c)}>Deletar</button>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </div>
-
-      {modal !== null && (
-        <div className="admin-modal-overlay" onClick={closeModal}>
-          <div className="admin-modal" onClick={e => e.stopPropagation()}>
-            <div className="admin-modal-header">
-              <h3 className="admin-modal-title">{modal === 'new' ? 'Novo Cupom' : 'Editar Cupom'}</h3>
-              <button className="admin-modal-close" onClick={closeModal}><X size={18} /></button>
-            </div>
-            <form onSubmit={handleSave}>
-              <div className="admin-form-grid">
-                {error && <div className="admin-error" style={{ gridColumn: '1 / -1' }}>{error}</div>}
-                <div className="admin-form-group full">
-                  <label className="admin-label">Código *</label>
-                  <input className="admin-input" style={{ textTransform: 'uppercase' }} value={form.code}
-                    onChange={e => setForm(f => ({ ...f, code: e.target.value.toUpperCase() }))}
-                    placeholder="Ex: DESCONTO10" autoFocus />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Tipo de desconto</label>
-                  <select className="admin-select" value={form.discountType} onChange={e => setForm(f => ({ ...f, discountType: e.target.value }))}>
-                    <option value="percentage">Porcentagem (%)</option>
-                    <option value="fixed">Valor fixo (R$)</option>
-                  </select>
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Valor do desconto *</label>
-                  <input className="admin-input" type="number" min="0" step="0.01"
-                    value={form.discountValue} onChange={e => setForm(f => ({ ...f, discountValue: e.target.value }))}
-                    placeholder={form.discountType === 'percentage' ? '10 (= 10%)' : '20 (= R$ 20)'}  />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Pedido mínimo (R$)</label>
-                  <input className="admin-input" type="number" min="0" step="0.01"
-                    value={form.minOrderAmount} onChange={e => setForm(f => ({ ...f, minOrderAmount: e.target.value }))}
-                    placeholder="0 = sem mínimo" />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Máximo de usos</label>
-                  <input className="admin-input" type="number" min="0"
-                    value={form.maxUses} onChange={e => setForm(f => ({ ...f, maxUses: e.target.value }))}
-                    placeholder="Deixe vazio = ilimitado" />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Data de expiração</label>
-                  <input className="admin-input" type="date" value={form.expiresAt}
-                    onChange={e => setForm(f => ({ ...f, expiresAt: e.target.value }))} />
-                </div>
-                <div className="admin-form-group">
-                  <label className="admin-label">Status</label>
-                  <select className="admin-select" value={form.isActive ? 'true' : 'false'}
-                    onChange={e => setForm(f => ({ ...f, isActive: e.target.value === 'true' }))}>
-                    <option value="true">Ativo</option>
-                    <option value="false">Inativo</option>
-                  </select>
-                </div>
-              </div>
-              <div className="admin-modal-footer">
-                <button type="button" className="btn-admin secondary" onClick={closeModal}>Cancelar</button>
-                <button type="submit" className="btn-admin primary" disabled={saving}>{saving ? 'Salvando...' : 'Salvar'}</button>
-              </div>
-            </form>
-          </div>
-        </div>
+    <Modal
+      open
+      onClose={onFechar}
+      size="md"
+      title={editando ? `Editar cupom ${cupom.code}` : 'Novo cupom'}
+      footer={(
+        <>
+          <Button variant="ghost" onClick={onFechar}>Cancelar</Button>
+          <Button type="submit" form="form-cupom" loading={salvando}>{editando ? 'Salvar' : 'Criar cupom'}</Button>
+        </>
       )}
+    >
+      <form id="form-cupom" className="ac-form" onSubmit={salvar} noValidate>
+        <Input label="Código" value={form.code} onChange={mudar('code')} error={erros.code} className="ac-codigo" autoCapitalize="characters" required />
+        <Input label="Descrição interna" optional value={form.description} onChange={mudar('description')} hint="Só a loja vê." />
+        <div className="ac-grid">
+          <Select label="Tipo" value={form.discountType} onChange={mudar('discountType')} options={[{ value: 'percentage', label: 'Percentual (%)' }, { value: 'fixed', label: 'Valor fixo (R$)' }]} />
+          <Input label={form.discountType === 'fixed' ? 'Desconto (R$)' : 'Desconto (%)'} type="number" step="0.01" min="0" inputMode="decimal" value={form.discountValue} onChange={mudar('discountValue')} error={erros.discountValue} required />
+          <Input label="Pedido mínimo (R$)" optional type="number" step="0.01" min="0" inputMode="decimal" value={form.minOrderValue} onChange={mudar('minOrderValue')} hint="Conta só os produtos, antes do frete." />
+          <Input label="Limite de usos" optional type="number" step="1" min="1" inputMode="numeric" value={form.maxUses} onChange={mudar('maxUses')} hint="Vazio = sem limite." />
+          <Input label="Vale a partir de" type="date" value={form.validFrom} onChange={mudar('validFrom')} error={erros.validFrom} required />
+          <Input label="Vale até (inclusive)" type="date" value={form.validUntil} onChange={mudar('validUntil')} error={erros.validUntil} required />
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
+export default function AdminCoupons() {
+  const [params, setParams] = useSearchParams();
+  const filtro = FILTROS.some((f) => f.value === params.get('situacao')) ? params.get('situacao') : '';
+  const pagina = Math.max(1, parseInt(params.get('page'), 10) || 1);
+  const [dados, setDados] = useState({ carregando: true, lista: [], paginas: 1, total: 0 });
+  const [editando, setEditando] = useState(null);
+
+  const carregar = useCallback(async () => {
+    setDados((d) => ({ ...d, carregando: true }));
+    try {
+      const { data } = await api.get('/coupons', { params: { situacao: filtro || undefined, page: pagina } });
+      setDados({ carregando: false, lista: data.data || [], paginas: data.pages || 1, total: data.total || 0 });
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível carregar os cupons.'));
+      setDados((d) => ({ ...d, carregando: false }));
+    }
+  }, [filtro, pagina]);
+
+  useEffect(() => { carregar(); }, [carregar]);
+
+  const mudar = (m) => setParams((a) => {
+    const p = new URLSearchParams(a);
+    Object.entries(m).forEach(([k, v]) => (v ? p.set(k, v) : p.delete(k)));
+    if (!('page' in m)) p.delete('page');
+    return p;
+  }, { replace: true });
+
+  const alternar = async (c) => {
+    try {
+      await api.put(`/coupons/${c.id}`, { isActive: !c.isActive });
+      toast.success(c.isActive ? `Cupom ${c.code} desativado.` : `Cupom ${c.code} ativado.`);
+      carregar();
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível alterar o cupom.'));
+    }
+  };
+
+  const excluir = async (c) => {
+    const ok = await confirmar({
+      title: `Excluir o cupom ${c.code}?`,
+      message: `${c.currentUses ? `Ele já foi usado ${c.currentUses} ${c.currentUses === 1 ? 'vez' : 'vezes'}; os pedidos não mudam. ` : ''}Quem ainda não usou não vai conseguir mais. Não dá para desfazer — para pausar, desative.`,
+      confirmLabel: 'Excluir cupom',
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.delete(`/coupons/${c.id}`);
+      toast.success(`Cupom ${c.code} excluído.`);
+      carregar();
+    } catch (err) {
+      toast.error(mensagemDeErro(err, 'Não foi possível excluir o cupom.'));
+    }
+  };
+
+  const agora = new Date();
+  const colunas = [
+    { key: 'code', label: 'Código', render: (c) => <span className="ac-cod">{c.code}{c.description && <small>{c.description}</small>}</span> },
+    { key: 'desc', label: 'Desconto', render: (c) => (c.discountType === 'fixed' ? formatarMoeda(c.discountValue) : `${Number(c.discountValue).toLocaleString('pt-BR')}%`) },
+    { key: 'min', label: 'Pedido mínimo', render: (c) => (Number(c.minOrderValue) > 0 ? formatarMoeda(c.minOrderValue) : '—') },
+    { key: 'usos', label: 'Usos', align: 'right', render: (c) => `${c.currentUses || 0}${c.maxUses ? ` de ${c.maxUses}` : ''}` },
+    {
+      key: 'val', label: 'Validade', render: (c) => {
+        const vencido = new Date(c.validUntil) < agora;
+        return (
+          <span className={vencido ? 'ac-vencido' : undefined}>
+            {new Date(c.validFrom).toLocaleDateString('pt-BR')} a {new Date(c.validUntil).toLocaleDateString('pt-BR')}
+            {vencido && <small> · vencido</small>}
+          </span>
+        );
+      },
+    },
+    {
+      key: 'ativo', label: 'Ativo', render: (c) => (
+        <label className="adm-chave">
+          <input type="checkbox" role="switch" checked={c.isActive} onChange={() => alternar(c)} aria-label={`Cupom ${c.code} ativo`} />
+          <span aria-hidden="true">{c.isActive ? 'Sim' : 'Não'}</span>
+        </label>
+      ),
+    },
+    {
+      key: 'acoes', label: '', render: (c) => (
+        <span className="adm-acoes">
+          <button type="button" className="adm-icone" onClick={() => setEditando(c)} aria-label={`Editar cupom ${c.code}`}><PencilSimple size={18} aria-hidden="true" /></button>
+          <button type="button" className="adm-icone adm-perigo" onClick={() => excluir(c)} aria-label={`Excluir cupom ${c.code}`}><Trash size={18} aria-hidden="true" /></button>
+        </span>
+      ),
+    },
+  ];
+
+  return (
+    <AdminLayout title="Cupons de desconto">
+      <section className="admin-section">
+        <div className="ac-topo">
+          <div className="adm-filtros" role="group" aria-label="Filtrar cupons">
+            {FILTROS.map((f) => (
+              <button key={f.value || 'todos'} type="button" className={`adm-filtro${filtro === f.value ? ' is-active' : ''}`} aria-pressed={filtro === f.value} onClick={() => mudar({ situacao: f.value })}>{f.label}</button>
+            ))}
+          </div>
+          <Button iconLeft={<Plus size={18} />} onClick={() => setEditando({})}>Novo cupom</Button>
+        </div>
+        <DataTable caption="Cupons" columns={colunas} rows={dados.lista} loading={dados.carregando} empty={filtro ? 'Nenhum cupom com esse filtro.' : 'Nenhum cupom cadastrado.'} />
+        <div className="adm-rodape">
+          <span>{dados.total} {dados.total === 1 ? 'cupom' : 'cupons'}</span>
+          <Pagination page={pagina} totalPages={dados.paginas} onChange={(p) => mudar({ page: String(p) })} />
+        </div>
+      </section>
+      {editando && <FormCupom cupom={editando.id ? editando : null} onFechar={() => setEditando(null)} onSalvo={() => { setEditando(null); carregar(); }} />}
     </AdminLayout>
   );
 }

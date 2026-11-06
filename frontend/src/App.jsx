@@ -1,4 +1,4 @@
-import React, { useEffect, useState, lazy, Suspense } from 'react';
+import { useEffect, useRef, useState, lazy, Suspense } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
@@ -9,8 +9,19 @@ import Footer from './components/Footer';
 import WhatsAppWidget from './components/WhatsAppWidget';
 import MobileTopBar from './components/MobileTopBar';
 import MobileBottomNav from './components/MobileBottomNav';
-import MobileDrawer from './components/MobileDrawer';
 import useIsMobile from './utils/useIsMobile';
+// Import direto, nao pelo index de components/ui: o index puxaria todos os
+// componentes base (e o CSS deles) para o pacote inicial.
+import Toaster from './components/ui/Toaster';
+import TopProgress from './components/TopProgress';
+import { RouteSkeleton } from './components/PageSkeletons';
+
+// Fora do pacote inicial: o menu lateral so existe no celular, e a janela de
+// confirmacao (com Modal e Button) so aparece quando alguem confirma algo.
+// Os dois montam logo depois, num chunk proprio, sem atrasar a primeira
+// pintura.
+const MobileDrawer = lazy(() => import('./components/MobileDrawer'));
+const ConfirmHost = lazy(() => import('./components/ui/ConfirmHost'));
 
 // Página inicial — eager para first-paint imediato
 import Home from './pages/Home';
@@ -33,6 +44,7 @@ const PoliticaPrivacidade = lazy(() => import('./pages/PoliticaPrivacidade'));
 const TermosDeUso         = lazy(() => import('./pages/TermosDeUso'));
 const PoliticaCookies     = lazy(() => import('./pages/PoliticaCookies'));
 const OrderConfirmation = lazy(() => import('./pages/OrderConfirmation'));
+const NotFound          = lazy(() => import('./pages/NotFound'));
 
 // Admin — nunca carregados por usuários comuns
 const AdminDashboard  = lazy(() => import('./pages/AdminDashboard'));
@@ -49,12 +61,8 @@ const AdminBanners    = lazy(() => import('./pages/AdminBanners'));
 const AdminReviews    = lazy(() => import('./pages/AdminReviews'));
 const AdminActivity   = lazy(() => import('./pages/AdminActivity'));
 const AdminManagers   = lazy(() => import('./pages/AdminManagers'));
+const AdminUI         = lazy(() => import('./pages/AdminUI'));
 
-const PageLoader = () => (
-  <div className="loading" style={{ minHeight: '60vh' }}>
-    <div className="spinner" />
-  </div>
-);
 
 const PrivateRoute = ({ children, requiredRole = null }) => {
   const { user, loading } = useAuth();
@@ -77,12 +85,13 @@ const PrivateRoute = ({ children, requiredRole = null }) => {
 
 function AppRoutes() {
   return (
-    <Suspense fallback={<PageLoader />}>
+    <Suspense fallback={<RouteSkeleton />}>
       <Routes>
         {/* Public routes */}
         <Route path="/" element={<Home />} />
         <Route path="/home" element={<Home />} />
         <Route path="/products" element={<Products />} />
+        <Route path="/produto/:slug" element={<ProductDetail />} />
         <Route path="/products/:id" element={<ProductDetail />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/login" element={<Login />} />
@@ -116,7 +125,11 @@ function AppRoutes() {
         <Route path="/admin/settings" element={<PrivateRoute requiredRole="admin"><AdminSettings /></PrivateRoute>} />
         <Route path="/admin/managers" element={<PrivateRoute requiredRole="admin"><AdminManagers /></PrivateRoute>} />
         <Route path="/admin/activity" element={<PrivateRoute requiredRole="admin"><AdminActivity /></PrivateRoute>} />
-        <Route path="*" element={<Navigate to="/" />} />
+        <Route path="/admin/ui" element={<PrivateRoute requiredRole="admin"><AdminUI /></PrivateRoute>} />
+        {/* Antes: <Navigate to="/" />. Quem seguia um link quebrado caia na
+            home sem entender o que houve, e o Google via soft-404. O servidor
+            responde 404 para estes caminhos; a SPA mostra para onde ir. */}
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   );
@@ -127,35 +140,55 @@ function AppShell() {
   const isAdmin = location.pathname.startsWith('/admin');
   const isMobile = useIsMobile();
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const mainRef = useRef(null);
+  const primeiraRota = useRef(true);
 
+  // Troca de pagina na SPA: volta ao topo e leva o foco ao conteudo novo.
+  // Sem isso o foco ficava no link clicado (que ja nem existe na pagina
+  // nova) e o leitor de tela nao percebia que a pagina mudou. Na primeira
+  // carga o foco fica onde o navegador poe.
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (primeiraRota.current) {
+      primeiraRota.current = false;
+      return;
+    }
+    mainRef.current?.focus({ preventScroll: true });
   }, [location.pathname]);
 
   return (
     <div className="app-shell">
+      <a href="#conteudo" className="skip-link">Pular para o conteúdo</a>
+      <TopProgress />
       {!isAdmin && (
         isMobile ? (
           <>
             <MobileTopBar onMenuClick={() => setIsDrawerOpen(true)} />
-            <MobileDrawer
-              isOpen={isDrawerOpen}
-              onClose={() => setIsDrawerOpen(false)}
-              onOpen={() => setIsDrawerOpen(true)}
-            />
+            <Suspense fallback={null}>
+              <MobileDrawer
+                isOpen={isDrawerOpen}
+                onClose={() => setIsDrawerOpen(false)}
+                onOpen={() => setIsDrawerOpen(true)}
+              />
+            </Suspense>
           </>
         ) : (
           <Header />
         )
       )}
-      <main className={`main-content${isAdmin ? ' main-content--admin' : ''}${(!isAdmin && isMobile) ? ' main-content--mobile' : ''}`}>
+      <main id="conteudo" ref={mainRef} tabIndex={-1} className={`main-content${isAdmin ? ' main-content--admin' : ''}${(!isAdmin && isMobile) ? ' main-content--mobile' : ''}`}>
         <ErrorBoundary>
           <AppRoutes />
         </ErrorBoundary>
       </main>
-      {!isAdmin && !isMobile && <Footer />}
+      {/* Rodapé também no celular: é onde ficam as páginas legais e os
+          dados da empresa. */}
+      {!isAdmin && <Footer />}
       {!isAdmin && isMobile && <MobileBottomNav />}
       {!isAdmin && <WhatsAppWidget />}
+      {/* Avisos e confirmacoes da loja e do painel (components/ui/feedback). */}
+      <Toaster />
+      <Suspense fallback={null}><ConfirmHost /></Suspense>
     </div>
   );
 }

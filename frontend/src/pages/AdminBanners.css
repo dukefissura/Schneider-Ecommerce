@@ -1,0 +1,15 @@
+.ab-miniatura {
+  display: block;
+  width: 180px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  background: var(--bg-secondary);
+}
+
+@media (max-width: 768px) {
+  .ab-miniatura {
+    width: 140px;
+    height: 36px;
+  }
+}

@@ -7,23 +7,22 @@
 .mobile-bottom-nav {
   position: fixed;
   left: 50%;
-  bottom: var(--dock-offset, 14px);
+  /* Acima da barra de gestos do iPhone (viewport-fit=cover). */
+  bottom: calc(var(--dock-offset) + env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
-  z-index: 1000;
+  z-index: var(--z-header);
 
   width: calc(100% - 28px);
   max-width: 420px;
-  height: var(--dock-height, 62px);
+  height: var(--dock-height);
 
   display: flex;
   align-items: stretch;
   justify-content: space-around;
 
-  /* Vidro: equivalente ao `bg-background/30 backdrop-blur-xl` do original.
-     A saturação evita que o conteúdo por trás fique acinzentado no blur. */
-  background: rgba(255, 255, 255, 0.72);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  /* Fundo sólido. O "vidro" desfocado vinha de um template e, com o rodapé
+     escuro passando por trás, ainda derrubava o contraste dos rótulos. */
+  background: var(--bg-primary);
 
   border: 1px solid rgba(28, 16, 6, 0.08);
   border-radius: 22px;
@@ -39,7 +38,7 @@
    ficaria semitransparente e ilegível. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   .mobile-bottom-nav {
-    background: #ffffff;
+    background: var(--bg-primary);
   }
 }
 
@@ -77,17 +76,9 @@
   height: 38px;
   border-radius: 50%;
 
-  /* Perolado: claro em cima, levemente mais fechado embaixo — sugere uma
-     luz vinda de cima, coerente com as sombras do resto do site. */
-  background: linear-gradient(180deg, #ffffff 0%, #f3f0eb 100%);
-  border: 1px solid rgba(28, 16, 6, 0.07);
-  box-shadow:
-    /* brilho interno no topo, dá o aspecto de vidro */
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    /* sombra curta: o disco assenta sobre a barra */
-    0 1px 3px rgba(28, 16, 6, 0.10),
-    /* halo tênue na cor da marca, amarra o disco ao laranja do ícone */
-    0 0 0 5px rgba(254, 137, 23, 0.07);
+  /* Disco liso: sem degradê "perolado", brilho interno nem halo laranja. */
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
 }
 
 /* Ocupa a altura do rótulo para o círculo centralizar no ícone, e não no
@@ -112,17 +103,18 @@
   justify-content: center;
   gap: 3px;
 
-  color: var(--text-tertiary, #a09890);
+  /* secondary, não tertiary: sobre o vidro da dock o tertiary dava 4,2:1. */
+  color: var(--text-secondary);
   text-decoration: none;
   font-weight: 600;
   position: relative;
   min-width: 0;
 
-  transition: color var(--transition-fast, 200ms cubic-bezier(0.16, 1, 0.3, 1));
+  transition: color var(--transition-fast);
 }
 
 .mobile-bottom-nav-item.active {
-  color: var(--primary);
+  color: var(--primary-text);
 }
 
 /* Retorno tátil: substitui o `hover:scale-110` do original, que não dispara
@@ -177,7 +169,7 @@
   top: -6px;
   right: -10px;
   background: var(--primary);
-  color: #fff;
+  color: var(--on-primary);
   border-radius: 10px;
   min-width: 18px;
   height: 18px;
@@ -189,8 +181,8 @@
   font-weight: 700;
   z-index: 2;
   pointer-events: none;
-  border: 2px solid #fff;
-  box-shadow: 0 2px 6px rgba(254, 137, 23, 0.4);
+  border: 2px solid var(--bg-primary);
+  box-shadow: 0 2px 6px rgba(28, 16, 6, 0.16);
 }
 
 /* Texto só para leitores de tela (o badge visual é aria-hidden). */
@@ -215,6 +207,6 @@
   }
 }
 
-@media (min-width: 900px) {
+@media (min-width: 769px) {
   .mobile-bottom-nav { display: none; }
 }

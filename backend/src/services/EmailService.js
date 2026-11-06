@@ -1,6 +1,7 @@
 const { Resend } = require('resend');
 const path = require('path');
 const fs = require('fs').promises;
+const logger = require('../utils/logger');
 
 // Utilitário para escapar caracteres especiais HTML (proteção contra XSS)
 const escapeHtml = (unsafe) => {
@@ -32,12 +33,12 @@ class EmailService {
    */
   async sendOrderConfirmation(order, customerEmail, customerName) {
     try {
-      const subject = `Pedido #${order.id} Confirmado`;
+      const subject = `Pedido #${order.orderNumber || order.id} Confirmado`;
       const html = this.getOrderConfirmationTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar confirmação de pedido:', error);
+      logger.error('Erro ao enviar confirmação de pedido:', error);
       throw error;
     }
   }
@@ -52,7 +53,7 @@ class EmailService {
 
       return await this.send(user.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de boas-vindas:', error);
+      logger.error('Erro ao enviar email de boas-vindas:', error);
       throw error;
     }
   }
@@ -67,7 +68,7 @@ class EmailService {
 
       return await this.send(userData.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de reset de senha:', error);
+      logger.error('Erro ao enviar email de reset de senha:', error);
       throw error;
     }
   }
@@ -82,7 +83,7 @@ class EmailService {
 
       return await this.send(userData.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de mudança de senha:', error);
+      logger.error('Erro ao enviar email de mudança de senha:', error);
       throw error;
     }
   }
@@ -92,12 +93,12 @@ class EmailService {
    */
   async sendShippingNotification(order, customerEmail, customerName, trackingInfo) {
     try {
-      const subject = `Seu Pedido #${order.id} foi Enviado!`;
+      const subject = `Seu Pedido #${order.orderNumber || order.id} foi Enviado!`;
       const html = this.getShippingTemplate(order, customerName, trackingInfo);
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar notificação de envio:', error);
+      logger.error('Erro ao enviar notificação de envio:', error);
       throw error;
     }
   }
@@ -107,24 +108,91 @@ class EmailService {
    */
   async sendDeliveryNotification(order, customerEmail, customerName) {
     try {
-      const subject = `Seu Pedido #${order.id} foi Entregue!`;
+      const subject = `Seu Pedido #${order.orderNumber || order.id} foi Entregue!`;
       const html = this.getDeliveryTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar notificação de entrega:', error);
+      logger.error('Erro ao enviar notificação de entrega:', error);
       throw error;
     }
   }
 
+  /**
+   * Pedido de retirada separado e esperando o cliente na loja.
+   */
+  async sendReadyForPickup(order, customerEmail, customerName, endereco) {
+    try {
+      const subject = `Seu pedido #${order.orderNumber || order.id} está pronto para retirada`;
+      return await this.send(customerEmail, subject, this.getReadyForPickupTemplate(order, customerName, endereco));
+    } catch (error) {
+      logger.error('Erro ao enviar aviso de retirada:', error);
+      throw error;
+    }
+  }
+
+  /**
+   * Lista diaria de produtos para repor, aos administradores.
+   * @param {string[]} destinos
+   * @param {Array<{nome:string, sku:string, estoque:number, minimo:number}>} produtos
+   */
+  async sendLowStockAlert(destinos, produtos) {
+    const linhas = produtos.map((p) => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#111827;">${escapeHtml(p.nome)}${p.sku ? `<br><span style="font-size:12px;color:#6b7280;">${escapeHtml(p.sku)}</span>` : ''}</td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#111827;text-align:right;"><strong>${p.estoque <= 0 ? 'Esgotado' : p.estoque}</strong></td>
+        <td style="padding:8px;border-bottom:1px solid #e5e7eb;font-size:14px;color:#6b7280;text-align:right;">${p.minimo}</td>
+      </tr>`).join('');
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Estoque</p>
+      <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">${produtos.length} ${produtos.length === 1 ? 'produto para repor' : 'produtos para repor'}</h1>`;
+    const body = `
+      <p style="margin:0 0 16px;font-size:15px;color:#374151;">Estes produtos ativos chegaram ao estoque mínimo:</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;border-collapse:collapse;">
+        <tr><th style="padding:8px;text-align:left;font-size:12px;color:#6b7280;">Produto</th><th style="padding:8px;text-align:right;font-size:12px;color:#6b7280;">Estoque</th><th style="padding:8px;text-align:right;font-size:12px;color:#6b7280;">Mínimo</th></tr>
+        ${linhas}
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+        <a href="${process.env.FRONTEND_URL}/admin/stock?filtro=repor"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Abrir o estoque
+        </a>
+      </td></tr></table>`;
+    return this.send(destinos, `Estoque: ${produtos.length} ${produtos.length === 1 ? 'produto' : 'produtos'} para repor`,
+      this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body));
+  }
+
+  /**
+   * "Chegou": o produto que a pessoa pediu para ser avisada voltou ao
+   * estoque. Diz só o que é verdade agora (tem estoque) — não promete
+   * reserva, porque não há.
+   */
+  async sendAvisoDeEstoque(email, produto) {
+    const { caminhoDoProduto } = require('../utils/slug');
+    const base = process.env.FRONTEND_URL || '';
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Chegou</p>
+      <h1 style="margin:0;font-size:24px;font-weight:700;color:#fff;">${escapeHtml(produto.name)}</h1>`;
+    const body = `
+      <p style="margin:0 0 20px;font-size:15px;color:#374151;">O produto que você pediu para ser avisado voltou ao estoque da loja. O estoque não fica reservado: vale para quem comprar primeiro.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;"><tr><td align="center">
+        <a href="${base}${caminhoDoProduto(produto)}"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Ver o produto
+        </a>
+      </td></tr></table>
+      <p style="margin:0;font-size:12px;color:#6b7280;">Você recebe este aviso uma vez só: seu e-mail já saiu da lista deste produto.</p>`;
+    return this.send(email, `Chegou: ${produto.name}`, this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body));
+  }
+
   async sendOrderCancellation(order, customerEmail, customerName) {
     try {
-      const subject = `Pedido #${order.id} Cancelado`;
+      const subject = `Pedido #${order.orderNumber || order.id} Cancelado`;
       const html = this.getOrderCancellationTemplate(order, customerName);
 
       return await this.send(customerEmail, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de cancelamento:', error);
+      logger.error('Erro ao enviar email de cancelamento:', error);
       throw error;
     }
   }
@@ -137,35 +205,52 @@ class EmailService {
       const html = this.getContactTemplate(name, email, subject, message);
       return await this.send(this.fromEmail, `Novo Contato: ${subject}`, html);
     } catch (error) {
-      console.error('Erro ao enviar email de contato:', error);
+      logger.error('Erro ao enviar email de contato:', error);
       throw error;
     }
   }
 
   /**
-   * Método privado para enviar email
+   * Envia pelo Resend, com até 3 tentativas quando a falha é passageira
+   * (rede, limite de taxa, erro 5xx do provedor): um soluço do Resend fazia
+   * o cliente ficar sem a confirmação do pedido. Erro do próprio e-mail
+   * (endereço inválido, remetente não verificado) não adianta repetir.
+   * Espera 1 s e 3 s entre as tentativas.
    */
-  async send(to, subject, html) {
+  async send(to, subject, html, { tentativas = 3, espera = 1000 } = {}) {
     const { client, configured } = this.getResend();
     if (!configured || !client) {
       throw new Error('Email not configured. Set RESEND_API_KEY.');
     }
 
-    const { data, error } = await client.emails.send({
-      from: `Ferragem Schneider <${this.fromEmail}>`,
-      to,
-      subject,
-      html,
-      text: this.stripHtml(html),
-    });
+    for (let tentativa = 1; ; tentativa += 1) {
+      let erro;
+      try {
+        const { data, error } = await client.emails.send({
+          from: `Ferragem Schneider <${this.fromEmail}>`,
+          to,
+          subject,
+          html,
+          text: this.stripHtml(html),
+        });
+        if (!error) {
+          logger.info(`✓ Email enviado: ${subject}`, { id: data?.id, tentativa });
+          return data;
+        }
+        erro = Object.assign(new Error(error.message), { name: error.name, statusCode: error.statusCode });
+      } catch (falhaDeRede) {
+        erro = falhaDeRede;
+      }
 
-    if (error) {
-      console.error(`✗ Erro ao enviar email para ${to}:`, error.message);
-      throw new Error(error.message);
+      const passageira = !erro.statusCode || erro.statusCode >= 500 || erro.statusCode === 429
+        || ['rate_limit_exceeded', 'internal_server_error', 'application_error'].includes(erro.name);
+      if (!passageira || tentativa >= tentativas) {
+        logger.error(`[EMAIL_FAILURE] ${subject}`, { tentativa, erro });
+        throw erro;
+      }
+      logger.warn(`E-mail falhou, nova tentativa: ${subject}`, { tentativa, mensagem: erro.message });
+      await new Promise((ok) => setTimeout(ok, espera * 3 ** (tentativa - 1)));
     }
-
-    console.log(`✓ Email enviado para ${to}: ${subject} (id: ${data.id})`);
-    return data;
   }
 
   /**
@@ -174,20 +259,20 @@ class EmailService {
   async verify() {
     const { client, configured } = this.getResend();
     if (!configured) {
-      console.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
+      logger.warn('⚠️  Resend not configured. Set RESEND_API_KEY.');
       return false;
     }
 
     try {
       const { error } = await client.domains.list();
       if (error) {
-        console.error('✗ Erro na verificação Resend:', error.message);
+        logger.error('✗ Erro na verificação Resend:', error.message);
         return false;
       }
-      console.log('✓ Resend configurado com sucesso');
+      logger.info('✓ Resend configurado com sucesso');
       return true;
     } catch (error) {
-      console.error('✗ Erro na verificação Resend:', error.message);
+      logger.error('✗ Erro na verificação Resend:', error.message);
       return false;
     }
   }
@@ -264,7 +349,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Confirmação</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Confirmado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · ${new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · ${new Date(order.createdAt).toLocaleDateString('pt-BR')}</p>`;
 
     const body = `
       <p style="margin:0 0 24px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi recebido e está a ser processado.</p>
@@ -413,7 +498,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Logistica</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Enviado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · saiu para entrega</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · saiu para entrega</p>`;
 
     const body = `
       <p style="margin:0 0 24px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi despachado e esta a caminho.</p>
@@ -439,7 +524,7 @@ class EmailService {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Entrega</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Entregue</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · entregue com sucesso</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · entregue com sucesso</p>`;
 
     const body = `
       <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi entregue.</p>
@@ -460,11 +545,37 @@ class EmailService {
     return this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body);
   }
 
+  getReadyForPickupTemplate(order, customerName, endereco) {
+    const numero = order.orderNumber || order.id;
+    const header = `
+      <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Retirada</p>
+      <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pronto para retirada</h1>
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${numero}</p>`;
+
+    const body = `
+      <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido já está separado e pode ser retirado na loja.</p>
+      <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+        <tr><td style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:14px 18px;">
+          <p style="margin:0 0 4px;font-size:13px;color:#6b7280;">Onde retirar</p>
+          <p style="margin:0;font-size:15px;color:#111827;font-weight:600;">${escapeHtml(endereco)}</p>
+          <p style="margin:10px 0 0;font-size:13px;color:#6b7280;">No balcão, informe o número do pedido: #${numero}.</p>
+        </td></tr>
+      </table>
+      <table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center">
+        <a href="${process.env.FRONTEND_URL}/orders/${order.id}"
+           style="display:inline-block;background:#fe8917;color:#fff;text-decoration:none;font-size:14px;font-weight:700;padding:14px 36px;border-radius:50px;">
+          Ver pedido
+        </a>
+      </td></tr></table>`;
+
+    return this._emailBase('linear-gradient(135deg,#fe8917,#ea580c)', header, body);
+  }
+
   getOrderCancellationTemplate(order, customerName) {
     const header = `
       <p style="margin:0 0 6px;font-size:13px;font-weight:600;color:rgba(255,255,255,0.75);letter-spacing:2px;text-transform:uppercase;">Cancelamento</p>
       <h1 style="margin:0;font-size:26px;font-weight:700;color:#fff;">Pedido Cancelado</h1>
-      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.id} · cancelado em ${new Date().toLocaleDateString('pt-BR')}</p>`;
+      <p style="margin:10px 0 0;font-size:14px;color:rgba(255,255,255,0.8);">Pedido #${order.orderNumber || order.id} · cancelado em ${new Date().toLocaleDateString('pt-BR')}</p>`;
 
     const body = `
       <p style="margin:0 0 20px;font-size:15px;color:#374151;">Olá, <strong>${escapeHtml(customerName)}</strong>. Seu pedido foi cancelado.</p>
@@ -472,7 +583,7 @@ class EmailService {
       <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
         <tr><td style="background:#fef2f2;border:1px solid #fecaca;border-radius:10px;padding:14px 18px;">
           <p style="margin:0;font-size:14px;color:#991b1b;line-height:1.6;">
-            O pedido <strong>#${order.id}</strong> foi cancelado. Se voce nao solicitou o cancelamento ou tiver duvidas, entre em contato com nosso suporte.
+            O pedido <strong>#${order.orderNumber || order.id}</strong> foi cancelado. Se voce nao solicitou o cancelamento ou tiver duvidas, entre em contato com nosso suporte.
           </p>
         </td></tr>
       </table>
@@ -521,7 +632,7 @@ class EmailService {
       const html = this.getEmailVerificationTemplate(user.name, verifyLink);
       return await this.send(user.email, subject, html);
     } catch (error) {
-      console.error('Erro ao enviar email de verificação:', error);
+      logger.error('Erro ao enviar email de verificação:', error);
       throw error;
     }
   }

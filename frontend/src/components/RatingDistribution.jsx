@@ -1,3 +1,4 @@
+import Rating from './ui/Rating';
 import './RatingDistribution.css';
 
 export default function RatingDistribution({ stats = {} }) {
@@ -8,25 +9,15 @@ export default function RatingDistribution({ stats = {} }) {
     return Math.round((count / totalReviews) * 100);
   };
 
-  const renderStars = (rating) => {
-    return (
-      <div className="mini-stars">
-        {[1, 2, 3, 4, 5].map(i => (
-          <span key={i} className={`mini-star ${i <= rating ? 'filled' : ''}`}>
-            ★
-          </span>
-        ))}
-      </div>
-    );
-  };
-
   return (
     <div className="rating-distribution">
       <div className="rating-summary">
         <div className="average-rating">
           <div className="rating-value">{parseFloat(averageRating).toFixed(1)}</div>
           <div className="rating-stars">
-            {renderStars(Math.round(averageRating))}
+            {/* Ícone de verdade, com nome acessível: o "★" de texto era lido
+                como "estrela preta" cinco vezes. */}
+            <Rating value={averageRating} showValue={false} />
           </div>
           <div className="rating-count">{totalReviews} avaliações</div>
         </div>
@@ -39,7 +30,7 @@ export default function RatingDistribution({ stats = {} }) {
             return (
               <div key={rating} className="rating-bar-row">
                 <div className="rating-label">
-                  {rating}★
+                  {rating} {rating === 1 ? 'estrela' : 'estrelas'}
                 </div>
                 <div className="rating-bar-container">
                   <div className="rating-bar-fill" style={{ width: `${percentage}%` }}></div>

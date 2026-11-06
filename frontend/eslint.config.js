@@ -54,14 +54,16 @@ export default [
       'react-hooks/exhaustive-deps': 'warn',
 
       'react/prop-types': 'off',
-      'no-unused-vars': 'warn',
+      // `const { senha, ...resto } = obj` é o jeito idiomático de omitir um
+      // campo antes de mandar ao servidor; não é variável esquecida.
+      'no-unused-vars': ['warn', { ignoreRestSiblings: true }],
       'no-console': 'off',
     },
   },
 
   // Arquivos de configuração rodam em Node, não no navegador.
   {
-    files: ['vite.config.js', 'eslint.config.js'],
+    files: ['vite.config.js', 'eslint.config.js', 'scripts/**/*.js'],
     languageOptions: {
       globals: { ...globals.node },
     },

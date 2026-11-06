@@ -3,6 +3,8 @@ const crypto = require('crypto');
 const { Op } = require('sequelize');
 const { User, OAuthExchangeCode } = require('../models');
 const generateToken = require('../utils/generateToken');
+const { log: activityLog } = require('./ActivityLogController');
+const logger = require('../utils/logger');
 
 const FRONTEND_URL = process.env.FRONTEND_URL || 'http://localhost:3000';
 const GOOGLE_CLIENT_ID = process.env.GOOGLE_CLIENT_ID;
@@ -71,9 +73,24 @@ const verifyOAuthState = (state) => {
   return isValidSig && isRecent;
 };
 
-const createOrUpdateSocialUser = async ({ email, name }) => {
+/**
+ * Cria (ou recupera) o usuario de um login social.
+ *
+ * `emailVerified` NAO e opcional aqui: o vinculo entre a conta social e a
+ * conta local e feito pelo e-mail, entao aceitar um e-mail que o provedor nao
+ * verificou permitiria assumir uma conta de senha ja existente — inclusive a
+ * do admin — apenas cadastrando o mesmo endereco no provedor. O Google devolve
+ * `email_verified` no userinfo justamente para isto.
+ *
+ * @param {{ email: string, name: string, emailVerified: boolean }} perfil
+ */
+const createOrUpdateSocialUser = async ({ email, name, emailVerified }) => {
   if (!email) {
     throw new Error('E-mail é necessário para login social');
+  }
+
+  if (emailVerified !== true) {
+    throw new Error('O provedor não confirmou a titularidade deste e-mail');
   }
 
   const normalizedEmail = email.toLowerCase().trim();
@@ -84,6 +101,9 @@ const createOrUpdateSocialUser = async ({ email, name }) => {
       email: normalizedEmail,
       password: crypto.randomBytes(16).toString('hex'),
       role: 'customer',
+      // O provedor ja confirmou o e-mail; exigir a confirmacao interna de novo
+      // deixaria a conta recem-criada sem conseguir fazer login.
+      emailVerified: true,
     },
   });
 
@@ -155,6 +175,8 @@ exports.googleCallback = async (req, res) => {
     const user = await createOrUpdateSocialUser({
       email: profile.email,
       name: profile.name || profile.email,
+      // O userinfo do Google devolve `email_verified` como booleano.
+      emailVerified: profile.email_verified === true,
     });
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
@@ -166,7 +188,7 @@ exports.googleCallback = async (req, res) => {
     const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=google`;
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error('Google OAuth callback failed:', error.response?.data || error.message);
+    logger.error('Google OAuth callback failed:', error.response?.data || error.message);
     return res.status(500).json({
       message: 'Google login failed',
       ...(process.env.NODE_ENV === 'development' && { error: error.response?.data || error.message }),
@@ -230,6 +252,13 @@ exports.facebookCallback = async (req, res) => {
     const user = await createOrUpdateSocialUser({
       email: profile.email,
       name: profile.name || profile.email,
+      /* O Graph API nao expoe um `email_verified`: o campo `email` traz o
+         endereco primario da conta, que o Facebook exige confirmar no
+         cadastro. E o sinal mais forte disponivel neste provedor — mais fraco
+         que o do Google, que declara a verificacao explicitamente. Se um dia
+         o vinculo automatico com conta local existente precisar ser mais
+         estrito, e por aqui que ele deve ser cortado. */
+      emailVerified: true,
     });
 
     // Nunca colocar o JWT na URL — troca um codigo de uso unico e curta
@@ -239,7 +268,7 @@ exports.facebookCallback = async (req, res) => {
     const redirectUrl = `${FRONTEND_URL}/login?code=${encodeURIComponent(exchangeCode)}&social=facebook`;
     return res.redirect(redirectUrl);
   } catch (error) {
-    console.error('Facebook OAuth callback failed:', error.response?.data || error.message);
+    logger.error('Facebook OAuth callback failed:', error.response?.data || error.message);
     return res.status(500).json({
       message: 'Facebook login failed',
       ...(process.env.NODE_ENV === 'development' && { error: error.response?.data || error.message }),
@@ -284,13 +313,17 @@ exports.exchangeCode = async (req, res) => {
       return res.status(404).json({ message: 'Usuário não encontrado.' });
     }
 
+    // Registro de acesso (Marco Civil, art. 15; guardado 6 meses — ver
+    // PrivacyService.purgeOldActivityLogs). So IP e data/hora.
+    activityLog(user.id, 'login', 'user', user.id, null, req.ip);
+
     const token = generateToken(user);
     res.json({
       token,
       user: { id: user.id, name: user.name, email: user.email, role: user.role },
     });
   } catch (error) {
-    console.error('Exchange code error:', error.message);
+    logger.error('Exchange code error:', error.message);
     res.status(500).json({ message: 'Erro ao trocar código.' });
   }
 };

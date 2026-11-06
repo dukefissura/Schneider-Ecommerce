@@ -1,38 +1,15 @@
 const ShippingZone = require('../models/ShippingZone');
 const ShippingSetting = require('../models/ShippingSetting');
 const ShippingMethod = require('../models/ShippingMethod');
-const Product = require('../models/Product');
+const { cotar, subtotalDoCatalogo } = require('../services/ShippingService');
+const { buscarEndereco, normalizarCep } = require('../services/CepService');
+const logger = require('../utils/logger');
 
 function handleServerError(res, clientMessage, err) {
-  console.error(clientMessage, err);
+  logger.error(clientMessage, err);
   return res.status(500).json({ message: clientMessage });
 }
 
-/**
- * Soma o valor do carrinho usando os precos do catalogo, nao os enviados
- * pelo cliente. Usado para decidir a faixa de frete gratis.
- *
- * @param {Array<{productId: number, quantity: number}>} items
- * @returns {Promise<number>} total em reais (0 se o carrinho for invalido)
- */
-async function calculateCartTotal(items) {
-  if (!Array.isArray(items) || items.length === 0) return 0;
-
-  const ids = [...new Set(
-    items.map(i => parseInt(i?.productId, 10)).filter(id => Number.isInteger(id) && id > 0)
-  )];
-  if (ids.length === 0) return 0;
-
-  const products = await Product.findAll({ where: { id: ids, active: true } });
-  const priceById = new Map(products.map(p => [p.id, parseFloat(p.price) || 0]));
-
-  return items.reduce((sum, item) => {
-    const id = parseInt(item?.productId, 10);
-    const qty = parseInt(item?.quantity, 10);
-    if (!priceById.has(id) || !Number.isInteger(qty) || qty < 1) return sum;
-    return sum + priceById.get(id) * qty;
-  }, 0);
-}
 
 // Default checkout shipping methods seed
 const DEFAULT_METHODS = [
@@ -50,7 +27,9 @@ async function ensureDefaultMethods() {
 
 // Default settings seed
 const DEFAULT_SETTINGS = {
-  free_shipping_threshold: '299.00',
+  // `free_shipping_threshold` NAO tem default de proposito: semear um valor
+  // aqui cria uma promessa comercial que ninguem decidiu. Enquanto a chave
+  // nao existir, nao ha frete gratis — nem no preview, nem no pedido.
   default_rate: '25.00'
 };
 
@@ -64,7 +43,6 @@ async function ensureDefaults() {
 // GET /shipping/settings
 exports.getSettings = async (req, res) => {
   try {
-    await ensureDefaults();
     const rows = await ShippingSetting.findAll();
     const settings = {};
     rows.forEach(r => { settings[r.key] = r.value; });
@@ -142,20 +120,22 @@ exports.deleteZone = async (req, res) => {
 exports.calculate = async (req, res) => {
   try {
     const { cep, items } = req.body;
-    await ensureDefaults();
 
     const settingsRows = await ShippingSetting.findAll();
     const settings = {};
     settingsRows.forEach(r => { settings[r.key] = r.value; });
 
-    const threshold = parseFloat(settings.free_shipping_threshold || '299');
+    // Sem default: limite ausente significa "sem frete gratis". O antigo
+    // fallback para 299 divergia do texto anunciado no site (R$ 100) e do
+    // pedido, que cobrava frete de qualquer jeito.
+    const threshold = parseFloat(settings.free_shipping_threshold);
     const defaultRate = parseFloat(settings.default_rate || '25');
 
     // O total e recalculado a partir dos precos do catalogo. Aceitar o total
     // do cliente permitiria destravar "frete gratis" com um numero inventado.
-    const total = await calculateCartTotal(items);
+    const total = await subtotalDoCatalogo(items);
 
-    if (total >= threshold) {
+    if (Number.isFinite(threshold) && threshold > 0 && total >= threshold) {
       return res.json({ price: 0, label: 'Frete grátis', free: true });
     }
 
@@ -177,10 +157,54 @@ exports.calculate = async (req, res) => {
   }
 };
 
+/**
+ * POST /shipping/quote — opcoes de entrega com o custo que o pedido cobraria.
+ *
+ * Usada na pagina do produto, no carrinho e no checkout. O CEP so e validado
+ * e devolvido normalizado: o preco hoje depende do metodo, nao da regiao (o
+ * pedido nao consulta as zonas). Se um dia depender, a mudanca e no
+ * ShippingService e vale para os dois lados.
+ */
+exports.quote = async (req, res) => {
+  try {
+    const { cep, items } = req.body || {};
+    let cepNormalizado = null;
+    if (cep !== undefined && cep !== null && cep !== '') {
+      cepNormalizado = String(cep).replace(/\D/g, '');
+      if (cepNormalizado.length !== 8) {
+        return res.status(400).json({ message: 'CEP inválido. Use 8 dígitos.' });
+      }
+    }
+    if (items !== undefined && (!Array.isArray(items) || items.length > 100)) {
+      return res.status(400).json({ message: 'Lista de itens inválida.' });
+    }
+
+    const cotacao = await cotar(items || []);
+    res.json({ cep: cepNormalizado, ...cotacao });
+  } catch (err) {
+    return handleServerError(res, 'Erro ao calcular frete', err);
+  }
+};
+
+// GET /shipping/cep/:cep — public: endereco para preencher o formulario
+exports.consultarCep = async (req, res) => {
+  if (!normalizarCep(req.params.cep)) {
+    return res.status(400).json({ message: 'CEP inválido. Use 8 dígitos.' });
+  }
+  try {
+    const endereco = await buscarEndereco(req.params.cep);
+    if (!endereco) return res.status(404).json({ message: 'CEP não encontrado. Confira os números ou preencha o endereço.' });
+    res.json(endereco);
+  } catch (err) {
+    // Servico fora do ar nao impede a compra: o formulario segue manual.
+    logger.error('Falha ao consultar CEP:', err.message);
+    res.status(503).json({ message: 'Não conseguimos buscar o CEP agora. Preencha o endereço manualmente.' });
+  }
+};
+
 // GET /shipping/methods — public: list active checkout shipping options
 exports.getCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({
       where: { isActive: true },
       order: [['sortOrder', 'ASC'], ['id', 'ASC']],
@@ -194,7 +218,6 @@ exports.getCheckoutMethods = async (req, res) => {
 // GET /shipping/methods/all — admin: list all (including inactive)
 exports.getAllCheckoutMethods = async (req, res) => {
   try {
-    await ensureDefaultMethods();
     const methods = await ShippingMethod.findAll({ order: [['sortOrder', 'ASC'], ['id', 'ASC']] });
     res.json(methods);
   } catch (err) {
@@ -250,4 +273,12 @@ exports.deleteCheckoutMethod = async (req, res) => {
   } catch (err) {
     return handleServerError(res, 'Erro ao remover método de entrega', err);
   }
+};
+
+// Semeadura no boot (ver server.js). Sai do caminho da requisicao: as duas
+// rotas publicas de frete rodavam o seed a cada chamada — o checkout inteiro
+// pagava por isso em toda visita.
+exports.seedShippingDefaults = async () => {
+  await ensureDefaults();
+  await ensureDefaultMethods();
 };

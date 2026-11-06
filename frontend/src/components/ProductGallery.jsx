@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useContext } from 'react';
+import { useState, useEffect, useContext, useCallback } from 'react';
+import { confirmar } from './ui/feedback';
 import { AuthContext } from '../context/AuthContext';
 import api from '../services/api';
 import ImageWithFallback from './ImageWithFallback';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
 import useSwipe from '../utils/useSwipe';
 import './ProductGallery.css';
 import { CaretLeft, CaretRight, Image, X } from '@phosphor-icons/react';
@@ -14,22 +15,15 @@ function prefetchImage(url) {
   img.src = url;
 }
 
-export default function ProductGallery({ productId, images: initialImages = [], onImagesChange }) {
+export default function ProductGallery({ productId, productName = 'Produto', images: initialImages = [], onImagesChange }) {
   const { user } = useContext(AuthContext);
   const isAdmin = user?.role === 'admin';
   
   const [images, setImages] = useState(Array.isArray(initialImages) ? initialImages : []);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
   const [zoomLevel, setZoomLevel] = useState(1);
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-  const [fadeOut, setFadeOut] = useState(false);
-  /* No desktop o autoplay ja parava no hover. No celular nao existe hover:
-     sem isto a imagem continuaria trocando sozinha a cada 3s depois de o
-     cliente ter escolhido uma no swipe. */
-  const [autoPlayPaused, setAutoPlayPaused] = useState(false);
 
   useEffect(() => {
     if (Array.isArray(initialImages) && initialImages.length > 0) {
@@ -50,44 +44,53 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     prefetchImage(getOptimizedImageUrl(images[prevIdx]?.imageUrl, { width: 1000 }));
   }, [selectedIndex, images]);
 
-  // Só busca do servidor se nenhuma imagem foi passada via props (evita double-fetch)
+  // Só busca do servidor se nenhuma imagem foi passada via props (evita
+  // double-fetch). A dependência é o booleano, não o array: sem a prop,
+  // `initialImages` vale um `[]` novo a cada render e o efeito buscaria de novo
+  // a cada render.
+  const hasInitialImages = Array.isArray(initialImages) && initialImages.length > 0;
   useEffect(() => {
-    if (productId && !(Array.isArray(initialImages) && initialImages.length > 0)) {
-      fetchImages();
-    }
-  }, [productId]);
+    if (!productId || hasInitialImages) return;
 
-  const fetchImages = async () => {
-    try {
-      setLoading(true);
-      const response = await api.get(`/products/${productId}/images`);
-      const fetchedImages = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.data)
-          ? response.data.data
-          : [];
-      setImages(fetchedImages);
-      if (fetchedImages.length > 0) {
-        setSelectedIndex(0);
+    const fetchImages = async () => {
+      try {
+        setLoading(true);
+        const response = await api.get(`/products/${productId}/images`);
+        const fetchedImages = Array.isArray(response.data)
+          ? response.data
+          : Array.isArray(response.data?.data)
+            ? response.data.data
+            : [];
+        setImages(fetchedImages);
+        if (fetchedImages.length > 0) {
+          setSelectedIndex(0);
+        }
+      } catch (error) {
+        console.error('❌ Failed to fetch images:', error);
+        setImages([]);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error('❌ Failed to fetch images:', error);
-      setImages([]);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
+    fetchImages();
+  }, [productId, hasInitialImages]);
 
-  /* Toda navegacao manual encerra o autoplay — por isso as tres passam por
-     aqui, em vez de cada uma repetir o setAutoPlayPaused. */
-  const goToIndex = (updater) => {
-    setAutoPlayPaused(true);
+  // As tres formas de navegar (setas, miniaturas, swipe) passam por aqui.
+  const goToIndex = useCallback((updater) => {
     setSelectedIndex(updater);
-  };
+  }, []);
 
-  const handlePrevious = () => goToIndex(prev => (prev - 1 + images.length) % images.length);
+  // Memorizados porque o listener de teclado abaixo depende deles: assim ele
+  // só é recriado quando a quantidade de imagens muda.
+  const handlePrevious = useCallback(
+    () => goToIndex(prev => (prev - 1 + images.length) % images.length),
+    [goToIndex, images.length]
+  );
 
-  const handleNext = () => goToIndex(prev => (prev + 1) % images.length);
+  const handleNext = useCallback(
+    () => goToIndex(prev => (prev + 1) % images.length),
+    [goToIndex, images.length]
+  );
 
   const handleThumbnailClick = (index) => goToIndex(index);
 
@@ -109,50 +112,10 @@ export default function ProductGallery({ productId, images: initialImages = [], 
 
   const handleMouseLeave = () => {
     setZoomLevel(1);
-    setIsHovered(false);
   };
 
-  const handleImageUpload = async (e) => {
-    const files = Array.from(e.target.files || []);
-    if (files.length === 0) return;
-
-    setUploading(true);
-    try {
-      const formData = new FormData();
-      files.forEach(file => {
-        formData.append('images', file);
-      });
-
-      console.log('Uploading', files.length, 'images...');
-      const response = await api.post(`/products/${productId}/images`, formData, {
-        headers: { 'Content-Type': 'multipart/form-data' }
-      });
-
-      // Aguardar um pouco para garantir que o servidor processou tudo
-      await new Promise(resolve => setTimeout(resolve, 500));
-
-      // Recarregar todas as imagens do servidor
-      const { data: freshImages } = await api.get(`/products/${productId}/images`);
-      
-      const validImages = Array.isArray(freshImages) ? freshImages : [];
-      setImages(validImages);
-      setSelectedIndex(0);
-      
-      if (onImagesChange) {
-        onImagesChange(validImages);
-      }
-    } catch (error) {
-      console.error('❌ Upload error:', error);
-      // Não limpar as imagens em caso de erro - manter as existentes
-    } finally {
-      setUploading(false);
-      // Limpar o input para permitir fazer upload da mesma imagem novamente
-      e.target.value = '';
-    }
-  };
-
-  const handleDeleteImage = async (imageId, index) => {
-    if (!window.confirm('Tem certeza que deseja remover esta imagem?')) return;
+  const handleDeleteImage = async (imageId) => {
+    if (!(await confirmar({ title: 'Remover esta imagem do produto?', message: 'Ela sai da galeria na hora. Não dá para desfazer.', confirmLabel: 'Remover', danger: true }))) return;
 
     try {
       await api.delete(`/products/${productId}/images/${imageId}`);
@@ -180,22 +143,9 @@ export default function ProductGallery({ productId, images: initialImages = [], 
 
   const currentImage = images[selectedIndex];
 
-  // AutoPlay - Transição automática de imagens
-  useEffect(() => {
-    if (images.length <= 1 || isHovered || autoPlayPaused) {
-      return; // Não fazer autoplay se só 1 imagem, mouse hovering ou o cliente já navegou
-    }
-
-    const autoPlayTimer = setInterval(() => {
-      setFadeOut(true);
-      setTimeout(() => {
-        setSelectedIndex(prev => (prev + 1) % images.length);
-        setFadeOut(false);
-      }, 300); // Tempo do fade out
-    }, 3000); // Muda a cada 3 segundos
-
-    return () => clearInterval(autoPlayTimer);
-  }, [images.length, isHovered, autoPlayPaused]);
+  /* Sem troca automatica. A galeria trocava de foto a cada 3 s enquanto o
+     cliente lia a descricao — tirava da tela a foto que ele estava olhando,
+     e movimento automatico sem botao de pausa reprova o WCAG 2.2.2. */
 
   // Keyboard navigation
   useEffect(() => {
@@ -217,7 +167,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
     };
     window.addEventListener('keydown', handleKeyPress);
     return () => window.removeEventListener('keydown', handleKeyPress);
-  }, [images.length]);
+  }, [handlePrevious, handleNext]);
 
   return (
     <div className="product-gallery">
@@ -237,22 +187,31 @@ export default function ProductGallery({ productId, images: initialImages = [], 
           <div
             className="gallery-container"
             onMouseMove={handleMouseMove}
-            onMouseEnter={() => setIsHovered(true)}
             onMouseLeave={handleMouseLeave}
             {...(images.length > 1 ? swipeHandlers : {})}
           >
             {currentImage ? (
-              <div className={`image-wrapper ${fadeOut ? 'slide-out' : 'slide-in'}`}>
+              <div
+                // key: cada foto remonta e o fade de entrada vale tambem na
+                // troca manual (setas, miniaturas, swipe).
+                key={selectedIndex}
+                className="image-wrapper slide-in"
+                // Mesmo nome da foto no card da listagem: a View Transitions
+                // API anima a foto do card ate aqui. So a primeira foto
+                // participa — e a que o card mostra.
+                style={selectedIndex === 0 && productId ? { viewTransitionName: `produto-${productId}` } : undefined}
+              >
                 <ImageWithFallback
                   src={getOptimizedImageUrl(currentImage.imageUrl, { width: 1000 })}
-                  alt={currentImage.altText || 'Product image'}
+                  alt={currentImage.altText || (images.length > 1 ? `${productName}, foto ${selectedIndex + 1} de ${images.length}` : productName)}
                   width={500}
                   height={500}
                   className="main-image"
                   loading="eager"
                   decoding="async"
                   fetchPriority="high"
-                  sizes={getResponsiveSizes('hero-banner')}
+                  sizes={getResponsiveSizes('product-main')}
+                  srcSet={getSrcSet(currentImage.imageUrl, [480, 720, 1000, 1400])}
                   style={{
                     transform: `scale(${zoomLevel})`,
                     transformOrigin: `${mousePos.x}% ${mousePos.y}%`
@@ -320,11 +279,12 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                 <button
                   className="thumbnail"
                   onClick={() => handleThumbnailClick(index)}
-                  aria-label={`Selecionar imagem ${index + 1}`}
+                  aria-label={`Ver foto ${index + 1} de ${images.length}`}
+                  aria-current={index === selectedIndex ? 'true' : undefined}
                 >
                   <ImageWithFallback
                     src={getOptimizedImageUrl(image.imageUrl, { width: 120 })}
-                    alt={`Thumbnail ${index + 1}`}
+                    alt=""
                     width={80}
                     height={80}
                     loading="lazy"
@@ -337,7 +297,7 @@ export default function ProductGallery({ productId, images: initialImages = [], 
                 {productId && isAdmin && (
                   <button
                     className="delete-thumbnail"
-                    onClick={() => handleDeleteImage(image.id, index)}
+                    onClick={() => handleDeleteImage(image.id)}
                     aria-label="Remover imagem"
                   >
                     <X />

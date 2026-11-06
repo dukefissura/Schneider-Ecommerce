@@ -1,118 +1,114 @@
-import React, { memo } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, ShoppingCart } from '@phosphor-icons/react';
 
-import { useStoreSettings } from '../context/StoreSettingsContext';
 import ImageWithFallback from './ImageWithFallback';
-import { getOptimizedImageUrl, getResponsiveSizes } from '../utils/imageOptimization';
+import Price from './ui/Price';
+import Rating from './ui/Rating';
+import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
+import { prefetchRota } from '../utils/prefetch';
+import { caminhoDoProduto } from '../utils/slug';
 import './ProductCard.css';
-import { Star } from '@phosphor-icons/react';
 
-const formatCurrency = (value) =>
-  new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+const CONFIRMACAO_MS = 1500;
 
+/**
+ * Card de produto da vitrine.
+ *
+ * Preco via <Price> (utils/pricing.js), o mesmo calculo da pagina do produto
+ * e do valor cobrado. O card antigo montava um preco "De" multiplicando o
+ * preco por um campo `discount` que nao existe no modelo — nunca aparecia,
+ * mas inventaria um preco anterior no dia em que o campo surgisse. "De" so
+ * com `compareAtPrice` real, dentro do <Price>.
+ *
+ * `onAddToCart(produto, quantidade, imagem)` devolve quantas unidades
+ * entraram; o botao confirma "Adicionado" por 1,5 s quando entrou algo.
+ */
 const ProductCard = memo(function ProductCard({ product, badge, onAddToCart, priority = false }) {
-  const { settings } = useStoreSettings();
+  const imagemRef = useRef(null);
+  const [adicionado, setAdicionado] = useState(false);
+  const timer = useRef(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
 
   const imageUrl = getOptimizedImageUrl(product.image || '/images/placeholder.png', { width: 420 });
   const reviewCount = product.reviews?.length || product.reviewCount || 0;
-  const avgRating = parseFloat(product.averageRating) || 0;
-  const filledStars = Math.round(avgRating);
-  const price = parseFloat(product.price) || 0;
-  const pixDiscountPercent = parseFloat(product.pixDiscountPercent) || settings.pixDiscount || 5;
-  const pixPrice = price * (1 - pixDiscountPercent / 100);
+  const esgotado = Number(product.stock) <= 0;
+  const link = caminhoDoProduto(product);
 
-  // Use per-product installment settings if set by admin, otherwise fall back to store divider
-  let installments, installmentValue, installmentHasFee;
-  const productMaxInstallments = product.maxInstallments ? parseInt(product.maxInstallments) : null;
-  const productFeePercent = parseFloat(product.installmentFeePercent) || 0;
-  if (productMaxInstallments && productMaxInstallments > 1) {
-    installments = productMaxInstallments;
-    installmentHasFee = productFeePercent > 0;
-    if (productFeePercent === 0) {
-      installmentValue = (price / installments).toFixed(2);
-    } else {
-      const r = productFeePercent / 100;
-      const pmt = (price * r * Math.pow(1 + r, installments)) / (Math.pow(1 + r, installments) - 1);
-      installmentValue = pmt.toFixed(2);
+  const adicionar = () => {
+    const entraram = onAddToCart?.(product, 1, imagemRef.current?.querySelector('img') || null);
+    if (entraram > 0) {
+      setAdicionado(true);
+      clearTimeout(timer.current);
+      timer.current = setTimeout(() => setAdicionado(false), CONFIRMACAO_MS);
     }
-  } else {
-    installments = Math.ceil(price / settings.installmentDivider) || 1;
-    installmentValue = (price / installments).toFixed(2);
-    installmentHasFee = false;
-  }
+  };
 
   return (
-    <div className="product-card">
+    <article className="product-card" onPointerEnter={() => prefetchRota('produto')} onFocus={() => prefetchRota('produto')}>
       <Link
-        to={`/products/${product.id}`}
+        to={link}
+        viewTransition
         className="product-image-wrapper"
+        ref={imagemRef}
+        tabIndex={-1}
+        aria-hidden="true"
+        style={{ viewTransitionName: `produto-${product.id}` }}
       >
         <ImageWithFallback
           src={imageUrl}
-          alt={product.name}
+          alt=""
           width={420}
           height={420}
           className="product-image"
           sizes={getResponsiveSizes('product-card')}
-          // priority: cards da primeira dobra (ex: seção "Destaques") carregam
-          // eager para evitar o "flash" de shimmer visto ao rolar a página —
-          // antes da otimização de imagens, todos os cards carregavam eager.
+          srcSet={getSrcSet(product.image, [240, 360, 480, 720])}
+          // Cards da primeira dobra carregam eager; o resto espera a rolagem.
           loading={priority ? 'eager' : 'lazy'}
           decoding="async"
           fetchPriority={priority ? 'high' : 'low'}
         />
-        {product.discount && (
-          <span className="discount-badge">-{product.discount}%</span>
-        )}
-        {badge && <span className={badge.className}>{badge.label}</span>}
+        {esgotado
+          ? <span className="product-badge badge-out">Esgotado</span>
+          : badge && <span className={`product-badge ${badge.cls || badge.className || ''}`}>{badge.label}</span>}
       </Link>
 
       <div className="product-info">
-        <Link to={`/products/${product.id}`} className="product-category">
-          {product.Category?.name || 'Produtos'}
-        </Link>
+        {product.Category?.name && (
+          <span className="product-category">{product.Category.name}</span>
+        )}
 
-        <Link to={`/products/${product.id}`} className="product-name">
-          {product.name}
-        </Link>
+        {/* O nome e o unico link focavel do card: a imagem repete o mesmo
+            destino e ficaria como uma parada de Tab a mais. */}
+        <h3 className="product-name-heading">
+          <Link to={link} viewTransition className="product-name">{product.name}</Link>
+        </h3>
 
-        {/* Sempre renderiza (visibility, nao display:none) para reservar a
-            altura mesmo sem avaliacoes — evita card mais baixo que os demais
-            quando sozinho na ultima fileira do grid. Seguro pois a imagem
-            tem flex-shrink:0 e nao encolhe mais para compensar. */}
+        {/* Sempre ocupa a altura (visibility), para os cards da mesma fileira
+            ficarem alinhados com ou sem avaliacao. */}
         <div className="product-rating" style={reviewCount === 0 ? { visibility: 'hidden' } : undefined}>
-          <span className="stars">
-            {Array.from({ length: 5 }, (_, i) => (
-              <Star key={i} size={13} weight={i < filledStars ? 'fill' : 'regular'} style={{ color: i < filledStars ? '#f59e0b' : '#d1d5db' }} />
-            ))}
-          </span>
-          <span className="rating-text">{reviewCount} avaliações</span>
+          <Rating value={product.averageRating} count={reviewCount} size={13} showValue={false} />
         </div>
 
-        <div className="product-price">
-          <div className="price-row">
-            <span className="price-main">{formatCurrency(price)}</span>
-            {product.discount && (
-              <span className="price-old">{formatCurrency(price * (1 + product.discount / 100))}</span>
-            )}
-          </div>
-          <span className="price-installment">
-            Em até {installments}x de R${installmentValue} {installmentHasFee ? `(com ${productFeePercent}% a.m.)` : 'sem juros'}
-          </span>
-          <span className="price-pix">
-            {formatCurrency(pixPrice)} no PIX ({pixDiscountPercent}% off)
-          </span>
-        </div>
+        <Price product={product} size="sm" className="product-card-price" />
 
         <button
-          className="btn-add-cart"
-          onClick={() => onAddToCart(product)}
+          type="button"
+          className={`btn-add-cart${adicionado ? ' is-added' : ''}`}
+          onClick={adicionar}
+          disabled={esgotado}
+          aria-label={esgotado ? `${product.name} esgotado` : `Adicionar ${product.name} ao carrinho`}
         >
-          <span className="btn-cart-text-full">Adicionar ao Carrinho</span>
-          <span className="btn-cart-text-short">+ Carrinho</span>
+          <span className="btn-add-cart-label">
+            {esgotado
+              ? 'Esgotado'
+              : adicionado
+                ? <><Check weight="bold" aria-hidden="true" /> Adicionado</>
+                : <><ShoppingCart aria-hidden="true" /><span className="btn-cart-text-full">Adicionar ao carrinho</span><span className="btn-cart-text-short">Adicionar</span></>}
+          </span>
         </button>
       </div>
-    </div>
+    </article>
   );
 });
 

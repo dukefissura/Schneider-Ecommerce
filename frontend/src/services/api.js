@@ -1,6 +1,7 @@
-import axios from 'axios';
+import { criarCliente } from './http';
+import { iniciarAtividade, terminarAtividade } from './atividade';
 
-const api = axios.create({
+const api = criarCliente({
   baseURL: import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL}/api` : '/api',
   headers: {
     'Content-Type': 'application/json',
@@ -26,6 +27,12 @@ api.interceptors.request.use(
     if (!config.retryCount) {
       config.retryCount = 0;
     }
+    // Barra de progresso do topo. Requisicoes de fundo (autocomplete a cada
+    // tecla, sincronia do carrinho) passam `semProgresso` para nao acende-la.
+    if (!config.semProgresso) {
+      config.__contaProgresso = true;
+      iniciarAtividade();
+    }
     return config;
   },
   error => Promise.reject(error)
@@ -33,11 +40,16 @@ api.interceptors.request.use(
 
 // Handle errors with retry logic
 api.interceptors.response.use(
-  response => response,
+  response => {
+    if (response.config?.__contaProgresso) terminarAtividade();
+    return response;
+  },
   error => {
     const config = error.config;
+    // Cada tentativa passou uma vez pelo interceptor de requisicao; a
+    // repeticao abaixo (se houver) conta de novo.
+    if (config?.__contaProgresso) terminarAtividade();
     const status = error.response?.status;
-    const url = error.config?.url;
     const method = error.config?.method;
     
     // Retry apenas para GET (idempotente) que falhou por rede/timeout ou 503.

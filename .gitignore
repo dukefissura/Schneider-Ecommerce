@@ -28,7 +28,15 @@ backend/audit-*.json
 backend/outdated-*.json
 backend/test-output.txt
 backend/output.log
+*_SUMMARY.txt
 *.bak
+
+# Scripts de teste manual soltos na raiz — teste de verdade mora em
+# backend/src/**/__tests__ e roda no CI; manutenção mora em backend/scripts.
+/test-*.js
+/test-*.ps1
+/debug-*.mjs
+/backend/test-*.js
 package.json.bak
 
 # Uploads e imagens geradas

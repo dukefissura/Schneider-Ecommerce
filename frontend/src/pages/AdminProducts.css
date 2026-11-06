@@ -1,0 +1,257 @@
+/* Produtos do admin: lista, ações em massa e formulário. Substitui ~56
+   estilos inline e as cores hex do formulário antigo. */
+
+.apr-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.apr-abas {
+  display: flex;
+  gap: var(--space-1);
+  overflow-x: auto;
+}
+
+.apr-aba {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-shrink: 0;
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+}
+
+.apr-aba.is-active {
+  border-bottom-color: var(--primary);
+  color: var(--text-primary);
+}
+
+.apr-aba-n {
+  min-width: 22px;
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-full);
+  background: var(--bg-tertiary);
+  font-size: var(--text-xs);
+  text-align: center;
+}
+
+.apr-botoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+
+.apr-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.apr-filtros .ui-field {
+  margin: 0;
+}
+
+.apr-busca {
+  flex: 1 1 260px;
+}
+
+.apr-campo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  color: var(--text-primary);
+}
+
+.apr-campo select {
+  min-width: 200px;
+}
+
+.apr-massa {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 var(--space-4) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--primary-subtle);
+  color: var(--text-primary);
+}
+
+.apr-massa strong {
+  margin-right: var(--space-2);
+}
+
+.apr-nome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  max-width: 340px;
+  padding: 0;
+  background: none;
+  color: var(--text-primary);
+  font-weight: var(--weight-semibold);
+  text-align: left;
+}
+
+.apr-nome:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.apr-nome small {
+  font-size: var(--text-xs);
+  font-weight: var(--weight-regular);
+  color: var(--text-secondary);
+}
+
+.apr-zero {
+  color: var(--danger-text);
+  font-weight: var(--weight-bold);
+}
+
+/* Modais de ação em massa e importação */
+.apr-texto {
+  margin: 0 0 var(--space-3);
+  color: var(--text-primary);
+}
+
+.apr-erro {
+  margin: var(--space-2) 0 0;
+  color: var(--danger-text);
+  font-weight: var(--weight-semibold);
+}
+
+.apr-previa {
+  max-height: 50dvh;
+  overflow: auto;
+}
+
+.apr-previa table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.apr-previa th,
+.apr-previa td {
+  padding: var(--space-2);
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+}
+
+.apr-previa .is-right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.apr-lista {
+  margin: 0;
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+}
+
+.apr-lista li + li {
+  margin-top: var(--space-1);
+}
+
+/* ─── Formulário do produto ──────────────────────── */
+.fp {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.fp .ui-field {
+  margin: 0;
+}
+
+.fp-grupo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fp-grupo legend {
+  margin-bottom: var(--space-3);
+  padding: 0;
+  font-weight: var(--weight-bold);
+  color: var(--text-primary);
+}
+
+.fp-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.fp-col-2 {
+  grid-column: 1 / -1;
+}
+
+.fp-preco {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.fp-previa {
+  margin: 0;
+}
+
+.fp-previa figcaption {
+  margin-bottom: var(--space-2);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  color: var(--text-secondary);
+}
+
+.fp-previa-card {
+  pointer-events: none;
+}
+
+.fp-estoque {
+  max-width: 260px;
+}
+
+@media (max-width: 768px) {
+  .fp-grid,
+  .fp-preco {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fp-previa {
+    max-width: 240px;
+  }
+
+  .apr-topo {
+    align-items: stretch;
+  }
+
+  .apr-campo select {
+    min-width: 0;
+    width: 100%;
+  }
+}

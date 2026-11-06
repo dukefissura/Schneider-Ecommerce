@@ -1,0 +1,120 @@
+.pix-payment {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+.pix-amount {
+  font-size: var(--text-md);
+  color: var(--text-secondary);
+}
+
+.pix-amount strong {
+  color: var(--text-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pix-qrcode {
+  width: 220px;
+  height: 220px;
+  padding: var(--space-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--bg-primary);
+  image-rendering: pixelated;
+}
+
+.pix-instruction {
+  max-width: 420px;
+  color: var(--text-secondary);
+}
+
+.pix-copy-row {
+  display: flex;
+  gap: var(--space-2);
+  width: 100%;
+  max-width: 520px;
+}
+
+.pix-code {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  color: var(--text-primary);
+  background: var(--bg-secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  text-overflow: ellipsis;
+}
+
+.pix-timer {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.pix-waiting {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+
+.pix-waiting-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--success-strong);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+
+.pix-expired {
+  color: var(--danger);
+  font-weight: var(--weight-semibold);
+}
+
+.pix-help {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 44px;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pix-paid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-6) 0;
+  text-align: center;
+}
+
+.pix-paid-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 64px;
+  border-radius: var(--radius-full);
+  background: var(--success-strong);
+  color: var(--text-inverse);
+  font-size: 32px;
+  animation: pop var(--dur-4) var(--ease-spring);
+}
+
+@media (max-width: 480px) {
+  .pix-copy-row {
+    flex-direction: column;
+  }
+}
