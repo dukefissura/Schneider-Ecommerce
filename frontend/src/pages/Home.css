@@ -182,17 +182,24 @@
 }
 
 /* ─── Banners cadastrados pelo admin ─────────────── */
+/* Flex centralizado, não grade de colunas fixas: o admin cadastra quantos
+   banners quiser, e com menos itens que colunas a grade deixava um buraco à
+   direita. Cada banner mantém a largura de uma coluna (as imagens são
+   pequenas e esticar borraria), e a linha incompleta fica no centro. */
 .home-banners {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  --banner-colunas: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: var(--space-4);
 }
 
 .home-banners--mini {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --banner-colunas: 4;
 }
 
 .home-banner {
+  flex: 0 0 calc((100% - (var(--banner-colunas) - 1) * var(--space-4)) / var(--banner-colunas));
   display: block;
   overflow: hidden;
   border-radius: var(--radius-lg);
@@ -250,7 +257,7 @@
   }
 
   .home-banners--mini {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --banner-colunas: 2;
   }
 }
 
@@ -315,7 +322,7 @@
 
   .home-banners,
   .home-banners--mini {
-    grid-template-columns: 1fr;
+    --banner-colunas: 1;
   }
 
   .home-cta {

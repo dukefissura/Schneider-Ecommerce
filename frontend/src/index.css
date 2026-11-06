@@ -413,7 +413,11 @@
 html {
   scroll-behavior: smooth;
   --header-height: 200px;
-  overflow-x: hidden;
+  /* clip, não hidden: com hidden no html E no body, o body vira contêiner de
+     rolagem que nunca rola, e todo position: sticky do site deixa de prender
+     (o menu do admin ficava para trás ao rolar). clip corta o vazamento
+     horizontal do mesmo jeito sem criar contêiner. */
+  overflow-x: clip;
 }
 
 body {
@@ -429,7 +433,7 @@ body {
      do entalhe lateral. Em pé os valores são 0. */
   padding-left: env(safe-area-inset-left, 0px);
   padding-right: env(safe-area-inset-right, 0px);
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, h4, h5, h6 {

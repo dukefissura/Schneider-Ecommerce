@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { CaretLeft, CaretRight, Pause, Play } from '@phosphor-icons/react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
 import { getOptimizedImageUrl, getResponsiveSizes, getSrcSet } from '../utils/imageOptimization';
 import useSwipe from '../utils/useSwipe';
 import { prefereMenosMovimento } from './ui/a11y';
@@ -10,20 +10,18 @@ const INTERVALO_MS = 6000;
 /**
  * Carrossel de banners da home.
  *
- * O anterior trocava a cada 5 s sem parar nunca: nem com o mouse em cima,
- * nem com o foco do teclado num link do banner, nem com a aba em segundo
- * plano — e nao tinha como pausar (WCAG 2.2.2). Agora:
- * - pausa no hover, no foco e com a aba oculta; volta sozinho depois;
- * - botao de pausar/continuar visivel, que vale ate o cliente mudar de ideia;
+ * Sem barra de pausa e indicadores sobre a imagem: o dono da loja pediu para
+ * tirar, porque cobria o banner. A pausa continua, sem botao:
+ * - para no hover, no foco do teclado e com a aba oculta; volta sozinho depois;
  * - com "reduzir movimento" nao anda sozinho;
- * - swipe em tela de toque; setas e indicadores com nome acessivel;
+ * - swipe em tela de toque e setas com nome acessivel;
  * - so o banner visivel fica na ordem do Tab (os outros sao inert).
  *
  * @param {Array<{id:any, image:string, alt:string, href:string}>} slides
  */
 export default function HeroCarousel({ slides }) {
   const [atual, setAtual] = useState(0);
-  const [pausadoPeloCliente, setPausadoPeloCliente] = useState(() => prefereMenosMovimento());
+  const [pausadoPeloCliente] = useState(() => prefereMenosMovimento());
   const [emPausaTemporaria, setEmPausaTemporaria] = useState(false);
   const [abaOculta, setAbaOculta] = useState(false);
   const raizRef = useRef(null);
@@ -105,29 +103,6 @@ export default function HeroCarousel({ slides }) {
           <button type="button" className="hero-carousel-arrow is-next" onClick={proximo} aria-label="Próximo banner">
             <CaretRight weight="bold" aria-hidden="true" />
           </button>
-          <div className="hero-carousel-controls">
-            <button
-              type="button"
-              className="hero-carousel-pause"
-              onClick={() => setPausadoPeloCliente((v) => !v)}
-              aria-label={pausadoPeloCliente ? 'Continuar a troca automática dos banners' : 'Pausar a troca automática dos banners'}
-            >
-              {pausadoPeloCliente ? <Play weight="fill" aria-hidden="true" /> : <Pause weight="fill" aria-hidden="true" />}
-            </button>
-            <div className="hero-carousel-dots">
-              {slides.map((s, i) => (
-                <button
-                  key={s.id ?? i}
-                  type="button"
-                  className={`hero-carousel-dot${i === atual ? ' is-active' : ''}`}
-                  onClick={() => ir(i)}
-                  aria-label={`Mostrar banner ${i + 1}`}
-                  aria-controls={`${id}-slide-${i}`}
-                  aria-current={i === atual ? 'true' : undefined}
-                />
-              ))}
-            </div>
-          </div>
         </>
       )}
     </section>
