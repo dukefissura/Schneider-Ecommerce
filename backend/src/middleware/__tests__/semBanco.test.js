@@ -1,6 +1,6 @@
 const { criarPortaoSemBanco, esperarBanco } = require('../semBanco');
 
-const chamar = (path, { pronto = false } = {}) => {
+const chamar = (path, { pronto = false, liberar } = {}) => {
   const res = {
     headers: {},
     setHeader(k, v) { this.headers[k] = v; },
@@ -9,7 +9,7 @@ const chamar = (path, { pronto = false } = {}) => {
     sendFile: jest.fn().mockReturnThis(),
   };
   const next = jest.fn();
-  criarPortaoSemBanco({ bancoPronto: () => pronto, paginaManutencao: '/dist/manutencao.html' })({ path }, res, next);
+  criarPortaoSemBanco({ bancoPronto: () => pronto, paginaManutencao: '/dist/manutencao.html', liberar })({ path }, res, next);
   return { res, next };
 };
 
@@ -25,7 +25,7 @@ describe('criarPortaoSemBanco', () => {
       const { res, next } = chamar(rota);
       expect(next).not.toHaveBeenCalled();
       expect(res.status).toHaveBeenCalledWith(503);
-      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'SEM_BANCO' }));
+      expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ code: 'MANUTENCAO' }));
       expect(res.headers['Retry-After']).toBe('3600');
     }
   });
@@ -46,6 +46,15 @@ describe('criarPortaoSemBanco', () => {
 
   it('rota parecida com a do healthcheck não escapa', () => {
     expect(chamar('/api/health-admin').next).not.toHaveBeenCalled();
+  });
+
+  it('exceção de `liberar` passa e o resto continua fechado', () => {
+    // Modo manutenção com o banco no ar: o aviso de pagamento ainda precisa
+    // chegar, senão o pedido pago fica pendente até a manutenção acabar.
+    const liberar = (req) => req.path === '/api/payments/webhook';
+    expect(chamar('/api/payments/webhook', { liberar }).next).toHaveBeenCalled();
+    expect(chamar('/api/products', { liberar }).next).not.toHaveBeenCalled();
+    expect(chamar('/', { liberar }).res.sendFile).toHaveBeenCalled();
   });
 });
 

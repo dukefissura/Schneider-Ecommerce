@@ -213,6 +213,11 @@ servidor tenta o banco a cada minuto e a loja volta sozinha quando ele
 responde. Desligue a variável depois: sem ela, banco fora faz o deploy falhar,
 que é a proteção normal contra subir com o banco mal configurado.
 
+`MODO_MANUTENCAO=true` tira o site do ar de propósito, com o banco funcionando:
+mesma página e mesmo 503 com `Retry-After`, mas só o `/api/health`, o
+`robots.txt` e o webhook do Mercado Pago passam (o pagamento continua sendo
+registrado). Para voltar, desligue a variável no Railway.
+
 No frontend, só `VITE_*` chega ao bundle — nunca prefixe um segredo assim.
 
 ## LGPD

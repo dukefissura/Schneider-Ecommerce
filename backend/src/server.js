@@ -102,6 +102,15 @@ const { criarPortaoSemBanco, esperarBanco } = require('./middleware/semBanco');
 const modoSemBanco = process.env.MODO_SEM_BANCO === 'true';
 let bancoPronto = !modoSemBanco;
 
+// Modo manutenção: o site inteiro mostra a página de manutenção enquanto a
+// variável estiver ligada, mesmo com o banco no ar. Para sair, desligue a
+// variável no Railway (o redeploy é automático).
+const modoManutencao = process.env.MODO_MANUTENCAO === 'true';
+// Na manutenção o banco funciona, então o aviso de pagamento do Mercado Pago
+// segue entrando: com 503 ele seria repetido, mas só por algumas horas, e uma
+// manutenção longa deixaria pedido pago como pendente.
+const WEBHOOK_PAGAMENTO = /^\/api\/payments\/webhook\/?$/i;
+
 const app = express();
 // Corrige erro de X-Forwarded-For/express-rate-limit em ambiente com proxy (Railway, Vercel, etc)
 app.set('trust proxy', 1);
@@ -277,7 +286,8 @@ if (fs.existsSync(distPath)) {
 }
 
 app.use(criarPortaoSemBanco({
-  bancoPronto: () => bancoPronto,
+  bancoPronto: () => bancoPronto && !modoManutencao,
+  liberar: (req) => modoManutencao && bancoPronto && WEBHOOK_PAGAMENTO.test(req.path),
   paginaManutencao: path.join(distPath, 'manutencao.html'),
 }));
 
@@ -330,6 +340,7 @@ app.get('/api/health', async (req, res) => {
     version: appVersion,
     commit: appCommit,
     service: process.env.RAILWAY_SERVICE_NAME || 'unknown',
+    ...(modoManutencao && { modo: 'manutencao' }),
   };
 
   // Desligado de propósito: 200 para o deploy concluir, dizendo que está sem banco.
@@ -884,6 +895,10 @@ const subirServidor = () => {
   process.on('SIGTERM', () => desligar('SIGTERM'));
   process.on('SIGINT', () => desligar('SIGINT'));
 };
+
+if (modoManutencao) {
+  logger.warn('MODO_MANUTENCAO ligado: o site mostra a página de manutenção até a variável ser desligada.');
+}
 
 if (modoSemBanco) {
   logger.warn('MODO_SEM_BANCO ligado: a loja mostra a página de manutenção até o MySQL responder.');
